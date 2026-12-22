@@ -1,0 +1,277 @@
+# Akun, company (pusat dan cabang), karyawan, dan master serbaguna (flex_params) Luma CRM.
+# Aturan model ini: setiap cube punya dimensi owner_id (usaha), yang dipakai semantic/cube.js untuk membatasi user ke
+# usahanya sendiri. Kolom rahasia (password, token, key) tidak pernah dijadikan member.
+cubes:
+  - name: users
+    title: Akun
+    description: >
+      Semua akun login Luma: Owner (pemilik usaha), pengelola cabang, dan karyawan. Akun yang dihapus tidak dihitung.
+      owner_id akun Owner adalah id-nya sendiri; akun lain memakai header_id (Owner-nya).
+    sql: SELECT * FROM public.users WHERE deleted_at IS NULL
+    meta:
+      service: luma-backend-projek
+
+    joins:
+      - name: companies
+        relationship: many_to_one
+        sql: "{CUBE}.company_id = {companies}.id"
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        sql: "COALESCE({CUBE}.header_id, {CUBE}.id)"
+        type: string
+      - name: full_name
+        title: Nama lengkap
+        sql: "{CUBE}.full_name"
+        type: string
+      - name: username
+        title: Username
+        sql: "{CUBE}.username"
+        type: string
+      - name: email
+        title: Email
+        sql: "{CUBE}.email"
+        type: string
+      - name: phone
+        title: No. HP
+        sql: "{CUBE}.phone"
+        type: string
+      - name: role
+        title: Role
+        description: Owner, atau nama role karyawan (mis. Kasir)
+        sql: "{CUBE}.role"
+        type: string
+      - name: type_user
+        title: Jenis akun
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.type_user = 'owner'"
+              label: Owner
+            - sql: "{CUBE}.type_user = 'pengelola_cabang'"
+              label: Pengelola cabang
+            - sql: "{CUBE}.type_user = 'karyawan'"
+              label: Karyawan
+          else:
+            label: Lainnya
+      - name: created_at
+        title: Dibuat
+        sql: "{CUBE}.created_at"
+        type: time
+
+    measures:
+      - name: count
+        title: Jumlah akun
+        type: count
+
+    segments:
+      - name: owner
+        title: Akun Owner
+        sql: "{CUBE}.type_user = 'owner'"
+
+  - name: companies
+    title: Company (pusat dan cabang)
+    description: >
+      Company pusat dan cabang sebuah usaha. Cabang tidak punya tabel sendiri: company dengan company_cabang = true.
+    sql: SELECT * FROM public.companies WHERE deleted_at IS NULL
+    meta:
+      service: luma-backend-projek
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        sql: "{CUBE}.owner_id"
+        type: string
+      - name: company_name
+        title: Nama company
+        sql: "{CUBE}.company_name"
+        type: string
+      - name: company_code
+        title: Kode company
+        description: 4 karakter, unik; dipakai di nomor dokumen
+        sql: "{CUBE}.company_code"
+        type: string
+      - name: jenis
+        title: Pusat / cabang
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.company_cabang"
+              label: Cabang
+          else:
+            label: Pusat
+      - name: pusat_name
+        title: Company pusat
+        description: Nama company pusat dari sebuah cabang
+        sql: "(SELECT p.company_name FROM public.companies p WHERE p.id = {CUBE}.header_id)"
+        type: string
+      - name: address
+        title: Alamat
+        sql: "{CUBE}.address"
+        type: string
+      - name: phone
+        title: Telepon
+        sql: "{CUBE}.phone"
+        type: string
+      - name: open_time
+        title: Jam buka
+        sql: "{CUBE}.open_time"
+        type: string
+      - name: close_time
+        title: Jam tutup
+        sql: "{CUBE}.close_time"
+        type: string
+      - name: created_at
+        title: Dibuat
+        sql: "{CUBE}.created_at"
+        type: time
+
+    measures:
+      - name: count
+        title: Jumlah company
+        type: count
+
+    segments:
+      - name: cabang
+        title: Cabang
+        sql: "{CUBE}.company_cabang"
+      - name: pusat
+        title: Pusat
+        sql: "NOT {CUBE}.company_cabang"
+
+  - name: karyawans
+    title: Karyawan
+    description: >
+      Data karyawan sebuah usaha, per cabang (branch). active = karyawan boleh login.
+    sql: SELECT * FROM public.karyawans WHERE deleted_at IS NULL
+    meta:
+      service: luma-backend-projek
+
+    joins:
+      - name: companies
+        relationship: many_to_one
+        sql: "{CUBE}.branch_id = {companies}.id"
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        sql: "{CUBE}.owner_id"
+        type: string
+      - name: employee_id
+        title: ID karyawan
+        description: Unik per usaha
+        sql: "{CUBE}.employee_id"
+        type: string
+      - name: name
+        title: Nama
+        sql: "{CUBE}.name"
+        type: string
+      - name: email
+        title: Email
+        sql: "{CUBE}.email"
+        type: string
+      - name: phone
+        title: No. HP
+        sql: "{CUBE}.phone"
+        type: string
+      - name: role_name
+        title: Role
+        description: Nama role (master Role, flex_params ROLE_OWNER)
+        sql: "COALESCE((SELECT f.value_param FROM public.flex_params f WHERE f.id = {CUBE}.flex_params_role_id), {CUBE}.role)"
+        type: string
+      - name: akses_login
+        title: Akses login
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.active"
+              label: Aktif
+          else:
+            label: Nonaktif
+      - name: last_login
+        title: Login terakhir
+        sql: "{CUBE}.last_login"
+        type: time
+      - name: created_by
+        title: Dibuat oleh
+        sql: "{CUBE}.created_by"
+        type: string
+      - name: created_at
+        title: Dibuat
+        sql: "{CUBE}.created_at"
+        type: time
+
+    measures:
+      - name: count
+        title: Jumlah karyawan
+        type: count
+
+    segments:
+      - name: aktif
+        title: Karyawan dengan akses login
+        sql: "{CUBE}.active"
+
+  - name: flex_params
+    title: Master serbaguna
+    description: >
+      Master milik usaha: kategori produk (CATEGORY_OWNER), role (ROLE_OWNER), dan lainnya. Baris bawaan (tanpa usaha:
+      menu aplikasi, metode pembayaran, platform sosial media) hanya terlihat oleh developer; namanya sudah ada sebagai
+      dimensi di cube yang memakainya (mis. products.category_name).
+    sql: SELECT * FROM public.flex_params WHERE deleted_at IS NULL
+    meta:
+      service: luma-backend-projek
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        description: Kosong untuk baris bawaan
+        sql: "{CUBE}.owner_id"
+        type: string
+      - name: type_param
+        title: Jenis
+        description: CATEGORY_OWNER, ROLE_OWNER, MENU_APP_LUMA, PAYMENT_METHODS, SOCIAL_PLATFORMS, CONTENT_CATEGORIES, CONTENT_FORMATS
+        sql: "{CUBE}.type_param"
+        type: string
+      - name: value_param
+        title: Nama
+        sql: "{CUBE}.value_param"
+        type: string
+      - name: description
+        title: Keterangan
+        sql: "{CUBE}.description"
+        type: string
+      - name: status
+        title: Status
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.active"
+              label: Aktif
+          else:
+            label: Nonaktif
+
+    measures:
+      - name: count
+        title: Jumlah
+        type: count

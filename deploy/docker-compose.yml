@@ -1,0 +1,61 @@
+# On the VPS (/opt/luma-mcp): the images the CI/CD workflow builds and pushes to GHCR, nothing built here.
+# The workflow copies this file there and runs `docker compose pull && docker compose up -d` with IMAGE_TAG set to the
+# commit. Settings stay on the VPS in .env (server) and cube.env (databases), never in git: see deploy/README.md.
+# By hand, in /opt/luma-mcp: docker compose ps | logs -f mcp | up -d
+#
+# The VPS is small (1.6 GB RAM) and runs other databases: every container has a memory limit, Cube keeps its cache in
+# memory (no Cube Store), and the databases are reached on their Docker network (data-net), not published ports.
+name: luma-mcp
+
+services:
+  # rebuilds the knowledge index from knowledge/ of the image, then exits; mcp starts after it
+  index:
+    image: ghcr.io/asmi-official/luma-mcp:${IMAGE_TAG:-main}
+    env_file: .env
+    command: ["luma-index"]
+    restart: "no"
+    mem_limit: 256m
+    networks: [data]
+
+  mcp:
+    image: ghcr.io/asmi-official/luma-mcp:${IMAGE_TAG:-main}
+    container_name: luma-mcp
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      LUMA_HTTP_ADDR: 0.0.0.0:8090
+      CUBE_API_URL: http://cube:4000/cubejs-api
+    command: ["luma-mcp", "-transport", "http"]
+    depends_on:
+      index:
+        condition: service_completed_successfully
+      cube:
+        condition: service_started
+    # Only on this host. From outside: a domain in Nginx Proxy Manager (on proxy-net) forwarding to luma-mcp:8090,
+    # with HTTPS. Every request still needs its X-Api-Key.
+    ports:
+      - "127.0.0.1:${MCP_PORT:-8090}:8090"
+    mem_limit: 256m
+    networks: [default, data, proxy]
+
+  # Cube Core: the only one holding the business databases' credentials; only mcp calls it (no port published)
+  cube:
+    image: ghcr.io/asmi-official/luma-mcp-cube:${IMAGE_TAG:-main}
+    container_name: luma-mcp-cube
+    restart: unless-stopped
+    env_file: cube.env
+    environment:
+      CUBEJS_CACHE_AND_QUEUE_DRIVER: memory
+      NODE_OPTIONS: --max-old-space-size=384
+    mem_limit: 640m
+    networks: [default, data]
+
+networks:
+  # where postgres-dev (and postgres) run
+  data:
+    external: true
+    name: ${DATA_NETWORK:-data-net}
+  # Nginx Proxy Manager's network, for a domain in front of mcp later
+  proxy:
+    external: true
+    name: ${PROXY_NETWORK:-proxy-net}

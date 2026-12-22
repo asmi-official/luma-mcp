@@ -1,0 +1,618 @@
+# Pemasaran Luma CRM: akun sosial media, brief brand, pustaka aset, konten AI, jadwal, dan tayang. Label status sama
+# dengan layar (src/pages/pemasaran/types.ts di luma-frondend-projek). Token sosial media tidak pernah dijadikan member.
+cubes:
+  - name: marketing_social_accounts
+    title: Akun sosial media
+    description: >
+      Akun sosial media sebuah usaha. publish_mode api = diposting otomatis, manual = konten disiapkan lalu diunggah
+      sendiri. Status koneksi Terhubung, Hubungkan Ulang (token kedaluwarsa), atau Bermasalah.
+    sql: SELECT * FROM public.marketing_social_accounts WHERE deleted_at IS NULL
+    meta:
+      service: luma-backend-projek
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        sql: "{CUBE}.owner_id"
+        type: string
+      - name: platform_name
+        title: Platform
+        sql: "(SELECT f.value_param FROM public.flex_params f WHERE f.id = {CUBE}.platform_id)"
+        type: string
+      - name: account_name
+        title: Nama akun
+        sql: "{CUBE}.account_name"
+        type: string
+      - name: username
+        title: Username
+        sql: "{CUBE}.username"
+        type: string
+      - name: publish_mode
+        title: Cara posting
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.publish_mode = 'api'"
+              label: Otomatis
+            - sql: "{CUBE}.publish_mode = 'manual'"
+              label: Unggah Manual
+          else:
+            label: Lainnya
+      - name: status
+        title: Status koneksi
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.status = 'connected'"
+              label: Terhubung
+            - sql: "{CUBE}.status = 'expired'"
+              label: Hubungkan Ulang
+            - sql: "{CUBE}.status = 'error'"
+              label: Bermasalah
+          else:
+            label: Lainnya
+      - name: active
+        title: Aktif
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.is_active"
+              label: Aktif
+          else:
+            label: Nonaktif
+      - name: token_expires_at
+        title: Token berlaku sampai
+        sql: "{CUBE}.token_expires_at"
+        type: time
+      - name: last_error
+        title: Error terakhir
+        sql: "{CUBE}.last_error"
+        type: string
+      - name: last_checked_at
+        title: Dicek terakhir
+        sql: "{CUBE}.last_checked_at"
+        type: time
+
+    measures:
+      - name: count
+        title: Jumlah akun
+        type: count
+
+    segments:
+      - name: bermasalah
+        title: Perlu dihubungkan ulang atau bermasalah
+        sql: "{CUBE}.status <> 'connected'"
+
+  - name: marketing_briefs
+    title: Brief brand
+    description: Brief brand sebuah usaha (nama brand unik per usaha), dasar pembuatan konten AI.
+    sql: SELECT * FROM public.marketing_briefs WHERE deleted_at IS NULL
+    meta:
+      service: luma-backend-projek
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        sql: "{CUBE}.owner_id"
+        type: string
+      - name: brand_name
+        title: Nama brand
+        sql: "{CUBE}.brand_name"
+        type: string
+      - name: description
+        title: Deskripsi
+        sql: "{CUBE}.description"
+        type: string
+      - name: target_audience
+        title: Target audiens
+        sql: "{CUBE}.target_audience"
+        type: string
+      - name: version
+        title: Versi
+        sql: "{CUBE}.version"
+        type: number
+      - name: status
+        title: Status
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.is_active"
+              label: Aktif
+          else:
+            label: Nonaktif
+      - name: updated_at
+        title: Diubah
+        sql: "{CUBE}.updated_at"
+        type: time
+
+    measures:
+      - name: count
+        title: Jumlah brief
+        type: count
+
+  - name: marketing_brief_assets
+    title: Aset brief (logo, foto produk)
+    description: Logo dan foto produk sebuah brief, dikirim apa adanya ke AI gambar.
+    sql: SELECT * FROM public.marketing_brief_assets WHERE deleted_at IS NULL
+    meta:
+      service: luma-backend-projek
+
+    joins:
+      - name: marketing_briefs
+        relationship: many_to_one
+        sql: "{CUBE}.brief_id = {marketing_briefs}.id"
+      - name: products
+        relationship: many_to_one
+        sql: "{CUBE}.product_id = {products}.id"
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        sql: "{CUBE}.owner_id"
+        type: string
+      - name: kind
+        title: Jenis
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.kind = 'logo'"
+              label: Logo
+            - sql: "{CUBE}.kind = 'foto_produk'"
+              label: Foto produk
+          else:
+            label: Lainnya
+      - name: name
+        title: Nama
+        sql: "{CUBE}.name"
+        type: string
+
+    measures:
+      - name: count
+        title: Jumlah aset
+        type: count
+
+  - name: marketing_asset_folders
+    title: Folder Pustaka Aset
+    sql: SELECT * FROM public.marketing_asset_folders WHERE deleted_at IS NULL
+    meta:
+      service: luma-backend-projek
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        sql: "{CUBE}.owner_id"
+        type: string
+      - name: name
+        title: Nama folder
+        sql: "{CUBE}.name"
+        type: string
+
+    measures:
+      - name: count
+        title: Jumlah folder
+        type: count
+
+  - name: marketing_assets
+    title: Aset Pustaka Aset
+    description: Gambar dan video referensi gaya di Pustaka Aset.
+    sql: SELECT * FROM public.marketing_assets WHERE deleted_at IS NULL
+    meta:
+      service: luma-backend-projek
+
+    joins:
+      - name: marketing_asset_folders
+        relationship: many_to_one
+        sql: "{CUBE}.folder_id = {marketing_asset_folders}.id"
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        sql: "{CUBE}.owner_id"
+        type: string
+      - name: name
+        title: Nama aset
+        sql: "{CUBE}.name"
+        type: string
+      - name: media_type
+        title: Jenis media
+        sql: "{CUBE}.media_type"
+        type: string
+      - name: created_at
+        title: Diunggah
+        sql: "{CUBE}.created_at"
+        type: time
+
+    measures:
+      - name: count
+        title: Jumlah aset
+        type: count
+
+  - name: marketing_contents
+    title: Konten AI
+    description: >
+      Konten (gambar atau video) yang dibuat AI dari brief. Status Antre dan Sedang Dibuat = AI sedang mengerjakan;
+      Perlu Ditinjau = menunggu review; lalu Disetujui, Ditolak, atau Gagal (alasannya di error).
+    sql: SELECT * FROM public.marketing_contents WHERE deleted_at IS NULL
+    meta:
+      service: luma-backend-projek
+
+    joins:
+      - name: marketing_briefs
+        relationship: many_to_one
+        sql: "{CUBE}.brief_id = {marketing_briefs}.id"
+      - name: marketing_schedules
+        relationship: many_to_one
+        sql: "{CUBE}.schedule_id = {marketing_schedules}.id"
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        sql: "{CUBE}.owner_id"
+        type: string
+      - name: status
+        title: Status
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.status = 'queued'"
+              label: Antre
+            - sql: "{CUBE}.status = 'generating'"
+              label: Sedang Dibuat
+            - sql: "{CUBE}.status = 'draft'"
+              label: Perlu Ditinjau
+            - sql: "{CUBE}.status = 'approved'"
+              label: Disetujui
+            - sql: "{CUBE}.status = 'rejected'"
+              label: Ditolak
+            - sql: "{CUBE}.status = 'failed'"
+              label: Gagal
+          else:
+            label: Lainnya
+      - name: media_type
+        title: Jenis media
+        sql: "{CUBE}.media_type"
+        type: string
+      - name: platform_name
+        title: Platform
+        sql: "(SELECT f.value_param FROM public.flex_params f WHERE f.id = {CUBE}.platform_id)"
+        type: string
+      - name: format_name
+        title: Format
+        sql: "(SELECT f.value_param FROM public.flex_params f WHERE f.id = {CUBE}.format_id)"
+        type: string
+      - name: category_name
+        title: Kategori konten
+        sql: "(SELECT f.value_param FROM public.flex_params f WHERE f.id = {CUBE}.category_id)"
+        type: string
+      - name: prompt
+        title: Prompt
+        sql: "{CUBE}.prompt"
+        type: string
+      - name: caption
+        title: Caption
+        sql: "{CUBE}.caption"
+        type: string
+      - name: error
+        title: Error
+        sql: "{CUBE}.error"
+        type: string
+      - name: image_model
+        title: Model gambar
+        sql: "{CUBE}.image_model"
+        type: string
+      - name: duration_sec
+        title: Durasi (detik)
+        sql: "{CUBE}.duration_sec"
+        type: number
+      - name: created_by
+        title: Dibuat oleh
+        sql: "{CUBE}.created_by"
+        type: string
+      - name: reviewed_by
+        title: Ditinjau oleh
+        sql: "{CUBE}.reviewed_by"
+        type: string
+      - name: created_at
+        title: Dibuat
+        sql: "{CUBE}.created_at"
+        type: time
+      - name: started_at
+        title: Mulai dibuat AI
+        sql: "{CUBE}.started_at"
+        type: time
+      - name: finished_at
+        title: Selesai dibuat AI
+        sql: "{CUBE}.finished_at"
+        type: time
+      - name: reviewed_at
+        title: Ditinjau
+        sql: "{CUBE}.reviewed_at"
+        type: time
+      - name: scheduled_at
+        title: Jadwal tayang
+        sql: "{CUBE}.scheduled_at"
+        type: time
+
+    measures:
+      - name: count
+        title: Jumlah konten
+        type: count
+      - name: avg_generate_seconds
+        title: Rata-rata lama dibuat AI (detik)
+        sql: "EXTRACT(EPOCH FROM ({CUBE}.finished_at - {CUBE}.started_at))"
+        type: avg
+
+    segments:
+      - name: perlu_ditinjau
+        title: Perlu Ditinjau
+        sql: "{CUBE}.status = 'draft'"
+      - name: sedang_dibuat
+        title: Antre atau Sedang Dibuat
+        sql: "{CUBE}.status IN ('queued', 'generating')"
+      - name: gagal
+        title: Gagal
+        sql: "{CUBE}.status = 'failed'"
+
+  - name: marketing_content_scenes
+    title: Adegan video
+    description: Adegan (klip) sebuah konten video, dibuat satu per satu oleh AI lalu digabung.
+    sql_table: public.marketing_content_scenes
+    meta:
+      service: luma-backend-projek
+
+    joins:
+      - name: marketing_contents
+        relationship: many_to_one
+        sql: "{CUBE}.content_id = {marketing_contents}.id"
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        sql: "(SELECT c.owner_id FROM public.marketing_contents c WHERE c.id = {CUBE}.content_id)"
+        type: string
+      - name: position
+        title: Urutan
+        sql: "{CUBE}.position"
+        type: number
+      - name: title
+        title: Judul adegan
+        sql: "{CUBE}.title"
+        type: string
+      - name: status
+        title: Status
+        sql: "{CUBE}.status"
+        type: string
+      - name: attempts
+        title: Percobaan
+        sql: "{CUBE}.attempts"
+        type: number
+      - name: model
+        title: Model
+        sql: "{CUBE}.model"
+        type: string
+      - name: error
+        title: Error
+        sql: "{CUBE}.error"
+        type: string
+
+    measures:
+      - name: count
+        title: Jumlah adegan
+        type: count
+
+  - name: marketing_schedules
+    title: Jadwal konten
+    description: >
+      Jadwal pembuatan dan tayang konten: sekali (once), harian (daily), atau mingguan (weekly) pada jam tertentu, ke
+      akun sosial media tujuan.
+    sql: SELECT * FROM public.marketing_schedules WHERE deleted_at IS NULL
+    meta:
+      service: luma-backend-projek
+
+    joins:
+      - name: marketing_briefs
+        relationship: many_to_one
+        sql: "{CUBE}.brief_id = {marketing_briefs}.id"
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        sql: "{CUBE}.owner_id"
+        type: string
+      - name: name
+        title: Nama jadwal
+        sql: "{CUBE}.name"
+        type: string
+      - name: theme
+        title: Tema
+        sql: "{CUBE}.theme"
+        type: string
+      - name: category_name
+        title: Kategori konten
+        sql: "(SELECT f.value_param FROM public.flex_params f WHERE f.id = {CUBE}.category_id)"
+        type: string
+      - name: repeat_type
+        title: Pengulangan
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.repeat_type = 'once'"
+              label: Sekali
+            - sql: "{CUBE}.repeat_type = 'daily'"
+              label: Harian
+            - sql: "{CUBE}.repeat_type = 'weekly'"
+              label: Mingguan
+          else:
+            label: Lainnya
+      - name: media_type
+        title: Jenis media
+        sql: "{CUBE}.media_type"
+        type: string
+      - name: approval
+        title: Perlu persetujuan
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.require_approval"
+              label: Ya
+          else:
+            label: Tidak
+      - name: status
+        title: Status
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.is_active"
+              label: Aktif
+          else:
+            label: Nonaktif
+      - name: start_date
+        title: Mulai
+        sql: "{CUBE}.start_date::timestamp"
+        type: time
+      - name: end_date
+        title: Selesai
+        sql: "{CUBE}.end_date::timestamp"
+        type: time
+      - name: created_by
+        title: Dibuat oleh
+        sql: "{CUBE}.created_by"
+        type: string
+
+    measures:
+      - name: count
+        title: Jumlah jadwal
+        type: count
+
+    segments:
+      - name: aktif
+        title: Jadwal aktif
+        sql: "{CUBE}.is_active"
+
+  - name: marketing_publications
+    title: Tayang konten
+    description: >
+      Satu waktu tayang di satu akun sosial media. Status Terjadwal, Sedang Diposting, Tayang, Gagal (alasannya di
+      error), Dilewati, Dibatalkan, atau Unggah Manual. Persetujuan konten dibaca dari status kontennya.
+    sql: SELECT * FROM public.marketing_publications WHERE deleted_at IS NULL
+    meta:
+      service: luma-backend-projek
+
+    joins:
+      - name: marketing_contents
+        relationship: many_to_one
+        sql: "{CUBE}.content_id = {marketing_contents}.id"
+      - name: marketing_social_accounts
+        relationship: many_to_one
+        sql: "{CUBE}.social_account_id = {marketing_social_accounts}.id"
+      - name: marketing_schedules
+        relationship: many_to_one
+        sql: "{CUBE}.schedule_id = {marketing_schedules}.id"
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        sql: "{CUBE}.owner_id"
+        type: string
+      - name: status
+        title: Status
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.status = 'pending'"
+              label: Terjadwal
+            - sql: "{CUBE}.status = 'publishing'"
+              label: Sedang Diposting
+            - sql: "{CUBE}.status = 'published'"
+              label: Tayang
+            - sql: "{CUBE}.status = 'failed'"
+              label: Gagal
+            - sql: "{CUBE}.status = 'skipped'"
+              label: Dilewati
+            - sql: "{CUBE}.status = 'cancelled'"
+              label: Dibatalkan
+            - sql: "{CUBE}.status = 'manual'"
+              label: Unggah Manual
+          else:
+            label: Lainnya
+      - name: error
+        title: Error
+        sql: "{CUBE}.error"
+        type: string
+      - name: attempts
+        title: Percobaan
+        sql: "{CUBE}.attempts"
+        type: number
+      - name: permalink
+        title: Link postingan
+        sql: "{CUBE}.permalink"
+        type: string
+      - name: scheduled_at
+        title: Jadwal tayang
+        sql: "{CUBE}.scheduled_at"
+        type: time
+      - name: published_at
+        title: Tayang pada
+        sql: "{CUBE}.published_at"
+        type: time
+
+    measures:
+      - name: count
+        title: Jumlah tayang
+        type: count
+
+    segments:
+      - name: terjadwal
+        title: Terjadwal
+        sql: "{CUBE}.status = 'pending'"
+      - name: tayang
+        title: Tayang
+        sql: "{CUBE}.status = 'published'"
+      - name: gagal
+        title: Gagal
+        sql: "{CUBE}.status = 'failed'"

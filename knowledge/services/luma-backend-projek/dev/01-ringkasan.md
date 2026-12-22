@@ -1,0 +1,81 @@
+# Ringkasan — luma-backend-projek
+
+Backend REST API **Luma CRM**: aplikasi web untuk pemilik usaha kecil (toko, kafe) dan karyawannya. Luma mengelola
+usaha (company pusat dan cabang), karyawan dan akses login, katalog produk, promo, catatan inventori, pengeluaran,
+metode pembayaran (Midtrans), serta **pemasaran berbasis AI**: brief brand, konten gambar/video yang dibuat AI, jadwal
+tayang, dan posting otomatis ke Instagram, Facebook, dan TikTok. Fitur AI berjalan lewat **Middleware AI**
+(`middleware-skill-mcp-9router-ai`).
+
+Teknologi: Node.js + TypeScript, Express 5, Sequelize 6, PostgreSQL (database `luma`), migrasi Umzug, JWT (access 15 menit,
+refresh 7 hari), bcrypt, AES-256-GCM untuk credential, Multer (upload ke disk), Winston, worker latar belakang di proses
+yang sama. Semua API di bawah `/api` (port bawaan 4000), file upload di `/files/<nama>`.
+
+## Konsep penting
+
+- **Usaha (owner)**: satu Owner = satu usaha. Semua data punya `owner_id`; tidak pernah dikirim client, selalu diturunkan
+  dari token: Owner → dirinya; karyawan/pengelola cabang → `header_id`-nya (id Owner). Data milik usaha lain dijawab
+  "tidak ditemukan" (404).
+- **Role**: `Owner` (persis, huruf O besar) adalah role khusus. Role lain dibuat Owner di **Role Pengguna**. Asal user
+  (`type_user`): `owner` (register), `pengelola_cabang` (form Cabang), `karyawan` (menu Karyawan).
+- **Company pusat dan cabang**: satu tabel `companies`; pusat dibuat saat registrasi, cabang `company_cabang = true`
+  menunjuk pusat lewat `header_id`. `company_code` 4 karakter acak dipakai di nomor dokumen.
+- **Nomor dokumen**: naming series per usaha + tahun + kode company: produk `PROD/2026/K7QD/0000001`, karyawan
+  `EMP/...`, pembelian `PBL/...`.
+- **Master data serbaguna** `flex_params`: kategori produk, role, menu aplikasi, metode bayar, platform sosial media,
+  kategori konten.
+- **Format respons**: sukses `{status:"success", message, data[, meta]}`; gagal `{status:"fail"|"error", message[, errors:[{field, message}]]}`.
+- **Daftar**: `page`, `limit` (maks. 100), `sort`, `order`, `filter` (JSON array `{key, operator, value}`, operator
+  `equal`, `notEqual`, `like`, `in`, `gt`, `gte`, `lt`, `lte`), dan `search` di beberapa modul.
+
+## Daftar usecase
+
+| Usecase | Pemicu | Isi |
+|---|---|---|
+| `usecase/akun-register` | `POST /api/users/register` | Daftar Owner + company pusat |
+| `usecase/akun-login` | `POST /api/users/login`, `/refresh-token` | Login, token, karyawan nonaktif |
+| `usecase/akun-profil` | `GET`/`PUT /api/users/profile` | Profil dan foto sendiri |
+| `usecase/akun-user-karyawan` | `/api/users` (`POST`, `GET`/`DELETE /{id}`) | Endpoint lama user karyawan |
+| `usecase/company-kelola` | `/api/companies` | Company pusat |
+| `usecase/cabang-kelola` | `/api/cabangs` | Cabang + akun pengelola cabang |
+| `usecase/karyawan-kelola` | `/api/karyawan` | Karyawan, akses login, reset password |
+| `usecase/role-pengguna` | `/api/role-menu-permissions` | Role dan akses menu |
+| `usecase/master-flex-params` | `/api/flex-params` | Kategori, menu, role, metode bayar (master) |
+| `usecase/produk-kelola` | `/api/products` | Produk, SKU, foto |
+| `usecase/promo-kelola` | `/api/promos` + worker `promo-status` | Promo dan status otomatis |
+| `usecase/inventori-penyesuaian` | `/api/inventories` | Catatan penyesuaian stok |
+| `usecase/pengeluaran-pembelian` | `/api/purchases` | Pengeluaran/pembelian dan bukti |
+| `usecase/metode-pembayaran` | `/api/payment-methods` | Tunai, QRIS, VA |
+| `usecase/midtrans-hubungkan` | `/api/payment-gateway` | Credential Midtrans |
+| `usecase/dokumen-upload` | `/api/documents` | Upload file |
+| `usecase/ai-connect` | `/api/ai-connector` | Sambungan ke Middleware AI dan akun AI |
+| `usecase/pemasaran-akun-sosial-media` | `/api/marketing-social-accounts` + worker `social-token-refresh` | Akun IG/FB/TikTok |
+| `usecase/pemasaran-brief-dan-aset` | `/api/marketing-briefs`, `/api/marketing-asset-folders`, `/api/marketing-assets` | Brief brand, Pustaka Aset |
+| `usecase/pemasaran-kategori-konten` | `/api/marketing-content-categories` | Gaya caption |
+| `usecase/pemasaran-konten-ai` | `/api/marketing-contents` + worker `marketing-content-generation` | Konten AI |
+| `usecase/pemasaran-jadwal-dan-tayang` | `/api/marketing-schedules`, `/api/marketing-publications` + worker perencana & penerbit | Jadwal dan posting |
+
+## Ketergantungan
+
+| Layanan | Untuk | Konfigurasi |
+|---|---|---|
+| PostgreSQL `luma` | semua data | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` |
+| Middleware AI | AI Connect, konten AI (chat, gambar, video) | `MIDDLEWARE_BASE_URL`, `MIDDLEWARE_TIMEOUT_MS` |
+| 9Router | model chat/gambar yang dipakai lewat middleware | `NINEROUTER_URL`, `NINEROUTER_KEY`, `NINEROUTER_MODEL` |
+| Midtrans | uji credential payment gateway | `MIDTRANS_BASE_URL` |
+| Meta (Instagram, Facebook), TikTok | login resmi, posting | `META_APP_ID`, `META_APP_SECRET`, `INSTAGRAM_APP_ID`, `INSTAGRAM_APP_SECRET`, `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET`, `OAUTH_REDIRECT_BASE_URL`, `PUBLIC_BASE_URL` |
+| ffmpeg | menyambung klip video, gambar → video TikTok | terpasang di server |
+
+```relasi
+luma-backend-projek | memanggil | middleware-skill-mcp-9router-ai
+luma-backend-projek | mengirim ke | Midtrans
+luma-backend-projek | mengirim ke | Instagram
+luma-backend-projek | mengirim ke | Facebook
+luma-backend-projek | mengirim ke | TikTok
+luma-backend-projek | berisi | luma-backend-projek/usecase/akun-register
+luma-backend-projek | berisi | luma-backend-projek/usecase/cabang-kelola
+luma-backend-projek | berisi | luma-backend-projek/usecase/karyawan-kelola
+luma-backend-projek | berisi | luma-backend-projek/usecase/produk-kelola
+luma-backend-projek | berisi | luma-backend-projek/usecase/promo-kelola
+luma-backend-projek | berisi | luma-backend-projek/usecase/pemasaran-konten-ai
+Luma | sama dengan | Luma CRM
+```

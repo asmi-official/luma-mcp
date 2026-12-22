@@ -1,0 +1,149 @@
+# Pembayaran (Midtrans, metode bayar) dan koneksi Middleware AI sebuah usaha, Luma CRM. Kunci, secret, dan password di
+# tabel ini tidak pernah dijadikan member: hanya status koneksinya.
+cubes:
+  - name: payment_gateways
+    title: Payment gateway
+    description: Koneksi Midtrans sebuah usaha (status saja; credential terenkripsi tidak dibaca).
+    sql: SELECT * FROM public.payment_gateways WHERE deleted_at IS NULL
+    meta:
+      service: luma-backend-projek
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        sql: "{CUBE}.owner_id"
+        type: string
+      - name: provider
+        title: Provider
+        sql: "{CUBE}.provider"
+        type: string
+      - name: connection
+        title: Koneksi
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.is_connected"
+              label: Terhubung
+          else:
+            label: Belum terhubung
+      - name: updated_at
+        title: Diubah
+        sql: "{CUBE}.updated_at"
+        type: time
+
+    measures:
+      - name: count
+        title: Jumlah
+        type: count
+
+  - name: payment_methods
+    title: Metode pembayaran
+    description: Metode bayar yang dipakai sebuah usaha (dari daftar bawaan PAYMENT_METHODS).
+    sql: SELECT * FROM public.payment_methods WHERE deleted_at IS NULL
+    meta:
+      service: luma-backend-projek
+
+    joins:
+      - name: payment_gateways
+        relationship: many_to_one
+        sql: "{CUBE}.payment_gateway_id = {payment_gateways}.id"
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        sql: "{CUBE}.owner_id"
+        type: string
+      - name: method_name
+        title: Metode
+        sql: "(SELECT f.value_param FROM public.flex_params f WHERE f.id = {CUBE}.key_payment_param_id)"
+        type: string
+      - name: status
+        title: Status
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.active"
+              label: Aktif
+          else:
+            label: Nonaktif
+
+    measures:
+      - name: count
+        title: Jumlah metode
+        type: count
+
+    segments:
+      - name: aktif
+        title: Metode aktif
+        sql: "{CUBE}.active"
+
+  - name: ai_connectors
+    title: Koneksi Middleware AI
+    description: >
+      Secret key Middleware AI sebuah usaha (status saja). source own = key milik usaha, automatic = dibuatkan Luma.
+    sql: SELECT * FROM public.ai_connector_credentials WHERE deleted_at IS NULL
+    meta:
+      service: luma-backend-projek
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        sql: "{CUBE}.owner_id"
+        type: string
+      - name: source
+        title: Asal key
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.source = 'automatic'"
+              label: Otomatis
+            - sql: "{CUBE}.source = 'own'"
+              label: Milik sendiri
+          else:
+            label: Lainnya
+      - name: key_prefix
+        title: Awalan key
+        sql: "{CUBE}.key_prefix"
+        type: string
+      - name: connection
+        title: Koneksi
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.is_connected"
+              label: Terhubung
+          else:
+            label: Tidak terhubung
+      - name: last_error
+        title: Error terakhir
+        sql: "{CUBE}.last_error"
+        type: string
+      - name: last_checked_at
+        title: Dicek terakhir
+        sql: "{CUBE}.last_checked_at"
+        type: time
+
+    measures:
+      - name: count
+        title: Jumlah
+        type: count
+
+    segments:
+      - name: tidak_terhubung
+        title: Tidak terhubung
+        sql: "NOT {CUBE}.is_connected"

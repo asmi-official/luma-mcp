@@ -1,0 +1,155 @@
+# Pembelian (pengeluaran) dan rinciannya, Luma CRM.
+cubes:
+  - name: purchases
+    title: Pembelian
+    description: >
+      Pembelian/pengeluaran sebuah usaha per cabang. Nomor PBL/...; status Draft, Selesai, atau Void. Rinciannya di
+      purchase_items.
+    sql: SELECT * FROM public.purchases WHERE deleted_at IS NULL
+    meta:
+      service: luma-backend-projek
+
+    joins:
+      - name: companies
+        relationship: many_to_one
+        sql: "{CUBE}.company_id = {companies}.id"
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        sql: "{CUBE}.owner_id"
+        type: string
+      - name: purchase_number
+        title: No. pembelian
+        sql: "{CUBE}.purchase_number"
+        type: string
+      - name: purchase_date
+        title: Tanggal pembelian
+        sql: "{CUBE}.purchase_date::timestamp"
+        type: time
+      - name: supplier_name
+        title: Supplier
+        sql: "{CUBE}.supplier_name"
+        type: string
+      - name: note
+        title: Catatan
+        sql: "{CUBE}.note"
+        type: string
+      - name: total_amount
+        title: Total
+        sql: "{CUBE}.total_amount"
+        type: number
+      - name: status
+        title: Status
+        sql: "{CUBE}.status"
+        type: string
+      - name: has_attachment
+        title: Ada lampiran
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.attachment_url IS NOT NULL AND {CUBE}.attachment_url <> ''"
+              label: Ya
+          else:
+            label: Tidak
+      - name: created_by
+        title: Dibuat oleh
+        sql: "{CUBE}.created_by"
+        type: string
+      - name: updated_by
+        title: Diubah oleh
+        sql: "{CUBE}.updated_by"
+        type: string
+      - name: created_at
+        title: Dibuat
+        sql: "{CUBE}.created_at"
+        type: time
+
+    measures:
+      - name: count
+        title: Jumlah pembelian
+        type: count
+      - name: total_amount_sum
+        title: Total nilai pembelian
+        sql: "{CUBE}.total_amount"
+        type: sum
+      - name: avg_amount
+        title: Rata-rata nilai pembelian
+        sql: "{CUBE}.total_amount"
+        type: avg
+
+    segments:
+      - name: draft
+        title: Masih Draft
+        sql: "{CUBE}.status = 'Draft'"
+      - name: selesai
+        title: Selesai
+        sql: "{CUBE}.status = 'Selesai'"
+      - name: void
+        title: Void
+        sql: "{CUBE}.status = 'Void'"
+
+  - name: purchase_items
+    title: Rincian pembelian
+    description: >
+      Barang di sebuah pembelian. Untuk rincian satu pembelian, filter purchases.purchase_number.
+    sql: SELECT * FROM public.purchase_items WHERE deleted_at IS NULL
+    meta:
+      service: luma-backend-projek
+
+    joins:
+      - name: purchases
+        relationship: many_to_one
+        sql: "{CUBE}.purchase_id = {purchases}.id"
+      - name: products
+        relationship: many_to_one
+        sql: "{CUBE}.product_id = {products}.id"
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        sql: "{CUBE}.owner_id"
+        type: string
+      - name: item_name
+        title: Nama barang
+        sql: "{CUBE}.item_name"
+        type: string
+      - name: quantity
+        title: Jumlah
+        sql: "{CUBE}.quantity"
+        type: number
+      - name: unit
+        title: Satuan
+        sql: "{CUBE}.unit"
+        type: string
+      - name: unit_price
+        title: Harga satuan
+        sql: "{CUBE}.unit_price"
+        type: number
+      - name: subtotal
+        title: Subtotal
+        sql: "{CUBE}.subtotal"
+        type: number
+
+    measures:
+      - name: count
+        title: Jumlah baris
+        type: count
+      - name: total_quantity
+        title: Total jumlah barang
+        sql: "{CUBE}.quantity"
+        type: sum
+      - name: total_subtotal
+        title: Total subtotal
+        sql: "{CUBE}.subtotal"
+        type: sum

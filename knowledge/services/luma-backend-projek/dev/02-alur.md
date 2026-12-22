@@ -1,0 +1,84 @@
+# Alur dan status — luma-backend-projek
+
+## Alur awal usaha
+
+1. **Register** Owner (`akun-register`) → user `type_user = owner` + company **pusat** dengan `company_code`.
+2. Owner membuat **Role Pengguna** (`role-pengguna`) dan **Kategori** produk (`master-flex-params`).
+3. Owner menambah **Cabang** (`cabang-kelola`), opsional dengan akun **pengelola cabang**.
+4. Owner menambah **Karyawan** (`karyawan-kelola`), opsional dengan akses login.
+5. Owner mengisi **Produk** (`produk-kelola`), lalu **Promo** (`promo-kelola`).
+6. Owner menghubungkan **Midtrans** (`midtrans-hubungkan`) lalu mengaktifkan **Metode Pembayaran** non-tunai.
+7. Pemasaran: **AI Connect** → **Akun Sosial Media** → **Brief & Aset** → **Konten** atau **Jadwal Tayang**.
+
+## Status per entitas
+
+| Entitas | Kolom | Nilai | Perpindahan |
+|---|---|---|---|
+| `promos` | `status` | `Aktif`, `Terjadwal`, `Nonaktif`, `Selesai` | awal dari periode; worker: `Terjadwal`→`Aktif`, `Aktif`↔`Terjadwal` (jam), `Aktif`→`Selesai`; toggle ↔ `Nonaktif`; `Selesai` tidak bisa diubah |
+| `inventories` | `status_document` | `Draft`, `Selesai` | `Draft`→`Selesai`; `Selesai` final |
+| `purchases` | `status` | `Draft`, `Selesai`, `Void` | `Draft`→`Selesai`/`Void`; hanya `Draft` yang bisa diubah |
+| `karyawans` | `active` | true/false | akses login; dicek saat login |
+| `payment_methods` | `active` | true/false | non-tunai butuh Midtrans `is_connected` |
+| `payment_gateways` | `is_connected` | true/false | true setelah Server Key lolos uji |
+| `ai_connector_credentials` | `source`, `is_connected` | `own`/`automatic` | key ditolak → `is_connected = false` (own) atau diperbarui sendiri (automatic) |
+| `marketing_social_accounts` | `status` | `connected`, `expired`, `error` | tes/perpanjang berhasil → `connected`; token habis atau cek gagal → `expired` |
+| `marketing_contents` | `status` | `queued`, `generating`, `draft`, `approved`, `rejected`, `failed` | lihat `pemasaran-konten-ai` |
+| `marketing_publications` | `status` | `pending`, `publishing`, `published`, `failed`, `skipped`, `cancelled`, `manual` | lihat `pemasaran-jadwal-dan-tayang` |
+| `marketing_schedules` | `is_active` | true/false | aktif harus punya jam tayang yang akan datang |
+
+## Alur pemasaran AI
+
+```
+Brief (warna brand wajib) ─┐
+Kategori konten ───────────┼─▶ Konten (queued) ─worker─▶ generating ─▶ draft / approved / failed
+Akun sosial media ─────────┤                                         │
+Referensi Pustaka Aset ────┘                                         ▼
+Jadwal tayang ─perencana (2 jam / 24 jam sebelum)─▶ Tayang (pending) ─penerbit─▶ published / manual / failed / skipped
+```
+
+- Konten untuk akun **otomatis** diposting tanpa menunggu persetujuan; akun **manual** menunggu konten disetujui lalu
+  tayang menjadi `manual` (pemilik mengunggah sendiri, lalu **Tandai Sudah Tayang**).
+- Semua panggilan AI memakai secret key usaha ke Middleware AI (`X-API-Key`), endpoint OpenAI-compatible
+  `/v1/chat/completions`, `/v1/images/generations`, `/v1/images/edits`, `/v1/videos/generations`.
+
+## Worker (berjalan di proses backend)
+
+| Worker | Interval | Tugas |
+|---|---|---|
+| `promo-status` | 5 menit | selaraskan status promo dengan tanggal/jam |
+| `social-token-refresh` | 15 menit | perpanjang token sosial media (TikTok 2 jam sebelum habis; IG/FB 7 hari) |
+| `marketing-content-generation` | 5 detik | proses antrean konten AI satu per satu; `generating` > 45 menit → gagal |
+| `marketing-schedule-planner` | 1 menit | buat konten + tayang untuk jam tayang yang dekat |
+| `marketing-publisher` | 30 detik | posting tayang jatuh tempo; `publishing` > 10 menit → gagal |
+
+## Integrasi
+
+- **Middleware AI**: daftar akun otomatis (`/api/auth/register`, `/api/auth/login`, `/api/api-keys`), akun AI
+  (`/api/ai/*`), layar login noVNC diproksikan lewat `/api/ai-connector/login/vnc`, generasi `/v1/*`.
+- **Midtrans**: hanya uji credential (`GET /v2/<order dummy>/status`); 404 = credential valid.
+- **Meta / TikTok**: OAuth, uji token (baca profil), perpanjang token, posting foto/video/Reels.
+
+## Konfigurasi yang mengubah perilaku
+
+| Variabel | Pengaruh |
+|---|---|
+| `NODE_ENV=development` / `DB_SYNC_ALTER` | auto `sequelize.sync({ alter: true })` saat start (jangan di production) |
+| `BASE_URL` | membentuk `file_url` upload |
+| `PUBLIC_BASE_URL` / `OAUTH_REDIRECT_BASE_URL` | alamat publik file (Instagram mengambil file sendiri, wajib HTTPS) dan callback OAuth |
+| `ENCRYPTION_KEY` | kunci credential; diganti = credential lama tidak terbaca |
+| `MIDTRANS_BASE_URL` | Sandbox atau Production |
+| `MIDDLEWARE_BASE_URL` kosong | AI Connect menampilkan "Luma AI belum disambungkan" |
+| `AI_IMAGE_MODEL` | model gambar yang diminta ke middleware |
+
+```relasi
+Register | lalu | Cabang
+Cabang | lalu | Karyawan
+Produk | lalu | Event & Promo
+Midtrans | lalu | Metode Pembayaran
+AI Connect | lalu | Akun Sosial Media
+Akun Sosial Media | lalu | Brief & Aset
+Brief & Aset | lalu | Konten
+Konten | lalu | Jadwal Tayang
+Jadwal tayang | menghasilkan | Konten pemasaran
+Konten pemasaran | lalu | Tayang konten
+```

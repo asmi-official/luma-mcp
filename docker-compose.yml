@@ -1,0 +1,61 @@
+# luma-mcp with its semantic layer, on one server:
+#   cp .env.example .env                  # index database, MCP tokens, CUBE_API_SECRET
+#   cp semantic/.env.example semantic/.env  # the Luma and Middleware AI databases (read only), CUBEJS_API_SECRET
+#   docker compose up -d --build
+# Each `up` first rebuilds the knowledge index from knowledge/ of the image (service index), then starts the server.
+# By hand: docker compose ps | logs -f mcp | up -d --build
+services:
+  index:
+    build: .
+    image: luma-mcp:${IMAGE_TAG:-local}
+    env_file: .env
+    command: ["luma-index"]
+    restart: "no"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  mcp:
+    image: luma-mcp:${IMAGE_TAG:-local}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      LUMA_HTTP_ADDR: 0.0.0.0:8090
+      CUBE_API_URL: http://cube:4000/cubejs-api
+    command: ["luma-mcp", "-transport", "http"]
+    depends_on:
+      index:
+        condition: service_completed_successfully
+      cube:
+        condition: service_started
+    # 127.0.0.1 by default: put HTTPS (Caddy/nginx or a tunnel) in front of it before opening it further.
+    # Every request still needs its X-Api-Key.
+    ports:
+      - "${MCP_BIND:-127.0.0.1}:${MCP_PORT:-8090}:8090"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  # Cube Core: the only one holding the business databases' credentials; only mcp calls it (no port published)
+  cube:
+    build: ./semantic
+    image: luma-mcp-cube:${IMAGE_TAG:-local}
+    restart: unless-stopped
+    env_file: semantic/.env
+    environment:
+      CUBEJS_CUBESTORE_HOST: cubestore
+      CUBEJS_CUBESTORE_PORT: "3030"
+    depends_on:
+      - cubestore
+    # a database on this same server (e.g. Luma prod in its own container) is host.docker.internal:<published port>
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  cubestore:
+    image: cubejs/cubestore:v1.8.32
+    restart: unless-stopped
+    environment:
+      CUBESTORE_REMOTE_DIR: /cube/data
+    volumes:
+      - cubestore:/cube/data
+
+volumes:
+  cubestore:

@@ -1,0 +1,121 @@
+# CI on every push and pull request: format, vet, tests, the knowledge and Cube model checks.
+# CD on main: build the two images (luma-mcp, luma-mcp-cube) into GHCR, then deploy them to the VPS over SSH
+# (deploy/docker-compose.yml in /opt/luma-mcp). Secrets: VPS_HOST, VPS_USER, VPS_SSH_KEY, VPS_KNOWN_HOSTS.
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: gofmt
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then echo "not gofmt'ed:"; echo "$unformatted"; exit 1; fi
+      - run: go vet ./...
+      - run: go test ./...
+      - name: Knowledge and Cube model
+        run: go run ./cmd/luma-index -check
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: cube.js syntax
+        run: node --check semantic/cube.js
+
+  images:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: luma-mcp
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          build-args: VERSION=${{ github.sha }}
+          tags: |
+            ${{ env.IMAGE }}:main
+            ${{ env.IMAGE }}:${{ github.sha }}
+          labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          cache-from: type=gha,scope=mcp
+          cache-to: type=gha,scope=mcp,mode=max
+      - name: luma-mcp-cube
+        uses: docker/build-push-action@v6
+        with:
+          context: semantic
+          push: true
+          tags: |
+            ${{ env.IMAGE }}-cube:main
+            ${{ env.IMAGE }}-cube:${{ github.sha }}
+          labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          cache-from: type=gha,scope=cube
+          cache-to: type=gha,scope=cube,mode=max
+
+  deploy:
+    needs: images
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-vps
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: SSH key
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+      - name: Deploy
+        env:
+          TARGET: ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ACTOR: ${{ github.actor }}
+          TAG: ${{ github.sha }}
+        run: |
+          scp deploy/docker-compose.yml "$TARGET:/opt/luma-mcp/docker-compose.yml"
+          # the token of this run pulls the images, and is removed from the VPS right after
+          ssh "$TARGET" "docker login ghcr.io -u '$ACTOR' --password-stdin" <<< "$TOKEN"
+          ssh "$TARGET" "set -e; cd /opt/luma-mcp; export IMAGE_TAG=$TAG
+            docker compose pull --quiet; docker logout ghcr.io
+            docker compose up -d --remove-orphans
+            for i in \$(seq 1 30); do curl -fsS http://127.0.0.1:8090/health && exit 0; sleep 2; done
+            echo 'luma-mcp is not healthy'; docker compose ps; docker compose logs --tail 80; exit 1"
+      - name: Clean old images
+        if: success()
+        env:
+          TARGET: ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}
+        run: ssh "$TARGET" "docker image prune -f --filter 'label=org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}'"

@@ -1,0 +1,12 @@
+# Only cmd/, internal/, knowledge/ and the Go module go into the image; never the secrets.
+.env
+.env.*
+.git
+bin
+logs
+semantic
+prompts
+*.exe
+*.test
+deploy
+.github

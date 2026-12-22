@@ -1,0 +1,63 @@
+# Pengelolaan: Karyawan dan Cabang — Luma CRM
+
+## Karyawan (`/karyawan`)
+
+"Kelola karyawan dan akses mereka ke Luma." Ringkasan aktif/nonaktif, filter role/cabang/status, pencarian "Cari nama,
+email, atau ID karyawan...".
+
+**Cara menambah karyawan yang bisa login**
+1. **Tambah Karyawan** → `/karyawan/create`.
+2. **Informasi Karyawan**: Nama Lengkap, Email, Nomor HP, ID Karyawan (kosongkan = otomatis), Cabang, Role.
+3. **Akses Luma**: nyalakan, isi Username dan Password. Simpan.
+4. Karyawan login di `/login` dengan **Email Login** dan password itu.
+
+**Mematikan akses**: menu aksi **Kelola Akses** → Nonaktif. **Ganti password**: aksi ubah password (password baru +
+ulangi). **Hapus**: **Hapus Karyawan** (akun login ikut dihapus).
+
+| Tombol | API |
+|---|---|
+| Daftar | `GET /api/karyawan` |
+| **Tambah Karyawan** (simpan) | `POST /api/karyawan` |
+| Ubah (simpan) | `PUT /api/karyawan/{id}` |
+| **Lihat Detail** | `GET /api/karyawan/{id}` |
+| **Kelola Akses** | `PATCH /api/karyawan/{id}/toggle-active` |
+| Ubah password | `PATCH /api/karyawan/{id}/reset-password` |
+| **Hapus Karyawan** | `DELETE /api/karyawan/{id}` |
+
+Detail: `luma-backend-projek/usecase/karyawan-kelola`.
+
+## Cabang (`/cabang`) — Owner
+
+"Kelola cabang dan operasional bisnis Anda di satu tempat." Daftar (pusat ditandai), pencarian "Cari nama atau kode
+cabang...".
+
+**Cara menambah cabang dengan pengelola**
+1. **Tambah Cabang** → `/cabang/create`.
+2. **Informasi Cabang**: Nama Cabang, Alamat, Nomor Telepon / WhatsApp, Jam Operasional (Buka/Tutup). Kode Cabang dibuat
+   otomatis.
+3. **Akses Cabang**: nyalakan **Aktifkan akun pengelola**, isi Username, Nama Pengguna, Email, Nomor HP Pengelola,
+   Password, Role. Simpan.
+4. **Lihat Detail** (`/cabang/detail/{id}`): ringkasan cabang, pengguna, dan inventory cabang
+   (`/cabang/detail/{id}/inventory`, tab Overview / Riwayat Stok).
+5. **Ubah Cabang** (`/cabang/update/{id}`): kosongkan Password untuk mempertahankan password pengelola.
+
+| Tombol | API |
+|---|---|
+| Daftar | `GET /api/cabangs` |
+| **Tambah Cabang** (simpan) | `POST /api/cabangs` |
+| **Ubah Cabang** (simpan) | `PUT /api/cabangs/{id}` |
+| **Lihat Detail** | `GET /api/cabangs/{id}` |
+| **Hapus Cabang** | `DELETE /api/cabangs/{id}` |
+
+Detail: `luma-backend-projek/usecase/cabang-kelola`.
+
+```relasi
+Karyawan — tombol Tambah Karyawan | memanggil | POST /api/karyawan
+Karyawan — tombol Kelola Akses | memanggil | PATCH /api/karyawan/{id}/toggle-active
+Karyawan | memanggil | PATCH /api/karyawan/{id}/reset-password
+Cabang — tombol Tambah Cabang | memanggil | POST /api/cabangs
+Cabang — tombol Ubah Cabang | memanggil | PUT /api/cabangs/{id}
+Cabang — tombol Lihat Detail | membuka | /cabang/detail/{id}
+Karyawan | membuka | /karyawan/create
+Cabang | membuka | /cabang/create
+```

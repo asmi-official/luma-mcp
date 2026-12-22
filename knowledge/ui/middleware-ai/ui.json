@@ -1,0 +1,26 @@
+{
+  "title": "Middleware AI (web untuk chat, skill, MCP, akun AI, API key)",
+  "repo": "https://github.com/Bauagg/middleware-skill-mcp-9router-ai-fe.git",
+  "path": "src",
+  "environments": {
+    "dev": {
+      "branch": "main"
+    },
+    "uat": {
+      "branch": "main"
+    },
+    "prod": {
+      "branch": "main"
+    }
+  },
+  "areas": {
+    "dev": [],
+    "uat": [],
+    "prod": []
+  },
+  "source_commits": {
+    "dev": "143df30a1de2f47e464b5602baca9716dc0ea577",
+    "uat": "143df30a1de2f47e464b5602baca9716dc0ea577",
+    "prod": "143df30a1de2f47e464b5602baca9716dc0ea577"
+  }
+}

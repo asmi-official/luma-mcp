@@ -1,0 +1,9 @@
+{
+  "title": "Luma CRM backend (karyawan, cabang, produk, promo, inventori, pembelian, pembayaran, pemasaran, AI Connect)",
+  "app": "luma",
+  "repo": "https://github.com/asmi-official/luma-backend-projek.git",
+  "environments": { "dev": { "branch": "main" }, "uat": { "branch": "main" }, "prod": { "branch": "main" } },
+  "schemas": ["luma"],
+  "upstreams": ["luma-backend-projek"],
+  "source_commits": { "dev": "89f15a8dbc621c20ce8213c22e497b1faac5253e", "uat": "89f15a8dbc621c20ce8213c22e497b1faac5253e", "prod": "89f15a8dbc621c20ce8213c22e497b1faac5253e" }
+}

@@ -1,0 +1,26 @@
+{
+  "title": "Luma CRM (aplikasi web untuk owner dan karyawan)",
+  "repo": "https://github.com/asmi-official/luma-frondend-projek.git",
+  "path": "src",
+  "environments": {
+    "dev": {
+      "branch": "main"
+    },
+    "uat": {
+      "branch": "main"
+    },
+    "prod": {
+      "branch": "main"
+    }
+  },
+  "areas": {
+    "dev": [],
+    "uat": [],
+    "prod": []
+  },
+  "source_commits": {
+    "dev": "cfd59bfe4d2e118ceb7812c702a6dc95124db4af",
+    "uat": "cfd59bfe4d2e118ceb7812c702a6dc95124db4af",
+    "prod": "cfd59bfe4d2e118ceb7812c702a6dc95124db4af"
+  }
+}

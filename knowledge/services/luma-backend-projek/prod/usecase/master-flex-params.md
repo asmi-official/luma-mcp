@@ -1,0 +1,95 @@
+# Master data serbaguna (flex params): kategori, menu, role, metode bayar — luma-backend-projek
+
+## Ringkas
+
+Tabel `flex_params` menyimpan banyak jenis master data, dibedakan oleh `type_param`. Baris bisa bertingkat lewat
+`header_id` (`level` dihitung server). Jenis yang dipakai aplikasi:
+
+| `type_param` | Isi | Dikelola di |
+|---|---|---|
+| `CATEGORY_OWNER` | Kategori produk milik usaha | Menu **Data Master → Kategori** |
+| `ROLE_OWNER` | Role pengguna milik usaha | Menu **Data Master → Role Pengguna** (`role-pengguna`) |
+| `MENU_APP_LUMA` | Menu sidebar aplikasi (bertingkat: grup → menu → submenu) | Diisi admin Luma |
+| `PAYMENT_METHODS` | Jenis metode bayar (Tunai, QRIS, Virtual Account) | Diisi admin Luma; dipakai `metode-pembayaran` |
+| `SOCIAL_PLATFORMS` | Platform sosial media (Instagram, Facebook, TikTok, ...) | Diisi admin Luma; dipakai `pemasaran-akun-sosial-media` |
+| `CONTENT_CATEGORIES` | Kategori konten pemasaran (bawaan Luma `owner_id` kosong, atau milik usaha) | Menu **Kategori Konten** (`pemasaran-kategori-konten`) |
+
+Jenis yang namanya berakhiran `_OWNER` wajib punya `value_param` unik per usaha.
+
+## Untuk user
+
+Menu **Kategori** (`/data-master/kategori`, "Kelola kategori produk & layanan untuk katalog bisnis Anda."): kartu
+kategori dengan ringkasan **Total Kategori**, **Kategori Aktif**, **Item Terkategori**. Tambah kategori: isi nama
+(contoh "Kopi"), deskripsi, ikon dan warna, status Aktif/Nonaktif.
+
+- "Value param sudah digunakan untuk type param ini": nama kategori/role itu sudah ada di usaha Anda.
+
+## Pemicu
+
+| Aksi | API | Login |
+|---|---|---|
+| Buat (opsional foto, field `photo`) | `POST /api/flex-params` | Ya |
+| Buat banyak (`items` JSON array + file) | `POST /api/flex-params/bulk` | Ya |
+| Daftar (filter/sort/paginasi) | `GET /api/flex-params` | Tidak |
+| Daftar per jenis | `GET /api/flex-params/type/{type_param}` | Tidak |
+| Daftar per induk | `GET /api/flex-params/header/{header_id}` | Tidak |
+| Detail | `GET /api/flex-params/{id}` | Ya |
+| Ubah (opsional ganti foto) | `PUT /api/flex-params/{id}` | Ya |
+| Hapus (+ hapus foto) | `DELETE /api/flex-params/{id}` | Ya |
+
+Sumber: `flex-params/route.ts`, `flex-params/controller.ts`, `flex-params/service.ts`.
+
+## Input
+
+| Field | Wajib | Keterangan |
+|---|---|---|
+| `type_param` | Ya | jenis master |
+| `value_param` | Ya | nama/nilai (mis. "Kopi", "Kasir") |
+| `description` | Tidak | |
+| `header_id` | Tidak | induk; harus ada; tidak boleh dirinya sendiri |
+| `icon`, `color_icon`, `color_bg_icon` | Tidak | tampilan kartu/menu |
+| `active` | Tidak | |
+
+`owner_id` dan `level` tidak dikirim client: owner dari requester (Owner → dirinya, lainnya → `header_id`), level =
+level induk + 1 (tanpa induk = 1).
+
+## Validasi
+
+| No | Kondisi | Pesan error persis | HTTP | Sumber |
+|---|---|---|---|---|
+| 1 | `header_id` tidak ada | `Validasi gagal` + `header_id tidak ditemukan` | 400 | `flex-params/service.ts` |
+| 2 | `header_id` = dirinya | `Validasi gagal` + `header_id tidak boleh mengacu pada dirinya sendiri` | 400 | `flex-params/service.ts` |
+| 3 | Nama dobel (jenis `*_OWNER`) | `Value param sudah digunakan untuk type param ini` (field `value_param`) | 409 | `flex-params/service.ts` |
+| 4 | Data tidak ada | `Flex param tidak ditemukan` | 404 | `flex-params/service.ts`, `controller.ts` |
+| 5 | Bulk: `items` bukan JSON array | `Validasi gagal` + `items harus berupa JSON array yang valid` | 400 | `flex-params/controller.ts` |
+| 6 | Bulk: `items` kosong | `Validasi gagal` + `items wajib diisi minimal 1 data` | 400 | `flex-params/controller.ts` |
+| 7 | Field model kosong | `Validasi gagal` + `Type param wajib diisi` / `Value param wajib diisi` / ... | 400 | `flex-params/model.ts` |
+
+## Aturan bisnis
+
+- Foto disimpan sebagai dokumen `files` (`ref_type = FILE_FLEX_PARAM`); hapus flex param ikut menghapus fotonya.
+- Daftar tidak otomatis disaring per usaha: halaman Kategori mengirim filter `type_param` dan `owner_id`.
+- Sidebar aplikasi mengambil semua menu `MENU_APP_LUMA` yang `active = true` (maks. 100) dan menyusunnya per
+  `header_id`; bila kosong, memakai susunan menu bawaan.
+
+## Respons
+
+`Flex param berhasil dibuat` (201), `<n> flex param berhasil dibuat` (bulk), `Berhasil mengambil data flex params`,
+`Berhasil mengambil flex params by type`, `Berhasil mengambil flex params by header id`, `Berhasil mengambil flex param`,
+`Flex param berhasil diupdate`, `Flex param berhasil dihapus`.
+
+## Data yang dicek
+
+`flex_params` (`type_param`, `value_param`, `owner_id`, `header_id`, `level`, `active`, `photo_url`).
+
+```relasi
+Kategori | membuka | /data-master/kategori
+Kategori — tombol Tambah Kategori | memanggil | POST /api/flex-params
+Value param sudah digunakan untuk type param ini | ditolak bila | Aturan: nama master *_OWNER unik per usaha
+Kategori produk | sama dengan | CATEGORY_OWNER
+Role Pengguna | sama dengan | ROLE_OWNER
+Menu aplikasi | sama dengan | MENU_APP_LUMA
+Flex params | berisi | Kategori produk
+Flex params | berisi | Role Pengguna
+Flex params | berisi | Menu aplikasi
+```

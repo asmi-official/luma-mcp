@@ -1,0 +1,118 @@
+# Kelola produk — luma-backend-projek
+
+## Ringkas
+
+Katalog produk usaha: nama, kategori, satuan, harga beli (modal), harga jual, stok, foto, status aktif. SKU dibuat
+otomatis dari naming series (`PROD/<tahun>/<company_code>/<7 digit>`). Produk bisa terikat ke satu promo
+(`promo_id` + `promo_discount`), diatur dari menu **Event & Promo** (`promo-kelola`).
+
+## Untuk user
+
+Menu **Produk** (`/product`, "Kelola produk yang tersedia di bisnis Anda."): daftar dengan pencarian
+"Cari nama produk atau SKU....", filter, ringkasan jumlah aktif dan nonaktif. **Tambah produk** (`/product/create`):
+
+- **Informasi Dasar**: **Nama Produk** (contoh "Kopi Americano"), kategori (pilih dari menu **Kategori**),
+  **Satuan** (pcs / porsi / gelas), **Deskripsi Produk**, **SKU** (dibuat otomatis oleh sistem).
+- **Harga & Stok**: **Harga Beli (Modal)**, **Harga Jual**, **Stok Awal** (tidak boleh negatif).
+- **Foto Produk** dan **Status Produk** (Aktif / Nonaktif).
+
+- "Nama produk sudah digunakan": nama itu sudah dipakai produk lain di usaha Anda (nama unik per usaha).
+- "Kategori tidak ditemukan": kategori yang dipilih sudah dihapus; pilih kategori lain atau buat di menu **Kategori**.
+- Stok berubah sendiri? Stok juga diubah oleh penyesuaian di menu **Inventory** (`inventori-penyesuaian`).
+
+## Pemicu
+
+| Aksi | API | Sumber |
+|---|---|---|
+| Tambah (multipart, field foto `photo`) | `POST /api/products` | `products/service.ts` `createProductService` |
+| Daftar (`page`, `limit`, `filter`, `sort`, `order`, `search`) | `GET /api/products` | `getAllProductsService` |
+| Detail | `GET /api/products/{id}` | `getProductByIdService` |
+| Ubah (multipart) | `PUT /api/products/{id}` | `updateProductService` |
+| Hapus (soft delete) | `DELETE /api/products/{id}` | `deleteProductService` |
+
+Semua butuh login; data dibatasi ke usaha requester.
+
+## Input
+
+| Field | Wajib | Aturan | Keterangan |
+|---|---|---|---|
+| `name` | Ya | unik per usaha | |
+| `category` | Ya | | nama kategori (teks) |
+| `category_id` | Ya | id `flex_params` yang ada | kategori `CATEGORY_OWNER` |
+| `unit` | Ya | | satuan |
+| `cost_price` | Tidak | angka, default 0 | DECIMAL(12,2) |
+| `sell_price` | Tidak | angka, default 0 | DECIMAL(12,2) |
+| `stock` | Tidak | bilangan bulat, default 0 | stok awal |
+| `description` | Tidak | | |
+| `active` | Tidak | default true | |
+| `photo` | Tidak | file, maks. 10 MB | disimpan sebagai `files` `ref_type = FILE_PRODUCT` |
+
+## Alur
+
+1. Cek `name`, `category`, `category_id`, `unit` terisi; kategori ada.
+2. Tentukan usaha dan `company_code` requester; nama produk belum dipakai di usaha itu.
+3. SKU dari naming series `PRODUCT` (urut per usaha + tahun + kode company).
+4. Foto (bila ada) diunggah jadi dokumen; produk disimpan.
+5. Daftar: `search` mencari di nama dan SKU (tanpa beda huruf besar/kecil); respons membawa `total_active` dan
+   `total_inactive` (dihitung tanpa filter status).
+6. Ubah: nama baru dicek unik; foto diganti atau ditambah. Hapus: foto ikut dihapus, produk di-soft-delete.
+
+## Validasi
+
+| No | Kondisi | Pesan error persis | HTTP | Sumber |
+|---|---|---|---|---|
+| 1 | Field wajib kosong | `Validasi gagal` + `Nama produk wajib diisi` / `Kategori wajib diisi` / `Category ID wajib diisi` / `Satuan wajib diisi` | 400 | `products/service.ts` |
+| 2 | Kategori tidak ada | `Kategori tidak ditemukan` | 404 | `products/service.ts` |
+| 3 | Nama dipakai | `Nama produk sudah digunakan` (field `name`) | 409 | `products/service.ts` |
+| 4 | Produk tidak ada / beda usaha | `Produk tidak ditemukan` | 404 | `products/service.ts` |
+| 5 | Diskon promo negatif | `Validasi gagal` + `Diskon promo tidak boleh negatif` | 400 | `products/model.ts` |
+| 6 | Requester tidak ada | `User tidak ditemukan` | 404 | `products/service.ts` |
+
+## Aturan bisnis
+
+- Nama produk unik per usaha; SKU tidak bisa diketik (selalu dari sistem).
+- Satu produk hanya boleh ikut satu promo yang sedang berjalan (lihat `promo-kelola`).
+- Produk yang dihapus tidak muncul lagi di daftar, tetapi nomor SKU-nya tidak dipakai ulang.
+
+## Perubahan status dan efek samping
+
+| Entitas | Kolom | Dari → Ke | Kapan |
+|---|---|---|---|
+| `products` | baris baru | — → ada | Tambah |
+| `naming_series` | `seq` (`PRODUCT`) | n → n+1 | Tambah |
+| `files` | foto | — → ada / diganti / dihapus | Tambah, ubah, hapus |
+| `products` | `deleted_at` | null → terisi | Hapus |
+
+## Contoh request
+
+```bash
+curl -X POST http://localhost:4000/api/products -H 'Authorization: Bearer <token>' \
+  -F name='Kopi Americano' -F category='Kopi' -F category_id='<id kategori>' -F unit='gelas' \
+  -F cost_price=8000 -F sell_price=18000 -F stock=50 -F photo=@americano.jpg
+```
+
+## Respons
+
+```json
+{"status":"success","message":"Produk berhasil dibuat","data":{"id":"<uuid>","sku":"PROD/2026/K7QD/0000001",
+ "name":"Kopi Americano","category":"Kopi","unit":"gelas","cost_price":8000,"sell_price":18000,"stock":50,
+ "active":true,"promo_id":null,"photo_url":"http://localhost:4000/files/<file>"}}
+```
+
+Daftar: `Berhasil mengambil data produk` dengan `total_active`, `total_inactive`, `data`, `meta`. Lainnya:
+`Berhasil mengambil detail produk`, `Produk berhasil diupdate`, `Produk berhasil dihapus`.
+
+## Data yang dicek
+
+`products` (`owner_id`, `sku`, `name`, `category_id`, `stock`, `active`, `promo_id`, `promo_discount`),
+`naming_series` (`type_naming_series = PRODUCT`), `flex_params` (kategori).
+
+```relasi
+Produk | membuka | /product
+Produk — tombol Tambah Produk | memanggil | POST /api/products
+Produk | membutuhkan | Kategori produk
+Kategori produk | diatur di | Kategori
+Nama produk sudah digunakan | ditolak bila | Aturan: nama produk unik per usaha
+SKU | bagian dari | Produk
+SKU | sama dengan | Kode produk
+```

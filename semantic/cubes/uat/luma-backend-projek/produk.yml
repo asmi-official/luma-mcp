@@ -1,0 +1,255 @@
+# Produk, promo, dan penyesuaian stok Luma CRM.
+cubes:
+  - name: products
+    title: Produk
+    description: >
+      Produk sebuah usaha. Nama unik per usaha. stock adalah angka di produk; catatan penyesuaian stok (inventories)
+      tidak mengubahnya.
+    sql: SELECT * FROM public.products WHERE deleted_at IS NULL
+    meta:
+      service: luma-backend-projek
+
+    joins:
+      - name: promos
+        relationship: many_to_one
+        sql: "{CUBE}.promo_id = {promos}.id"
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        sql: "{CUBE}.owner_id"
+        type: string
+      - name: sku
+        title: SKU
+        sql: "{CUBE}.sku"
+        type: string
+      - name: name
+        title: Nama produk
+        sql: "{CUBE}.name"
+        type: string
+      - name: category_name
+        title: Kategori
+        sql: "COALESCE((SELECT f.value_param FROM public.flex_params f WHERE f.id = {CUBE}.category_id), {CUBE}.category)"
+        type: string
+      - name: unit
+        title: Satuan
+        sql: "{CUBE}.unit"
+        type: string
+      - name: cost_price
+        title: Harga modal
+        sql: "{CUBE}.cost_price"
+        type: number
+      - name: sell_price
+        title: Harga jual
+        sql: "{CUBE}.sell_price"
+        type: number
+      - name: stock
+        title: Stok
+        sql: "{CUBE}.stock"
+        type: number
+      - name: promo_discount
+        title: Potongan promo
+        sql: "{CUBE}.promo_discount"
+        type: number
+      - name: status
+        title: Status
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.active"
+              label: Aktif
+          else:
+            label: Nonaktif
+      - name: created_by
+        title: Dibuat oleh
+        sql: "{CUBE}.created_by"
+        type: string
+      - name: created_at
+        title: Dibuat
+        sql: "{CUBE}.created_at"
+        type: time
+      - name: updated_at
+        title: Diubah
+        sql: "{CUBE}.updated_at"
+        type: time
+
+    measures:
+      - name: count
+        title: Jumlah produk
+        type: count
+      - name: total_stock
+        title: Total stok
+        sql: "{CUBE}.stock"
+        type: sum
+      - name: stock_value
+        title: Nilai stok (harga modal × stok)
+        sql: "{CUBE}.cost_price * {CUBE}.stock"
+        type: sum
+      - name: avg_sell_price
+        title: Rata-rata harga jual
+        sql: "{CUBE}.sell_price"
+        type: avg
+
+    segments:
+      - name: aktif
+        title: Produk aktif
+        sql: "{CUBE}.active"
+      - name: stok_habis
+        title: Stok habis
+        sql: "COALESCE({CUBE}.stock, 0) <= 0"
+      - name: sedang_promo
+        title: Sedang ikut promo
+        sql: "{CUBE}.promo_id IS NOT NULL"
+
+  - name: promos
+    title: Promo
+    description: >
+      Promo sebuah usaha. discount_type percentage (persen), fixed (potongan rupiah), atau special_price (harga khusus).
+      Status: Aktif, Terjadwal, Nonaktif, Selesai.
+    sql: SELECT * FROM public.promos WHERE deleted_at IS NULL
+    meta:
+      service: luma-backend-projek
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        sql: "{CUBE}.owner_id"
+        type: string
+      - name: name
+        title: Nama promo
+        sql: "{CUBE}.name"
+        type: string
+      - name: discount_type
+        title: Jenis diskon
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.discount_type = 'percentage'"
+              label: Persen
+            - sql: "{CUBE}.discount_type = 'fixed'"
+              label: Potongan harga
+            - sql: "{CUBE}.discount_type = 'special_price'"
+              label: Harga khusus
+          else:
+            label: Lainnya
+      - name: discount_value
+        title: Nilai diskon
+        sql: "{CUBE}.discount_value"
+        type: number
+      - name: discount_text
+        title: Teks diskon
+        sql: "{CUBE}.discount_text"
+        type: string
+      - name: status
+        title: Status
+        sql: "{CUBE}.status"
+        type: string
+      - name: start_date
+        title: Mulai
+        sql: "{CUBE}.start_date::timestamp"
+        type: time
+      - name: end_date
+        title: Selesai
+        sql: "{CUBE}.end_date::timestamp"
+        type: time
+      - name: created_at
+        title: Dibuat
+        sql: "{CUBE}.created_at"
+        type: time
+
+    measures:
+      - name: count
+        title: Jumlah promo
+        type: count
+
+    segments:
+      - name: aktif
+        title: Promo aktif
+        sql: "{CUBE}.status = 'Aktif'"
+      - name: terjadwal
+        title: Promo terjadwal
+        sql: "{CUBE}.status = 'Terjadwal'"
+
+  - name: inventories
+    title: Penyesuaian stok
+    description: >
+      Catatan penyesuaian stok per produk dan cabang. status_document Draft atau Selesai. Catatan ini tidak mengubah
+      products.stock.
+    sql: SELECT * FROM public.inventories WHERE deleted_at IS NULL
+    meta:
+      service: luma-backend-projek
+
+    joins:
+      - name: products
+        relationship: many_to_one
+        sql: "{CUBE}.product_id = {products}.id"
+      - name: companies
+        relationship: many_to_one
+        sql: "{CUBE}.company_id = {companies}.id"
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        sql: "{CUBE}.owner_id"
+        type: string
+      - name: type_of_adjustment
+        title: Jenis penyesuaian
+        description: Teks yang dipilih saat mencatat, mis. Stok Masuk, Stok Keluar
+        sql: "{CUBE}.type_of_adjustment"
+        type: string
+      - name: stock
+        title: Jumlah
+        sql: "{CUBE}.stock"
+        type: number
+      - name: reason
+        title: Alasan
+        sql: "{CUBE}.reason"
+        type: string
+      - name: notes
+        title: Catatan
+        sql: "{CUBE}.notes"
+        type: string
+      - name: status_document
+        title: Status dokumen
+        sql: "{CUBE}.status_document"
+        type: string
+      - name: created_by
+        title: Dibuat oleh
+        sql: "{CUBE}.created_by"
+        type: string
+      - name: created_at
+        title: Dibuat
+        sql: "{CUBE}.created_at"
+        type: time
+
+    measures:
+      - name: count
+        title: Jumlah catatan
+        type: count
+      - name: total_stock
+        title: Total jumlah
+        sql: "{CUBE}.stock"
+        type: sum
+
+    segments:
+      - name: draft
+        title: Masih Draft
+        sql: "{CUBE}.status_document = 'Draft'"
+      - name: selesai
+        title: Selesai
+        sql: "{CUBE}.status_document = 'Selesai'"

@@ -1,0 +1,73 @@
+# Pemasaran: Brief & Aset, Pustaka Aset, Konten, Kategori Konten, Jadwal Tayang, Akun Sosial Media — Luma CRM
+
+Urutan yang disarankan: **AI Connect** (Owner, sekali) → **Akun Sosial Media** → **Brief & Aset** → **Konten** atau
+**Jadwal Tayang**.
+
+## Brief & Aset (`/pemasaran/brief`)
+
+"Isi data brand, foto produk, dan target pembeli sekali saja. AI memakainya untuk setiap konten promosi."
+1. Buat brief: **Tentang Brand** (nama, deskripsi, target pembeli), **Tampilan Brand** (warna brand: **wajib** untuk
+   konten AI), **Logo & Foto Produk** (unggah atau pilih produk yang punya foto), **Catatan untuk AI**.
+2. Aksi: **Edit**, **Aktifkan** / **Nonaktifkan**, hapus.
+
+API: `GET`/`POST /api/marketing-briefs`, `PUT`/`DELETE /api/marketing-briefs/{id}`, aset
+`POST /api/marketing-briefs/{id}/assets`, `PUT`/`DELETE /api/marketing-briefs/{id}/assets/{assetId}`.
+
+## Pustaka Aset (`/pemasaran/pustaka-aset`)
+
+"Buat folder dulu, mis. Referensi Promo atau Feed Lebaran, lalu unggah gambar dan video contoh ke dalamnya." Aksi
+aset: **Ganti Nama**, **Pindahkan**, **Hapus**; filter **Gambar** / **Video**. Aset dipilih sebagai **Referensi** gaya
+saat membuat konten (maks. 3).
+
+API: `/api/marketing-asset-folders`, `/api/marketing-assets`.
+
+## Konten (`/pemasaran/konten`)
+
+Tab **Semua**, **Diproses**, **Perlu Ditinjau**, **Disetujui**, **Ditolak**, **Gagal**.
+1. Buat konten: pilih brief, akun **Tayang di**, kategori (atau ketik baru), perintah untuk AI (opsional), **Referensi**,
+   gambar/video, **Waktu tayang** (kosong = segera).
+2. Tunggu: kartu diperbarui sendiri saat gambar & caption siap (Antre → Sedang Dibuat → Perlu Ditinjau/Disetujui).
+3. Tinjau: **Edit** caption, setujui, tolak, buat ulang, **Hapus**.
+
+API: `POST /api/marketing-contents/generate`, `GET /api/marketing-contents`, `PUT /api/marketing-contents/{id}`,
+`POST /api/marketing-contents/{id}/approve|reject|regenerate`, `DELETE /api/marketing-contents/{id}`.
+
+## Kategori Konten (`/pemasaran/kategori-konten`)
+
+"Kategori mengarahkan gaya caption (formal, promo, edukasi...). Kategori tidak memengaruhi gambar." Tambah: nama dan
+arahan untuk AI. Kategori bawaan Luma tidak bisa diubah. API: `/api/marketing-content-categories`.
+
+## Jadwal Tayang (`/pemasaran/jadwal`)
+
+"AI membuat konten sebelum jam tayang, lalu Luma memostingnya ke akun yang kamu izinkan."
+1. Tab **Jadwal**: buat jadwal (nama, brief, kategori, tema, gambar/video, pengulangan sekali/harian/mingguan, hari,
+   jam tayang WIB, tanggal mulai/selesai, akun, referensi). Aksi **Edit**, **Hentikan** / **Aktifkan**, **Hapus**.
+2. Tab **Tayang 7 Hari ke Depan**: kalender tayang dengan status (Terjadwal, Sedang Diposting, Tayang, Gagal, Dilewati,
+   Dibatalkan, Unggah Manual). Aksi: coba ulang, batalkan, salin caption, **Tandai Sudah Tayang** (link post opsional),
+   **Hapus dari daftar**.
+
+API: `/api/marketing-schedules` (+ `PATCH /{id}/active`), `/api/marketing-publications` (`retry`, `cancel`,
+`mark-published`, `delete`).
+
+## Akun Sosial Media (`/pemasaran/akun-sosial-media`)
+
+"Hubungkan akun Instagram, Facebook, dan TikTok bisnismu supaya konten yang kamu setujui tayang sesuai jadwal."
+1. (Owner) **Hubungkan**: pilih platform → login resmi platform → izinkan → kembali ke Luma. Atau tambah dengan cara tayang
+   manual (nama akun saja).
+2. Aksi: **Cek Koneksi**, **Edit**, **Hubungkan Ulang**, **Aktifkan** / **Nonaktifkan**, **Putuskan**.
+
+API: `/api/marketing-social-accounts` (`platforms`, `oauth/{platform_id}/start`, `{id}/check`).
+
+Detail aturan: `luma-backend-projek/usecase/pemasaran-*`.
+
+```relasi
+Brief & Aset | memanggil | POST /api/marketing-briefs
+Pustaka Aset | memanggil | POST /api/marketing-assets
+Konten | memanggil | POST /api/marketing-contents/generate
+Konten | memanggil | POST /api/marketing-contents/{id}/approve
+Kategori Konten | memanggil | POST /api/marketing-content-categories
+Jadwal Tayang | memanggil | POST /api/marketing-schedules
+Jadwal Tayang — tombol Tandai Sudah Tayang | memanggil | POST /api/marketing-publications/{id}/mark-published
+Akun Sosial Media — tombol Cek Koneksi | memanggil | POST /api/marketing-social-accounts/{id}/check
+AI Connect | lalu | Akun Sosial Media
+```

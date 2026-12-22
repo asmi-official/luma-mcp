@@ -1,0 +1,802 @@
+{
+ "source": {
+  "repo": "middleware-skill-mcp-9router-ai@9f139454a4b1",
+  "file": "routes declared in code (luma-routes)",
+  "ref": "dev",
+  "commit": ""
+ },
+ "groups": [
+  {
+   "group": "middleware-skill-mcp-9router-ai:ai",
+   "upstreams": [
+    "middleware-skill-mcp-9router-ai"
+   ],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/api/ai/accounts",
+     "target": "/api/ai/accounts",
+     "scopes": [
+      "auth",
+      "user"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/ai/accounts",
+     "target": "/api/ai/accounts",
+     "scopes": [
+      "auth",
+      "user"
+     ]
+    },
+    {
+     "method": "PATCH",
+     "path": "/api/ai/accounts/{id}",
+     "target": "/api/ai/accounts/{id}",
+     "scopes": [
+      "auth",
+      "user"
+     ]
+    },
+    {
+     "method": "DELETE",
+     "path": "/api/ai/accounts/{id}",
+     "target": "/api/ai/accounts/{id}",
+     "scopes": [
+      "auth",
+      "user"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/ai/accounts/{id}/check",
+     "target": "/api/ai/accounts/{id}/check",
+     "scopes": [
+      "auth",
+      "user"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/ai/accounts/{id}/reset-cooldown",
+     "target": "/api/ai/accounts/{id}/reset-cooldown",
+     "scopes": [
+      "auth",
+      "user"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/ai/drivers",
+     "target": "/api/ai/drivers",
+     "scopes": [
+      "auth",
+      "user"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/ai/login",
+     "target": "/api/ai/login",
+     "scopes": [
+      "auth",
+      "user"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/ai/login",
+     "target": "/api/ai/login",
+     "scopes": [
+      "auth",
+      "user"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/ai/login/vnc",
+     "target": "/api/ai/login/vnc",
+     "scopes": [
+      "ticket"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/ai/login/{id}",
+     "target": "/api/ai/login/{id}",
+     "scopes": [
+      "auth",
+      "user"
+     ]
+    },
+    {
+     "method": "DELETE",
+     "path": "/api/ai/login/{id}",
+     "target": "/api/ai/login/{id}",
+     "scopes": [
+      "auth",
+      "user"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/ai/login/{id}/finish",
+     "target": "/api/ai/login/{id}/finish",
+     "scopes": [
+      "auth",
+      "user"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/ai/providers",
+     "target": "/api/ai/providers",
+     "scopes": [
+      "auth",
+      "user"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/ai/providers",
+     "target": "/api/ai/providers",
+     "scopes": [
+      "auth",
+      "user",
+      "admin"
+     ]
+    },
+    {
+     "method": "PATCH",
+     "path": "/api/ai/providers/{id}",
+     "target": "/api/ai/providers/{id}",
+     "scopes": [
+      "auth",
+      "user",
+      "admin"
+     ]
+    },
+    {
+     "method": "DELETE",
+     "path": "/api/ai/providers/{id}",
+     "target": "/api/ai/providers/{id}",
+     "scopes": [
+      "auth",
+      "user",
+      "admin"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "middleware-skill-mcp-9router-ai:api-keys",
+   "upstreams": [
+    "middleware-skill-mcp-9router-ai"
+   ],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/api/api-keys",
+     "target": "/api/api-keys",
+     "scopes": [
+      "auth",
+      "user",
+      "login-token"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/api-keys",
+     "target": "/api/api-keys",
+     "scopes": [
+      "auth",
+      "user",
+      "login-token"
+     ]
+    },
+    {
+     "method": "DELETE",
+     "path": "/api/api-keys/{id}",
+     "target": "/api/api-keys/{id}",
+     "scopes": [
+      "auth",
+      "user",
+      "login-token"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "middleware-skill-mcp-9router-ai:auth",
+   "upstreams": [
+    "middleware-skill-mcp-9router-ai"
+   ],
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/api/auth/login",
+     "target": "/api/auth/login",
+     "scopes": []
+    },
+    {
+     "method": "GET",
+     "path": "/api/auth/me",
+     "target": "/api/auth/me",
+     "scopes": [
+      "auth"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/auth/refresh",
+     "target": "/api/auth/refresh",
+     "scopes": []
+    },
+    {
+     "method": "POST",
+     "path": "/api/auth/register",
+     "target": "/api/auth/register",
+     "scopes": []
+    }
+   ]
+  },
+  {
+   "group": "middleware-skill-mcp-9router-ai:context-packs",
+   "upstreams": [
+    "middleware-skill-mcp-9router-ai"
+   ],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/api/context-packs",
+     "target": "/api/context-packs",
+     "scopes": [
+      "auth",
+      "user"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/context-packs",
+     "target": "/api/context-packs",
+     "scopes": [
+      "auth",
+      "user"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/context-packs/{id}",
+     "target": "/api/context-packs/{id}",
+     "scopes": [
+      "auth",
+      "user"
+     ]
+    },
+    {
+     "method": "PUT",
+     "path": "/api/context-packs/{id}",
+     "target": "/api/context-packs/{id}",
+     "scopes": [
+      "auth",
+      "user"
+     ]
+    },
+    {
+     "method": "DELETE",
+     "path": "/api/context-packs/{id}",
+     "target": "/api/context-packs/{id}",
+     "scopes": [
+      "auth",
+      "user"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "middleware-skill-mcp-9router-ai:evals",
+   "upstreams": [
+    "middleware-skill-mcp-9router-ai"
+   ],
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/api/evals/runs",
+     "target": "/api/evals/runs",
+     "scopes": [
+      "auth",
+      "user"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/evals/runs",
+     "target": "/api/evals/runs",
+     "scopes": [
+      "auth",
+      "user"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/evals/runs/{id}",
+     "target": "/api/evals/runs/{id}",
+     "scopes": [
+      "auth",
+      "user"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "middleware-skill-mcp-9router-ai:images",
+   "upstreams": [
+    "middleware-skill-mcp-9router-ai"
+   ],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/api/images",
+     "target": "/api/images",
+     "scopes": [
+      "auth",
+      "user"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/images/{id}",
+     "target": "/api/images/{id}",
+     "scopes": [
+      "auth",
+      "user"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/images/{file}",
+     "target": "/images/{file}",
+     "scopes": []
+    }
+   ]
+  },
+  {
+   "group": "middleware-skill-mcp-9router-ai:mcp",
+   "upstreams": [
+    "middleware-skill-mcp-9router-ai"
+   ],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/api/mcp/admin/servers",
+     "target": "/api/mcp/admin/servers",
+     "scopes": [
+      "auth",
+      "user",
+      "admin"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/mcp/installs",
+     "target": "/api/mcp/installs",
+     "scopes": [
+      "auth",
+      "user"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/mcp/installs",
+     "target": "/api/mcp/installs",
+     "scopes": [
+      "auth",
+      "user"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/mcp/installs/analyze",
+     "target": "/api/mcp/installs/analyze",
+     "scopes": [
+      "auth",
+      "user"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/mcp/installs/{id}",
+     "target": "/api/mcp/installs/{id}",
+     "scopes": [
+      "auth",
+      "user"
+     ]
+    },
+    {
+     "method": "DELETE",
+     "path": "/api/mcp/installs/{id}",
+     "target": "/api/mcp/installs/{id}",
+     "scopes": [
+      "auth",
+      "user"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/mcp/installs/{id}/approve",
+     "target": "/api/mcp/installs/{id}/approve",
+     "scopes": [
+      "auth",
+      "user",
+      "admin"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/mcp/installs/{id}/env",
+     "target": "/api/mcp/installs/{id}/env",
+     "scopes": [
+      "signed link (sig)"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/mcp/installs/{id}/env",
+     "target": "/api/mcp/installs/{id}/env",
+     "scopes": [
+      "signed link (sig)"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/mcp/installs/{id}/logs",
+     "target": "/api/mcp/installs/{id}/logs",
+     "scopes": [
+      "auth",
+      "user"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/mcp/installs/{id}/reject",
+     "target": "/api/mcp/installs/{id}/reject",
+     "scopes": [
+      "auth",
+      "user",
+      "admin"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/mcp/installs/{id}/start",
+     "target": "/api/mcp/installs/{id}/start",
+     "scopes": [
+      "auth",
+      "user"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/mcp/installs/{id}/stop",
+     "target": "/api/mcp/installs/{id}/stop",
+     "scopes": [
+      "auth",
+      "user"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/mcp/oauth/callback",
+     "target": "/api/mcp/oauth/callback",
+     "scopes": []
+    },
+    {
+     "method": "GET",
+     "path": "/api/mcp/servers",
+     "target": "/api/mcp/servers",
+     "scopes": [
+      "auth",
+      "user"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/mcp/servers",
+     "target": "/api/mcp/servers",
+     "scopes": [
+      "auth",
+      "user"
+     ]
+    },
+    {
+     "method": "DELETE",
+     "path": "/api/mcp/servers/{name}",
+     "target": "/api/mcp/servers/{name}",
+     "scopes": [
+      "auth",
+      "user"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/mcp/servers/{name}/connect",
+     "target": "/api/mcp/servers/{name}/connect",
+     "scopes": [
+      "signed link (sig)"
+     ]
+    },
+    {
+     "method": "DELETE",
+     "path": "/api/mcp/servers/{name}/connection",
+     "target": "/api/mcp/servers/{name}/connection",
+     "scopes": [
+      "auth",
+      "user"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/mcp/servers/{name}/refresh",
+     "target": "/api/mcp/servers/{name}/refresh",
+     "scopes": [
+      "auth",
+      "user"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/mcp/tools",
+     "target": "/api/mcp/tools",
+     "scopes": [
+      "auth",
+      "user"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "middleware-skill-mcp-9router-ai:memory-notes",
+   "upstreams": [
+    "middleware-skill-mcp-9router-ai"
+   ],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/api/memory-notes",
+     "target": "/api/memory-notes",
+     "scopes": [
+      "auth",
+      "user"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/memory-notes",
+     "target": "/api/memory-notes",
+     "scopes": [
+      "auth",
+      "user"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/memory-notes/match",
+     "target": "/api/memory-notes/match",
+     "scopes": [
+      "auth",
+      "user"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/memory-notes/{id}",
+     "target": "/api/memory-notes/{id}",
+     "scopes": [
+      "auth",
+      "user"
+     ]
+    },
+    {
+     "method": "PUT",
+     "path": "/api/memory-notes/{id}",
+     "target": "/api/memory-notes/{id}",
+     "scopes": [
+      "auth",
+      "user"
+     ]
+    },
+    {
+     "method": "DELETE",
+     "path": "/api/memory-notes/{id}",
+     "target": "/api/memory-notes/{id}",
+     "scopes": [
+      "auth",
+      "user"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/memory-notes/{id}/confirm",
+     "target": "/api/memory-notes/{id}/confirm",
+     "scopes": [
+      "auth",
+      "user"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/memory-notes/{id}/reject",
+     "target": "/api/memory-notes/{id}/reject",
+     "scopes": [
+      "auth",
+      "user"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "middleware-skill-mcp-9router-ai:ping",
+   "upstreams": [
+    "middleware-skill-mcp-9router-ai"
+   ],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/api/ping",
+     "target": "/api/ping",
+     "scopes": [
+      "auth"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "middleware-skill-mcp-9router-ai:skills",
+   "upstreams": [
+    "middleware-skill-mcp-9router-ai"
+   ],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/api/skills",
+     "target": "/api/skills",
+     "scopes": [
+      "auth"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/skills/export",
+     "target": "/api/skills/export",
+     "scopes": [
+      "auth"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/skills/match",
+     "target": "/api/skills/match",
+     "scopes": [
+      "auth"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/skills/preview/{name}",
+     "target": "/api/skills/preview/{name}",
+     "scopes": [
+      "auth"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/skills/upload",
+     "target": "/api/skills/upload",
+     "scopes": [
+      "auth"
+     ]
+    },
+    {
+     "method": "DELETE",
+     "path": "/api/skills/{name}",
+     "target": "/api/skills/{name}",
+     "scopes": [
+      "auth",
+      "user"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "middleware-skill-mcp-9router-ai:usage-logs",
+   "upstreams": [
+    "middleware-skill-mcp-9router-ai"
+   ],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/api/usage-logs",
+     "target": "/api/usage-logs",
+     "scopes": [
+      "auth",
+      "user"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/usage-logs/summary",
+     "target": "/api/usage-logs/summary",
+     "scopes": [
+      "auth",
+      "user"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "middleware-skill-mcp-9router-ai:v1",
+   "upstreams": [
+    "middleware-skill-mcp-9router-ai"
+   ],
+   "endpoints": [
+    {
+     "method": "ANY",
+     "path": "/v1/{*path}",
+     "target": "/v1/{*path}",
+     "scopes": [
+      "auth"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "middleware-skill-mcp-9router-ai:videos",
+   "upstreams": [
+    "middleware-skill-mcp-9router-ai"
+   ],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/api/videos",
+     "target": "/api/videos",
+     "scopes": [
+      "auth",
+      "user"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/videos/{id}",
+     "target": "/api/videos/{id}",
+     "scopes": [
+      "auth",
+      "user"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/videos/{file}",
+     "target": "/videos/{file}",
+     "scopes": []
+    }
+   ]
+  },
+  {
+   "group": "middleware-skill-mcp-9router-ai:web-search",
+   "upstreams": [
+    "middleware-skill-mcp-9router-ai"
+   ],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/api/web-search",
+     "target": "/api/web-search",
+     "scopes": [
+      "auth"
+     ]
+    }
+   ]
+  }
+ ]
+}

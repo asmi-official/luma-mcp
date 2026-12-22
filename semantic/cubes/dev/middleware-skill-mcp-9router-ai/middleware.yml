@@ -1,0 +1,800 @@
+# Middleware AI (database middleware_skill_ai). Semua cube di sini untuk developer saja (semantic/cube.js menolak user
+# untuk nama middleware_*): datanya per akun Middleware AI (user_id), bukan per usaha Luma, dan tidak bisa di-join ke
+# cube Luma (database lain). Password, hash, secret, cookie, token, dan env terenkripsi tidak pernah dijadikan member.
+cubes:
+  - name: middleware_users
+    title: Akun Middleware AI
+    sql_table: public.m_users
+    data_source: middleware
+    meta:
+      service: middleware-skill-mcp-9router-ai
+      developer_only: true
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: email
+        title: Email
+        sql: "{CUBE}.email"
+        type: string
+      - name: role
+        title: Role
+        description: user atau admin
+        sql: "{CUBE}.role"
+        type: string
+
+    measures:
+      - name: count
+        title: Jumlah akun
+        type: count
+
+  - name: middleware_api_keys
+    title: Secret key (msk_)
+    description: Secret key per akun (maks. 10); hash-nya tidak dibaca.
+    sql_table: public.m_api_keys
+    data_source: middleware
+    meta:
+      service: middleware-skill-mcp-9router-ai
+      developer_only: true
+
+    joins:
+      - name: middleware_users
+        relationship: many_to_one
+        sql: "{CUBE}.user_id = {middleware_users}.id"
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: user_id
+        title: Akun
+        sql: "{CUBE}.user_id"
+        type: string
+      - name: name
+        title: Nama key
+        sql: "{CUBE}.name"
+        type: string
+      - name: prefix
+        title: Awalan
+        sql: "{CUBE}.prefix"
+        type: string
+      - name: last_used_at
+        title: Dipakai terakhir
+        sql: "{CUBE}.last_used_at"
+        type: time
+      - name: created_at
+        title: Dibuat
+        sql: "{CUBE}.created_at"
+        type: time
+
+    measures:
+      - name: count
+        title: Jumlah key
+        type: count
+
+  - name: middleware_ai_providers
+    title: Layanan AI
+    sql_table: public.m_ai_providers
+    data_source: middleware
+    meta:
+      service: middleware-skill-mcp-9router-ai
+      developer_only: true
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: driver
+        title: Driver
+        sql: "{CUBE}.driver"
+        type: string
+      - name: name
+        title: Nama
+        sql: "{CUBE}.name"
+        type: string
+      - name: enabled
+        title: Aktif
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.enabled"
+              label: Ya
+          else:
+            label: Tidak
+      - name: priority
+        title: Prioritas
+        sql: "{CUBE}.priority"
+        type: number
+      - name: chat_model
+        title: Model chat
+        sql: "{CUBE}.chat_model"
+        type: string
+      - name: image_model
+        title: Model gambar
+        sql: "{CUBE}.image_model"
+        type: string
+
+    measures:
+      - name: count
+        title: Jumlah layanan
+        type: count
+
+  - name: middleware_ai_accounts
+    title: Akun AI user
+    description: >
+      Akun layanan AI milik akun Middleware AI (rahasia dan cookie tidak dibaca), dengan jumlah pemakaian dan cooldown
+      per jenis (chat, gambar, video, musik).
+    sql_table: public.m_ai_accounts
+    data_source: middleware
+    meta:
+      service: middleware-skill-mcp-9router-ai
+      developer_only: true
+
+    joins:
+      - name: middleware_ai_providers
+        relationship: many_to_one
+        sql: "{CUBE}.provider_id = {middleware_ai_providers}.id"
+      - name: middleware_users
+        relationship: many_to_one
+        sql: "{CUBE}.user_id = {middleware_users}.id"
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: user_id
+        title: Akun
+        sql: "{CUBE}.user_id"
+        type: string
+      - name: name
+        title: Nama akun AI
+        sql: "{CUBE}.name"
+        type: string
+      - name: status
+        title: Status
+        sql: "{CUBE}.status"
+        type: string
+      - name: enabled
+        title: Aktif
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.enabled"
+              label: Ya
+          else:
+            label: Tidak
+      - name: priority
+        title: Prioritas
+        sql: "{CUBE}.priority"
+        type: number
+      - name: cookie_count
+        title: Jumlah cookie
+        sql: "{CUBE}.cookie_count"
+        type: number
+      - name: last_error
+        title: Error terakhir
+        sql: "{CUBE}.last_error"
+        type: string
+      - name: chat_cooldown_until
+        title: Cooldown chat sampai
+        sql: "{CUBE}.chat_cooldown_until"
+        type: time
+      - name: image_cooldown_until
+        title: Cooldown gambar sampai
+        sql: "{CUBE}.image_cooldown_until"
+        type: time
+      - name: video_cooldown_until
+        title: Cooldown video sampai
+        sql: "{CUBE}.video_cooldown_until"
+        type: time
+      - name: music_cooldown_until
+        title: Cooldown musik sampai
+        sql: "{CUBE}.music_cooldown_until"
+        type: time
+      - name: last_used_at
+        title: Dipakai terakhir
+        sql: "{CUBE}.last_used_at"
+        type: time
+      - name: last_checked_at
+        title: Dicek terakhir
+        sql: "{CUBE}.last_checked_at"
+        type: time
+
+    measures:
+      - name: count
+        title: Jumlah akun AI
+        type: count
+      - name: chats
+        title: Jumlah chat
+        sql: "{CUBE}.chats"
+        type: sum
+      - name: images
+        title: Jumlah gambar
+        sql: "{CUBE}.images"
+        type: sum
+      - name: videos
+        title: Jumlah video
+        sql: "{CUBE}.videos"
+        type: sum
+      - name: musics
+        title: Jumlah musik
+        sql: "{CUBE}.musics"
+        type: sum
+
+    segments:
+      - name: bermasalah
+        title: Ada error terakhir
+        sql: "{CUBE}.last_error IS NOT NULL AND {CUBE}.last_error <> ''"
+
+  - name: middleware_context_packs
+    title: Context pack
+    sql: SELECT * FROM public.m_context_packs WHERE deleted_at IS NULL
+    data_source: middleware
+    meta:
+      service: middleware-skill-mcp-9router-ai
+      developer_only: true
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: user_id
+        title: Akun
+        sql: "{CUBE}.user_id"
+        type: string
+      - name: name
+        title: Nama
+        sql: "{CUBE}.name"
+        type: string
+      - name: active
+        title: Aktif
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.active"
+              label: Ya
+          else:
+            label: Tidak
+      - name: content_length
+        title: Panjang isi (karakter)
+        sql: "LENGTH({CUBE}.content)"
+        type: number
+
+    measures:
+      - name: count
+        title: Jumlah context pack
+        type: count
+
+  - name: middleware_mcp_servers
+    title: Server MCP tambahan
+    sql_table: public.m_mcp_servers
+    data_source: middleware
+    meta:
+      service: middleware-skill-mcp-9router-ai
+      developer_only: true
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: user_id
+        title: Akun
+        sql: "{CUBE}.user_id"
+        type: string
+      - name: name
+        title: Nama
+        sql: "{CUBE}.name"
+        type: string
+      - name: url
+        title: URL
+        sql: "{CUBE}.url"
+        type: string
+      - name: scope
+        title: Cakupan
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.global"
+              label: Global
+          else:
+            label: Per akun
+      - name: shared_login
+        title: Login bersama
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.shared_login"
+              label: Ya
+          else:
+            label: Tidak
+
+    measures:
+      - name: count
+        title: Jumlah server
+        type: count
+
+  - name: middleware_mcp_installs
+    title: MCP dari GitHub
+    description: MCP yang dipasang dari repo GitHub (env terenkripsi tidak dibaca).
+    sql_table: public.m_mcp_installs
+    data_source: middleware
+    meta:
+      service: middleware-skill-mcp-9router-ai
+      developer_only: true
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: user_id
+        title: Akun
+        sql: "{CUBE}.user_id"
+        type: string
+      - name: name
+        title: Nama
+        sql: "{CUBE}.name"
+        type: string
+      - name: repo_url
+        title: Repo
+        sql: "{CUBE}.repo_url"
+        type: string
+      - name: commit_sha
+        title: Commit
+        sql: "{CUBE}.commit_sha"
+        type: string
+      - name: runtime
+        title: Runtime
+        sql: "{CUBE}.runtime"
+        type: string
+      - name: transport
+        title: Transport
+        sql: "{CUBE}.transport"
+        type: string
+      - name: status
+        title: Status
+        sql: "{CUBE}.status"
+        type: string
+      - name: error
+        title: Error
+        sql: "{CUBE}.error"
+        type: string
+      - name: scope
+        title: Cakupan
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.global"
+              label: Global
+          else:
+            label: Per akun
+      - name: per_user
+        title: Container per user
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.per_user"
+              label: Ya
+          else:
+            label: Tidak
+      - name: reviewed_by
+        title: Direview oleh
+        sql: "{CUBE}.reviewed_by"
+        type: string
+      - name: created_at
+        title: Dibuat
+        sql: "{CUBE}.created_at"
+        type: time
+
+    measures:
+      - name: count
+        title: Jumlah MCP terpasang
+        type: count
+
+  - name: middleware_mcp_install_instances
+    title: Container MCP per user
+    sql_table: public.m_mcp_install_instances
+    data_source: middleware
+    meta:
+      service: middleware-skill-mcp-9router-ai
+      developer_only: true
+
+    joins:
+      - name: middleware_mcp_installs
+        relationship: many_to_one
+        sql: "{CUBE}.install_id = {middleware_mcp_installs}.id"
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: user_id
+        title: Akun
+        sql: "{CUBE}.user_id"
+        type: string
+      - name: status
+        title: Status
+        sql: "{CUBE}.status"
+        type: string
+      - name: error
+        title: Error
+        sql: "{CUBE}.error"
+        type: string
+      - name: updated_at
+        title: Diubah
+        sql: "{CUBE}.updated_at"
+        type: time
+
+    measures:
+      - name: count
+        title: Jumlah container
+        type: count
+
+  - name: middleware_mcp_credentials
+    title: Login MCP per akun
+    description: Login/token MCP per akun per server (status saja; token terenkripsi tidak dibaca).
+    sql_table: public.m_mcp_credentials
+    data_source: middleware
+    meta:
+      service: middleware-skill-mcp-9router-ai
+      developer_only: true
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: user_id
+        title: Akun
+        sql: "{CUBE}.user_id"
+        type: string
+      - name: server
+        title: Server MCP
+        sql: "{CUBE}.server"
+        type: string
+      - name: auth_method
+        title: Cara login
+        sql: "{CUBE}.auth_method"
+        type: string
+      - name: expires_at
+        title: Token berlaku sampai
+        sql: "{CUBE}.expires_at"
+        type: time
+      - name: connected_at
+        title: Terhubung pada
+        sql: "{CUBE}.connected_at"
+        type: time
+
+    measures:
+      - name: count
+        title: Jumlah login
+        type: count
+
+  - name: middleware_usage_logs
+    title: Log pemakaian chat
+    description: Satu baris per permintaan chat ke Middleware AI, dengan token, skill, MCP, dan durasinya.
+    sql_table: public.t_usage_logs
+    data_source: middleware
+    meta:
+      service: middleware-skill-mcp-9router-ai
+      developer_only: true
+
+    joins:
+      - name: middleware_users
+        relationship: many_to_one
+        sql: "{CUBE}.user_id = {middleware_users}.id"
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: user_id
+        title: Akun
+        sql: "{CUBE}.user_id"
+        type: string
+      - name: model
+        title: Model
+        sql: "{CUBE}.model"
+        type: string
+      - name: path
+        title: Endpoint
+        sql: "{CUBE}.path"
+        type: string
+      - name: skill_name
+        title: Skill
+        sql: "{CUBE}.skill_name"
+        type: string
+      - name: selection_method
+        title: Cara skill dipilih
+        sql: "{CUBE}.selection_method"
+        type: string
+      - name: status
+        title: HTTP status
+        sql: "{CUBE}.status"
+        type: number
+      - name: stream
+        title: Streaming
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.stream"
+              label: Ya
+          else:
+            label: Tidak
+      - name: aborted
+        title: Dibatalkan
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.aborted"
+              label: Ya
+          else:
+            label: Tidak
+      - name: mcp_tool_names
+        title: Tool MCP yang dipanggil
+        sql: "{CUBE}.mcp_tool_names"
+        type: string
+      - name: created_at
+        title: Waktu
+        sql: "{CUBE}.created_at"
+        type: time
+
+    measures:
+      - name: count
+        title: Jumlah permintaan
+        type: count
+      - name: prompt_tokens
+        title: Token prompt
+        sql: "{CUBE}.prompt_tokens"
+        type: sum
+      - name: completion_tokens
+        title: Token jawaban
+        sql: "{CUBE}.completion_tokens"
+        type: sum
+      - name: cached_tokens
+        title: Token dari cache
+        sql: "{CUBE}.cached_tokens"
+        type: sum
+      - name: mcp_tool_calls
+        title: Panggilan tool MCP
+        sql: "{CUBE}.mcp_tool_calls"
+        type: sum
+      - name: avg_latency_ms
+        title: Rata-rata durasi (ms)
+        sql: "{CUBE}.latency_ms"
+        type: avg
+      - name: errors
+        title: Permintaan gagal (HTTP ≥ 400)
+        sql: "{CUBE}.id"
+        type: count
+        filters:
+          - sql: "{CUBE}.status >= 400"
+
+    segments:
+      - name: gagal
+        title: Gagal (HTTP ≥ 400)
+        sql: "{CUBE}.status >= 400"
+
+  - name: middleware_memory_notes
+    title: Catatan memori
+    sql_table: public.t_memory_notes
+    data_source: middleware
+    meta:
+      service: middleware-skill-mcp-9router-ai
+      developer_only: true
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: user_id
+        title: Akun
+        sql: "{CUBE}.user_id"
+        type: string
+      - name: topic
+        title: Topik
+        sql: "{CUBE}.topic"
+        type: string
+      - name: lesson
+        title: Pelajaran
+        sql: "{CUBE}.lesson"
+        type: string
+      - name: status
+        title: Status
+        sql: "{CUBE}.status"
+        type: string
+      - name: origin
+        title: Asal
+        sql: "{CUBE}.origin"
+        type: string
+      - name: result_source
+        title: Sumber hasil
+        description: user atau data
+        sql: "{CUBE}.result_source"
+        type: string
+      - name: created_at
+        title: Dibuat
+        sql: "{CUBE}.created_at"
+        type: time
+      - name: expires_at
+        title: Kedaluwarsa
+        sql: "{CUBE}.expires_at"
+        type: time
+
+    measures:
+      - name: count
+        title: Jumlah catatan
+        type: count
+
+  - name: middleware_eval_runs
+    title: Hasil eval skill
+    sql_table: public.t_eval_runs
+    data_source: middleware
+    meta:
+      service: middleware-skill-mcp-9router-ai
+      developer_only: true
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: run_id
+        title: Run
+        sql: "{CUBE}.run_id"
+        type: string
+      - name: skill
+        title: Skill
+        sql: "{CUBE}.skill"
+        type: string
+      - name: skill_version
+        title: Versi skill
+        sql: "{CUBE}.skill_version"
+        type: string
+      - name: variant
+        title: Varian
+        sql: "{CUBE}.variant"
+        type: string
+      - name: model
+        title: Model
+        sql: "{CUBE}.model"
+        type: string
+      - name: judge_model
+        title: Model penilai
+        sql: "{CUBE}.judge_model"
+        type: string
+      - name: error
+        title: Error
+        sql: "{CUBE}.error"
+        type: string
+      - name: created_at
+        title: Waktu
+        sql: "{CUBE}.created_at"
+        type: time
+
+    measures:
+      - name: count
+        title: Jumlah kasus
+        type: count
+      - name: avg_score
+        title: Rata-rata skor
+        sql: "{CUBE}.score"
+        type: avg
+      - name: avg_latency_ms
+        title: Rata-rata durasi (ms)
+        sql: "{CUBE}.latency_ms"
+        type: avg
+
+  - name: middleware_generated_images
+    title: Galeri Gambar
+    sql_table: public.t_generated_images
+    data_source: middleware
+    meta:
+      service: middleware-skill-mcp-9router-ai
+      developer_only: true
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: user_id
+        title: Akun
+        sql: "{CUBE}.user_id"
+        type: string
+      - name: model
+        title: Model
+        sql: "{CUBE}.model"
+        type: string
+      - name: file_name
+        title: File
+        sql: "{CUBE}.file_name"
+        type: string
+      - name: created_at
+        title: Dibuat
+        sql: "{CUBE}.created_at"
+        type: time
+
+    measures:
+      - name: count
+        title: Jumlah gambar
+        type: count
+      - name: total_size_bytes
+        title: Total ukuran (byte)
+        sql: "{CUBE}.size_bytes"
+        type: sum
+      - name: avg_latency_ms
+        title: Rata-rata durasi (ms)
+        sql: "{CUBE}.latency_ms"
+        type: avg
+
+  - name: middleware_generated_videos
+    title: Galeri Video
+    sql_table: public.t_generated_videos
+    data_source: middleware
+    meta:
+      service: middleware-skill-mcp-9router-ai
+      developer_only: true
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: user_id
+        title: Akun
+        sql: "{CUBE}.user_id"
+        type: string
+      - name: provider
+        title: Layanan
+        sql: "{CUBE}.provider"
+        type: string
+      - name: account
+        title: Akun AI
+        sql: "{CUBE}.account"
+        type: string
+      - name: file_name
+        title: File
+        sql: "{CUBE}.file_name"
+        type: string
+      - name: created_at
+        title: Dibuat
+        sql: "{CUBE}.created_at"
+        type: time
+
+    measures:
+      - name: count
+        title: Jumlah video
+        type: count
+      - name: total_size_bytes
+        title: Total ukuran (byte)
+        sql: "{CUBE}.size_bytes"
+        type: sum
+      - name: avg_latency_ms
+        title: Rata-rata durasi (ms)
+        sql: "{CUBE}.latency_ms"
+        type: avg
