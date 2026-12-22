@@ -29,17 +29,20 @@ dalam datanya (pengetahuan per env, database per env di Cube).
 | `MCP_USER_API_KEY` | key BE asisten (Luma, Middleware AI) |
 | `MCP_DEVELOPER_API_KEYS` | `nama:key`, dipisah koma |
 | `CUBE_API_SECRET` | sama dengan `CUBEJS_API_SECRET` di `cube.env` |
+| `IMAGE_TAG` | ditulis workflow saat deploy (commit yang berjalan); jangan diubah tangan |
 
 `cube.env` (contoh lengkap di [semantic/.env.example](../semantic/.env.example)): `CUBEJS_DB_*_DEV` dan
-`CUBEJS_DS_MIDDLEWARE_*_DEV` ke `postgres-dev:5432`, `CUBEJS_API_SECRET`. Prod diisi setelah database `luma` dan
-`middleware_skill_ai` ada di Postgres prod (container `postgres`, juga di `data-net`).
+`CUBEJS_DS_MIDDLEWARE_*_DEV` ke `postgres-dev:5432`, `CUBEJS_*_PROD` ke `postgres:5432` (Postgres prod, juga di
+`data-net`), `CUBEJS_API_SECRET`. Per 22-12-2026 database `luma` dan `middleware_skill_ai` belum ada di Postgres prod:
+query prod menjawab `database "luma" does not exist` sampai backend-nya membuatnya, lalu langsung terbaca tanpa
+mengubah apa pun. Setelah mengubah `cube.env`: `docker compose up -d --force-recreate cube`.
 
 Perintah manual di `/opt/luma-mcp`:
 
 ```sh
 docker compose ps
 docker compose logs -f mcp          # atau cube, index
-docker compose up -d                # jalankan lagi image tag main
+docker compose up -d                # jalankan lagi image yang terakhir di-deploy (IMAGE_TAG di .env)
 curl -s http://127.0.0.1:8090/health
 ```
 

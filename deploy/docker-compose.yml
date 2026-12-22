@@ -1,6 +1,6 @@
 # On the VPS (/opt/luma-mcp): the images the CI/CD workflow builds and pushes to GHCR, nothing built here.
-# The workflow copies this file there and runs `docker compose pull && docker compose up -d` with IMAGE_TAG set to the
-# commit. Settings stay on the VPS in .env (server) and cube.env (databases), never in git: see deploy/README.md.
+# The workflow copies this file there, writes IMAGE_TAG (the commit) into .env and runs `docker compose pull && docker
+# compose up -d`, so compose by hand keeps the deployed images. Settings stay on the VPS in .env (server) and cube.env (databases), never in git: see deploy/README.md.
 # By hand, in /opt/luma-mcp: docker compose ps | logs -f mcp | up -d
 #
 # The VPS is small (1.6 GB RAM) and runs other databases: every container has a memory limit, Cube keeps its cache in

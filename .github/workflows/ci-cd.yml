@@ -109,7 +109,8 @@ jobs:
           scp deploy/docker-compose.yml "$TARGET:/opt/luma-mcp/docker-compose.yml"
           # the token of this run pulls the images, and is removed from the VPS right after
           ssh "$TARGET" "docker login ghcr.io -u '$ACTOR' --password-stdin" <<< "$TOKEN"
-          ssh "$TARGET" "set -e; cd /opt/luma-mcp; export IMAGE_TAG=$TAG
+          # IMAGE_TAG goes into .env, so docker compose by hand on the VPS keeps the deployed images (no pull)
+          ssh "$TARGET" "set -e; cd /opt/luma-mcp; sed -i '/^IMAGE_TAG=/d' .env; echo IMAGE_TAG=$TAG >> .env
             docker compose pull --quiet; docker logout ghcr.io
             docker compose up -d --remove-orphans
             for i in \$(seq 1 30); do curl -fsS http://127.0.0.1:8090/health && exit 0; sleep 2; done
