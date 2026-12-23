@@ -101,6 +101,10 @@ jobs:
           printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
       - name: Deploy
         env:
+          # one deploy or clean-up on the VPS at a time, shared with the deploys of the other apps: a prune running
+          # next to a pull makes the pull fail ("lease not found")
+          LOCK: >-
+            [ -e /tmp/luma-deploy.lock ] || (umask 000; : > /tmp/luma-deploy.lock); exec 9</tmp/luma-deploy.lock; flock -w 600 9
           TARGET: ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ACTOR: ${{ github.actor }}
@@ -110,18 +114,20 @@ jobs:
           # the token of this run pulls the images, and is removed from the VPS right after
           ssh "$TARGET" "docker login ghcr.io -u '$ACTOR' --password-stdin" <<< "$TOKEN"
           # IMAGE_TAG goes into .env, so docker compose by hand on the VPS keeps the deployed images (no pull)
-          ssh "$TARGET" "set -e; cd /opt/luma-mcp; sed -i '/^IMAGE_TAG=/d' .env; echo IMAGE_TAG=$TAG >> .env
+          ssh "$TARGET" "set -e; $LOCK; cd /opt/luma-mcp; sed -i '/^IMAGE_TAG=/d' .env; echo IMAGE_TAG=$TAG >> .env
             docker compose pull --quiet; docker logout ghcr.io
             docker compose up -d --remove-orphans
             for i in \$(seq 1 30); do curl -fsS http://127.0.0.1:8090/health && exit 0; sleep 2; done
             echo 'luma-mcp is not healthy'; docker compose ps; docker compose logs --tail 80; exit 1"
-      # Housekeeping only: the deploy is already live and healthy. Other apps deploying to the same VPS at the same time
-      # can make the prune fail ("lease not found"); that must not turn a good deploy red. The next deploy prunes again.
+      # Housekeeping only: the deploy is already live and healthy, so a failed prune must not turn it red. The next deploy
+      # prunes again. Takes the same lock as the deploy.
       - name: Clean old images
         if: success()
         continue-on-error: true
         env:
+          LOCK: >-
+            [ -e /tmp/luma-deploy.lock ] || (umask 000; : > /tmp/luma-deploy.lock); exec 9</tmp/luma-deploy.lock; flock -w 600 9
           TARGET: ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}
         run: |
-          ssh "$TARGET" "docker image prune -f --filter 'label=org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}'" \
-            || echo "::warning::old images not pruned this time (another deploy was cleaning up); the next deploy will"
+          ssh "$TARGET" "$LOCK && docker image prune -f --filter 'label=org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}'" \
+            || echo "::warning::old images not pruned this time (another deploy was running); the next deploy will"
