@@ -12,6 +12,9 @@ Server (`cmd/luma-mcp`):
 - `internal/core`: `Env` (dev/uat/prod), `Audience` (user/developer), `RequestContext` (`EnvFor`, `OwnerID` from
   X-Owner-Id), the `Module` interface, `ToolError`.
 - `internal/config`: the server's own settings (`.env` + environment); `config.String` / `config.Int` for modules.
+- `internal/lumactx`: `X-Luma-Context`, an HS256 token Luma's backend signs per user request (owner_id, env, email;
+  iss luma-backend, aud luma-mcp, ≤ 10 min). With `LUMA_CONTEXT_SECRET` set (`RequestContext.Strict`), a user's
+  business and environment come only from it (`RequestContext.Signed`); X-Owner-Id / X-App-Env are ignored.
 - `internal/apikey`: header `X-Api-Key` → audience (`MCP_USER_API_KEY`, `MCP_DEVELOPER_API_KEYS` as `name:key`),
   constant-time. The `Authorization` header is not used.
 - `internal/server`: one MCP server per caller from the enabled modules (`MCP_MODULES`), per-audience instructions,
@@ -83,7 +86,8 @@ Store integration tests run only with `LUMA_TEST_DATABASE_URL` set, and they rep
 
 ## Rules
 
-- The API key (`X-Api-Key`) decides the audience, never a tool argument. A user's environment is `X-App-Env` (refused without it);
+- The API key (`X-Api-Key`) decides the audience, never a tool argument. A user's business comes from
+  `X-Luma-Context` signed by Luma's backend (Middleware AI only carries it), never from a header a client can set. A user's environment is `X-App-Env` (refused without it);
   `env` is removed from user tool schemas by `tool.Add`. Developers pass `env` freely.
 - Tools are read-only (`core.ReadOnly()`). Data access goes through Cube only (module `data`): no SQL from the AI, no
   business-data credentials in this server. A user's data is prod of their own business (X-Owner-Id), enforced in Go

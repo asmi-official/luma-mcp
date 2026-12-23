@@ -16,9 +16,9 @@ const maxArgsLen = 2000
 
 // Middleware logs tools/call requests for the caller rc. Arguments are redacted and truncated.
 func Middleware(log *slog.Logger, rc core.RequestContext) mcp.Middleware {
-	var appEnv, owner string
-	if rc.Headers != nil {
-		appEnv, owner = rc.Headers.Get("X-App-Env"), rc.OwnerID()
+	appEnv, owner, person := rc.AppEnv(), rc.OwnerID(), rc.Person
+	if rc.Signed != nil && rc.Signed.Email != "" {
+		person = rc.Signed.Email // the user Luma's backend vouches for
 	}
 	return func(next mcp.MethodHandler) mcp.MethodHandler {
 		return func(ctx context.Context, method string, req mcp.Request) (mcp.Result, error) {
@@ -43,7 +43,7 @@ func Middleware(log *slog.Logger, rc core.RequestContext) mcp.Middleware {
 			}
 			log.LogAttrs(ctx, slog.LevelInfo, "tool_call",
 				slog.String("audience", string(rc.Audience)),
-				slog.String("person", rc.Person),
+				slog.String("person", person),
 				slog.String("app_env", appEnv),
 				slog.String("owner", owner),
 				slog.String("tool", tool),

@@ -126,6 +126,24 @@ cmd/*  →  server, modules  →  modules/<nama>  →  tool, core, config
 - Pengaturan sebuah modul tinggal di modulnya (`settings.go`), bukan di `config`.
 - `knowledge/` dan `semantic/cubes/` sama-sama per env dan sama-sama dicek sebelum dipakai (`luma-index -check`).
 
+## Integrasi: Luma BE → Middleware AI → luma-mcp
+
+```
+Owner ─▶ Luma BE ──/v1 + X-Luma-Context──▶ Middleware AI ──tools/call + X-Luma-Context──▶ luma-mcp ──▶ Cube / pengetahuan
+         (otoritas: tahu owner_id, env)     (klien: meneruskan apa adanya)                (cek tanda tangan)
+```
+
+- Luma BE membuat token HS256 per request: `iss` `luma-backend`, `aud` `luma-mcp`, `owner_id`, `env`, `email`, `iat`,
+  `exp` (maks. 10 menit), ditandatangani `LUMA_CONTEXT_SECRET` yang sama dengan luma-mcp.
+- Middleware AI hanya meneruskan header itu ke server MCP `luma` (`forward_headers` di `mcp.json`); ia tidak bisa
+  membuat atau mengubahnya, jadi tidak ada user yang bisa meminta data bisnis lain.
+- Skill Middleware `analis-bisnis-luma` (sumbernya di [skills/analis-bisnis-luma/](skills/analis-bisnis-luma/)): cara
+  AI menjawab pertanyaan bisnis dari data (`data_model` → `data_query` → insight → saran menu). Diunggah ke Middleware
+  sebagai zip (`<folder>/SKILL.md`, `SHORT.md`) lewat halaman Skill atau `POST /api/skills/upload`.
+- Luma BE: `POST /api/ai-analyst/chat` (Owner saja) dan halaman "Analis AI" di web Luma (Luma AI → Analis AI).
+- luma-mcp dengan `LUMA_CONTEXT_SECRET` terisi: usaha dan env user hanya dari token; `X-Owner-Id`/`X-App-Env` diabaikan.
+  Token yang salah ditolak 401; tanpa token, daftar tool tetap bisa dibaca tetapi tool menolak data dan pengetahuan.
+
 ## Modul `service-context`
 
 | Tool | Fungsi |

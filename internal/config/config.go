@@ -25,6 +25,9 @@ type Config struct {
 	// assistant backend has the user key; each developer has one key ("name:key").
 	UserAPIKey       string   // MCP_USER_API_KEY
 	DeveloperAPIKeys []string // MCP_DEVELOPER_API_KEYS, comma separated
+	// LumaContextSecret verifies X-Luma-Context (LUMA_CONTEXT_SECRET, shared with Luma's backend). Set: a user's
+	// business and environment come only from that signed token. Empty: from X-Owner-Id / X-App-Env.
+	LumaContextSecret string
 
 	Modules []string // MCP_MODULES: modules to serve; empty serves all
 	// Audience over stdio (one client on this machine). Over HTTP the token decides.
@@ -41,14 +44,15 @@ func Load() (Config, error) {
 		return Config{}, err
 	}
 	c := Config{
-		DatabaseURL:      os.Getenv("LUMA_DATABASE_URL"),
-		KnowledgeDir:     String("LUMA_KNOWLEDGE_DIR", "./knowledge"),
-		SemanticDir:      String("LUMA_SEMANTIC_DIR", "./semantic/cubes"),
-		HTTPAddr:         String("LUMA_HTTP_ADDR", "127.0.0.1:8090"),
-		UserAPIKey:       os.Getenv("MCP_USER_API_KEY"),
-		DeveloperAPIKeys: csv(os.Getenv("MCP_DEVELOPER_API_KEYS")),
-		Modules:          csv(os.Getenv("MCP_MODULES")),
-		ContextServices:  csv(os.Getenv("CONTEXT_SERVICES")),
+		DatabaseURL:       os.Getenv("LUMA_DATABASE_URL"),
+		KnowledgeDir:      String("LUMA_KNOWLEDGE_DIR", "./knowledge"),
+		SemanticDir:       String("LUMA_SEMANTIC_DIR", "./semantic/cubes"),
+		HTTPAddr:          String("LUMA_HTTP_ADDR", "127.0.0.1:8090"),
+		UserAPIKey:        os.Getenv("MCP_USER_API_KEY"),
+		DeveloperAPIKeys:  csv(os.Getenv("MCP_DEVELOPER_API_KEYS")),
+		LumaContextSecret: os.Getenv("LUMA_CONTEXT_SECRET"),
+		Modules:           csv(os.Getenv("MCP_MODULES")),
+		ContextServices:   csv(os.Getenv("CONTEXT_SERVICES")),
 	}
 	var errs []error
 	switch a := core.Audience(String("MCP_AUDIENCE", string(core.Developer))); a {
@@ -63,6 +67,9 @@ func Load() (Config, error) {
 			errs = append(errs, fmt.Errorf("MCP_DEFAULT_ENV=%q: want dev, uat or prod", v))
 		}
 		c.DefaultEnv = e
+	}
+	if c.LumaContextSecret != "" && len(c.LumaContextSecret) < 32 {
+		errs = append(errs, errors.New("LUMA_CONTEXT_SECRET must be 32 characters or more"))
 	}
 	seconds, err := Int("LUMA_RELOAD_SECONDS", 30)
 	errs = append(errs, err)

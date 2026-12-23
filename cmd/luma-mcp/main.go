@@ -20,6 +20,7 @@ import (
 	"luma-mcp/internal/apikey"
 	"luma-mcp/internal/config"
 	"luma-mcp/internal/core"
+	"luma-mcp/internal/lumactx"
 	"luma-mcp/internal/modules"
 	"luma-mcp/internal/modules/servicecontext"
 	"luma-mcp/internal/server"
@@ -103,16 +104,24 @@ func serveHTTP(ctx context.Context, cfg config.Config, builder *server.Builder, 
 		if !ok {
 			return nil
 		}
-		return builder.Build(core.RequestContext{
+		rc := core.RequestContext{
 			Audience:   caller.Audience,
 			Person:     caller.Person,
 			Headers:    r.Header,
 			DefaultEnv: cfg.DefaultEnvFor(caller.Audience),
-		})
+		}
+		// a user's business and environment: from the context Luma's backend signed, when the server verifies one
+		if caller.Audience == core.User && cfg.LumaContextSecret != "" {
+			rc.Strict = true
+			if signed, ok := lumactx.FromContext(r.Context()); ok {
+				rc.Signed = &signed
+			}
+		}
+		return builder.Build(rc)
 	}, &mcp.StreamableHTTPOptions{Stateless: true, JSONResponse: true, Logger: log})
 
 	mux := http.NewServeMux()
-	mux.Handle("/mcp", keys.Require(handler))
+	mux.Handle("/mcp", keys.Require(lumactx.Middleware(cfg.LumaContextSecret, handler)))
 	mux.HandleFunc("/health", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.Write([]byte(`{"status":"ok"}`))
@@ -122,7 +131,8 @@ func serveHTTP(ctx context.Context, cfg config.Config, builder *server.Builder, 
 	errc := make(chan error, 1)
 	go func() { errc <- srv.ListenAndServe() }()
 	users, developers := keys.Audiences()
-	log.Info("serving", "transport", "http", "addr", cfg.HTTPAddr, "endpoint", "/mcp", "user_keys", users, "developer_keys", developers)
+	log.Info("serving", "transport", "http", "addr", cfg.HTTPAddr, "endpoint", "/mcp", "user_keys", users, "developer_keys", developers,
+		"luma_context", cfg.LumaContextSecret != "")
 
 	select {
 	case err := <-errc:

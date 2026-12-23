@@ -36,3 +36,31 @@ func TestEnvFor(t *testing.T) {
 		}
 	}
 }
+
+func TestSignedContextDecidesForUsers(t *testing.T) {
+	headers := http.Header{"X-App-Env": {"dev"}, "X-Owner-Id": {"11111111-1111-1111-1111-111111111111"}}
+	signed := &Signed{OwnerID: "c43d53c4-20e5-422e-8556-87dbe7609d12", Env: EnvProd, Email: "owner@toko.id"}
+
+	rc := RequestContext{Audience: User, Headers: headers, Strict: true, Signed: signed}
+	if env, err := rc.EnvFor(""); err != nil || env != EnvProd {
+		t.Errorf("signed env = %s %v", env, err)
+	}
+	if rc.OwnerID() != signed.OwnerID || rc.AppEnv() != "prod" {
+		t.Errorf("signed owner %q, app env %q: the plain headers must not win", rc.OwnerID(), rc.AppEnv())
+	}
+
+	// strict without a token: the plain headers are not trusted
+	rc = RequestContext{Audience: User, Headers: headers, Strict: true}
+	if _, err := rc.EnvFor(""); err == nil {
+		t.Error("strict user without X-Luma-Context got an env")
+	}
+	if rc.OwnerID() != "" {
+		t.Errorf("strict user without X-Luma-Context got owner %q", rc.OwnerID())
+	}
+
+	// not strict (no LUMA_CONTEXT_SECRET): the headers, as before
+	rc = RequestContext{Audience: User, Headers: headers}
+	if env, _ := rc.EnvFor(""); env != EnvDev || rc.OwnerID() != "11111111-1111-1111-1111-111111111111" {
+		t.Errorf("header mode: %s %q", env, rc.OwnerID())
+	}
+}

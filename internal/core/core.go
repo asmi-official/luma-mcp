@@ -53,6 +53,19 @@ type RequestContext struct {
 	// DefaultEnv answers calls that name no environment (MCP_DEFAULT_ENV, else prod
 	// for users and dev for developers).
 	DefaultEnv Env
+	// Signed is a user's context verified from X-Luma-Context (internal/lumactx):
+	// signed by Luma's backend, so it decides the user's business and environment.
+	Signed *Signed
+	// Strict is set when LUMA_CONTEXT_SECRET is: a user's business and environment
+	// then come only from Signed, never from the plain X-Owner-Id / X-App-Env headers.
+	Strict bool
+}
+
+// Signed is what Luma's backend vouches for in X-Luma-Context.
+type Signed struct {
+	OwnerID string
+	Env     Env
+	Email   string
 }
 
 // ToolError is a mistake the caller can fix (not found, invalid input). Its text
@@ -72,8 +85,14 @@ func (rc RequestContext) EnvFor(requested string) (Env, error) {
 		header, headerOK = ParseEnv(rc.Headers.Get("X-App-Env"))
 	}
 	if rc.Audience == User {
+		if rc.Signed != nil {
+			return rc.Signed.Env, nil
+		}
 		if rc.Headers == nil { // stdio: a local test
 			return rc.DefaultEnv, nil
+		}
+		if rc.Strict {
+			return "", Errorf("no X-Luma-Context on the request: a user's environment comes from the context Luma's backend signs")
 		}
 		if !headerOK {
 			return "", Errorf("no X-App-Env (dev, uat or prod) on the request: the assistant backend sets it from the app's domain")
@@ -93,14 +112,29 @@ func (rc RequestContext) EnvFor(requested string) (Env, error) {
 	return rc.DefaultEnv, nil
 }
 
-// OwnerID is the user's business from X-Owner-Id (owner_id in the Luma database:
-// the id of the Owner account), sent by the assistant backend with the user API
-// key. Empty over stdio and when the header is missing.
+// OwnerID is the user's business (owner_id in the Luma database: the id of the
+// Owner account): from X-Luma-Context when Luma's backend signed one, else from
+// the X-Owner-Id header unless Strict. Empty over stdio and when there is none.
 func (rc RequestContext) OwnerID() string {
-	if rc.Headers == nil {
+	if rc.Signed != nil {
+		return rc.Signed.OwnerID
+	}
+	if rc.Headers == nil || rc.Strict {
 		return ""
 	}
 	return strings.TrimSpace(rc.Headers.Get("X-Owner-Id"))
+}
+
+// AppEnv is the environment of the user's app as the request states it (the
+// signed context, else X-App-Env), for the audit log; empty when it states none.
+func (rc RequestContext) AppEnv() string {
+	if rc.Signed != nil {
+		return string(rc.Signed.Env)
+	}
+	if rc.Headers == nil {
+		return ""
+	}
+	return rc.Headers.Get("X-App-Env")
 }
 
 // Module is one feature of the server: its tools and prompts, and what a client

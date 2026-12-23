@@ -26,13 +26,17 @@ const (
 
 // securityContext is who asks and in which environment, decided here and never by the
 // AI: the environment picks the database in Cube (semantic/cube.js); a developer sees
-// every business, a user only the business the assistant backend sends in X-Owner-Id.
+// every business, a user only their own business: from X-Luma-Context signed by Luma's backend (or X-Owner-Id
+// while LUMA_CONTEXT_SECRET is not set).
 func securityContext(rc core.RequestContext, env core.Env) (map[string]any, error) {
 	if rc.Audience == core.Developer {
 		return map[string]any{"env": env, "audience": "developer"}, nil
 	}
 	owner := rc.OwnerID()
 	if owner == "" {
+		if rc.Strict {
+			return nil, core.Errorf("no X-Luma-Context on the request: data of a user needs the business Luma's backend signs")
+		}
 		return nil, core.Errorf("no X-Owner-Id on the request: data of a user needs the user's business (owner_id)")
 	}
 	if !uuidPattern.MatchString(owner) {

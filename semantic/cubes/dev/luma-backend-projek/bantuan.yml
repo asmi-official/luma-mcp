@@ -1,0 +1,135 @@
+# Bantuan & Masukan Luma CRM: laporan bug, kendala teknis, permintaan fitur, dan masukan dari usaha, dengan tanggapannya.
+# Label jenis dan status sama dengan layar (src/pages/bantuan/types.ts di luma-frontend-projek).
+cubes:
+  - name: feedbacks
+    title: Bantuan & Masukan
+    description: >
+      Laporan dan masukan yang dikirim user sebuah usaha lewat menu Bantuan & Feedback. Alurnya Diajukan → Ditinjau →
+      Diproses → Selesai; Tidak Dilanjutkan bisa menggantikan langkah setelah Ditinjau.
+    sql: SELECT * FROM public.feedbacks WHERE deleted_at IS NULL
+    meta:
+      service: luma-backend-projek
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        sql: "{CUBE}.owner_id"
+        type: string
+      - name: feedback_number
+        title: No. laporan
+        sql: "{CUBE}.feedback_number"
+        type: string
+      - name: type
+        title: Jenis
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.type = 'bug'"
+              label: Bug
+            - sql: "{CUBE}.type = 'technical'"
+              label: Kendala Teknis
+            - sql: "{CUBE}.type = 'feature'"
+              label: Permintaan Fitur
+            - sql: "{CUBE}.type = 'other'"
+              label: Masukan Lainnya
+          else:
+            label: Lainnya
+      - name: status
+        title: Status
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.status = 'submitted'"
+              label: Diajukan
+            - sql: "{CUBE}.status = 'reviewing'"
+              label: Ditinjau
+            - sql: "{CUBE}.status = 'in_progress'"
+              label: Diproses
+            - sql: "{CUBE}.status = 'resolved'"
+              label: Selesai
+            - sql: "{CUBE}.status = 'rejected'"
+              label: Tidak Dilanjutkan
+          else:
+            label: Lainnya
+      - name: title
+        title: Judul
+        sql: "{CUBE}.title"
+        type: string
+      - name: module
+        title: Bagian aplikasi
+        sql: "{CUBE}.module"
+        type: string
+      - name: reporter_name
+        title: Pelapor
+        sql: "{CUBE}.reporter_name"
+        type: string
+      - name: created_by
+        title: Dibuat oleh
+        sql: "{CUBE}.created_by"
+        type: string
+      - name: created_at
+        title: Dikirim
+        sql: "{CUBE}.created_at"
+        type: time
+      - name: updated_at
+        title: Diubah
+        sql: "{CUBE}.updated_at"
+        type: time
+
+    measures:
+      - name: count
+        title: Jumlah laporan
+        type: count
+
+    segments:
+      - name: terbuka
+        title: Belum selesai (Diajukan, Ditinjau, Diproses)
+        sql: "{CUBE}.status IN ('submitted', 'reviewing', 'in_progress')"
+      - name: selesai
+        title: Selesai
+        sql: "{CUBE}.status = 'resolved'"
+
+  - name: feedback_responses
+    title: Tanggapan laporan
+    description: Tanggapan atas laporan Bantuan & Masukan. Untuk tanggapan satu laporan, filter feedbacks.feedback_number.
+    sql: SELECT * FROM public.feedback_responses WHERE deleted_at IS NULL
+    meta:
+      service: luma-backend-projek
+
+    joins:
+      - name: feedbacks
+        relationship: many_to_one
+        sql: "{CUBE}.feedback_id = {feedbacks}.id"
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        sql: "{CUBE}.owner_id"
+        type: string
+      - name: author_name
+        title: Penanggap
+        sql: "{CUBE}.author_name"
+        type: string
+      - name: message
+        title: Isi tanggapan
+        sql: "{CUBE}.message"
+        type: string
+      - name: created_at
+        title: Ditanggapi
+        sql: "{CUBE}.created_at"
+        type: time
+
+    measures:
+      - name: count
+        title: Jumlah tanggapan
+        type: count

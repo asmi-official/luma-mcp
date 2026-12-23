@@ -235,3 +235,25 @@ func TestNotSetUp(t *testing.T) {
 		t.Errorf("err = %v", err)
 	}
 }
+
+func TestSignedContextDecidesTheBusiness(t *testing.T) {
+	cube := &fakeCube{}
+	forged := "11111111-1111-1111-1111-111111111111"
+	rc := user(map[string]string{"X-App-Env": "dev", "X-Owner-Id": forged})
+	rc.Strict, rc.Signed = true, &core.Signed{OwnerID: owner, Env: core.EnvDev, Email: "owner@toko.id"}
+	cs := connect(t, rc, cube)
+	if text, isErr := call(t, cs, "data_query", map[string]any{"measures": []string{"purchases.count"}}); isErr {
+		t.Fatalf("query: %s", text)
+	}
+	if got := cube.claims[len(cube.claims)-1]; got["owner_id"] != owner || got["env"] != "prod" {
+		t.Errorf("claims = %v: the business must come from the signed context, data of a user is prod", got)
+	}
+
+	// strict, no signed context: refused, whatever X-Owner-Id says
+	rc = user(map[string]string{"X-App-Env": "prod", "X-Owner-Id": forged})
+	rc.Strict = true
+	text, isErr := call(t, connect(t, rc, &fakeCube{}), "data_query", map[string]any{"measures": []string{"purchases.count"}})
+	if !isErr || !strings.Contains(text, "X-Luma-Context") {
+		t.Errorf("strict without context: %s", text)
+	}
+}
