@@ -115,8 +115,13 @@ jobs:
             docker compose up -d --remove-orphans
             for i in \$(seq 1 30); do curl -fsS http://127.0.0.1:8090/health && exit 0; sleep 2; done
             echo 'luma-mcp is not healthy'; docker compose ps; docker compose logs --tail 80; exit 1"
+      # Housekeeping only: the deploy is already live and healthy. Other apps deploying to the same VPS at the same time
+      # can make the prune fail ("lease not found"); that must not turn a good deploy red. The next deploy prunes again.
       - name: Clean old images
         if: success()
+        continue-on-error: true
         env:
           TARGET: ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}
-        run: ssh "$TARGET" "docker image prune -f --filter 'label=org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}'"
+        run: |
+          ssh "$TARGET" "docker image prune -f --filter 'label=org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}'" \
+            || echo "::warning::old images not pruned this time (another deploy was cleaning up); the next deploy will"
