@@ -64,7 +64,8 @@ There is no SQL and no database access here, by design: only the semantic layer 
 `
 
 const instructionsUser = `
-Data is of prod only (the live system), and only of the asker's own business: every user of it, not only the asker.
+Data is of the app the asker is in (each result says its env), and only of their own business: every user of it, not
+only the asker.
 For "my" records, filter on the member that holds who made them (created_by, the email) when the conversation gives
 the asker's email, and say so.
 `
@@ -99,7 +100,7 @@ func (m *Module) Register(s *mcp.Server, rc core.RequestContext) {
 	if rc.Audience == core.Developer {
 		desc += "show_sql returns the SQL the semantic layer would run, without running it."
 	} else {
-		desc += "prod data of the asker's business only."
+		desc += "data of the asker's business only."
 	}
 	tool.Add(s, rc, m.log, &mcp.Tool{Name: "data_query", Title: "Query data", Description: desc},
 		func(ctx context.Context, in queryIn) (*mcp.CallToolResult, error) {
@@ -107,10 +108,11 @@ func (m *Module) Register(s *mcp.Server, rc core.RequestContext) {
 		}, tool.DeveloperOnly("show_sql"), tool.Schema(querySchema))
 }
 
-// envFor is the environment of a data call. A user reads prod only, whatever app they are in; a developer picks any
-// (EnvFor: the argument, X-App-Env, the default).
+// envFor is the environment of a data call. A user reads the one Luma's backend signed (X-Luma-Context), so the dev app
+// answers from dev data; without a signed context, prod only, because a plain X-App-Env proves nothing. A developer
+// picks any (EnvFor: the argument, X-App-Env, the default).
 func envFor(rc core.RequestContext, requested string) (core.Env, error) {
-	if rc.Audience == core.User {
+	if rc.Audience == core.User && rc.Signed == nil {
 		return core.EnvProd, nil
 	}
 	return rc.EnvFor(requested)

@@ -3,7 +3,7 @@ cubes:
   - name: products
     title: Produk
     description: >
-      Produk sebuah usaha. Nama unik per usaha. stock adalah angka di produk; catatan penyesuaian stok (inventories)
+      Produk sebuah usaha. Nama unik per usaha. stock adalah angka di produk; stok masuk (inventories)
       tidak mengubahnya.
     sql: SELECT * FROM public.products WHERE deleted_at IS NULL
     meta:
@@ -181,18 +181,15 @@ cubes:
         sql: "{CUBE}.status = 'Terjadwal'"
 
   - name: inventories
-    title: Penyesuaian stok
+    title: Stok masuk
     description: >
-      Catatan penyesuaian stok per produk dan cabang. status_document Draft atau Selesai. Catatan ini tidak mengubah
-      products.stock.
+      Barang yang dibeli (bahan atau barang jadi) per cabang; satu baris = satu kali stok masuk. Stok lama dipakai
+      sampai habis, lalu yang baru. Berbeda dari products.stock.
     sql: SELECT * FROM public.inventories WHERE deleted_at IS NULL
     meta:
       service: luma-backend-projek
 
     joins:
-      - name: products
-        relationship: many_to_one
-        sql: "{CUBE}.product_id = {products}.id"
       - name: companies
         relationship: many_to_one
         sql: "{CUBE}.company_id = {companies}.id"
@@ -207,26 +204,45 @@ cubes:
         title: Usaha (id Owner)
         sql: "{CUBE}.owner_id"
         type: string
-      - name: type_of_adjustment
-        title: Jenis penyesuaian
-        description: Teks yang dipilih saat mencatat, mis. Stok Masuk, Stok Keluar
-        sql: "{CUBE}.type_of_adjustment"
+      - name: name
+        title: Nama barang
+        sql: "{CUBE}.name"
+        type: string
+      - name: unit_name
+        title: Satuan
+        description: Satuan stock dan remaining_stock, mis. Kg. Jangan menjumlahkan barang yang satuannya berbeda
+        sql: "(SELECT f.value_param FROM public.flex_params f WHERE f.id = {CUBE}.unit_id)"
         type: string
       - name: stock
-        title: Jumlah
+        title: Jumlah masuk
         sql: "{CUBE}.stock"
         type: number
-      - name: reason
-        title: Alasan
-        sql: "{CUBE}.reason"
+      - name: remaining_stock
+        title: Sisa
+        sql: "{CUBE}.remaining_stock"
+        type: number
+      - name: status
+        title: Status
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.remaining_stock <= 0"
+              label: Habis
+            - sql: "{CUBE}.remaining_stock < {CUBE}.stock"
+              label: Dipakai
+          else:
+            label: Baru
+      - name: product_names
+        title: Dipakai produk
+        description: Nama produk yang memakai barang ini, dipisah koma
+        sql: >
+          (SELECT string_agg(p.name, ', ' ORDER BY p.name) FROM public.inventory_items i
+          JOIN public.products p ON p.id = i.product_id AND p.deleted_at IS NULL
+          WHERE i.inventory_id = {CUBE}.id AND i.deleted_at IS NULL)
         type: string
       - name: notes
         title: Catatan
         sql: "{CUBE}.notes"
-        type: string
-      - name: status_document
-        title: Status dokumen
-        sql: "{CUBE}.status_document"
         type: string
       - name: created_by
         title: Dibuat oleh
@@ -239,17 +255,23 @@ cubes:
 
     measures:
       - name: count
-        title: Jumlah catatan
+        title: Jumlah stok masuk
         type: count
       - name: total_stock
-        title: Total jumlah
+        title: Total masuk
+        description: Kelompokkan per name dan unit_name
         sql: "{CUBE}.stock"
+        type: sum
+      - name: total_remaining
+        title: Total sisa
+        description: Kelompokkan per name dan unit_name
+        sql: "{CUBE}.remaining_stock"
         type: sum
 
     segments:
-      - name: draft
-        title: Masih Draft
-        sql: "{CUBE}.status_document = 'Draft'"
-      - name: selesai
-        title: Selesai
-        sql: "{CUBE}.status_document = 'Selesai'"
+      - name: masih_ada
+        title: Masih ada sisanya
+        sql: "{CUBE}.remaining_stock > 0"
+      - name: habis
+        title: Habis
+        sql: "{CUBE}.remaining_stock <= 0"

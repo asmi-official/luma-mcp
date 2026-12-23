@@ -26,7 +26,7 @@ Server (`cmd/luma-mcp`):
   - `servicecontext/`: knowledge tools (catalog, search, graph, routes, explain_response, compare_envs), ported from
     samb-dev-mcp. `Source` hot reloads the index.
   - `data/`: `data_model`, `data_query` through Cube (`cube.go`: HS256 token per call with env, audience, owner_id).
-    Users: prod only, X-Owner-Id (a uuid) required, `middleware_*` cubes hidden. Settings in `settings.go`.
+    Users: the env signed in X-Luma-Context (prod without one), X-Owner-Id (a uuid) required, `middleware_*` cubes hidden. Settings in `settings.go`.
 
 Knowledge (`knowledge/`, `cmd/luma-index`, `cmd/luma-routes`, `cmd/luma-knowledge`):
 - `knowledge/`: the Luma system (4 repos, `main` for every env; list in `knowledge/README.md`). UI is multi-app.
@@ -40,7 +40,7 @@ Knowledge (`knowledge/`, `cmd/luma-index`, `cmd/luma-routes`, `cmd/luma-knowledg
 - `internal/testkit`: a small fixture knowledge base in `t.TempDir()` (the repo keeps no fixture folders).
 
 Semantic layer (`semantic/`, Cube Core; conventions in `semantic/README.md`):
-- `cube.js`: the access rules (user → prod + `owner_id` filter on every cube touched, row caps, `middleware_*`
+- `cube.js`: the access rules (user → `owner_id` filter on every cube touched, row caps, `middleware_*`
   developer only, read-only sessions).
 - `cubes/<env>/<service>/*.yml`: the model per environment, like knowledge (prod first, copied to uat/dev while they
   run the same code; AI-written later). `internal/semantic` checks it (`luma-index -check`, tests): one primary key,
@@ -90,7 +90,7 @@ Store integration tests run only with `LUMA_TEST_DATABASE_URL` set, and they rep
   `X-Luma-Context` signed by Luma's backend (Middleware AI only carries it), never from a header a client can set. A user's environment is `X-App-Env` (refused without it);
   `env` is removed from user tool schemas by `tool.Add`. Developers pass `env` freely.
 - Tools are read-only (`core.ReadOnly()`). Data access goes through Cube only (module `data`): no SQL from the AI, no
-  business-data credentials in this server. A user's data is prod of their own business (X-Owner-Id), enforced in Go
+  business-data credentials in this server. A user's data is of the env and business Luma's backend signed, enforced in Go
   and again in `semantic/cube.js`.
 - Answers point at sources: results carry service/doc and env.
 - Logs go to stderr (stdout is the stdio transport). Redact arguments before logging.
