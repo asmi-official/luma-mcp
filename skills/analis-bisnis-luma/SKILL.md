@@ -30,7 +30,8 @@ data **prod** (sistem yang dipakai sehari-hari), read only.
 
 1. **Pahami pertanyaannya:** apa yang diukur (jumlah, total rupiah, rata-rata), dibagi menurut apa (supplier, cabang,
    status, bulan), dan periodenya. Tanpa periode: pakai bulan berjalan dan sebutkan.
-2. **Lihat model datanya:** `luma__data_model` untuk daftar cube, lalu sekali lagi dengan `cube` yang cocok. Pakai
+2. **Lihat model datanya:** `luma__data_model` untuk daftar cube, lalu sekali lagi dengan `cubes` berisi semua yang
+   dibutuhkan (maks. 5 sekaligus). Pakai
    nama member persis seperti yang dikembalikan (`cube.member`).
 3. **Hitung ringkasannya dulu:** `luma__data_query` dengan measures dan dimensions, `time_dimensions` untuk periode
    (`date_range` seperti `"this month"`, `"last month"`, `"last 30 days"`, atau dua tanggal), `order` dari yang
@@ -40,6 +41,14 @@ data **prod** (sistem yang dipakai sehari-hari), read only.
    status, cabang, dibuat oleh), maksimal 20 baris, mis. pembelian yang masih Draft atau produk stok habis.
 6. **Cara menindaklanjuti di layar:** bila perlu menyebut menu atau tombol, cek `luma__read_ui_doc` (app `luma`) atau
    `luma__search_service_docs`, supaya nama menu dan tombolnya persis.
+
+## Evaluasi bisnis menyeluruh
+
+Untuk permintaan luas ("evaluasi bisnisku", "gimana kondisi usahaku"): buka 3 sampai 5 cube yang paling relevan
+sekaligus (mis. `purchases`, `products`, `promos`, `karyawans`), lalu jalankan `luma__data_query` masing-masing dalam
+satu putaran. Ambil total, jumlah, dan perbandingan dengan bulan lalu, bukan semua baris. Hubungkan antarbagian (mis.
+pengeluaran naik padahal banyak stok habis), beri 3 prioritas tindakan, dan sebut bagian yang belum ada datanya
+(omzet dan transaksi kasir).
 
 ## Peta pertanyaan → data
 

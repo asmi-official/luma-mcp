@@ -175,6 +175,15 @@ func TestUserReadsProdOfOwnBusinessOnly(t *testing.T) {
 	if text, isErr = call(t, cs, "data_model", map[string]any{"cube": "purchases"}); isErr || !strings.Contains(text, "purchases.status") {
 		t.Errorf("one cube = %s", text)
 	}
+	// several cubes in one call, and what is not there (or not for users) is said
+	text, isErr = call(t, cs, "data_model", map[string]any{"cubes": []string{"purchases", "purchase_items", "middleware_usage_logs"}})
+	if isErr || !strings.Contains(text, "purchases.status") || !strings.Contains(text, `"cube":"purchase_items"`) ||
+		!strings.Contains(text, "no cube middleware_usage_logs") {
+		t.Errorf("several cubes = %s", text)
+	}
+	if text, isErr = call(t, cs, "data_model", map[string]any{"cubes": []string{"a", "b", "c", "d", "e", "f"}}); !isErr || !strings.Contains(text, "at most 5") {
+		t.Errorf("too many cubes = %s", text)
+	}
 }
 
 func TestUserWithoutOwnerIsRefused(t *testing.T) {
