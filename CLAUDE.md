@@ -53,6 +53,11 @@ networks data-net/proxy-net) in /opt/luma-mcp with `.env` and `cube.env` there. 
 every push/PR; on `main` build both images and deploy over SSH (secrets VPS_HOST, VPS_USER, VPS_SSH_KEY,
 VPS_KNOWN_HOSTS). Only the `main` branch: environments live in the data, not in branches. Secrets never in git.
 
+VPS controls (`vps-mcp/`, its own Go module and MCP server; see `vps-mcp/README.md`): status, logs, restart and rollback for
+the owner only. `serve` (container, OAuth, no Docker access) talks to `agent` (root on the host) over a unix socket; every
+action and container is allowlisted. Kept out of luma-mcp because that one serves app users and is read-only. Installed by
+hand with the workflow `vps-mcp.yml`. Its tests: `cd vps-mcp && go test ./...`.
+
 ## Adding a module
 
 1. `internal/modules/<name>/`: a type implementing `core.Module` (`Name` kebab-case, `Title`, `Instructions` per

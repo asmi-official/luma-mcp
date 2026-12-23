@@ -10,3 +10,4 @@ prompts
 *.test
 deploy
 .github
+vps-mcp

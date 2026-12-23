@@ -1,0 +1,76 @@
+# vps-mcp/: tests on every change; installing or updating it on the VPS only by hand (Run workflow), see
+# vps-mcp/README.md. Uses the same SSH secrets as ci-cd.yml. Nothing secret is printed: logs here are public.
+name: VPS MCP
+
+on:
+  push:
+    branches: [main]
+    paths: ["vps-mcp/**", ".github/workflows/vps-mcp.yml"]
+  pull_request:
+    paths: ["vps-mcp/**", ".github/workflows/vps-mcp.yml"]
+  workflow_dispatch:
+    inputs:
+      public_url:
+        description: "Alamat publik, mis. https://vps-mcp.athenastudio.my.id"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: vps-mcp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: vps-mcp/go.mod
+          cache-dependency-path: vps-mcp/go.sum
+      - run: go vet ./...
+      - run: go test -race ./...
+      - run: bash -n install.sh
+
+  install:
+    needs: test
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-vps
+      cancel-in-progress: false
+    env:
+      TARGET: ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: vps-mcp/go.mod
+          cache-dependency-path: vps-mcp/go.sum
+      - name: SSH key
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+      - name: Build
+        working-directory: vps-mcp
+        run: |
+          case "$(ssh "$TARGET" uname -m)" in
+            x86_64) arch=amd64 ;;
+            aarch64) arch=arm64 ;;
+            *) echo "::error::unsupported VPS architecture"; exit 1 ;;
+          esac
+          CGO_ENABLED=0 GOARCH=$arch go build -trimpath -ldflags "-s -w -X main.version=${GITHUB_SHA::7}" -o vps-mcp .
+      - name: Install
+        working-directory: vps-mcp
+        env:
+          PUBLIC_URL: ${{ inputs.public_url }}
+        run: |
+          [[ "$PUBLIC_URL" =~ ^https://[a-z0-9.-]+$ ]] || { echo "::error::public_url must be https://<domain>"; exit 1; }
+          dir=$(ssh "$TARGET" mktemp -d)
+          scp -q vps-mcp install.sh Dockerfile docker-compose.yml vps-mcp-agent.service "$TARGET:$dir/"
+          ssh "$TARGET" "if [ \$(id -u) = 0 ]; then bash $dir/install.sh $PUBLIC_URL; else sudo -n bash $dir/install.sh $PUBLIC_URL; fi; code=\$?; rm -rf $dir; exit \$code"

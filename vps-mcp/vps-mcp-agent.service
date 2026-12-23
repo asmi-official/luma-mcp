@@ -1,0 +1,19 @@
+[Unit]
+Description=vps-mcp agent (status, logs, restart and rollback of the allowed containers)
+After=docker.service
+Requires=docker.service
+
+[Service]
+ExecStart=/usr/local/bin/vps-mcp agent
+Restart=always
+RestartSec=3
+UMask=0077
+# docker compose runs inside this limit too
+MemoryMax=256M
+NoNewPrivileges=true
+ProtectKernelModules=true
+ProtectKernelTunables=true
+RestrictAddressFamilies=AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

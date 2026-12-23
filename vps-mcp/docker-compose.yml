@@ -1,0 +1,36 @@
+# On the VPS in /opt/vps-mcp, put there by install.sh. Only the serve process runs here, without Docker access: what it
+# may do is what the agent on the host answers over the socket.
+name: vps-mcp
+
+services:
+  mcp:
+    build: .
+    image: vps-mcp:local
+    container_name: vps-mcp
+    restart: unless-stopped
+    env_file: /etc/vps-mcp/env
+    volumes:
+      # the folder, not the socket file: the agent makes a new socket at every start
+      - /var/lib/vps-mcp/run:/run/vps-mcp:ro
+      - data:/data
+    # Only on this host. From outside: Nginx Proxy Manager (on proxy-net) forwards the domain to vps-mcp:8091.
+    ports:
+      - "127.0.0.1:${VPS_MCP_PORT:-8091}:8091"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 64m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks: [proxy]
+
+volumes:
+  data:
+
+networks:
+  proxy:
+    external: true
+    name: ${PROXY_NETWORK:-proxy-net}
