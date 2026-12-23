@@ -24,7 +24,7 @@ Token per panggilan dari luma-mcp membawa `env`, `audience`, dan untuk user `own
 
 | | User (web app Luma) | Developer |
 |---|---|---|
-| Env | prod saja | dev, uat, prod (env tanpa database ditolak) |
+| Env | env app-nya, dari `X-Luma-Context` yang ditandatangani backend Luma (tanpa itu: prod) | dev, uat, prod (env tanpa database ditolak) |
 | Usaha | setiap cube yang disentuh difilter `owner_id` = `X-Owner-Id` | semua |
 | Cube `middleware_*` | ditolak | boleh |
 | Baris | maks. 500 | maks. 5000 |

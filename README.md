@@ -13,7 +13,7 @@ Rancangan: [Rancangan MCP Knowledge Server](https://docs.google.com/document/d/1
 | Lewat | UI web → BE asisten (MCP client) → MCP ini dengan **API key user** | Claude Code/Desktop → MCP ini dengan **API key developer** |
 | API key (header `X-Api-Key`) | `MCP_USER_API_KEY` | `MCP_DEVELOPER_API_KEYS`, satu per developer (`nama:key`) |
 | Environment | **Dikunci** oleh header `X-App-Env` dari BE; tanpa header, ditolak | **Bebas**: parameter `env` di tiap tool, plus `compare_envs` |
-| Data (modul `data`) | **Prod saja**, hanya usahanya sendiri: header `X-Owner-Id` (= `owner_id`, id akun Owner); tanpa header, ditolak. Cube Middleware AI tidak terlihat | Semua env yang punya database, semua usaha, plus Middleware AI dan `show_sql` |
+| Data (modul `data`) | Env app-nya (dari `X-Luma-Context`; tanpa itu prod), hanya usahanya sendiri: header `X-Owner-Id` (= `owner_id`, id akun Owner); tanpa header, ditolak. Cube Middleware AI tidak terlihat | Semua env yang punya database, semua usaha, plus Middleware AI dan `show_sql` |
 | Jawaban | Bahasa layar (menu, tombol, label status), tanpa kode/tabel/endpoint | Detail teknis: curl, field persis, file sumber |
 
 API key di header `X-Api-Key` yang menentukan audiens, bukan parameter (header `Authorization` tidak dipakai). User tidak pernah melihat parameter `env` di skema tool-nya.
@@ -50,7 +50,7 @@ knowledge/  ──luma-index──▶  PostgreSQL  ◀──  luma-mcp (stdio / 
   (pengetahuan)                    (data, read only)
           │                              │  token HS256 per panggilan: env, audience, owner_id
           ▼                              ▼
-  PostgreSQL luma_mcp              Cube (semantic/cube.js: prod saja + filter owner_id untuk user)
+  PostgreSQL luma_mcp              Cube (semantic/cube.js: filter owner_id untuk user)
   indeks pengetahuan                     │  sesi read only
   (dibangun luma-index                   ▼
    dari knowledge/)                PostgreSQL luma, middleware_skill_ai
@@ -174,7 +174,7 @@ layar, nama, tanggal), dan segment (filter siap pakai).
 Aturan akses ditegakkan dua kali, di server ini (env dan `X-Owner-Id` dari token, bukan dari AI) dan di
 [semantic/cube.js](semantic/cube.js) (token HS256 per panggilan berisi `env`, `audience`, `owner_id`):
 
-- user: hanya `prod`, setiap cube yang disentuh difilter `owner_id`, maks. 500 baris, cube `middleware_*` ditolak;
+- user: env app-nya, setiap cube yang disentuh difilter `owner_id`, maks. 500 baris, cube `middleware_*` ditolak;
 - developer: env bebas (env tanpa database ditolak), semua usaha, maks. 5000 baris;
 - setiap sesi database `default_transaction_read_only=on`; tetap pakai user SELECT saja
   ([semantic/readonly-role.sql](semantic/readonly-role.sql));
@@ -276,6 +276,6 @@ LUMA_TEST_DATABASE_URL=postgres://... go test ./...   # + integrasi Postgres (ME
 
 1. **Inti (selesai):** pola user/developer, per env, modul `service-context` lengkap.
 2. **Isi pengetahuan (selesai):** Luma CRM dan Middleware AI (lihat [knowledge/README.md](knowledge/README.md)).
-3. **Modul `data` (selesai):** Cube read only, user prod saja difilter `X-Owner-Id`; dibungkus Docker.
+3. **Modul `data` (selesai):** Cube read only, user difilter usahanya; dibungkus Docker.
 4. Modul `k8s`, `logs`, `work` mengikuti samb-dev-mcp.
 5. Login Keycloak per orang (sekarang API key statis di header X-Api-Key).

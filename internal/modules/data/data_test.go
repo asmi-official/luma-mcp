@@ -128,7 +128,7 @@ func user(headers map[string]string) core.RequestContext {
 
 func TestUserReadsProdOfOwnBusinessOnly(t *testing.T) {
 	cube := &fakeCube{waits: 2}
-	// the user's app is dev, but data of a user is prod only
+	// the user's app claims dev in a plain header: without a signed context, data is prod
 	cs := connect(t, user(map[string]string{"X-App-Env": "dev", "X-Owner-Id": owner}), cube)
 
 	tools, err := cs.ListTools(context.Background(), nil)
@@ -239,14 +239,14 @@ func TestNotSetUp(t *testing.T) {
 func TestSignedContextDecidesTheBusiness(t *testing.T) {
 	cube := &fakeCube{}
 	forged := "11111111-1111-1111-1111-111111111111"
-	rc := user(map[string]string{"X-App-Env": "dev", "X-Owner-Id": forged})
+	rc := user(map[string]string{"X-App-Env": "prod", "X-Owner-Id": forged})
 	rc.Strict, rc.Signed = true, &core.Signed{OwnerID: owner, Env: core.EnvDev, Email: "owner@toko.id"}
 	cs := connect(t, rc, cube)
 	if text, isErr := call(t, cs, "data_query", map[string]any{"measures": []string{"purchases.count"}}); isErr {
 		t.Fatalf("query: %s", text)
 	}
-	if got := cube.claims[len(cube.claims)-1]; got["owner_id"] != owner || got["env"] != "prod" {
-		t.Errorf("claims = %v: the business must come from the signed context, data of a user is prod", got)
+	if got := cube.claims[len(cube.claims)-1]; got["owner_id"] != owner || got["env"] != "dev" {
+		t.Errorf("claims = %v: the business and environment must come from the signed context", got)
 	}
 
 	// strict, no signed context: refused, whatever X-Owner-Id says

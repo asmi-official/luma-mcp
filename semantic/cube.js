@@ -3,8 +3,9 @@
 //   env       "dev", "uat" or "prod": the model (cubes/<env>/<service>/*.yml) and the databases (CUBEJS_DB_*_<ENV>)
 //   audience  "developer" (every business, every environment) or "user" (a user of the Luma web app)
 //   owner_id  the user's business (X-Owner-Id from the assistant backend), required for "user"
-// A user reads prod only. Every Luma cube has an owner_id dimension (convention of this model), so a user's query is
-// filtered on it for each cube it touches, and its rows are capped. The middleware_* cubes (Middleware AI's database,
+// A user's env is decided by luma-mcp (the one Luma's backend signed, else prod). Every Luma cube has an owner_id
+// dimension (convention of this model), so a user's query is filtered on it for each cube it touches, and its rows are
+// capped. The middleware_* cubes (Middleware AI's database,
 // per Middleware AI account, not per business) are for developers only. The Go check (internal/semantic) holds the
 // model to these conventions, so keep DEVELOPER_ONLY the same as its developerOnlyPrefixes.
 // Read only: every database session starts with default_transaction_read_only=on, whatever user the .env names.
@@ -78,12 +79,11 @@ module.exports = {
   },
 
   queryRewrite: (query, { securityContext }) => {
-    const env = envOf(securityContext);
+    envOf(securityContext);
     const audience = securityContext.audience;
     if (audience !== "developer" && audience !== "user") throw new Error("no audience in the security context");
 
     if (audience === "user") {
-      if (env !== "prod") throw new Error("a user reads prod data only");
       const owner = securityContext.owner_id;
       if (!owner) throw new Error("a user's query needs owner_id in the security context");
       if (!UUID.test(String(owner))) throw new Error("owner_id is not a uuid");
