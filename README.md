@@ -168,7 +168,7 @@ layar, nama, tanggal), dan segment (filter siap pakai).
 
 | Tool | Fungsi |
 |---|---|
-| `data_model` | Cube sebuah service (atau satu cube) dengan member dan artinya, plus dokumen pengetahuan yang terkait |
+| `data_model` | Daftar cube (ringkas), atau satu `cube` lengkap dengan member dan artinya, plus dokumen pengetahuan yang terkait |
 | `data_query` | Query dengan member `cube.member`: measure, dimensi, filter, segment, time dimension, `ungrouped`; developer juga `show_sql` |
 
 Aturan akses ditegakkan dua kali, di server ini (env dan `X-Owner-Id` dari token, bukan dari AI) dan di

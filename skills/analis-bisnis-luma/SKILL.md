@@ -30,7 +30,7 @@ data **prod** (sistem yang dipakai sehari-hari), read only.
 
 1. **Pahami pertanyaannya:** apa yang diukur (jumlah, total rupiah, rata-rata), dibagi menurut apa (supplier, cabang,
    status, bulan), dan periodenya. Tanpa periode: pakai bulan berjalan dan sebutkan.
-2. **Lihat model datanya:** `luma__data_model` dengan `service: luma-backend-projek` (atau `cube` tertentu). Pakai
+2. **Lihat model datanya:** `luma__data_model` untuk daftar cube, lalu sekali lagi dengan `cube` yang cocok. Pakai
    nama member persis seperti yang dikembalikan (`cube.member`).
 3. **Hitung ringkasannya dulu:** `luma__data_query` dengan measures dan dimensions, `time_dimensions` untuk periode
    (`date_range` seperti `"this month"`, `"last month"`, `"last 30 days"`, atau dua tanggal), `order` dari yang

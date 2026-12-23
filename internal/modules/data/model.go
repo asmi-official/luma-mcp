@@ -13,7 +13,7 @@ import (
 
 type modelIn struct {
 	Service string `json:"service,omitempty" jsonschema:"e.g. luma-backend-projek"`
-	Cube    string `json:"cube,omitempty" jsonschema:"e.g. purchases"`
+	Cube    string `json:"cube,omitempty" jsonschema:"one cube with all its members, e.g. purchases; without it, the list of cubes"`
 	tool.EnvArg
 }
 
@@ -99,6 +99,27 @@ func (m *Module) model(ctx context.Context, rc core.RequestContext, in modelIn) 
 			names = m.docs(ctx, svc, env)
 		}
 		docs = append(docs, docsOf{svc, orEmpty(names)})
+	}
+	// without one cube: an index. Every member of every cube is far over what a chat client keeps of one tool result
+	// (Middleware AI cuts it at 4000 tokens), and the cubes at the end, karyawans among them, were lost
+	if in.Cube == "" {
+		type indexCube struct {
+			Cube     string   `json:"cube"`
+			Title    string   `json:"title,omitempty"`
+			Measures []string `json:"measures"`
+		}
+		index := make([]indexCube, 0, len(chosen))
+		for _, c := range chosen {
+			measures := make([]string, 0, len(c.Measures))
+			for _, x := range c.Measures {
+				measures = append(measures, x.Name)
+			}
+			index = append(index, indexCube{c.Name, c.Title, measures})
+		}
+		return tool.JSON(map[string]any{
+			"env": env, "cubes": index, "docs": docs,
+			"next": "data_model with one of these cubes for its measures, dimensions and segments, then data_query",
+		})
 	}
 	// the rest of those services' cubes, so asking for one cube does not hide e.g. the lines of a document
 	others := []otherCube{}
