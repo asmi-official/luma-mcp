@@ -69,8 +69,11 @@ jobs:
         working-directory: vps-mcp
         env:
           PUBLIC_URL: ${{ inputs.public_url }}
+          # optional: the login password the owner chose, so nobody has to open the VPS to read it
+          LOGIN_PASSWORD: ${{ secrets.VPS_MCP_PASSWORD }}
         run: |
           [[ "$PUBLIC_URL" =~ ^https://[a-z0-9.-]+$ ]] || { echo "::error::public_url must be https://<domain>"; exit 1; }
           dir=$(ssh "$TARGET" mktemp -d)
           scp -q vps-mcp install.sh Dockerfile docker-compose.yml vps-mcp-agent.service "$TARGET:$dir/"
+          if [ -n "$LOGIN_PASSWORD" ]; then printf '%s\n' "$LOGIN_PASSWORD" | ssh "$TARGET" "umask 077; cat > $dir/password"; fi
           ssh "$TARGET" "if [ \$(id -u) = 0 ]; then bash $dir/install.sh $PUBLIC_URL; else sudo -n bash $dir/install.sh $PUBLIC_URL; fi; code=\$?; rm -rf $dir; exit \$code"

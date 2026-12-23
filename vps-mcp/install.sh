@@ -2,7 +2,9 @@
 # Memasang atau memperbarui vps-mcp di VPS. Dijalankan sebagai root dari folder berisi binary `vps-mcp` dan file lain
 # di folder ini (workflow "VPS MCP" yang menyalinnya):
 #   ./install.sh https://vps-mcp.domainmu.com
-# Aman dijalankan ulang: kata sandi, sesi, dan containers.json yang sudah ada tidak diubah. Kata sandi tidak pernah
+# Kata sandi login: baris pertama file `password` di folder ini kalau ada (dari secret VPS_MCP_PASSWORD di GitHub).
+# Kalau tidak ada, yang lama dipakai terus, atau dibuat acak pada pemasangan pertama.
+# Aman dijalankan ulang: sesi dan containers.json yang sudah ada tidak diubah. Kata sandi tidak pernah
 # dicetak, karena log GitHub Actions repo publik bisa dibaca siapa saja.
 set -Eeuo pipefail
 
@@ -22,7 +24,15 @@ install -d -m 755 "$APP" "$APP/data" /var/lib/vps-mcp /var/lib/vps-mcp/run
 random() { od -An -tx1 -N "$1" /dev/urandom | tr -d ' \n'; }
 if [ ! -f "$CONF/env" ]; then
   (umask 077; printf 'VPS_MCP_PASSWORD=%s\nVPS_MCP_SECRET=%s\n' "$(random 16)" "$(random 32)" > "$CONF/env")
-  echo "Kata sandi baru dibuat di $CONF/env"
+fi
+if [ -s password ]; then
+  given=$(head -n 1 password | tr -d '\r')
+  rm -f password
+  [[ "$given" =~ ^[A-Za-z0-9_-]{24,128}$ ]] \
+    || { echo "::error::VPS_MCP_PASSWORD harus 24 sampai 128 karakter: huruf, angka, - atau _"; exit 1; }
+  sed -i '/^VPS_MCP_PASSWORD=/d' "$CONF/env"
+  printf 'VPS_MCP_PASSWORD=%s\n' "$given" >> "$CONF/env"
+  echo "Kata sandi login memakai secret VPS_MCP_PASSWORD"
 fi
 sed -i '/^VPS_MCP_PUBLIC_URL=/d' "$CONF/env"
 echo "VPS_MCP_PUBLIC_URL=$PUBLIC_URL" >> "$CONF/env"
@@ -54,7 +64,7 @@ docker image prune -f >/dev/null || true
 for _ in $(seq 1 20); do
   if curl -fsS "http://127.0.0.1:${VPS_MCP_PORT:-8091}/health" >/dev/null 2>&1 && systemctl is-active --quiet vps-mcp-agent; then
     echo "vps-mcp $(/usr/local/bin/vps-mcp version) berjalan."
-    echo "Lihat kata sandinya langsung di VPS: sudo grep PASSWORD $CONF/env"
+    echo "Kata sandi login: isi secret VPS_MCP_PASSWORD, atau lihat di VPS dengan sudo grep PASSWORD $CONF/env"
     exit 0
   fi
   sleep 2
