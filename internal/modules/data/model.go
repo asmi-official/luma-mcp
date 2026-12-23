@@ -2,6 +2,8 @@ package data
 
 import (
 	"context"
+	"encoding/json"
+	"fmt"
 	"slices"
 	"strings"
 
@@ -12,10 +14,14 @@ import (
 )
 
 type modelIn struct {
-	Service string `json:"service,omitempty" jsonschema:"e.g. luma-backend-projek"`
-	Cube    string `json:"cube,omitempty" jsonschema:"one cube with all its members, e.g. purchases; without it, the list of cubes"`
+	Service string   `json:"service,omitempty" jsonschema:"e.g. luma-backend-projek"`
+	Cube    string   `json:"cube,omitempty" jsonschema:"one cube with all its members, e.g. purchases; without it, the list of cubes"`
+	Cubes   []string `json:"cubes,omitempty" jsonschema:"several cubes at once with all their members, at most 5, e.g. purchases, products, karyawans"`
 	tool.EnvArg
 }
+
+// maxCubes keeps one answer under what a chat client keeps of a tool result (Middleware AI: 4000 tokens).
+const maxCubes = 5
 
 type brief struct {
 	Name        string `json:"name"`
@@ -49,9 +55,16 @@ func (m *Module) model(ctx context.Context, rc core.RequestContext, in modelIn) 
 	if rc.Audience == core.User {
 		all = slices.DeleteFunc(all, func(c cubeMeta) bool { return c.Meta.DeveloperOnly })
 	}
+	asked := slices.Clone(in.Cubes)
+	if in.Cube != "" && !slices.Contains(asked, in.Cube) {
+		asked = append(asked, in.Cube)
+	}
+	if len(asked) > maxCubes {
+		return nil, core.Errorf("at most %d cubes at once: take the ones the question needs, then the others in another call", maxCubes)
+	}
 	var chosen []cubeMeta
 	for _, c := range all {
-		if (in.Service == "" || c.Meta.Service == in.Service) && (in.Cube == "" || c.Name == in.Cube) {
+		if (in.Service == "" || c.Meta.Service == in.Service) && (len(asked) == 0 || slices.Contains(asked, c.Name)) {
 			chosen = append(chosen, c)
 		}
 	}
@@ -100,9 +113,9 @@ func (m *Module) model(ctx context.Context, rc core.RequestContext, in modelIn) 
 		}
 		docs = append(docs, docsOf{svc, orEmpty(names)})
 	}
-	// without one cube: an index. Every member of every cube is far over what a chat client keeps of one tool result
+	// without a cube: an index. Every member of every cube is far over what a chat client keeps of one tool result
 	// (Middleware AI cuts it at 4000 tokens), and the cubes at the end, karyawans among them, were lost
-	if in.Cube == "" {
+	if len(asked) == 0 {
 		type indexCube struct {
 			Cube     string   `json:"cube"`
 			Title    string   `json:"title,omitempty"`
@@ -118,7 +131,7 @@ func (m *Module) model(ctx context.Context, rc core.RequestContext, in modelIn) 
 		}
 		return tool.JSON(map[string]any{
 			"env": env, "cubes": index, "docs": docs,
-			"next": "data_model with one of these cubes for its measures, dimensions and segments, then data_query",
+			"next": "data_model with cubes: every one the question needs, in one call, for their measures, dimensions and segments; then data_query",
 		})
 	}
 	// the rest of those services' cubes, so asking for one cube does not hide e.g. the lines of a document
@@ -133,5 +146,24 @@ func (m *Module) model(ctx context.Context, rc core.RequestContext, in modelIn) 
 		cubes = append(cubes, cubeOut{c.Name, c.Title, c.Description, c.Meta.Service,
 			briefs(c.Measures), briefs(c.Dimensions), briefs(c.Segments)})
 	}
-	return tool.JSON(map[string]any{"env": env, "docs": docs, "other_cubes": others, "cubes": cubes})
+	if len(asked) == 1 {
+		return tool.JSON(map[string]any{"env": env, "docs": docs, "other_cubes": others, "cubes": cubes})
+	}
+	// several cubes: one compact line each and nothing around them, to stay small
+	var b strings.Builder
+	fmt.Fprintf(&b, "env: %s\n", env)
+	for _, name := range asked {
+		if !slices.ContainsFunc(chosen, func(c cubeMeta) bool { return c.Name == name }) {
+			fmt.Fprintf(&b, "no cube %s: see the list (data_model without arguments)\n", name)
+		}
+	}
+	for _, c := range cubes {
+		line, err := json.Marshal(c)
+		if err != nil {
+			return nil, err
+		}
+		b.Write(line)
+		b.WriteByte('\n')
+	}
+	return tool.Text(b.String()), nil
 }
