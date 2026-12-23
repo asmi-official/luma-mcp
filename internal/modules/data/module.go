@@ -47,7 +47,8 @@ The data of the services, only through the semantic layer (Cube, semantic/ of th
 with measures (counts, sums), dimensions (status with the labels users see, names, dates) and segments (ready filters).
 There is no SQL and no database access here, by design: only the semantic layer reaches the databases, read only.
 
-1. data_model with the service (from list_services) to see its cubes and their members, with what each means.
+1. data_model for the list of cubes, then data_model with the cube that fits the question for its members, with what
+   each means.
 2. data_query with the members by full name (cube.member): measures and dimensions for counts and totals per status,
    branch or day; filters for one record (e.g. purchases.purchase_number equals "PBL/..."); segments for the ready
    filters; ungrouped for the rows of a few records. Keep limit small. The lines of one document: filter on the
@@ -89,8 +90,8 @@ func (m *Module) Register(s *mcp.Server, rc core.RequestContext) {
 	tool.Add(s, rc, m.log, &mcp.Tool{
 		Name:  "data_model",
 		Title: "Data model",
-		Description: "The cubes of the semantic layer (business entities) with their measures, dimensions and segments and what " +
-			"each means; of one service (list_services names them) or one cube.",
+		Description: "The list of cubes of the semantic layer (business entities: employees, products, purchases, ...), or with cube " +
+			"the measures, dimensions and segments of that one and what each means. Call it with a cube before data_query.",
 	}, func(ctx context.Context, in modelIn) (*mcp.CallToolResult, error) {
 		return m.model(ctx, rc, in)
 	})

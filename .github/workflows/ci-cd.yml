@@ -111,14 +111,16 @@ jobs:
           TAG: ${{ github.sha }}
         run: |
           scp deploy/docker-compose.yml "$TARGET:/opt/luma-mcp/docker-compose.yml"
-          # the token of this run pulls the images, and is removed from the VPS right after
-          ssh "$TARGET" "docker login ghcr.io -u '$ACTOR' --password-stdin" <<< "$TOKEN"
+          # the token of this run (stdin) pulls the images, and is removed from the VPS right after. Log in only once the
+          # lock is ours: the deploy before this one ends with docker logout
           # IMAGE_TAG goes into .env, so docker compose by hand on the VPS keeps the deployed images (no pull)
-          ssh "$TARGET" "set -e; $LOCK; cd /opt/luma-mcp; sed -i '/^IMAGE_TAG=/d' .env; echo IMAGE_TAG=$TAG >> .env
+          ssh "$TARGET" "set -e; $LOCK
+            docker login ghcr.io -u '$ACTOR' --password-stdin
+            cd /opt/luma-mcp; sed -i '/^IMAGE_TAG=/d' .env; echo IMAGE_TAG=$TAG >> .env
             docker compose pull --quiet; docker logout ghcr.io
             docker compose up -d --remove-orphans
             for i in \$(seq 1 30); do curl -fsS http://127.0.0.1:8090/health && exit 0; sleep 2; done
-            echo 'luma-mcp is not healthy'; docker compose ps; docker compose logs --tail 80; exit 1"
+            echo 'luma-mcp is not healthy'; docker compose ps; docker compose logs --tail 80; exit 1" <<< "$TOKEN"
       # Housekeeping only: the deploy is already live and healthy, so a failed prune must not turn it red. The next deploy
       # prunes again. Takes the same lock as the deploy.
       - name: Clean old images

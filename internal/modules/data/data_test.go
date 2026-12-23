@@ -168,6 +168,13 @@ func TestUserReadsProdOfOwnBusinessOnly(t *testing.T) {
 	if isErr || strings.Contains(text, "middleware_usage_logs") || !strings.Contains(text, "env-prod") {
 		t.Errorf("user model = %s", text)
 	}
+	// the list names the cubes and measures only; the members come with one cube, so neither is cut by the client
+	if !strings.Contains(text, "purchases.count") || strings.Contains(text, "purchases.status") {
+		t.Errorf("list of cubes = %s", text)
+	}
+	if text, isErr = call(t, cs, "data_model", map[string]any{"cube": "purchases"}); isErr || !strings.Contains(text, "purchases.status") {
+		t.Errorf("one cube = %s", text)
+	}
 }
 
 func TestUserWithoutOwnerIsRefused(t *testing.T) {
