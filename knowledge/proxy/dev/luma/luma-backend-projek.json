@@ -1,6 +1,6 @@
 {
  "source": {
-  "repo": "luma-backend-projek@42766383b734",
+  "repo": "luma-backend-projek@98f808418eda",
   "file": "routes declared in code (luma-routes)",
   "ref": "dev",
   "commit": ""
@@ -260,6 +260,54 @@
      "method": "DELETE",
      "path": "/api/companies/{id}",
      "target": "/api/companies/{id}",
+     "scopes": [
+      "login"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "luma-backend-projek:dashboard",
+   "upstreams": [
+    "luma-backend-projek"
+   ],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/api/dashboard",
+     "target": "/api/dashboard",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/dashboard/activities",
+     "target": "/api/dashboard/activities",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/dashboard/insight",
+     "target": "/api/dashboard/insight",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/dashboard/products",
+     "target": "/api/dashboard/products",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/dashboard/products/{id}",
+     "target": "/api/dashboard/products/{id}",
      "scopes": [
       "login"
      ]
