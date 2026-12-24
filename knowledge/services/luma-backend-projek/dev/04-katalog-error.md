@@ -88,7 +88,8 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Secret key middleware ditolak` | 400 | `ai-connect` | Key dihapus di web middleware | Buat key baru, tempel di AI Connect |
 | `AI belum terhubung` | 400 | `ai-connect` | Owner belum membuka AI Connect | Minta Owner membuka AI Connect sekali |
 | `Middleware AI tidak merespons, silakan coba lagi` | 504 | `ai-connect` | Middleware lambat | Coba lagi |
-| `Batas pemakaian AI sedang habis. Silakan coba beberapa saat lagi.` | 429 | `chat-ai`, `dashboard` | Kuota AI habis | Coba lagi nanti, atau sambungkan akun AI di AI Connect sebagai cadangan |
+| `Batas pemakaian AI sedang habis. Silakan coba beberapa saat lagi.` | 429 | `chat-ai`, `dashboard` | Kuota AI habis | Coba lagi nanti, atau sambungkan akun AI di AI Connect |
+| `Jatah coba AI gratis sudah habis. Sambungkan akun AI Anda untuk melanjutkan.` | 402 | `chat-ai`, `dashboard` | 20 jawaban dari AI bawaan Luma sudah terpakai dan belum ada akun AI sendiri | Owner menyambungkan akun AI di **AI Connect** |
 | `AI terlalu lama menjawab. Silakan coba beberapa saat lagi.` | 504 | `chat-ai`, `dashboard` | AI lambat | Coba lagi |
 | `AI sedang tidak bisa dipakai. Silakan coba beberapa saat lagi.` | 502 | `chat-ai`, `dashboard` | Penyedia AI gangguan | Coba lagi nanti; bila terus terjadi hubungi Tim IT |
 | `Tidak dapat terhubung ke middleware AI, pastikan servernya berjalan` | 502 | `ai-connect` | Middleware mati | Hubungi Tim IT |

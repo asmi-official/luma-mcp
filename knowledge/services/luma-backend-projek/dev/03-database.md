@@ -29,7 +29,7 @@ dan `owner_id` (usaha).
 | `cashier_shifts` | Buka dan tutup kasir (tanpa soft delete) | `owner_id`, `company_id`, `user_id` (kasir), `opening_cash`, `closing_cash`, `note`, `opened_at`, `closed_at`, `closed_by` |
 | `payment_gateways` | Credential Midtrans | `owner_id`, `provider` (`MIDTRANS`), `environment` (`sandbox`/`production`), `is_active`, `merchant_id`, `client_key`, `server_key` (terenkripsi), `is_connected` |
 | `payment_methods` | Metode bayar usaha | `owner_id`, `key_payment_param_id` (`PAYMENT_METHODS`), `payment_gateway_id`, `active` |
-| `ai_connector_credentials` | Secret key Middleware AI usaha | `owner_id`, `api_key` (terenkripsi), `key_prefix`, `source` (`own`/`automatic`), `account_email`, `account_password` (terenkripsi), `is_connected`, `last_error`, `last_checked_at` |
+| `ai_connector_credentials` | Secret key Middleware AI usaha | `owner_id`, `api_key` (terenkripsi), `key_prefix`, `source` (`own`/`automatic`), `account_email`, `account_password` (terenkripsi), `is_connected`, `last_error`, `last_checked_at`, `trial_chats` dan `trial_insights` (jatah coba AI bawaan yang sudah terpakai) |
 | `ai_chats` | Obrolan Chat AI | `owner_id`, `user_id`, `title`, `summary`, `summarized_until` |
 | `ai_chat_messages` | Tanya jawab Chat AI | `chat_id`, `question`, `attachments` (nama file saja), `answer` |
 | `mcp_connections` | Sambungan AI milik Owner (Luma MCP) dan key API integrasi | `owner_id`, `name`, `type` (`key`/`login` = Luma MCP, `api` = API integrasi), `key_prefix`, `access` (izin data dan cabang key `api`; `test` = key uji coba), `last_used_at`, `expires_at`; rahasia berupa hash |
