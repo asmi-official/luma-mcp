@@ -11,6 +11,9 @@ membuatnya dobel, walau namanya sudah diganti.
 Menu **Produk**, buka cabang asalnya, lalu **Salin ke Cabang**. Untuk satu produk: menu aksi > **Salin ke Cabang Lain**.
 Tombolnya hanya muncul kalau cabang yang bisa dibuka lebih dari satu.
 
+- **Kategorinya harus sudah ada di cabang tujuan.** Salin kategorinya dulu di **Data Master → Kategori > Salin ke Cabang**
+  (`kategori-salin-cabang`). Produk yang kategorinya belum ada di sana dilewati: tidak dibuat dan tidak diperbarui. Form tetap
+  terbuka dan menyebut cabang serta kategori yang belum ada, dengan tautan **Buka Kategori**.
 - **Produk yang disalin**: **Semua produk** atau **Pilih produk**. **Ke cabang**: boleh lebih dari satu;
   mulai 6 cabang ada kotak **Cari cabang...**.
 - **Produk yang sudah ada di sana**: **Perbarui** menyamakan nama, foto, kategori, satuan, dan deskripsi dengan cabang asal.
@@ -44,7 +47,8 @@ Butuh menu **Produk**. Karyawan hanya bisa menyalin dari dan ke cabang yang dike
 
 1. Cek cabang asal, cabang tujuan, dan produknya.
 2. Di tiap cabang tujuan, produk dicocokkan dari produk asalnya, lalu dari namanya untuk produk yang dibuat sendiri.
-3. Kategori dicocokkan dari kategori asalnya, lalu dari namanya; yang belum ada dibuat di cabang tujuan dengan ikon yang sama.
+3. Kategori dicocokkan dari kategori asalnya, lalu dari namanya. Kategori tidak pernah dibuat di sini; produk yang kategorinya
+   belum ada di cabang tujuan dilewati.
 4. Foto digandakan, jadi menghapus satu produk tidak menghilangkan foto di cabang lain.
 5. Produk baru dibuat, produk yang sudah ada diperbarui (bila `update_existing`) atau dilewati.
 
@@ -62,6 +66,7 @@ Butuh menu **Produk**. Karyawan hanya bisa menyalin dari dan ke cabang yang dike
 
 ## Aturan bisnis
 
+- Produk selalu punya kategori milik cabangnya sendiri, karena itu yang kategorinya belum ada dilewati.
 - Salinan dari salinan tetap menunjuk produk paling awal, jadi menyalin bolak-balik antar cabang tidak membuat dobel.
 - Nama yang di cabang tujuan sedang dipakai produk lain tidak ditimpa: produk yang diperbarui tetap memakai nama lamanya,
   dan produk baru dengan nama itu dilewati.
@@ -74,7 +79,6 @@ Butuh menu **Produk**. Karyawan hanya bisa menyalin dari dan ke cabang yang dike
 | `products` | baris baru, `source_product_id` | — → ada | Produk belum ada di cabang tujuan |
 | `products` | nama, kategori, satuan, deskripsi, foto | lama → sama dengan asal | `update_existing` |
 | `products` | `cost_price`, `sell_price` | lama → sama dengan asal | `update_existing` dan `update_price` |
-| `flex_params` | kategori `CATEGORY_OWNER` | — → ada | Kategori belum ada di cabang tujuan |
 | `files` | foto | — → ada / diganti | Produk punya foto |
 | `naming_series` | `seq` (`PRODUCT`) | bertambah sebanyak produk baru | Produk baru |
 
@@ -88,8 +92,10 @@ Butuh menu **Produk**. Karyawan hanya bisa menyalin dari dan ke cabang yang dike
 
 ```json
 {"status":"success","message":"Produk berhasil disalin","data":[{"company_id":"<cabang A>","company_name":"Cabang A",
- "copied":12,"updated":5,"skipped":0}]}
+ "copied":12,"updated":5,"skipped":3,"without_category":3,"missing_categories":["Minuman"]}]}
 ```
+
+`skipped` = semua yang dilewati; `without_category` = di antaranya yang dilewati karena kategorinya belum ada di cabang itu.
 
 ## Data yang dicek
 
@@ -99,5 +105,6 @@ Butuh menu **Produk**. Karyawan hanya bisa menyalin dari dan ke cabang yang dike
 Produk — tombol Salin Produk | memanggil | POST /api/products/copy
 Salin produk | menyimpan data di | products
 Salin produk | membutuhkan | Cabang
+Salin produk | membutuhkan | Kategori produk
 Produk hasil salin | bagian dari | Produk
 ```

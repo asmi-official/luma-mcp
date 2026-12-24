@@ -11,11 +11,11 @@ membuatnya dobel, walau namanya sudah diganti.
 Menu **Data Master → Kategori**, buka cabang asalnya, lalu **Salin ke Cabang**. Untuk satu kategori: menu aksi di kartunya >
 **Salin ke Cabang Lain**. Tombolnya hanya muncul kalau cabang yang bisa dibuka lebih dari satu.
 
-- **Kategori yang disalin**: **Semua kategori** atau **Pilih kategori**. **Ke cabang**: boleh lebih dari satu; mulai 6 cabang
+- **Kategori yang disalin**: **Semua kategori** atau **Pilih kategori** (daftar centang dengan kotak **Cari nama kategori...**). **Ke cabang**: boleh lebih dari satu; mulai 6 cabang
   ada kotak **Cari cabang...**.
 - **Kategori yang sudah ada di sana**: **Perbarui** menyamakan nama, deskripsi, dan ikon. **Lewati** hanya memasukkan kategori baru.
-- Produknya tidak ikut. Untuk menyalin produk beserta kategorinya, pakai **Salin ke Cabang** di menu **Produk**
-  (`produk-salin-cabang`); kategorinya tidak perlu disalin dulu.
+- Produknya tidak ikut. Setelah kategorinya ada di cabang tujuan, salin produknya dengan **Salin ke Cabang** di menu **Produk**
+  (`produk-salin-cabang`). Produk yang kategorinya belum ada di sana dilewati.
 - Perubahan tidak otomatis ikut ke cabang lain: ubah di satu cabang, lalu salin lagi dengan **Perbarui**.
 
 ## Pemicu
