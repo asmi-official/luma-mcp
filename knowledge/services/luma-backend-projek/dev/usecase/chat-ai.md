@@ -22,6 +22,8 @@ Lampiran: foto, PDF, Word, Excel (.xlsx), CSV, MD, TXT; total maksimal 20 MB. Is
   ditutup sebelum itu, jawabannya ada di **Riwayat**.
 - AI hanya membaca data; tidak bisa mengubah atau menghapus apa pun.
 - "Chat AI hanya untuk Owner": karyawan belum bisa memakainya, karena jawabannya mencakup seluruh usaha.
+- **AI sedang limit** (batas pemakaian AI habis), **AI belum merespons**, atau **AI sedang gangguan**: pertanyaannya tidak hilang,
+  tekan **Coba Lagi** beberapa saat lagi. Akun AI sendiri di **AI Connect** menjadi cadangan saat AI bawaan Luma limit.
 - "AI belum terhubung" atau jawaban gagal terus: buka **AI Connect** dan pastikan akun AI-nya **Terhubung**.
 
 ## Pemicu
@@ -68,8 +70,10 @@ Lampiran: foto, PDF, Word, Excel (.xlsx), CSV, MD, TXT; total maksimal 20 MB. Is
 | 7 | Obrolan dihapus saat AI menjawab | `Obrolan ini sudah dihapus` | 404 | idem |
 | 8 | File unduhan kosong / terlalu besar | `File tidak valid` / `File terlalu besar` | 400 | idem |
 | 9 | Server belum diatur | `Chat AI belum dikonfigurasi: isi LUMA_CONTEXT_SECRET dan LUMA_APP_ENV di server` | 500 | idem |
-| 10 | AI terlalu lama | `AI tidak merespons dalam batas waktu, silakan coba lagi` | 504 | `clients/middleware-ai.ts` |
+| 10 | AI terlalu lama (`code: ai_timeout`) | `AI terlalu lama menjawab. Silakan coba beberapa saat lagi.` | 504 | `clients/ai-error.ts` |
 | 11 | Server dimulai ulang saat AI menjawab, atau jawabannya sudah lewat 10 menit | `Jawaban tidak ditemukan. Cek di Riwayat, atau kirim ulang pertanyaannya` | 404 | `ai-analyst/answers.ts` |
+| 12 | AI limit (`code: ai_limit`) | `Batas pemakaian AI sedang habis. Silakan coba beberapa saat lagi.` | 429 | `clients/ai-error.ts` |
+| 13 | AI gangguan (`code: ai_unavailable`) | `AI sedang tidak bisa dipakai. Silakan coba beberapa saat lagi.` / `AI tidak mengembalikan jawaban` | 502 | `clients/ai-error.ts`, `clients/middleware-ai.ts` |
 
 ## Respons
 
