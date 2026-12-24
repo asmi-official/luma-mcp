@@ -42,13 +42,16 @@ Header: identitas (lihat `akses-dan-akun`), `X-Router-URL` (wajib), `X-Router-Ke
 5. Tambah tool yang cocok (MCP dan tool bawaan); dengan tool, middleware menjalankan putaran panggil-tool sampai ada jawaban
    akhir. Batasnya: `MCP_MAX_STEPS` (12 putaran), `MCP_MAX_TIME` (55 detik), dan `MCP_TOOL_TOTAL_MAX_TOKENS` (80.000 token hasil
    tool); setelah itu model wajib menjawab dengan data yang ada. Hasil tool yang dipotong diberi tanda belum lengkap.
-6. Teruskan ke 9Router (stream SSE dialirkan apa adanya); `Authorization`, `X-API-Key`, `X-Router-*`, `X-User-Id` tidak
+6. Teruskan ke 9Router (stream SSE dialirkan apa adanya); `Authorization`, `X-API-Key`, `X-Router-*`, `X-User-Id` dan `X-AI-Source` tidak
    ikut diteruskan.
 7. Catat pemakaian token (`t_usage_logs`); bila pesan berisi kabar hasil, ekstrak catatan memori usulan di latar belakang.
 
 9Router gagal (limit, kuota, key ditolak, error server, model tidak tersedia; termasuk yang dijawab 400/404 oleh provider): akun AI
 user menjawab. Tool tetap ditawarkan sebagai teks, dengan hasil maksimal 4.000 token per tool. Request yang memang salah tidak
 dialihkan.
+
+Header opsional `X-AI-Source` membalik urutannya (dipakai Luma): `account-first` = akun AI user dulu, 9Router bila akunnya tidak
+ada, gagal, atau chat berisi gambar; `account-only` = hanya akun AI user. Respons dari akun AI user membawa `X-AI-Source: account`.
 
 **Gagal terbuka**: file skill hilang, Redis mati, embedding/pemilih cadangan gagal, pencarian catatan lambat → request
 tetap jalan tanpa sisipan itu.
@@ -66,6 +69,9 @@ tetap jalan tanpa sisipan itu.
 | 7 | Body bukan JSON | `body bukan JSON yang valid` | 400 |
 | 8 | 9Router tidak terjangkau | `9Router tidak dapat dihubungi: <detail>` | 502 |
 | 9 | 9Router terlalu lama menjawab | timeout | 504 |
+| 10 | `account-only`, belum ada akun AI | `belum ada akun AI yang terhubung` (`no_ai_account`) | 402 |
+| 11 | `account-only`, limit akun AI habis | `limit akun AI sedang habis, coba lagi nanti` (`ai_account_limit`) | 429 |
+| 12 | `account-only`, akun AI gagal menjawab | pesan dari akunnya (`ai_account_error`) | 502 |
 
 ## Data yang dicek
 

@@ -59,7 +59,7 @@ Buka **Dashboard** (`/dashboard`). Pilih cabang di kotak **Bisnis** dan periode 
 | 10 | Produk tidak terjual di periode itu | `Produk ini belum terjual di periode ini` | 404 | idem |
 
 Kegagalan AI tidak menjadi error HTTP: `/insight` menjawab 200 dengan `status: failed`, `message` penyebabnya, dan `code`
-bila AI-nya yang bermasalah (`ai_limit`, `ai_timeout`, `ai_unavailable`). Kegagalan dicoba lagi sendiri setelah satu jam.
+bila AI-nya yang bermasalah (`ai_limit`, `ai_timeout`, `ai_unavailable`, `ai_trial_used`). Kegagalan dicoba lagi sendiri setelah satu jam.
 
 ## Aturan bisnis
 
@@ -76,14 +76,15 @@ bila AI-nya yang bermasalah (`ai_limit`, `ai_timeout`, `ai_unavailable`). Kegaga
 
 ## Perubahan status dan efek samping
 
-Tidak ada data yang berubah. `/insight` memakai kuota AI usaha itu.
+Tidak ada data yang berubah. `/insight` memakai akun AI milik usaha bila ada, selain itu mengurangi jatah coba (`ai_connector_credentials.trial_insights`).
 
 ## Kasus
 
 | Kasus | Hasil | Yang bisa dilakukan user |
 |---|---|---|
 | Insight belum selesai | `processing` | Tunggu 1 sampai 2 menit |
-| AI limit, terlalu lama, atau gangguan | `failed` + `message` + `code`; kartu Insight menampilkan **AI sedang limit** / **AI belum merespons** / **AI sedang gangguan**, Peluang Bisnis memakai saran bawaan | Tekan **Coba Lagi** beberapa saat lagi; Owner bisa menyambungkan akun AI sendiri di **AI Connect** sebagai cadangan |
+| AI limit, terlalu lama, atau gangguan | `failed` + `message` + `code`; kartu Insight menampilkan **AI sedang limit** / **AI belum merespons** / **AI sedang gangguan**, Peluang Bisnis memakai saran bawaan | Tekan **Coba Lagi** beberapa saat lagi; Owner bisa menyambungkan akun AI sendiri di **AI Connect** |
+| Jatah coba AI habis (`ai_trial_used`): 20 insight dari AI bawaan Luma per usaha, dan belum ada akun AI sendiri | `failed`; kartu Insight menampilkan **Jatah coba AI sudah habis**, angka Dashboard tetap jalan | Owner klik **Sambungkan AI**, hubungkan akun AI, lalu tekan **Coba Lagi** |
 | AI gagal karena hal lain | `failed` + `message` | Tekan **Coba Lagi** |
 | Transaksi baru belum masuk di periode panjang | Angka paling lama 5 menit yang lalu | Tunggu 5 menit, atau pilih periode 30 hari ke bawah |
 | Belum ada penjualan | `empty` | Catat transaksi di Kasir |

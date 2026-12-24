@@ -24,6 +24,8 @@ terhubung**). Aksi akun: hubungkan (login di layar yang muncul), **Cek Sesi**, *
 **Kembali ke akun Luma** untuk berhenti memakainya.
 
 - Hanya **Owner** yang bisa membuka AI Connect.
+- Akun AI yang terhubung dipakai lebih dulu untuk **Chat AI** dan **Insight** Dashboard. Tanpa akun sendiri, AI bawaan Luma hanya
+  jatah coba: 20 jawaban Chat AI dan 20 insight per usaha. Memutus lalu menyambung lagi tidak mengisi ulang jatahnya.
 - "Luma AI belum disambungkan": server Luma belum diisi alamat middleware (`MIDDLEWARE_BASE_URL`). Hubungi admin Luma.
 - "Email sudah punya akun Middleware AI": email Owner sudah terdaftar di web Middleware AI, jadi akun otomatis tidak bisa
   dibuat. Buka web Middleware AI → Profil, buat secret key, tempel di AI Connect.
@@ -94,7 +96,7 @@ Semua butuh login Owner. Luma memanggil middleware dengan header `X-API-Key: <se
 
 ## Data yang dicek
 
-`ai_connector_credentials` (`owner_id`, `source`, `key_prefix`, `is_connected`, `last_error`, `last_checked_at`,
+`ai_connector_credentials` (`owner_id`, `source`, `key_prefix`, `trial_chats`, `trial_insights`, `is_connected`, `last_error`, `last_checked_at`,
 `account_email`). Akun AI ada di database middleware (`m_ai_accounts`), bukan di Luma.
 
 ```relasi

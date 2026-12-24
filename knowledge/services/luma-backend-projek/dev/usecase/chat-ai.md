@@ -23,7 +23,10 @@ Lampiran: foto, PDF, Word, Excel (.xlsx), CSV, MD, TXT; total maksimal 20 MB. Is
 - AI hanya membaca data; tidak bisa mengubah atau menghapus apa pun.
 - "Chat AI hanya untuk Owner": karyawan belum bisa memakainya, karena jawabannya mencakup seluruh usaha.
 - **AI sedang limit** (batas pemakaian AI habis), **AI belum merespons**, atau **AI sedang gangguan**: pertanyaannya tidak hilang,
-  tekan **Coba Lagi** beberapa saat lagi. Akun AI sendiri di **AI Connect** menjadi cadangan saat AI bawaan Luma limit.
+  tekan **Coba Lagi** beberapa saat lagi. Akun AI sendiri di **AI Connect** membuat Chat AI tidak bergantung pada AI bawaan Luma.
+- **Jatah coba AI sudah habis**: AI bawaan Luma hanya untuk mencoba, 20 jawaban Chat AI per usaha (tidak terisi lagi). Klik
+  **Sambungkan AI** untuk menghubungkan akun AI sendiri di **AI Connect**. Bila akun sendiri sudah terhubung, akun itu dipakai
+  lebih dulu dan jawabannya tidak mengurangi jatah. Kasir dan menu lain tidak terpengaruh.
 - "AI belum terhubung" atau jawaban gagal terus: buka **AI Connect** dan pastikan akun AI-nya **Terhubung**.
 
 ## Pemicu
@@ -51,7 +54,9 @@ Lampiran: foto, PDF, Word, Excel (.xlsx), CSV, MD, TXT; total maksimal 20 MB. Is
 1. Cek Owner, pertanyaan, lampiran, dan pengaturan server.
 2. Ambil percakapan terakhir; bagian yang lama diganti ringkasannya. Balas 202 dengan `answer_id`; langkah berikutnya berjalan di
    latar belakang, paling lama 4 menit 40 detik.
-3. Kirim ke Middleware AI dengan secret key usaha dan `X-Luma-Context`. Usaha dan environment ditentukan backend.
+3. Kirim ke Middleware AI dengan secret key usaha dan `X-Luma-Context`. Usaha dan environment ditentukan backend. Akun AI milik
+   usaha dipakai dulu; 9Router bawaan Luma menjawab bila akun itu tidak ada, gagal, atau pertanyaannya berisi foto, selama jatah
+   coba masih ada (`ai-connector/trial.ts`). Hanya jawaban dari 9Router yang mengurangi jatah.
 4. Simpan tanya jawab hanya bila berhasil. Obrolan baru diberi judul dari pertanyaan pertama (60 karakter).
 5. Layar mengambil hasilnya dari `answers/{id}`: `processing`, atau `done` dengan `chat_id` dan `message`. Error AI juga keluar di
    sini. Hasilnya disimpan di memori server 10 menit.
@@ -74,6 +79,7 @@ Lampiran: foto, PDF, Word, Excel (.xlsx), CSV, MD, TXT; total maksimal 20 MB. Is
 | 11 | Server dimulai ulang saat AI menjawab, atau jawabannya sudah lewat 10 menit | `Jawaban tidak ditemukan. Cek di Riwayat, atau kirim ulang pertanyaannya` | 404 | `ai-analyst/answers.ts` |
 | 12 | AI limit (`code: ai_limit`) | `Batas pemakaian AI sedang habis. Silakan coba beberapa saat lagi.` | 429 | `clients/ai-error.ts` |
 | 13 | AI gangguan (`code: ai_unavailable`) | `AI sedang tidak bisa dipakai. Silakan coba beberapa saat lagi.` / `AI tidak mengembalikan jawaban` | 502 | `clients/ai-error.ts`, `clients/middleware-ai.ts` |
+| 14 | Jatah coba habis dan belum ada akun AI sendiri (`code: ai_trial_used`) | `Jatah coba AI gratis sudah habis. Sambungkan akun AI Anda untuk melanjutkan.` | 402 | `clients/ai-error.ts` |
 
 ## Respons
 
@@ -82,7 +88,7 @@ Lampiran: foto, PDF, Word, Excel (.xlsx), CSV, MD, TXT; total maksimal 20 MB. Is
 ## Data yang dicek
 
 `ai_chats` (`title`, `summary`, `summarized_until`), `ai_chat_messages` (`question`, `attachments`, `answer`),
-`ai_connector_credentials`.
+`ai_connector_credentials` (`trial_chats`).
 
 ```relasi
 Chat AI | membuka | /luma-ai/chat

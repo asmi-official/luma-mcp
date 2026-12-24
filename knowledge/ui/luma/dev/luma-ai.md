@@ -9,7 +9,7 @@ Tanya jawab dengan AI tentang data usaha, ide, atau isi lampiran.
 
 "Chat AI bisa keliru. Periksa lagi angka yang penting."
 
-Saat AI limit atau gangguan, tekan **Coba Lagi**. **Buka AI Connect** menghubungkan akun AI sendiri sebagai cadangan, dan
+Saat AI limit atau gangguan, tekan **Coba Lagi**. **Buka AI Connect** menghubungkan akun AI sendiri, yang dipakai lebih dulu daripada AI bawaan Luma, dan
 **Baca Panduan** membuka cara pakai yang tidak membutuhkan AI.
 
 | Tombol | API |
