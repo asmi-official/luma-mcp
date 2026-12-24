@@ -12,7 +12,9 @@ Rentang Tanggal. Angka tampil untuk Owner dan karyawan yang punya menu **Cabang*
 - **Insight dari Luma**: ditulis AI dari angka di atas, bisa makan waktu 1 sampai 2 menit. **Lihat Analisis Lengkap** membuka
   hasil lengkap dan rekomendasinya.
 - **Produk / Layanan Terlaris**: **Lihat Semua** membuka daftar dengan pencarian, kategori, dan urutan. Klik produk untuk detailnya.
-- **Peluang Bisnis**: Potensi Bundling, Produk Berkembang, Optimalkan Jam Sepi. Dihitung dari transaksi, muncul bila datanya cukup.
+- **Peluang Bisnis**: Potensi Bundling, Produk Berkembang, Optimalkan Jam Sepi. Temuannya dihitung dari
+  transaksi dan muncul bila datanya cukup; sarannya ditulis AI. Sebelum AI selesai, tampil saran bawaan. **Lihat Rekomendasi**
+  membuka alasan dan langkahnya.
 - **Perlu Perhatian**: stok 10 atau kurang, dan produk yang penjualannya turun.
 - **Aktivitas Terbaru**: transaksi Lunas, pengeluaran, dan stok masuk.
 

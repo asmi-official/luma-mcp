@@ -67,7 +67,9 @@ Kegagalan AI tidak menjadi error HTTP: `/insight` menjawab 200 dengan `status: f
 - Stok menipis = produk aktif dengan stok 10 atau kurang.
 - Insight disimpan di memori server: satu tulisan per cabang dan periode setiap hari, untuk periode Hari Ini tiap 3 jam. Server yang
   dinyalakan ulang menulisnya lagi saat Dashboard dibuka.
-- Peluang Bisnis dan Saran di detail produk dihitung dari transaksi, bukan ditulis AI.
+- Peluang Bisnis: temuan dan angkanya dihitung dari transaksi, sarannya ditulis AI bersama insight (satu kali panggilan AI). Bila AI
+  belum selesai, gagal, atau produk dan jamnya sudah berganti sejak ditulis, tampil saran bawaan.
+- Saran di detail produk adalah saran bawaan, bukan ditulis AI.
 
 ## Perubahan status dan efek samping
 
