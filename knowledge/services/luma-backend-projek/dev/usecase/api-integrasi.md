@@ -11,7 +11,7 @@ diberi masa berlaku, dan bisa dicabut kapan saja. Berbeda dengan **Luma MCP**, y
 Halaman **Profil** (ikon profil di kanan atas) → bagian **API Integrasi**, khusus **Owner**.
 
 1. Klik **Buat x-api-key**, isi **Nama Aplikasi**.
-2. Pilih **Jenis Key**: **Uji coba** (hanya membuka usaha contoh) atau **Data asli** (membuka data usaha yang sebenarnya).
+2. Pilih **Jenis Key**: **Uji coba** (membuka salinan sebagian usaha) atau **Data asli** (membuka data usaha yang sebenarnya).
 3. Di **Data yang Dibuka**, pilih **Tidak**, **Baca**, atau **Baca & ubah** untuk tiap data. Buka seperlunya saja.
 4. Pilih cabang (semua atau tertentu, hanya untuk Data asli) dan masa berlaku (30 hari, 90 hari, 1 tahun, atau selamanya), lalu **Buat Key**.
 5. Salin key-nya. Key hanya tampil **sekali**.
@@ -24,14 +24,21 @@ Halaman **Profil** (ikon profil di kanan atas) → bagian **API Integrasi**, khu
 
 ## Key uji coba (sandbox)
 
-Supaya developer bisa mencoba tanpa menyentuh data asli. Berikan key uji coba dulu, lalu key **Data asli** kalau aplikasinya sudah siap.
+Supaya developer bisa mencoba dengan kasus bisnis yang sebenarnya tanpa mengubah data asli. Berikan key uji coba dulu, lalu key
+**Data asli** kalau aplikasinya sudah siap.
 
-- Usaha contoh berisi 2 cabang, produk, kategori, promo, stok, pengeluaran, karyawan, dan transaksi karangan. Satu usaha contoh dipakai
-  semua key uji coba milik Owner yang sama; Owner lain punya sendiri.
-- Bebas ditambah, diubah, dan dihapus. Data asli tidak ikut berubah, dan data contoh tidak tampil di aplikasi Luma.
-- **Reset Data Contoh** → **Ya, Reset** mengembalikannya seperti semula. Key tetap berlaku, tetapi ID datanya berubah.
+- Isinya **salinan sebagian usaha Owner**, paling banyak 3 cabang (Pusat, lalu yang produknya terbanyak), 20 produk, dan 5 karyawan.
+  Satu salinan dipakai semua key uji coba milik Owner yang sama; Owner lain punya sendiri.
+- 20 produk itu mewakili tiap kategori, lalu bergiliran dari yang sedang promo, stoknya menipis, memakai bahan inventory, dan paling laku.
+  Kategori, promo, dan bahan ikut hanya kalau dipakai produk itu. Usaha dengan 20 produk atau kurang disalin semua produknya.
+- Yang diganti data contoh: harga modal (60% dari harga jual), nama, email, dan nomor HP karyawan, transaksi, dan pengeluaran.
+- Yang tidak pernah disalin: kunci Midtrans, akun sosial media, x-api-key, catatan stok, pemasaran, dan chat.
+- Usaha yang belum punya produk mendapat usaha karangan (Kopi Contoh). Setelah produknya ada, klik **Salin Ulang Data**.
+- Bebas ditambah, diubah, dan dihapus. Data asli tidak ikut berubah, dan salinannya tidak tampil di aplikasi Luma.
+- Salinan tidak mengikuti perubahan usaha asli dengan sendirinya. **Salin Ulang Data** → **Ya, Salin Ulang** mengambil data terbaru:
+  perubahan lewat key uji coba hilang dan ID datanya berubah, tetapi key tetap berlaku.
 - Pembayaran QRIS, VA, dan e-wallet hanya simulasi: pending, lalu lunas saat statusnya dicek. Tidak ada uang yang berpindah.
-- Konten AI dan posting sosial media tidak jalan di usaha contoh.
+- Konten AI dan posting sosial media tidak jalan dengan key uji coba.
 
 ## Data yang bisa dibuka
 
@@ -58,7 +65,7 @@ dokumen lepas, notifikasi, dan Bantuan & Feedback.
 | Daftar key dan data yang bisa dipilih | `GET /api/api-keys` | `api-keys/service.ts` `getApiKeysService` |
 | Buat key (`name`, `modules`, `branch_ids`, `expires_in_days`, `test`) | `POST /api/api-keys` | `createApiKeyService` |
 | Cabut key | `DELETE /api/api-keys/{id}` | `deleteApiKeyService` |
-| Reset data contoh | `POST /api/api-keys/sandbox/reset` | `sandbox/service.ts` `resetSandboxService` |
+| Salin ulang data uji coba | `POST /api/api-keys/sandbox/reset` | `sandbox/service.ts` `resetSandboxService` |
 | Aplikasi luar memanggil API | header `X-Api-Key`, tanpa `Authorization` | `middlewares/authenticate.ts` → `authenticateApiKey` |
 
 ## Alur
@@ -90,7 +97,7 @@ dokumen lepas, notifikasi, dan Bantuan & Feedback.
 ## Respons
 
 `Berhasil mengambil key API`, `Key API berhasil dibuat` (201, `key` utuh hanya di sini), `Key API berhasil dicabut`,
-`Data contoh berhasil dikembalikan seperti semula`.
+`Data uji coba berhasil disalin ulang`.
 
 ## Data yang dicek
 
@@ -102,7 +109,7 @@ API integrasi | membuka | /profil
 API integrasi | membuka | /dokumentasi-api
 API integrasi — tombol Buat x-api-key | memanggil | POST /api/api-keys
 API integrasi — tombol Cabut | memanggil | DELETE /api/api-keys/{id}
-API integrasi — tombol Reset Data Contoh | memanggil | POST /api/api-keys/sandbox/reset
+API integrasi — tombol Salin Ulang Data | memanggil | POST /api/api-keys/sandbox/reset
 Key uji coba | sama dengan | Sandbox API integrasi
 API integrasi | berisi | Key uji coba
 Hanya Owner yang dapat mengatur API integrasi | ditolak bila | Aturan: hanya Owner yang membuat key API integrasi

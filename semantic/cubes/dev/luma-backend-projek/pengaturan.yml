@@ -187,7 +187,7 @@ cubes:
         type: string
       - name: is_test
         title: Key uji coba
-        description: Key API integrasi yang hanya membuka usaha contoh, bukan data usaha
+        description: Key API integrasi yang hanya membuka salinan usaha untuk uji coba, bukan data usaha yang asli
         sql: "COALESCE(({CUBE}.access->>'test')::boolean, false)"
         type: boolean
       - name: key_prefix
