@@ -26,6 +26,7 @@ memperlakukan semuanya sebagai satu hal. Kolom "Sama dengan" dipisah koma, hanya
 | Chat AI | Analis AI, tanya AI | Tanya jawab Owner dengan AI tentang usahanya |
 | Luma MCP | sambungan AI, konektor Luma | Cara Owner menyambungkan Claude/ChatGPT/Gemini miliknya ke data Luma |
 | API integrasi | x-api-key, API key, open API, integrasi aplikasi | Cara Owner menghubungkan aplikasi luar ke data Luma, di halaman Profil |
+| Key uji coba | sandbox, usaha contoh, `luma_test_` | Key API integrasi yang hanya membuka usaha contoh, untuk developer mencoba |
 | Bantuan & Feedback | Bantuan & Masukan, feedback, laporan masalah | Laporan dan masukan ke tim Luma |
 | Pengeluaran | Pembelian, belanja, purchase | Catatan belanja barang & biaya operasional (`PBL/...`) |
 | Metode Pembayaran | metode bayar, payment method | Tunai, QRIS, Virtual Account, E-Wallet yang diaktifkan usaha |

@@ -11,15 +11,27 @@ diberi masa berlaku, dan bisa dicabut kapan saja. Berbeda dengan **Luma MCP**, y
 Halaman **Profil** (ikon profil di kanan atas) → bagian **API Integrasi**, khusus **Owner**.
 
 1. Klik **Buat x-api-key**, isi **Nama Aplikasi**.
-2. Di **Data yang Dibuka**, pilih **Tidak**, **Baca**, atau **Baca & ubah** untuk tiap data. Buka seperlunya saja.
-3. Pilih cabang (semua atau tertentu) dan masa berlaku (30 hari, 90 hari, 1 tahun, atau selamanya), lalu **Buat Key**.
-4. Salin key-nya. Key hanya tampil **sekali**.
-5. Beri developer key itu dan tautan **Dokumentasi untuk Developer** (`/dokumentasi-api`, bisa dibuka tanpa login).
+2. Pilih **Jenis Key**: **Uji coba** (hanya membuka usaha contoh) atau **Data asli** (membuka data usaha yang sebenarnya).
+3. Di **Data yang Dibuka**, pilih **Tidak**, **Baca**, atau **Baca & ubah** untuk tiap data. Buka seperlunya saja.
+4. Pilih cabang (semua atau tertentu, hanya untuk Data asli) dan masa berlaku (30 hari, 90 hari, 1 tahun, atau selamanya), lalu **Buat Key**.
+5. Salin key-nya. Key hanya tampil **sekali**.
+6. Beri developer key itu dan tautan **Dokumentasi untuk Developer** (`/dokumentasi-api`, bisa dibuka tanpa login).
 
 - Buat satu key untuk satu aplikasi. Key bocor atau tidak dipakai: klik **Cabut** → **Ya, Cabut**, langsung berlaku.
 - Key hilang tidak bisa ditampilkan lagi: cabut, lalu buat yang baru.
 - Izin key tidak bisa diubah: buat key baru dengan izin yang benar, lalu cabut yang lama.
 - Simpan key di server aplikasi, jangan di halaman web atau aplikasi HP yang bisa dibuka orang lain.
+
+## Key uji coba (sandbox)
+
+Supaya developer bisa mencoba tanpa menyentuh data asli. Berikan key uji coba dulu, lalu key **Data asli** kalau aplikasinya sudah siap.
+
+- Usaha contoh berisi 2 cabang, produk, kategori, promo, stok, pengeluaran, karyawan, dan transaksi karangan. Satu usaha contoh dipakai
+  semua key uji coba milik Owner yang sama; Owner lain punya sendiri.
+- Bebas ditambah, diubah, dan dihapus. Data asli tidak ikut berubah, dan data contoh tidak tampil di aplikasi Luma.
+- **Reset Data Contoh** → **Ya, Reset** mengembalikannya seperti semula. Key tetap berlaku, tetapi ID datanya berubah.
+- Pembayaran QRIS, VA, dan e-wallet hanya simulasi: pending, lalu lunas saat statusnya dicek. Tidak ada uang yang berpindah.
+- Konten AI dan posting sosial media tidak jalan di usaha contoh.
 
 ## Data yang bisa dibuka
 
@@ -44,13 +56,14 @@ dokumen lepas, notifikasi, dan Bantuan & Feedback.
 | Aksi | API | Sumber |
 |---|---|---|
 | Daftar key dan data yang bisa dipilih | `GET /api/api-keys` | `api-keys/service.ts` `getApiKeysService` |
-| Buat key (`name`, `modules`, `branch_ids`, `expires_in_days`) | `POST /api/api-keys` | `createApiKeyService` |
+| Buat key (`name`, `modules`, `branch_ids`, `expires_in_days`, `test`) | `POST /api/api-keys` | `createApiKeyService` |
 | Cabut key | `DELETE /api/api-keys/{id}` | `deleteApiKeyService` |
+| Reset data contoh | `POST /api/api-keys/sandbox/reset` | `sandbox/service.ts` `resetSandboxService` |
 | Aplikasi luar memanggil API | header `X-Api-Key`, tanpa `Authorization` | `middlewares/authenticate.ts` → `authenticateApiKey` |
 
 ## Alur
 
-1. Aplikasi mengirim `X-Api-Key: luma_api_...` ke alamat API yang sama dengan web.
+1. Aplikasi mengirim `X-Api-Key: luma_api_...` (data asli) atau `luma_test_...` (uji coba) ke alamat API yang sama dengan web.
 2. Backend mencari key itu setiap kali dan memastikan pemiliknya masih Owner.
 3. Batas permintaan dihitung: **120 per menit per key**.
 4. Izin data (baca atau ubah) dan cabang diperiksa, lalu permintaan berjalan seperti biasa dengan aturan yang sama.
@@ -66,27 +79,32 @@ dokumen lepas, notifikasi, dan Bantuan & Feedback.
 | 4 | Data atau izin salah | `Validasi gagal` + `Data "<data>" tidak dikenal` / `Izin <data> harus read atau write` / `<data> hanya bisa dibaca lewat API` | 400 | idem |
 | 5 | Cabang | `Validasi gagal` + `Pilih minimal satu cabang` / `Cabang tidak ditemukan` | 400 | idem |
 | 6 | Masa berlaku | `Validasi gagal` + `Masa berlaku harus 1 sampai 3650 hari` | 400 | idem |
-| 7 | Key tidak ada | `Key tidak ditemukan` | 404 | idem |
-| 8 | Key salah, kedaluwarsa, atau dicabut | `x-api-key tidak berlaku` + `Key salah, sudah kedaluwarsa, atau sudah dicabut` | 401 | idem |
-| 9 | Alamat di luar daftar | `Alamat ini tidak dibuka untuk API integrasi` | 403 | idem |
-| 10 | Data tidak diizinkan | `Key ini tidak punya izin membuka <data>` | 403 | idem |
-| 11 | Mengubah dengan izin baca | `Key ini hanya boleh membaca <data>` | 403 | idem |
-| 12 | Terlalu sering | `Maksimal 120 permintaan per menit. Coba lagi dalam <n> detik.` (header `Retry-After`) | 429 | idem |
+| 7 | Jenis key | `Validasi gagal` + `test harus true atau false` / `Key uji coba selalu membuka semua cabang contoh` | 400 | idem |
+| 8 | Key tidak ada | `Key tidak ditemukan` | 404 | idem |
+| 9 | Key salah, kedaluwarsa, atau dicabut | `x-api-key tidak berlaku` + `Key salah, sudah kedaluwarsa, atau sudah dicabut` | 401 | idem |
+| 10 | Alamat di luar daftar | `Alamat ini tidak dibuka untuk API integrasi` | 403 | idem |
+| 11 | Data tidak diizinkan | `Key ini tidak punya izin membuka <data>` | 403 | idem |
+| 12 | Mengubah dengan izin baca | `Key ini hanya boleh membaca <data>` | 403 | idem |
+| 13 | Terlalu sering | `Maksimal 120 permintaan per menit. Coba lagi dalam <n> detik.` (header `Retry-After`) | 429 | idem |
 
 ## Respons
 
-`Berhasil mengambil key API`, `Key API berhasil dibuat` (201, `key` utuh hanya di sini), `Key API berhasil dicabut`.
+`Berhasil mengambil key API`, `Key API berhasil dibuat` (201, `key` utuh hanya di sini), `Key API berhasil dicabut`,
+`Data contoh berhasil dikembalikan seperti semula`.
 
 ## Data yang dicek
 
 `mcp_connections` dengan `type = 'api'` (`name`, `key_prefix`, `access`, `last_used_at`, `expires_at`), satu tabel dengan Luma MCP.
-Key disimpan sebagai hash. Key Luma MCP tidak bisa dipakai di sini, dan sebaliknya.
+`access.test = true` menandai key uji coba. Key disimpan sebagai hash. Key Luma MCP tidak bisa dipakai di sini, dan sebaliknya.
 
 ```relasi
 API integrasi | membuka | /profil
 API integrasi | membuka | /dokumentasi-api
 API integrasi — tombol Buat x-api-key | memanggil | POST /api/api-keys
 API integrasi — tombol Cabut | memanggil | DELETE /api/api-keys/{id}
+API integrasi — tombol Reset Data Contoh | memanggil | POST /api/api-keys/sandbox/reset
+Key uji coba | sama dengan | Sandbox API integrasi
+API integrasi | berisi | Key uji coba
 Hanya Owner yang dapat mengatur API integrasi | ditolak bila | Aturan: hanya Owner yang membuat key API integrasi
 API integrasi | dibedakan dengan | Luma MCP
 ```

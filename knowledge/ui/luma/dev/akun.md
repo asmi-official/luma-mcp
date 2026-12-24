@@ -6,7 +6,7 @@
 |---|---|---|
 | Login | `/login` | "Masuk untuk melanjutkan ke Luma": **Email**, **Password**, tombol **Masuk**, tautan **Daftar di sini** |
 | Register | `/register` | "Daftarkan bisnis Anda, kelola dengan cerdas.": **Nama Toko**, **Alamat**, **Nama Lengkap**, **Username**, **Nomor Telepon / WhatsApp**, **Email**, **Password**, persetujuan syarat dan ketentuan, tombol **Daftar Sekarang**, tautan **Masuk disini** |
-| Profil | `/profil` | Dibuka dari ikon profil di kanan atas. **Data Diri**: foto, **Nama Lengkap**, **Nomor HP**, tombol **Simpan Perubahan**. **Akun**: Email, Username, Role (hanya dibaca), tombol **Keluar**. **API Integrasi** (hanya Owner): **Buat x-api-key**, **Dokumentasi untuk Developer**, daftar key dengan tombol **Cabut** |
+| Profil | `/profil` | Dibuka dari ikon profil di kanan atas. **Data Diri**: foto, **Nama Lengkap**, **Nomor HP**, tombol **Simpan Perubahan**. **Akun**: Email, Username, Role (hanya dibaca), tombol **Keluar**. **API Integrasi** (hanya Owner): **Buat x-api-key**, **Dokumentasi untuk Developer**, daftar key dengan tombol **Cabut**, dan **Reset Data Contoh** bila ada key uji coba |
 | Dokumentasi API | `/dokumentasi-api` | Panduan untuk developer aplikasi luar: cara memakai key, batas, error, dan daftar alamat API. Terbuka tanpa login |
 
 ## Cara pakai
@@ -25,7 +25,7 @@ login di `/login` dengan email dan password yang diberikan Owner.
 maksimal 5MB), lalu klik **Simpan Perubahan**. Email, username, dan role tidak bisa diubah di sini.
 
 **Menghubungkan aplikasi lain (API integrasi)**, hanya Owner: Profil → **API Integrasi** → **Buat x-api-key**, isi **Nama Aplikasi**,
-pilih **Data yang Dibuka**, cabang, dan masa berlaku, klik **Buat Key**, lalu salin key-nya (hanya tampil sekali). **Cabut** untuk
+pilih **Jenis Key** (**Uji coba** atau **Data asli**), **Data yang Dibuka**, cabang, dan masa berlaku, klik **Buat Key**, lalu salin key-nya (hanya tampil sekali). **Cabut** untuk
 mematikan key.
 
 **Keluar**: ikon profil → **Keluar** → **Ya, Keluar**. Hanya keluar di perangkat itu.
@@ -42,6 +42,7 @@ mematikan key.
 | Profil — (memuat API Integrasi) | `GET /api/api-keys` |
 | Profil — **Buat Key** | `POST /api/api-keys` |
 | Profil — **Ya, Cabut** | `DELETE /api/api-keys/{id}` |
+| Profil — **Ya, Reset** | `POST /api/api-keys/sandbox/reset` |
 | Profil — **Keluar** | tidak memanggil server; sesi di perangkat dihapus |
 
 ## Pesan di layar
@@ -67,6 +68,7 @@ Halaman Profil — tombol Simpan Perubahan | memanggil | PUT /api/users/profile
 Halaman Profil | membuka | /profil
 Halaman Profil — tombol Buat Key | memanggil | POST /api/api-keys
 Halaman Profil — tombol Ya, Cabut | memanggil | DELETE /api/api-keys/{id}
+Halaman Profil — tombol Ya, Reset | memanggil | POST /api/api-keys/sandbox/reset
 Dokumentasi API | membuka | /dokumentasi-api
 Logout | sama dengan | Keluar di halaman Profil
 Halaman Login | sama dengan | Login Luma

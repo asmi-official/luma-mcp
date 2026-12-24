@@ -185,6 +185,11 @@ cubes:
         title: Nama
         sql: "{CUBE}.name"
         type: string
+      - name: is_test
+        title: Key uji coba
+        description: Key API integrasi yang hanya membuka usaha contoh, bukan data usaha
+        sql: "COALESCE(({CUBE}.access->>'test')::boolean, false)"
+        type: boolean
       - name: key_prefix
         title: Awalan key
         description: Kosong untuk sambungan lewat login
