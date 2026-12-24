@@ -1,6 +1,6 @@
 {
  "source": {
-  "repo": "luma-backend-projek@8995c89c6a05",
+  "repo": "luma-backend-projek@f8cdbf009408",
   "file": "routes declared in code (luma-routes)",
   "ref": "dev",
   "commit": ""
@@ -180,6 +180,14 @@
     },
     {
      "method": "GET",
+     "path": "/api/cabangs/today-totals",
+     "target": "/api/cabangs/today-totals",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
      "path": "/api/cabangs/{id}",
      "target": "/api/cabangs/{id}",
      "scopes": [
@@ -198,6 +206,14 @@
      "method": "DELETE",
      "path": "/api/cabangs/{id}",
      "target": "/api/cabangs/{id}",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/cabangs/{id}/summary",
+     "target": "/api/cabangs/{id}/summary",
      "scopes": [
       "login"
      ]
@@ -1180,6 +1196,14 @@
      "method": "DELETE",
      "path": "/api/products/{id}",
      "target": "/api/products/{id}",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/products/{id}/sales-analytics",
+     "target": "/api/products/{id}/sales-analytics",
      "scopes": [
       "login"
      ]
