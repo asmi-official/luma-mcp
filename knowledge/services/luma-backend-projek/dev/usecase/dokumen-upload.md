@@ -37,7 +37,7 @@ Semua butuh login. Sumber: `documents/route.ts`, `documents/service.ts`, `config
 | 1 | Tanpa file | `Validasi gagal` + `File wajib diupload` | 400 | `documents/controller.ts` |
 | 2 | Bulk tanpa file | `Validasi gagal` + `Minimal 1 file wajib diupload` / `Minimal 1 file wajib dikirim` | 400 | idem |
 | 3 | Bulk update tanpa ids | `Validasi gagal` + `ids wajib diisi` | 400 | idem |
-| 4 | Dokumen tidak ada | `Dokumen tidak ditemukan` | 404 | `documents/service.ts` |
+| 4 | Dokumen tidak ada, atau milik usaha lain | `Dokumen tidak ditemukan` | 404 | `documents/service.ts` |
 | 5 | Tipe file ditolak | `Tipe file tidak didukung: <mime>` (aset: `... Gunakan JPG, PNG, WEBP, GIF, MP4, MOV, atau WEBM`) | 500 (halaman error bawaan Express) | `config/multer.ts` |
 | 6 | File > batas | pesan multer `File too large` | 500 (halaman error bawaan Express) | `config/multer.ts` |
 

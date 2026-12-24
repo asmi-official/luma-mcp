@@ -149,13 +149,14 @@ cubes:
         sql: "NOT {CUBE}.is_connected"
 
   - name: mcp_connections
-    title: Sambungan Luma MCP
+    title: Sambungan Luma MCP dan API integrasi
     description: >
-      Aplikasi AI milik Owner (mis. Claude atau ChatGPT) yang disambungkan lewat menu Luma MCP. Yang diputuskan tidak tampil.
+      Aplikasi AI milik Owner (mis. Claude atau ChatGPT) yang disambungkan lewat menu Luma MCP, dan aplikasi luar yang diberi
+      x-api-key di Profil (API integrasi). Bedakan lewat type. Yang diputuskan atau dicabut tidak tampil.
     sql: SELECT * FROM public.mcp_connections WHERE deleted_at IS NULL
     meta:
       service: luma-backend-projek
-      topics: aplikasi AI yang tersambung, Luma MCP
+      topics: aplikasi AI yang tersambung, Luma MCP, API integrasi, x-api-key aplikasi luar
 
     dimensions:
       - name: id
@@ -173,15 +174,22 @@ cubes:
         case:
           when:
             - sql: "{CUBE}.type = 'key'"
-              label: API key
+              label: Luma MCP (API key)
             - sql: "{CUBE}.type = 'login'"
-              label: Login Luma
+              label: Luma MCP (login)
+            - sql: "{CUBE}.type = 'api'"
+              label: API integrasi
           else:
             label: Lainnya
       - name: name
         title: Nama
         sql: "{CUBE}.name"
         type: string
+      - name: is_test
+        title: Key uji coba
+        description: Key API integrasi yang hanya membuka salinan usaha untuk uji coba, bukan data usaha yang asli
+        sql: "COALESCE(({CUBE}.access->>'test')::boolean, false)"
+        type: boolean
       - name: key_prefix
         title: Awalan key
         description: Kosong untuk sambungan lewat login
