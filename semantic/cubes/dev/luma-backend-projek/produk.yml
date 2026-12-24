@@ -108,6 +108,10 @@ cubes:
       - name: stok_habis
         title: Stok habis
         sql: "COALESCE({CUBE}.stock, 0) <= 0"
+      - name: stok_menipis
+        title: Stok menipis
+        description: Produk aktif dengan stok 10 atau kurang, termasuk yang habis; sama dengan Perlu Perhatian di Dashboard
+        sql: "{CUBE}.active AND COALESCE({CUBE}.stock, 0) <= 10"
       - name: sedang_promo
         title: Sedang ikut promo
         sql: "{CUBE}.promo_id IS NOT NULL"

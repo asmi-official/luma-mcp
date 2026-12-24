@@ -9,6 +9,9 @@ var ownerGuide = []string{
 		"Figures from earlier in the conversation may be old: query them again.",
 	"Money, always for a stated period and compared with the one before: omzet = transactions.omzet; laba kotor = " +
 		"transaction_items.laba_kotor; uang keluar = purchases.total_selesai.",
+	"The Dashboard's figures: Estimasi Laba = transaction_items.laba_kotor; Jam Tersibuk and Jam Sepi = transactions.jumlah_lunas by " +
+		"transactions.jam; Produk Berkembang = transaction_items.jumlah_terjual by product_name, this period against the one before; " +
+		"Potensi Bundling = product_pairs, when it is in the list.",
 	"Laba bersih = laba kotor - operating costs (salaries, rent, electricity, ads). Buying ingredients is already in the cost of " +
 		"goods sold: do not subtract purchases from laba kotor again. Look in purchases for operating costs; for those not " +
 		"recorded, give what is known, say which are missing, and show the result with an estimate clearly labelled as one.",

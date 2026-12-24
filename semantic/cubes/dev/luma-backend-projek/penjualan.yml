@@ -240,7 +240,7 @@ cubes:
         filters:
           - sql: "{is_paid}"
       - name: laba_kotor
-        title: Laba kotor
+        title: Laba kotor (Estimasi Laba di Dashboard)
         description: >
           Penjualan dikurangi modal. Belum dikurangi biaya operasional (gaji, sewa, listrik), jadi bukan laba bersih.
           Pembelian bahan di purchases sudah tercermin di modal, jangan dikurangkan lagi
@@ -260,3 +260,62 @@ cubes:
         type: count_distinct
         filters:
           - sql: "{is_paid}"
+
+  - name: product_pairs
+    title: Produk yang dibeli bersama
+    description: >
+      Dua produk yang ada di transaksi Lunas yang sama, seperti Potensi Bundling di Dashboard. Urutkan transaksi_bersama dari
+      yang terbanyak untuk ide paket. Persentasenya = transaksi_bersama dibagi transaction_items.jumlah_transaksi produk itu
+      di periode yang sama. Hanya produk yang masih aktif.
+    sql: >
+      SELECT a.id || '-' || b.id AS id, a.transaction_id, t.owner_id, t.company_id, COALESCE(t.paid_at, t.created_at) AS waktu,
+      pa.name AS product, pb.name AS other_product, pa.sell_price + pb.sell_price AS normal_price
+      FROM public.transaction_items a
+      JOIN public.transaction_items b ON b.transaction_id = a.transaction_id AND b.product_id > a.product_id
+      JOIN public.transactions t ON t.id = a.transaction_id AND t.status = 'paid'
+      JOIN public.products pa ON pa.id = a.product_id AND pa.active AND pa.deleted_at IS NULL
+      JOIN public.products pb ON pb.id = b.product_id AND pb.active AND pb.deleted_at IS NULL
+    meta:
+      service: luma-backend-projek
+      topics: bundling, paket, combo, sering dibeli bersama, peluang bisnis
+
+    joins:
+      - name: companies
+        relationship: many_to_one
+        sql: "{CUBE}.company_id = {companies}.id"
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        sql: "{CUBE}.owner_id"
+        type: string
+      - name: waktu
+        title: Waktu
+        description: Waktu lunas transaksinya
+        sql: "{CUBE}.waktu"
+        type: time
+      - name: product
+        title: Produk
+        description: Pasangannya di other_product; tiap pasangan muncul sekali, jadi untuk satu produk cari di keduanya
+        sql: "{CUBE}.product"
+        type: string
+      - name: other_product
+        title: Produk pasangannya
+        sql: "{CUBE}.other_product"
+        type: string
+      - name: normal_price
+        title: Harga bila dibeli terpisah
+        description: Jumlah harga jual keduanya sekarang, sebelum promo dan PPN
+        sql: "{CUBE}.normal_price"
+        type: number
+
+    measures:
+      - name: transaksi_bersama
+        title: Transaksi yang memuat keduanya
+        sql: "{CUBE}.transaction_id"
+        type: count_distinct
