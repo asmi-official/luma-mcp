@@ -36,6 +36,7 @@ setiap cabang.
 | Buka Kasir | `POST /api/cashier-shifts` | Kasir | `openShiftService` |
 | Tutup Kasir | `POST /api/cashier-shifts/{id}/close` | Kasir (milik sendiri) atau Riwayat Transaksi | `closeShiftService` |
 | Daftar laporan | `GET /api/cashier-shifts` | Riwayat Transaksi | `getShiftsService` |
+| Satu laporan, juga dari notifikasi | `GET /api/cashier-shifts/{id}` | Riwayat Transaksi | `getShiftService` |
 
 Tidak bisa dipakai lewat API integrasi. Pesanan dari API integrasi tidak masuk hitungan laci.
 

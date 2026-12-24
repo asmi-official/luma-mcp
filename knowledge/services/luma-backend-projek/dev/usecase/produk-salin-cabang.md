@@ -15,7 +15,8 @@ Tombolnya hanya muncul kalau cabang yang bisa dibuka lebih dari satu.
   (`kategori-salin-cabang`). Produk yang kategorinya belum ada di sana dilewati: tidak dibuat dan tidak diperbarui. Laporannya
   menyebut kategori mana yang belum ada di tiap cabang dan berapa produknya, dengan tautan **Buka Kategori**.
 - **Tidak perlu menunggu.** Form langsung tertutup dan pengguna bebas membuka menu lain. Halaman **Produk** menampilkan kartu loading
-  dengan persennya sampai 100%, lalu hasilnya dengan tautan **Lihat Laporan**. Hasil yang sama masuk ke lonceng notifikasi.
+  dengan persennya sampai 100%, lalu hasil per cabang beserta kategori yang belum ada dan tombol **Buka Kategori**. Hasilnya bisa ditutup, dan
+  bisa dibuka lagi lewat **Lihat Detail** di lonceng notifikasi. Kuning berarti ada yang dilewati, hijau selesai, merah gagal.
 - Selama masih berjalan, tombolnya menjadi **Sedang Menyalin** dan salin produk berikutnya menunggu. Salin kategori tidak ikut menunggu.
 - **Produk yang disalin**: **Semua produk** atau **Pilih produk**. **Ke cabang**: boleh lebih dari satu;
   mulai 6 cabang ada kotak **Cari cabang...**.

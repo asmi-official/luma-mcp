@@ -47,7 +47,7 @@ aktif/nonaktif, menu aksi **Ubah Produk**, **Lihat Detail**, **Analitik Penjuala
 3. **Ke cabang**: centang satu, beberapa, atau **Pilih semua cabang**. Mulai 6 cabang ada kotak **Cari cabang...** dan daftarnya bisa di-scroll.
 4. **Produk yang sudah ada di sana**: **Perbarui** (nama, foto, kategori, satuan, dan deskripsi disamakan dengan cabang ini, stok tetap) atau **Lewati**.
 5. **Harga produk yang sudah ada** (muncul bila **Perbarui**): **Harga cabang tetap** atau **Samakan harga**. Klik **Salin Produk**. Produk baru tersalin lengkap dengan harga dan stoknya. Produk yang kategorinya belum ada di cabang tujuan dilewati.
-6. Form langsung tertutup. Persennya terlihat di atas daftar produk sampai 100%, dan hasilnya masuk ke notifikasi (**Lihat Laporan**, dengan **Buka Kategori** bila ada yang dilewati).
+6. Form langsung tertutup. Persennya terlihat di atas daftar produk sampai 100%, dan hasilnya tampil di sana, dengan **Buka Kategori** bila ada yang dilewati. Hasilnya juga masuk ke notifikasi (**Lihat Detail**).
 
 | Tombol | API |
 |---|---|
