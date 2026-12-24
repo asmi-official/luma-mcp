@@ -3,7 +3,7 @@ cubes:
   - name: notifications
     title: Notifikasi
     description: >
-      Kabar di tombol lonceng, seperti yang dilihat Owner; status laporan hanya untuk pengirimnya. Yang lebih dari 90 hari
+      Kabar di tombol lonceng, seperti yang dilihat Owner; status laporan dan laporan salin produk hanya untuk pengirimnya. Yang lebih dari 90 hari
       sudah dihapus, jadi untuk angka penjualan atau stok pakai cube-nya masing-masing.
     sql: SELECT * FROM public.notifications WHERE user_id IS NULL OR user_id = owner_id
     meta:
@@ -37,6 +37,8 @@ cubes:
               label: Stok menipis
             - sql: "{CUBE}.type = 'STOCK_EMPTY'"
               label: Stok habis
+            - sql: "{CUBE}.type = 'PRODUCT_COPY_SKIPPED'"
+              label: Produk dilewati saat disalin
             - sql: "{CUBE}.type = 'PROMO_ENDING'"
               label: Promo berakhir besok
             - sql: "{CUBE}.type = 'CONTENT_PUBLISHED'"
