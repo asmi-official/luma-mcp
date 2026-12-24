@@ -10,7 +10,7 @@ dihitung langsung dari transaksi; tidak ada tabel khusus Dashboard. **Insight da
 Buka **Dashboard** (`/dashboard`). Pilih cabang di kotak **Bisnis** dan periode di kanan atas.
 
 - Angka tampil untuk Owner dan karyawan yang punya menu **Cabang**, hanya untuk cabang yang boleh dibukanya.
-- **Estimasi Laba** = harga jual dikurangi harga modal, sebelum PPN dan belum dikurangi gaji, sewa, atau pengeluaran lain.
+- **Estimasi Laba** = harga jual dikurangi harga modal, sebelum pajak dan belum dikurangi gaji, sewa, atau pengeluaran lain.
 - **Lihat Analisis Lengkap** membuka insight lengkap dan rekomendasinya. Kalau gagal, tekan **Coba Lagi**.
 - Belum ada transaksi Lunas di periode itu: insight tidak dibuat.
 
@@ -63,7 +63,7 @@ bila AI-nya yang bermasalah (`ai_limit`, `ai_timeout`, `ai_unavailable`). Kegaga
 
 ## Aturan bisnis
 
-- Hanya transaksi Lunas menurut waktu lunasnya. **Penjualan** termasuk PPN; laba dan angka produk sebelum PPN.
+- Hanya transaksi Lunas menurut waktu lunasnya. **Penjualan** termasuk pajak; laba dan angka produk sebelum pajak.
 - `growth_percent` kosong bila tidak ada pembanding.
 - Stok menipis = produk aktif dengan stok 10 atau kurang.
 - Angka periode lebih dari 31 hari disimpan di memori server 5 menit, jadi transaksi terbaru bisa telat terlihat di sana. Periode

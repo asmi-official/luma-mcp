@@ -12,7 +12,7 @@ Menu **Cabang** (`/cabang`): daftar cabang dengan pencarian "Cari nama atau kode
 membuka form dua bagian:
 
 - **Informasi Cabang**: **Nama Cabang**, **Kode Cabang** (dibuat otomatis oleh sistem), **Alamat**, **Nomor Telepon /
-  WhatsApp**, **Jam Operasional (Buka)** dan **Jam Operasional (Tutup)**.
+  WhatsApp**, **Jam Operasional (Buka)** dan **Jam Operasional (Tutup)**, **Pajak Penjualan (%)** (boleh kosong = tanpa pajak).
 - **Akses Cabang** ("Atur yang bertanggung jawab mengelola cabang ini."): nyalakan **Aktifkan akun pengelola**, lalu isi
   **Username**, **Nama Pengguna**, **Email**, **Nomor HP Pengelola**, **Password**, **Role**. Pengelola nanti login
   dengan email dan password ini.
@@ -50,6 +50,7 @@ detail, ringkasan, dan angka hari ini butuh menu **Cabang**.
 | `address` | Ya | tidak kosong | |
 | `phone` | Ya | tidak kosong | |
 | `open_time`, `close_time` | Ya | `HH:mm` atau `HH:mm:ss`, disimpan `HH:mm:ss` | |
+| `tax_rate` | Tidak | 0 sampai 100, paling banyak 2 angka desimal | Pajak penjualan dalam persen, bawaan 0 |
 | `manager` | Tidak | objek; bila dikirim semua field-nya wajib | Akun pengelola |
 | `manager.username`, `manager.full_name`, `manager.email`, `manager.password`, `manager.role`, `manager.phone` | Ya (dalam `manager`) | email/username/phone unik di `users` | `role` = nama role dari menu Role Pengguna |
 
@@ -84,6 +85,7 @@ Ubah: semua field opsional; `manager` berisi field yang mau diganti saja. Bila c
 | 11 | Kode gagal dibuat 10 kali | `Gagal membuat kode perusahaan, silakan coba lagi` | 500 | `company/service.ts` |
 | 12 | Data baru tanpa cabang yang bisa dipakai | `Validasi gagal` + `Cabang wajib dipilih` | 400 | `access/service.ts` |
 | 13 | Memindahkan data ke cabang lain | `Validasi gagal` + `Cabang tidak dapat diubah setelah dibuat` | 400 | `access/service.ts` |
+| 14 | Pajak salah | `Validasi gagal` + `Pajak harus angka 0 sampai 100, paling banyak 2 angka di belakang koma` | 400 | `company/tax.ts` |
 
 ## Aturan bisnis
 
@@ -94,8 +96,9 @@ Ubah: semua field opsional; `manager` berisi field yang mau diganti saja. Bila c
 - `company_cabang`, `header_id`, `owner_id`, `company_code` tidak bisa diubah lewat body.
 - Produk, kategori, promo, stok masuk, dan data pemasaran masing-masing milik satu cabang dan tidak bisa dipindah. Tanpa pilihan
   cabang, data baru masuk ke Pusat.
+- Pajak berlaku untuk penjualan cabang itu setelah disimpan. Setiap cabang, termasuk Pusat, diatur sendiri; hanya Owner.
 - Menghapus cabang tidak menghapus akun pengelolanya.
-- Angka di daftar dan **Lihat Detail** memakai WIB. Penjualan = transaksi Lunas menurut waktu lunasnya, termasuk PPN.
+- Angka di daftar dan **Lihat Detail** memakai WIB. Penjualan = transaksi Lunas menurut waktu lunasnya, termasuk pajak.
   Pengeluaran = yang berstatus Selesai menurut tanggalnya (Draft dan Void tidak dihitung). Arus bersih = penjualan dikurangi
   pengeluaran sejak tanggal 1 bulan ini.
 - Stok menipis = produk aktif dengan stok 10 atau kurang; lima yang paling sedikit ditampilkan. Bahan baku tidak dihitung.

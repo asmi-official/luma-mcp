@@ -120,11 +120,16 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Satuan harus sejenis dengan %s` | 400 | `inventori-stok-masuk` | Satuan takaran beda jenis | Pakai satuan sejenis |
 | `Jumlah tidak boleh kurang dari yang sudah terpakai (%s)` | 400 | `inventori-stok-masuk` | Jumlah baru terlalu kecil | Isi minimal sebesar yang terpakai |
 | `Stok masuk tidak ditemukan` | 404 | `inventori-stok-masuk` | Barang dihapus / cabang lain | Muat ulang |
-| `Harga atau promo baru saja berubah. Periksa totalnya lalu coba lagi.` | 409 | `transaksi-kasir` | Harga di layar sudah lama | Periksa total, ulangi |
+| `Harga, promo, atau pajak baru saja berubah. Periksa totalnya lalu coba lagi.` | 409 | `transaksi-kasir` | Harga di layar sudah lama | Periksa total, ulangi |
 | `Pembayaran dibatalkan: %s` | 409 | `transaksi-kasir` | Produk nonaktif atau stok kurang | Kurangi jumlah atau tambah stok produk |
 | `%s sedang nonaktif. Aktifkan di menu Metode Pembayaran` | 400 | `transaksi-kasir`, `metode-pembayaran` | Metode dimatikan | Aktifkan metodenya |
 | `Server Key Midtrans ditolak. Minta Owner memeriksanya di menu Metode Pembayaran` | 400 | `transaksi-kasir` | Server Key salah | Owner memperbarui credential Midtrans |
 | `Tidak dapat terhubung ke Midtrans, silakan coba lagi` | 500 | `transaksi-kasir` | Gangguan jaringan / Midtrans | Coba lagi, atau pakai Tunai |
+| `Uang diterima kurang Rp%s` | 400 | `transaksi-kasir` | Uang tunai lebih kecil dari total | Isi uang yang benar, atau kosongkan bila pas |
+| `Hanya transaksi lunas yang bisa dibatalkan` | 409 | `transaksi-kasir` | Belum lunas, atau sudah dibatalkan | Muat ulang |
+| `Kasir sudah ditutup. Buka kasir lagi sebelum menjual` | 409 | `transaksi-kasir`, `tutup-kasir` | Shift ditutup di perangkat lain | Buka Kasir lagi |
+| `Kasir Anda di cabang ini masih buka. Tutup dulu sebelum membuka lagi` | 409 | `tutup-kasir` | Sudah dibuka di perangkat lain | Muat ulang halaman Kasir |
+| `Kasir ini sudah ditutup` | 409 | `tutup-kasir` | Sudah ditutup orang lain | Muat ulang |
 | `Transaksi tidak ditemukan` | 404 | `transaksi-kasir` | Milik usaha atau cabang lain | Muat ulang |
 | `Chat AI hanya untuk Owner` | 403 | `chat-ai` | Bukan Owner | Minta Owner yang bertanya |
 | `Lampiran tidak bisa dikirim` | 400 | `chat-ai` | Jenis / ukuran lampiran | Lihat pesan rincinya |

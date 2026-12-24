@@ -10,7 +10,7 @@ dan `owner_id` (usaha).
 | Tabel | Isi | Kolom penting |
 |---|---|---|
 | `users` | Semua akun login | `email`, `username`, `phone` (unik global), `password` (bcrypt), `role`, `type_user` (`owner`/`pengelola_cabang`/`karyawan`), `company_id`, `header_id` (Owner), `photo_url`, `agree` |
-| `companies` | Pusat dan cabang | `company_name`, `company_code` (4 karakter, unik), `company_cabang` (true = cabang), `header_id` (pusat), `owner_id`, `user_id`, `address`, `phone`, `open_time`, `close_time` |
+| `companies` | Pusat dan cabang | `company_name`, `company_code` (4 karakter, unik), `company_cabang` (true = cabang), `header_id` (pusat), `owner_id`, `user_id`, `address`, `phone`, `open_time`, `close_time`, `tax_rate` (pajak penjualan, persen) |
 | `karyawans` | Data karyawan | `owner_id`, `branch_id` (company), `name`, `email`, `phone`, `employee_id` (unik per usaha), `role`, `flex_params_role_id`, `active` (akses login), `user_id` (akun), `last_login` |
 | `karyawan_branches` | Cabang yang boleh dikelola karyawan | `karyawan_id`, `company_id` (unik per pasangan) |
 | `flex_params` | Master serbaguna | `type_param` (`CATEGORY_OWNER`, `ROLE_OWNER`, `MENU_APP_LUMA`, `PAYMENT_METHODS`, `UNIT`, `TRANSACTION_SOURCE`, `VA_BANK`, `EWALLET`, `SOCIAL_PLATFORMS`, `CONTENT_CATEGORIES`, `CONTENT_FORMATS`), `value_param`, `description`, `owner_id` (null = global/bawaan), `company_id` (cabang, untuk kategori), `conversion` (untuk satuan), `header_id`, `level`, `icon`, `color_icon`, `color_bg_icon`, `active`, `photo_url` |
@@ -23,8 +23,9 @@ dan `owner_id` (usaha).
 | `inventory_items` | Produk pemakai barang + takaran | `inventory_id`, `product_id`, `quantity` (per 1 produk), `unit_id` |
 | `purchases` | Pengeluaran/pembelian | `owner_id`, `purchase_number` (`PBL/...`), `purchase_date`, `company_id`, `supplier_name`, `note`, `total_amount` (DECIMAL 14,2), `status` (`Draft`/`Selesai`/`Void`), `attachment_url` |
 | `purchase_items` | Rincian pembelian | `purchase_id`, `item_name`, `product_id`, `quantity` (desimal), `unit`, `unit_price`, `subtotal` |
-| `transactions` | Transaksi penjualan (tanpa soft delete) | `owner_id`, `company_id`, `transaction_no` (`TRX-...`), `source_id` (`TRANSACTION_SOURCE`), `payment_method_id` (`PAYMENT_METHODS`), `status` (`pending`/`paid`/`cancelled`/`refunded`), `status_note`, `subtotal`, `discount`, `tax`, `total`, `paid_at`, `payment_proof` (JSONB dari Midtrans), `is_test` (dibayar lewat Sandbox, tidak dihitung), `user_id` (kasir) |
+| `transactions` | Transaksi penjualan (tanpa soft delete) | `owner_id`, `company_id`, `transaction_no` (`TRX-...`), `source_id` (`TRANSACTION_SOURCE`), `payment_method_id` (`PAYMENT_METHODS`), `status` (`pending`/`paid`/`cancelled`/`refunded`), `status_note`, `subtotal`, `discount`, `tax_rate`, `tax`, `total`, `cash_received`, `refunded_at`, `refunded_by`, `shift_id`, `refund_shift_id`, `paid_at`, `payment_proof` (JSONB dari Midtrans), `is_test` (dibayar lewat Sandbox, tidak dihitung), `user_id` (kasir) |
 | `transaction_items` | Produk di transaksi | `transaction_id`, `product_id`, `product_name`, `quantity`, `normal_price`, `price`, `cost_price` (disalin saat dijual), `promo_id` |
+| `cashier_shifts` | Buka dan tutup kasir (tanpa soft delete) | `owner_id`, `company_id`, `user_id` (kasir), `opening_cash`, `closing_cash`, `note`, `opened_at`, `closed_at`, `closed_by` |
 | `payment_gateways` | Credential Midtrans | `owner_id`, `provider` (`MIDTRANS`), `environment` (`sandbox`/`production`), `is_active`, `merchant_id`, `client_key`, `server_key` (terenkripsi), `is_connected` |
 | `payment_methods` | Metode bayar usaha | `owner_id`, `key_payment_param_id` (`PAYMENT_METHODS`), `payment_gateway_id`, `active` |
 | `ai_connector_credentials` | Secret key Middleware AI usaha | `owner_id`, `api_key` (terenkripsi), `key_prefix`, `source` (`own`/`automatic`), `account_email`, `account_password` (terenkripsi), `is_connected`, `last_error`, `last_checked_at` |
@@ -61,6 +62,7 @@ dan `owner_id` (usaha).
 - `purchase_items.purchase_id` → `purchases`; `purchase_items.product_id` → `products`.
 - `transaction_items.transaction_id` → `transactions`; `transaction_items.product_id` → `products`.
 - `transactions.company_id` → `companies`; `transactions.user_id` → `users`.
+- `transactions.shift_id` dan `refund_shift_id` → `cashier_shifts`; `cashier_shifts.company_id` → `companies`.
 - `payment_methods.payment_gateway_id` → `payment_gateways`.
 - `marketing_contents.brief_id` → `marketing_briefs`; `marketing_publications.content_id` → `marketing_contents`;
   `marketing_publications.social_account_id` → `marketing_social_accounts`.
