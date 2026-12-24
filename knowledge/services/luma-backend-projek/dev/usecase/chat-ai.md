@@ -18,6 +18,8 @@ membuka obrolan lama, **Chat baru** memulai yang baru. Contoh:
 Lampiran: foto, PDF, Word, Excel (.xlsx), CSV, MD, TXT; total maksimal 20 MB. Isi lampiran tidak disimpan, hanya namanya.
 
 - "Chat AI bisa keliru. Periksa lagi angka yang penting."
+- Pertanyaan yang butuh banyak data bisa dijawab dalam beberapa menit; tulisan "Sedang berpikir…" tampil sampai selesai. Bila halaman
+  ditutup sebelum itu, jawabannya ada di **Riwayat**.
 - AI hanya membaca data; tidak bisa mengubah atau menghapus apa pun.
 - "Chat AI hanya untuk Owner": karyawan belum bisa memakainya, karena jawabannya mencakup seluruh usaha.
 - "AI belum terhubung" atau jawaban gagal terus: buka **AI Connect** dan pastikan akun AI-nya **Terhubung**.
@@ -27,6 +29,7 @@ Lampiran: foto, PDF, Word, Excel (.xlsx), CSV, MD, TXT; total maksimal 20 MB. Is
 | Aksi | API | Sumber |
 |---|---|---|
 | Bertanya (JSON, atau multipart dengan `files`) | `POST /api/ai-analyst/chat` | `ai-analyst/service.ts` `analystChatService` |
+| Mengambil jawaban (ditanyakan tiap 2 detik) | `GET /api/ai-analyst/answers/{id}` | `ai-analyst/answers.ts` `readAnswer` |
 | Riwayat (`search`, paginasi) | `GET /api/ai-analyst/chats` | `listChatsService` |
 | Isi obrolan (30 pesan per halaman, `before`) | `GET /api/ai-analyst/chats/{id}` | `getChatService` |
 | Hapus obrolan | `DELETE /api/ai-analyst/chats/{id}` | `deleteChatService` |
@@ -44,10 +47,13 @@ Lampiran: foto, PDF, Word, Excel (.xlsx), CSV, MD, TXT; total maksimal 20 MB. Is
 ## Alur
 
 1. Cek Owner, pertanyaan, lampiran, dan pengaturan server.
-2. Ambil percakapan terakhir; bagian yang lama diganti ringkasannya.
+2. Ambil percakapan terakhir; bagian yang lama diganti ringkasannya. Balas 202 dengan `answer_id`; langkah berikutnya berjalan di
+   latar belakang, paling lama 4 menit 40 detik.
 3. Kirim ke Middleware AI dengan secret key usaha dan `X-Luma-Context`. Usaha dan environment ditentukan backend.
 4. Simpan tanya jawab hanya bila berhasil. Obrolan baru diberi judul dari pertanyaan pertama (60 karakter).
-5. Obrolan panjang diringkas di latar belakang.
+5. Layar mengambil hasilnya dari `answers/{id}`: `processing`, atau `done` dengan `chat_id` dan `message`. Error AI juga keluar di
+   sini. Hasilnya disimpan di memori server 10 menit.
+6. Obrolan panjang diringkas di latar belakang.
 
 ## Validasi
 
@@ -63,10 +69,11 @@ Lampiran: foto, PDF, Word, Excel (.xlsx), CSV, MD, TXT; total maksimal 20 MB. Is
 | 8 | File unduhan kosong / terlalu besar | `File tidak valid` / `File terlalu besar` | 400 | idem |
 | 9 | Server belum diatur | `Chat AI belum dikonfigurasi: isi LUMA_CONTEXT_SECRET dan LUMA_APP_ENV di server` | 500 | idem |
 | 10 | AI terlalu lama | `AI tidak merespons dalam batas waktu, silakan coba lagi` | 504 | `clients/middleware-ai.ts` |
+| 11 | Server dimulai ulang saat AI menjawab, atau jawabannya sudah lewat 10 menit | `Jawaban tidak ditemukan. Cek di Riwayat, atau kirim ulang pertanyaannya` | 404 | `ai-analyst/answers.ts` |
 
 ## Respons
 
-`Berhasil mendapat jawaban Chat AI`, `Riwayat chat berhasil diambil`, `Obrolan berhasil diambil`, `Obrolan berhasil dihapus`.
+`Pertanyaan sedang dijawab`, `Berhasil mendapat jawaban Chat AI`, `Riwayat chat berhasil diambil`, `Obrolan berhasil diambil`, `Obrolan berhasil dihapus`.
 
 ## Data yang dicek
 
@@ -76,6 +83,7 @@ Lampiran: foto, PDF, Word, Excel (.xlsx), CSV, MD, TXT; total maksimal 20 MB. Is
 ```relasi
 Chat AI | membuka | /luma-ai/chat
 Chat AI | memanggil | POST /api/ai-analyst/chat
+Chat AI | memanggil | GET /api/ai-analyst/answers/{id}
 POST /api/ai-analyst/chat | diteruskan ke | middleware-skill-mcp-9router-ai
 Chat AI | membutuhkan | AI Connect
 Chat AI hanya untuk Owner | ditolak bila | Aturan: Chat AI hanya untuk Owner

@@ -1,6 +1,6 @@
 {
  "source": {
-  "repo": "luma-backend-projek@23e5a8976881",
+  "repo": "luma-backend-projek@8995c89c6a05",
   "file": "routes declared in code (luma-routes)",
   "ref": "dev",
   "commit": ""
@@ -26,6 +26,14 @@
     "luma-backend-projek"
    ],
    "endpoints": [
+    {
+     "method": "GET",
+     "path": "/api/ai-analyst/answers/{id}",
+     "target": "/api/ai-analyst/answers/{id}",
+     "scopes": [
+      "login"
+     ]
+    },
     {
      "method": "POST",
      "path": "/api/ai-analyst/chat",
