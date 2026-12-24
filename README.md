@@ -84,6 +84,7 @@ luma-mcp/
 │   │       ├── settings.go       CUBE_API_URL, CUBE_API_SECRET, DATA_MAX_ROWS
 │   │       ├── cube.go           client Cube + token per panggilan
 │   │       ├── model.go          data_model
+│   │       ├── recipes.go        query siap pakai di daftar data_model
 │   │       └── query.go          data_query
 │   ├── knowledge/                format knowledge/: loader, blok relasi, glosarium, pembagian per heading
 │   ├── store/                    PostgreSQL: migrasi, indeks (kb_snapshot, kb_sections), pencarian full-text
@@ -168,7 +169,7 @@ layar, nama, tanggal), dan segment (filter siap pakai).
 
 | Tool | Fungsi |
 |---|---|
-| `data_model` | Daftar cube (ringkas), atau sampai 5 `cubes` sekaligus lengkap dengan member dan artinya, plus dokumen pengetahuan yang terkait |
+| `data_model` | Daftar cube (ringkas, untuk pengguna juga `ready_queries`: query siap pakai untuk pertanyaan yang sering muncul), atau sampai 5 `cubes` sekaligus lengkap dengan member dan artinya, plus dokumen pengetahuan yang terkait |
 | `data_query` | Query dengan member `cube.member`: measure, dimensi, filter, segment, time dimension, `ungrouped`; developer juga `show_sql` |
 
 Aturan akses ditegakkan dua kali, di server ini (env dan `X-Owner-Id` dari token, bukan dari AI) dan di
