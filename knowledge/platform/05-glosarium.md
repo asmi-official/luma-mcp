@@ -30,6 +30,7 @@ memperlakukan semuanya sebagai satu hal. Kolom "Sama dengan" dipisah koma, hanya
 | Bantuan & Feedback | Bantuan & Masukan, feedback, laporan masalah | Laporan dan masukan ke tim Luma |
 | Pengeluaran | Pembelian, belanja, purchase | Catatan belanja barang & biaya operasional (`PBL/...`) |
 | Metode Pembayaran | metode bayar, payment method | Tunai, QRIS, Virtual Account, E-Wallet yang diaktifkan usaha |
+| Midtrans Sandbox | mode tes, sandbox, pembayaran tes | Mode Midtrans untuk mencoba pembayaran tanpa uang asli; hasilnya tidak dihitung sebagai penjualan |
 | Midtrans | payment gateway | Penyedia pembayaran untuk QRIS dan Virtual Account |
 | E-Wallet | dompet digital, ewallet | Metode bayar GoPay, ShopeePay, OVO lewat Midtrans |
 | Virtual Account | VA | Metode bayar transfer bank lewat Midtrans |

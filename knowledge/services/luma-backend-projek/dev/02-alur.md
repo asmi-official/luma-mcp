@@ -24,6 +24,7 @@
 | `purchases` | `status` | `Draft`, `Selesai`, `Void` | `Draft`→`Selesai`/`Void`; hanya `Draft` yang bisa diubah |
 | `karyawans` | `active` | true/false | akses login; dicek saat login |
 | `payment_methods` | `active` | true/false | non-tunai butuh Midtrans `is_connected` |
+| `payment_gateways` | `environment` + `is_active` | `sandbox`/`production` | mode yang dipakai untuk pembayaran baru; paling banyak satu per usaha |
 | `payment_gateways` | `is_connected` | true/false | true setelah Server Key lolos uji |
 | `ai_connector_credentials` | `source`, `is_connected` | `own`/`automatic` | key ditolak → `is_connected = false` (own) atau diperbarui sendiri (automatic) |
 | `marketing_social_accounts` | `status` | `connected`, `expired`, `error` | tes/perpanjang berhasil → `connected`; token habis atau cek gagal → `expired` |
@@ -76,7 +77,6 @@ Jadwal tayang ─perencana (2 jam / 24 jam sebelum)─▶ Tayang (pending) ─pe
 | `BASE_URL` | membentuk `file_url` upload |
 | `PUBLIC_BASE_URL` / `OAUTH_REDIRECT_BASE_URL` | alamat publik file (Instagram mengambil file sendiri, wajib HTTPS), callback OAuth, callback Midtrans, alamat Luma MCP |
 | `ENCRYPTION_KEY` | kunci credential; diganti = credential lama tidak terbaca |
-| `MIDTRANS_BASE_URL` | Sandbox atau Production |
 | `MIDDLEWARE_BASE_URL` kosong | AI Connect menampilkan "Luma AI belum disambungkan" |
 | `LUMA_CONTEXT_SECRET`, `LUMA_APP_ENV` | wajib untuk Chat AI dan Luma MCP |
 | `LUMA_MCP_URL`, `LUMA_MCP_API_KEY`, `FRONTEND_URL` | wajib untuk menu Luma MCP; kosong = "belum disiapkan" |

@@ -5,9 +5,11 @@ cubes:
     title: Transaksi penjualan
     description: >
       Satu baris = satu transaksi (menu Kasir, tampil di Riwayat Transaksi). Untuk omzet pakai omzet atau
-      omzet_sebelum_ppn dengan time dimension waktu; keduanya hanya menghitung yang Lunas. Per produk atau laba kotor:
+      omzet_sebelum_ppn dengan time dimension waktu; keduanya hanya menghitung yang Lunas. Pembayaran tes (Midtrans
+      Sandbox) tidak termasuk. Per produk atau laba kotor:
       transaction_items.
-    sql_table: public.transactions
+    # pembayaran tes lewat Midtrans Sandbox bukan penjualan
+    sql: SELECT * FROM public.transactions WHERE NOT is_test
     meta:
       service: luma-backend-projek
       topics: omzet, pendapatan, pemasukan, tren penjualan, jam ramai, metode bayar, kanal (Kasir, Shopee, TikTok), cabang terlaris

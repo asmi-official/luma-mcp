@@ -22,6 +22,26 @@ cubes:
         title: Provider
         sql: "{CUBE}.provider"
         type: string
+      - name: environment
+        title: Mode
+        description: Sandbox = pembayaran tes tanpa uang asli, Production = pembayaran asli
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.environment = 'sandbox'"
+              label: Sandbox
+          else:
+            label: Production
+      - name: usage
+        title: Pemakaian
+        description: Mode yang dipakai untuk pembayaran baru; paling banyak satu per usaha
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.is_active"
+              label: Dipakai
+          else:
+            label: Tersimpan
       - name: connection
         title: Koneksi
         type: string
