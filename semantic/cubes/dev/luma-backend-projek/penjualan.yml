@@ -1,0 +1,258 @@
+# Transaksi Kasir dan produk yang terjual, Luma CRM. Dua tabel ini tidak memakai soft delete.
+# Semua measure uang hanya menghitung transaksi Lunas, supaya omzet benar walau query-nya lupa memfilter status.
+cubes:
+  - name: transactions
+    title: Transaksi penjualan
+    description: >
+      Satu baris = satu transaksi (menu Kasir, tampil di Riwayat Transaksi). Untuk omzet pakai omzet atau
+      omzet_sebelum_ppn dengan time dimension waktu; keduanya hanya menghitung yang Lunas. Per produk atau laba kotor:
+      transaction_items.
+    sql_table: public.transactions
+    meta:
+      service: luma-backend-projek
+
+    joins:
+      - name: companies
+        relationship: many_to_one
+        sql: "{CUBE}.company_id = {companies}.id"
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        sql: "{CUBE}.owner_id"
+        type: string
+      - name: transaction_no
+        title: No. transaksi
+        description: Nomor di struk, sama dengan order id di Midtrans
+        sql: "{CUBE}.transaction_no"
+        type: string
+      - name: waktu
+        title: Waktu
+        description: Waktu lunas; bila belum lunas, waktu dibuat. Sama dengan kolom Waktu di Riwayat Transaksi
+        sql: "COALESCE({CUBE}.paid_at, {CUBE}.created_at)"
+        type: time
+      - name: jam
+        title: Jam (WIB)
+        description: Jam 0 sampai 23, untuk mencari jam ramai
+        sql: "EXTRACT(HOUR FROM COALESCE({CUBE}.paid_at, {CUBE}.created_at) AT TIME ZONE 'Asia/Jakarta')::int"
+        type: number
+      - name: status
+        title: Status
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.status = 'paid'"
+              label: Lunas
+            - sql: "{CUBE}.status = 'pending'"
+              label: Menunggu
+            - sql: "{CUBE}.status = 'cancelled'"
+              label: Dibatalkan
+            - sql: "{CUBE}.status = 'refunded'"
+              label: Refund
+          else:
+            label: Lainnya
+      - name: status_note
+        title: Keterangan status
+        description: Alasan dibatalkan, atau stok yang kurang saat dibayar
+        sql: "{CUBE}.status_note"
+        type: string
+      - name: payment_method
+        title: Metode bayar
+        description: TUNAI, QRIS, VA, atau E-WALLET
+        sql: "(SELECT UPPER(f.value_param) FROM public.flex_params f WHERE f.id = {CUBE}.payment_method_id)"
+        type: string
+      - name: source_name
+        title: Asal transaksi
+        description: Sekarang hanya Kasir LUMA
+        sql: "(SELECT COALESCE(f.description, f.value_param) FROM public.flex_params f WHERE f.id = {CUBE}.source_id)"
+        type: string
+      - name: cashier_name
+        title: Kasir
+        description: Nama akun yang melayani
+        sql: "(SELECT u.full_name FROM public.users u WHERE u.id = {CUBE}.user_id)"
+        type: string
+      - name: subtotal
+        title: Subtotal
+        description: Setelah promo, sebelum PPN
+        sql: "{CUBE}.subtotal"
+        type: number
+      - name: discount
+        title: Potongan promo
+        description: Sudah dikurangkan dari subtotal
+        sql: "{CUBE}.discount"
+        type: number
+      - name: tax
+        title: PPN
+        sql: "{CUBE}.tax"
+        type: number
+      - name: total
+        title: Total
+        description: Yang dibayar pelanggan (subtotal + PPN)
+        sql: "{CUBE}.total"
+        type: number
+      - name: created_by
+        title: Dibuat oleh
+        sql: "{CUBE}.created_by"
+        type: string
+
+    measures:
+      - name: count
+        title: Jumlah transaksi semua status
+        type: count
+      - name: jumlah_lunas
+        title: Jumlah transaksi lunas
+        type: count
+        filters:
+          - sql: "{CUBE}.status = 'paid'"
+      - name: omzet
+        title: Omzet (termasuk PPN)
+        description: Uang yang diterima, sama dengan total penjualan di Riwayat Transaksi. Hanya yang Lunas
+        sql: "{CUBE}.total"
+        type: sum
+        filters:
+          - sql: "{CUBE}.status = 'paid'"
+      - name: omzet_sebelum_ppn
+        title: Omzet sebelum PPN
+        description: Dasar untuk laba, karena PPN bukan pendapatan usaha. Hanya yang Lunas
+        sql: "{CUBE}.subtotal"
+        type: sum
+        filters:
+          - sql: "{CUBE}.status = 'paid'"
+      - name: total_ppn
+        title: Total PPN
+        sql: "{CUBE}.tax"
+        type: sum
+        filters:
+          - sql: "{CUBE}.status = 'paid'"
+      - name: total_potongan
+        title: Total potongan promo
+        sql: "{CUBE}.discount"
+        type: sum
+        filters:
+          - sql: "{CUBE}.status = 'paid'"
+      - name: rata_rata
+        title: Rata-rata per transaksi
+        description: Termasuk PPN, hanya yang Lunas
+        sql: "{CUBE}.total"
+        type: avg
+        filters:
+          - sql: "{CUBE}.status = 'paid'"
+
+    segments:
+      - name: lunas
+        title: Lunas
+        sql: "{CUBE}.status = 'paid'"
+      - name: menunggu
+        title: Menunggu pembayaran
+        sql: "{CUBE}.status = 'pending'"
+      - name: dibatalkan
+        title: Dibatalkan
+        sql: "{CUBE}.status = 'cancelled'"
+
+  - name: transaction_items
+    title: Produk terjual
+    description: >
+      Produk di setiap transaksi, dengan nama dan harga saat dijual. Untuk produk paling laku dan laba kotor. Measure
+      hanya menghitung transaksi Lunas; periode, cabang, kasir, dan metode bayar dari transactions dan companies.
+    sql_table: public.transaction_items
+    meta:
+      service: luma-backend-projek
+
+    joins:
+      - name: transactions
+        relationship: many_to_one
+        sql: "{CUBE}.transaction_id = {transactions}.id"
+      - name: products
+        relationship: many_to_one
+        sql: "{CUBE}.product_id = {products}.id"
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        sql: "{CUBE}.owner_id"
+        type: string
+      - name: product_name
+        title: Produk
+        description: Nama saat dijual
+        sql: "{CUBE}.product_name"
+        type: string
+      - name: quantity
+        title: Jumlah
+        sql: "{CUBE}.quantity"
+        type: number
+      - name: normal_price
+        title: Harga normal
+        description: Harga satuan sebelum promo
+        sql: "{CUBE}.normal_price"
+        type: number
+      - name: price
+        title: Harga satuan
+        description: Yang dibayar, setelah promo dan sebelum PPN
+        sql: "{CUBE}.price"
+        type: number
+      - name: cost_price
+        title: Harga modal
+        description: Harga modal satuan saat dijual
+        sql: "{CUBE}.cost_price"
+        type: number
+      - name: promo_name
+        title: Promo
+        description: Promo yang memotong harga; kosong bila harga normal
+        sql: "(SELECT p.name FROM public.promos p WHERE p.id = {CUBE}.promo_id)"
+        type: string
+      - name: is_paid
+        title: Transaksinya Lunas
+        sql: "(SELECT t.status = 'paid' FROM public.transactions t WHERE t.id = {CUBE}.transaction_id)"
+        type: boolean
+        public: false
+
+    measures:
+      - name: jumlah_terjual
+        title: Jumlah terjual
+        sql: "{CUBE}.quantity"
+        type: sum
+        filters:
+          - sql: "{is_paid}"
+      - name: penjualan
+        title: Penjualan
+        description: Harga setelah promo x jumlah, sebelum PPN
+        sql: "{CUBE}.price * {CUBE}.quantity"
+        type: sum
+        filters:
+          - sql: "{is_paid}"
+      - name: modal
+        title: Modal
+        description: Harga modal x jumlah
+        sql: "{CUBE}.cost_price * {CUBE}.quantity"
+        type: sum
+        filters:
+          - sql: "{is_paid}"
+      - name: laba_kotor
+        title: Laba kotor
+        description: Penjualan dikurangi modal. Belum dikurangi pengeluaran lain (purchases), jadi bukan laba bersih
+        sql: "({CUBE}.price - {CUBE}.cost_price) * {CUBE}.quantity"
+        type: sum
+        filters:
+          - sql: "{is_paid}"
+      - name: potongan_promo
+        title: Potongan promo
+        sql: "({CUBE}.normal_price - {CUBE}.price) * {CUBE}.quantity"
+        type: sum
+        filters:
+          - sql: "{is_paid}"
+      - name: jumlah_transaksi
+        title: Jumlah transaksi yang memuat produk
+        sql: "{CUBE}.transaction_id"
+        type: count_distinct
+        filters:
+          - sql: "{is_paid}"

@@ -56,6 +56,9 @@ type cubeTime struct {
 	DateRange   any    `json:"dateRange,omitempty"`
 }
 
+// timezone of Luma's businesses: "today", months and days start at midnight WIB, not UTC
+const timezone = "Asia/Jakarta"
+
 type cubeQuery struct {
 	Measures       []string          `json:"measures"`
 	Dimensions     []string          `json:"dimensions"`
@@ -65,6 +68,7 @@ type cubeQuery struct {
 	Order          map[string]string `json:"order,omitempty"`
 	Limit          int               `json:"limit"`
 	Ungrouped      bool              `json:"ungrouped,omitempty"`
+	Timezone       string            `json:"timezone"`
 }
 
 // toCube checks the tool's input and makes it a Cube query.
@@ -85,7 +89,7 @@ func (m *Module) toCube(in queryIn) (cubeQuery, error) {
 	check(in.Segments...)
 	q := cubeQuery{
 		Measures: orEmpty(in.Measures), Dimensions: orEmpty(in.Dimensions), Segments: in.Segments,
-		Limit: min(max(in.Limit, 0), m.client.settings.MaxRows), Ungrouped: in.Ungrouped,
+		Limit: min(max(in.Limit, 0), m.client.settings.MaxRows), Ungrouped: in.Ungrouped, Timezone: timezone,
 	}
 	if q.Limit == 0 {
 		q.Limit = m.client.settings.MaxRows

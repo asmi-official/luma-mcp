@@ -19,8 +19,8 @@ media).
 |---|---|---|---|---|---|
 | `Dashboard` | - | `/dashboard` | bisnis.md | login | Halaman awal (ringkasan masih statis) |
 | `Transaksi` | - | - | - | - | Grup |
-| `Kasir` | `Transaksi` | `/kasir` | - | login | Belum ada halamannya |
-| `Riwayat Transaksi` | `Transaksi` | `/riwayat-transaksi` | - | login | Belum ada halamannya |
+| `Kasir` | `Transaksi` | `/kasir` | - | menu Kasir di role | Menjual produk, bayar Tunai atau QRIS |
+| `Riwayat Transaksi` | `Transaksi` | `/riwayat-transaksi` | - | menu Kasir atau Riwayat Transaksi di role | Daftar transaksi, status bayar, cetak struk, export |
 | `Bisnis` | - | - | - | - | Grup |
 | `Produk` | `Bisnis` | `/product` | bisnis.md | login | Katalog produk, SKU, harga, stok |
 | `Inventory` | `Bisnis` | `/inventory` | bisnis.md | login | Catatan penyesuaian stok per cabang |
@@ -67,6 +67,7 @@ Pemasaran | berisi | Pustaka Aset
 Pemasaran | berisi | Kategori Konten
 Pengelolaan | berisi | Karyawan
 Pengelolaan | berisi | Cabang
-Kasir | berarti | Menu yang belum ada halamannya
+Transaksi | berisi | Kasir
+Transaksi | berisi | Riwayat Transaksi
 Laporan | berarti | Menu yang belum ada halamannya
 ```

@@ -21,6 +21,8 @@ dan `owner_id` (usaha).
 | `inventories` | Catatan penyesuaian stok | `owner_id`, `company_id`, `product_id`, `type_of_adjustment`, `stock` (≥ 0), `reason`, `notes`, `status_document` (`Draft`/`Selesai`) |
 | `purchases` | Pengeluaran/pembelian | `owner_id`, `purchase_number` (`PBL/...`), `purchase_date`, `company_id`, `supplier_name`, `note`, `total_amount` (DECIMAL 14,2), `status` (`Draft`/`Selesai`/`Void`), `attachment_url` |
 | `purchase_items` | Rincian pembelian | `purchase_id`, `item_name`, `product_id`, `quantity` (desimal), `unit`, `unit_price`, `subtotal` |
+| `transactions` | Transaksi penjualan (tanpa soft delete) | `owner_id`, `company_id`, `transaction_no` (`TRX-...`), `source_id` (`TRANSACTION_SOURCE`), `payment_method_id` (`PAYMENT_METHODS`), `status` (`pending`/`paid`/`cancelled`/`refunded`), `status_note`, `subtotal`, `discount`, `tax`, `total`, `paid_at`, `payment_proof` (JSONB dari Midtrans), `user_id` (kasir) |
+| `transaction_items` | Produk di transaksi | `transaction_id`, `product_id`, `product_name`, `quantity`, `normal_price`, `price`, `cost_price` (disalin saat dijual), `promo_id` |
 | `payment_gateways` | Credential Midtrans | `owner_id`, `provider` (`MIDTRANS`), `merchant_id`, `client_key`, `server_key` (terenkripsi), `is_connected` |
 | `payment_methods` | Metode bayar usaha | `owner_id`, `key_payment_param_id` (`PAYMENT_METHODS`), `payment_gateway_id`, `active` |
 | `ai_connector_credentials` | Secret key Middleware AI usaha | `owner_id`, `api_key` (terenkripsi), `key_prefix`, `source` (`own`/`automatic`), `account_email`, `account_password` (terenkripsi), `is_connected`, `last_error`, `last_checked_at` |
@@ -45,6 +47,8 @@ dan `owner_id` (usaha).
 - `products.category_id` → `flex_params`; `products.promo_id` → `promos`.
 - `inventories.product_id` → `products`; `inventories.company_id` → `companies`.
 - `purchase_items.purchase_id` → `purchases`; `purchase_items.product_id` → `products`.
+- `transaction_items.transaction_id` → `transactions`; `transaction_items.product_id` → `products`.
+- `transactions.company_id` → `companies`; `transactions.user_id` → `users`.
 - `payment_methods.payment_gateway_id` → `payment_gateways`.
 - `marketing_contents.brief_id` → `marketing_briefs`; `marketing_publications.content_id` → `marketing_contents`;
   `marketing_publications.social_account_id` → `marketing_social_accounts`.
@@ -60,5 +64,6 @@ dan `owner_id` (usaha).
 luma-backend-projek | menyimpan data di | luma
 Company pusat | berisi | Cabang
 Pembelian | berisi | Rincian barang pembelian
+Transaksi | berisi | Produk terjual
 Konten pemasaran | berisi | Tayang konten
 ```

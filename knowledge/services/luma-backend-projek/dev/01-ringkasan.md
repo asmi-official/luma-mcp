@@ -44,6 +44,7 @@ yang sama. Semua API di bawah `/api` (port bawaan 4000), file upload di `/files/
 | `usecase/promo-kelola` | `/api/promos` + worker `promo-status` | Promo dan status otomatis |
 | `usecase/inventori-penyesuaian` | `/api/inventories` | Catatan penyesuaian stok |
 | `usecase/pengeluaran-pembelian` | `/api/purchases` | Pengeluaran/pembelian dan bukti |
+| `usecase/transaksi-kasir` | `/api/transactions` + worker pengecek pembayaran | Kasir, QRIS, Riwayat Transaksi |
 | `usecase/metode-pembayaran` | `/api/payment-methods` | Tunai, QRIS, VA |
 | `usecase/midtrans-hubungkan` | `/api/payment-gateway` | Credential Midtrans |
 | `usecase/dokumen-upload` | `/api/documents` | Upload file |
@@ -76,6 +77,7 @@ luma-backend-projek | berisi | luma-backend-projek/usecase/cabang-kelola
 luma-backend-projek | berisi | luma-backend-projek/usecase/karyawan-kelola
 luma-backend-projek | berisi | luma-backend-projek/usecase/produk-kelola
 luma-backend-projek | berisi | luma-backend-projek/usecase/promo-kelola
+luma-backend-projek | berisi | luma-backend-projek/usecase/transaksi-kasir
 luma-backend-projek | berisi | luma-backend-projek/usecase/pemasaran-konten-ai
 Luma | sama dengan | Luma CRM
 ```

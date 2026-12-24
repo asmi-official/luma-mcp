@@ -155,6 +155,9 @@ func TestUserReadsProdOfOwnBusinessOnly(t *testing.T) {
 	if cube.queries[len(cube.queries)-1]["limit"] != float64(100) {
 		t.Errorf("limit not capped: %v", cube.queries[len(cube.queries)-1]["limit"])
 	}
+	if tz := cube.queries[len(cube.queries)-1]["timezone"]; tz != "Asia/Jakarta" {
+		t.Errorf("timezone = %v, want WIB", tz)
+	}
 	if len(cube.claims) != 3 {
 		t.Errorf("Continue wait: %d calls, want 3", len(cube.claims))
 	}
