@@ -4,8 +4,8 @@ cubes:
     title: Pengeluaran (pembelian)
     description: >
       Satu baris = satu pengeluaran di menu Pengeluaran, per cabang. Nomor PBL/...; status Draft, Selesai, atau Void.
-      Untuk uang yang keluar pakai total_selesai. Isinya pembelian bahan dan barang; gaji, sewa, dan listrik hanya ada
-      bila dicatat di menu ini. Rinciannya di purchase_items.
+      Untuk uang yang keluar pakai total_selesai. Isinya campuran: bahan, barang, juga sewa, listrik, atau gaji bila
+      dicatat di menu ini. Jangan menyebut totalnya pembelian bahan; pisahkan dulu lewat purchase_items.item_name.
     sql: SELECT * FROM public.purchases WHERE deleted_at IS NULL
     meta:
       service: luma-backend-projek
@@ -83,7 +83,7 @@ cubes:
         type: sum
       - name: total_selesai
         title: Total pengeluaran
-        description: Uang yang keluar, hanya status Selesai
+        description: Uang yang keluar, hanya status Selesai. Campuran bahan dan biaya lain seperti sewa
         sql: "{CUBE}.total_amount"
         type: sum
         filters:
