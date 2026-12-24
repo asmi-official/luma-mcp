@@ -276,6 +276,7 @@ cubes:
     sql: SELECT * FROM public.marketing_contents WHERE deleted_at IS NULL
     meta:
       service: luma-backend-projek
+      topics: konten, caption, pemasaran
 
     joins:
       - name: marketing_briefs
@@ -463,6 +464,7 @@ cubes:
     sql: SELECT * FROM public.marketing_schedules WHERE deleted_at IS NULL
     meta:
       service: luma-backend-projek
+      topics: jadwal posting
 
     joins:
       - name: marketing_briefs
@@ -561,6 +563,7 @@ cubes:
     sql: SELECT * FROM public.marketing_publications WHERE deleted_at IS NULL
     meta:
       service: luma-backend-projek
+      topics: konten yang tayang atau gagal
 
     joins:
       - name: marketing_contents

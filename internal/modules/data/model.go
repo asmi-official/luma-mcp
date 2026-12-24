@@ -119,6 +119,7 @@ func (m *Module) model(ctx context.Context, rc core.RequestContext, in modelIn) 
 		type indexCube struct {
 			Cube     string   `json:"cube"`
 			Title    string   `json:"title,omitempty"`
+			Topics   string   `json:"topics,omitempty"`
 			Measures []string `json:"measures"`
 		}
 		index := make([]indexCube, 0, len(chosen))
@@ -127,12 +128,16 @@ func (m *Module) model(ctx context.Context, rc core.RequestContext, in modelIn) 
 			for _, x := range c.Measures {
 				measures = append(measures, x.Name)
 			}
-			index = append(index, indexCube{c.Name, c.Title, measures})
+			index = append(index, indexCube{c.Name, c.Title, c.Meta.Topics, measures})
 		}
-		return tool.JSON(map[string]any{
+		out := map[string]any{
 			"env": env, "cubes": index, "docs": docs,
 			"next": "data_model with cubes: every one the question needs, in one call, for their measures, dimensions and segments; then data_query",
-		})
+		}
+		if rc.Audience == core.User {
+			out["how_to_answer"] = ownerGuide
+		}
+		return tool.JSON(out)
 	}
 	// the rest of those services' cubes, so asking for one cube does not hide e.g. the lines of a document
 	others := []otherCube{}

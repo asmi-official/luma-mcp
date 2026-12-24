@@ -154,6 +154,8 @@ type cubeMeta struct {
 	Meta        struct {
 		Service       string `json:"service,omitempty"`
 		DeveloperOnly bool   `json:"developer_only,omitempty"`
+		// Topics are the words an owner uses for what this cube answers ("untung", "ekspansi"), shown in the list
+		Topics string `json:"topics,omitempty"`
 	} `json:"meta"`
 	Measures   []member `json:"measures"`
 	Dimensions []member `json:"dimensions"`

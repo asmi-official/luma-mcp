@@ -50,6 +50,8 @@ Kebiasaan menulis (tidak dicek, tapi diikuti):
 - Tabel dengan soft delete: `sql: SELECT * FROM public.<tabel> WHERE deleted_at IS NULL`.
 - `title` dan `description` dalam bahasa Indonesia, memakai istilah layar; label status sama dengan yang tampil di UI
   (dimensi `case`), mis. `draft` → `Perlu Ditinjau`.
+- `meta.topics`: kata yang dipakai pemilik usaha untuk isi cube itu ("untung", "uang keluar", "ekspansi"). Tampil di daftar
+  cube, supaya AI menemukan data yang tepat walau istilah user berbeda dari nama cube.
 - Nama dari master (flex_params) dijadikan dimensi lewat subquery (`products.category_name`), bukan join, karena baris
   master bawaan tidak punya `owner_id`.
 - Kolom `date` sebagai time dimension: `sql: "{CUBE}.purchase_date::timestamp"`.

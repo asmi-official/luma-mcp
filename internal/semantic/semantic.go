@@ -69,6 +69,7 @@ type Cube struct {
 	Meta       struct {
 		Service       string `yaml:"service"`
 		DeveloperOnly bool   `yaml:"developer_only"`
+		Topics        string `yaml:"topics"`
 	} `yaml:"meta"`
 	Joins []struct {
 		Name string `yaml:"name"`
