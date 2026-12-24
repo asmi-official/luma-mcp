@@ -6,6 +6,9 @@ Halaman awal setelah login. Angkanya diambil dari transaksi Lunas usaha Anda, me
 periode di kanan atas: Hari Ini, 7 Hari Terakhir, 30 Hari Terakhir, 3 Bulan Terakhir, 6 Bulan Terakhir, Tahun Ini, atau
 Rentang Tanggal. Angka tampil untuk Owner dan karyawan yang punya menu **Cabang**; karyawan lain hanya melihat sapaan.
 
+- **Mulai di sini** (hanya Owner, sampai ada transaksi pertama): empat langkah untuk usaha baru, yaitu menyalakan pembayaran Tunai,
+  membuat kategori, menambah produk, dan mencoba jualan. Langkah yang sudah selesai tercentang sendiri. Tanda silang
+  menyembunyikannya di browser itu; langkahnya tetap ada di **Panduan**.
 - **Penjualan**, **Estimasi Laba**, **Transaksi**, **Rata-rata Transaksi**, masing-masing dibanding periode sebelumnya.
   Estimasi laba = harga jual dikurangi harga modal, belum dikurangi biaya lain.
 - **Tren Penjualan** dan **Jam Tersibuk**.

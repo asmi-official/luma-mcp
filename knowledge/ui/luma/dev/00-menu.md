@@ -8,7 +8,7 @@ Masuk: `/login` (Email + Password, tombol **Masuk**) atau daftar di `/register` 
 yang butuh login dijaga `ProtectedRoute`; yang sudah login tidak bisa membuka login/register (`GuestRoute`).
 
 **Aturan tampil menu:** Owner melihat semua menu. Karyawan hanya melihat menu yang dicentang di role-nya (**Role Pengguna**);
-**Dashboard** dan **Bantuan & Feedback** selalu tampil. Membuka halaman lain menampilkan "Anda tidak punya akses ke menu ini".
+**Dashboard**, **Panduan**, dan **Bantuan & Feedback** selalu tampil. Membuka halaman lain menampilkan "Anda tidak punya akses ke menu ini".
 Susunannya dari master `flex_params` `MENU_APP_LUMA` yang aktif; bila kosong, memakai susunan bawaan di bawah.
 
 **Pilihan cabang:** kotak **Bisnis** di sidebar memilih cabang yang sedang dibuka ("Cari cabang...") atau **Semua Cabang**. Produk,
@@ -17,6 +17,8 @@ dipilih. Karyawan hanya melihat cabang yang diberikan kepadanya.
 
 **Notifikasi:** tombol lonceng di kanan atas menampilkan angka yang belum dibaca. Klik untuk melihat kabar pembayaran, stok, promo,
 konten tayang, dan status laporan; klik satu notifikasi untuk membuka menunya. Detail: `luma-backend-projek/usecase/notifikasi`.
+
+**Panduan halaman ini:** tombol tanda tanya di kanan atas, di sebelah lonceng, membuka panduan untuk menu yang sedang dibuka.
 
 **Daftar:** di laptop dan tablet ada **Baris per halaman** (20/50/100) dan **Ke halaman**; di HP daftar bertambah sendiri saat
 digulir.
@@ -53,6 +55,7 @@ digulir.
 | `Pengelolaan` | - | - | pengelolaan.md | - | Grup |
 | `Karyawan` | `Pengelolaan` | `/karyawan` | pengelolaan.md | menu di role | Karyawan dan akses login |
 | `Cabang` | `Pengelolaan` | `/cabang` | pengelolaan.md | lihat: menu di role; ubah: Owner | Cabang dan pengelola cabang |
+| `Panduan` | - | `/panduan` | bantuan.md | login | Cara memakai tiap menu, tanpa AI |
 | `Bantuan & Feedback` | - | `/bantuan` | bantuan.md | login | Laporan dan masukan ke tim Luma |
 
 Menu `Evaluasi` dan `Iklan` sudah punya tempat di urutan menu tetapi belum ada halamannya.
