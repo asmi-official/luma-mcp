@@ -13,7 +13,8 @@ Tombolnya hanya muncul kalau cabang yang bisa dibuka lebih dari satu.
 
 - **Kategorinya harus sudah ada di cabang tujuan.** Salin kategorinya dulu di **Data Master → Kategori > Salin ke Cabang**
   (`kategori-salin-cabang`). Produk yang kategorinya belum ada di sana dilewati: tidak dibuat dan tidak diperbarui. Form tetap
-  terbuka dan menyebut cabang serta kategori yang belum ada, dengan tautan **Buka Kategori**.
+  terbuka dan menampilkan laporan: jumlah yang dilewati per cabang dan per kategori, dengan tautan **Buka Kategori**. Laporan
+  yang sama masuk ke lonceng notifikasi yang menyalin ("{n} produk dilewati saat disalin").
 - **Produk yang disalin**: **Semua produk** atau **Pilih produk**. **Ke cabang**: boleh lebih dari satu;
   mulai 6 cabang ada kotak **Cari cabang...**.
 - **Produk yang sudah ada di sana**: **Perbarui** menyamakan nama, foto, kategori, satuan, dan deskripsi dengan cabang asal.
@@ -66,6 +67,7 @@ Butuh menu **Produk**. Karyawan hanya bisa menyalin dari dan ke cabang yang dike
 
 ## Aturan bisnis
 
+- Satu kali salin adalah satu transaksi database: kalau satu produk gagal disimpan, seluruh salinan di semua cabang dibatalkan.
 - Produk selalu punya kategori milik cabangnya sendiri, karena itu yang kategorinya belum ada dilewati.
 - Salinan dari salinan tetap menunjuk produk paling awal, jadi menyalin bolak-balik antar cabang tidak membuat dobel.
 - Nama yang di cabang tujuan sedang dipakai produk lain tidak ditimpa: produk yang diperbarui tetap memakai nama lamanya,
@@ -79,6 +81,7 @@ Butuh menu **Produk**. Karyawan hanya bisa menyalin dari dan ke cabang yang dike
 | `products` | baris baru, `source_product_id` | — → ada | Produk belum ada di cabang tujuan |
 | `products` | nama, kategori, satuan, deskripsi, foto | lama → sama dengan asal | `update_existing` |
 | `products` | `cost_price`, `sell_price` | lama → sama dengan asal | `update_existing` dan `update_price` |
+| `notifications` | `PRODUCT_COPY_SKIPPED` | — → ada | Ada produk yang dilewati karena kategorinya belum ada |
 | `files` | foto | — → ada / diganti | Produk punya foto |
 | `naming_series` | `seq` (`PRODUCT`) | bertambah sebanyak produk baru | Produk baru |
 
@@ -92,10 +95,10 @@ Butuh menu **Produk**. Karyawan hanya bisa menyalin dari dan ke cabang yang dike
 
 ```json
 {"status":"success","message":"Produk berhasil disalin","data":[{"company_id":"<cabang A>","company_name":"Cabang A",
- "copied":12,"updated":5,"skipped":3,"without_category":3,"missing_categories":["Minuman"]}]}
+ "copied":12,"updated":5,"skipped":3,"without_category":3,"missing_categories":[{"name":"Minuman","products":3}]}]}
 ```
 
-`skipped` = semua yang dilewati; `without_category` = di antaranya yang dilewati karena kategorinya belum ada di cabang itu.
+`skipped` = semua yang dilewati; `without_category` = di antaranya yang dilewati karena kategorinya belum ada di cabang itu, dirinci di `missing_categories`.
 
 ## Data yang dicek
 

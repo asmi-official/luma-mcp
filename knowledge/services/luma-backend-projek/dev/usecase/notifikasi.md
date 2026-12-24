@@ -18,6 +18,7 @@ membuka menunya (cabang aktif ikut pindah), atau klik **Tandai semua dibaca**.
 | Uang kasir kurang / Uang kasir lebih | Uang di laci tidak cocok saat Tutup Kasir | Riwayat Transaksi |
 | Stok menipis | Penjualan membuat stok produk menjadi 10 atau kurang | Produk |
 | Stok habis | Penjualan membuat stok produk menjadi 0 | Produk |
+| {n} produk dilewati saat disalin | Salin produk melewati produk yang kategorinya belum ada di cabang tujuan; isinya jumlah per cabang dan kategori | Produk |
 | Promo berakhir besok | Sehari sebelum tanggal selesai promo | Event Promo |
 | Konten sudah tayang | Posting otomatis berhasil | Jadwal Tayang |
 | Konten tidak jadi tayang | Posting otomatis gagal atau dilewati, beserta alasannya | Jadwal Tayang |
@@ -26,14 +27,14 @@ membuka menunya (cabang aktif ikut pindah), atau klik **Tandai semua dibaca**.
 - Penjualan Tunai tidak dikabarkan, karena kasir sudah melihatnya sendiri.
 - Stok menipis hanya dikabarkan sekali saat melewati 10, bukan di setiap penjualan. Mengubah stok di menu Produk tidak mengirim kabar.
 - Owner melihat semua notifikasi usahanya. Karyawan hanya melihat notifikasi dari menu dan cabang yang boleh dibukanya.
-  Status laporan hanya terlihat oleh yang mengirim laporan.
+  Status laporan hanya terlihat oleh yang mengirim laporan, dan laporan salin produk hanya oleh yang menyalin.
 - Sudah dibaca dicatat per orang. Notifikasi yang lebih dari 90 hari dihapus otomatis.
 
 ## Pemicu
 
 - `GET /api/notifications` (login): `notifications/service.ts` `getNotificationsService`. Dipanggil aplikasi tiap 30 detik.
 - `POST /api/notifications/read` (login): `readNotificationsService`.
-- Pengirim: `notifications/events.ts`, dipanggil dari `transactions/service.ts`, `cashier-shifts/service.ts`, dan `marketing-publications/publisher.ts`.
+- Pengirim: `notifications/events.ts`, dipanggil dari `transactions/service.ts`, `cashier-shifts/service.ts`, `products/copy.ts`, dan `marketing-publications/publisher.ts`.
 - Worker `notifications` tiap 5 menit: promo yang berakhir besok, perubahan status laporan, dan pembersihan.
 
 ## Input
