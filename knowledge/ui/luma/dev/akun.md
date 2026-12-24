@@ -6,7 +6,7 @@
 |---|---|---|
 | Login | `/login` | "Masuk untuk melanjutkan ke Luma": **Email**, **Password**, tombol **Masuk**, tautan **Daftar di sini** |
 | Register | `/register` | "Daftarkan bisnis Anda, kelola dengan cerdas.": **Nama Toko**, **Alamat**, **Nama Lengkap**, **Username**, **Nomor Telepon / WhatsApp**, **Email**, **Password**, persetujuan syarat dan ketentuan, tombol **Daftar Sekarang**, tautan **Masuk disini** |
-| Profil | `/profil` | Dibuka dari ikon profil di kanan atas. **Data Diri**: foto, **Nama Lengkap**, **Nomor HP**, tombol **Simpan**. **Akun**: Email, Username, Role (hanya dibaca), tombol **Keluar** |
+| Profil | `/profil` | Dibuka dari ikon profil di kanan atas. **Data Diri**: foto, **Nama Lengkap**, **Nomor HP**, tombol **Simpan Perubahan**. **Akun**: Email, Username, Role (hanya dibaca), tombol **Keluar** |
 
 ## Cara pakai
 
@@ -20,8 +20,8 @@
 **Karyawan / pengelola cabang** tidak mendaftar sendiri: akunnya dibuat Owner di menu **Karyawan** atau **Cabang**, lalu
 login di `/login` dengan email dan password yang diberikan Owner.
 
-**Mengubah profil sendiri**: klik ikon profil di kanan atas, ubah nama, nomor HP, atau foto (**Ubah Foto**: JPG, PNG, WEBP,
-maksimal 5MB), lalu klik **Simpan**. Email, username, dan role tidak bisa diubah di sini.
+**Mengubah profil sendiri**: klik ikon profil di kanan atas, ubah nama, nomor HP, atau foto (ikon kamera di foto: JPG, PNG, WEBP,
+maksimal 5MB), lalu klik **Simpan Perubahan**. Email, username, dan role tidak bisa diubah di sini.
 
 **Keluar**: ikon profil → **Keluar** → **Ya, Keluar**. Hanya keluar di perangkat itu.
 
@@ -33,7 +33,7 @@ maksimal 5MB), lalu klik **Simpan**. Email, username, dan role tidak bisa diubah
 | Login — **Masuk** | `POST /api/users/login` |
 | (otomatis saat sesi habis) | `POST /api/users/refresh-token` |
 | (memuat profil) | `GET /api/users/profile` |
-| Profil — **Simpan** | `PUT /api/users/profile` |
+| Profil — **Simpan Perubahan** | `PUT /api/users/profile` |
 | Profil — **Keluar** | tidak memanggil server; sesi di perangkat dihapus |
 
 ## Pesan di layar
@@ -54,7 +54,7 @@ Halaman Register — tombol Daftar Sekarang | memanggil | POST /api/users/regist
 Halaman Login — tombol Masuk | memanggil | POST /api/users/login
 Halaman Register | membuka | /register
 Halaman Login | membuka | /login
-Halaman Profil — tombol Simpan | memanggil | PUT /api/users/profile
+Halaman Profil — tombol Simpan Perubahan | memanggil | PUT /api/users/profile
 Halaman Profil | membuka | /profil
 Logout | sama dengan | Keluar di halaman Profil
 Halaman Login | sama dengan | Login Luma
