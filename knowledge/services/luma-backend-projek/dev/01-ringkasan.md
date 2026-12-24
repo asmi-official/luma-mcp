@@ -55,6 +55,7 @@ yang sama. Semua API di bawah `/api` (port bawaan 4000), file upload di `/files/
 | `usecase/dokumen-upload` | `/api/documents` | Upload file |
 | `usecase/chat-ai` | `/api/ai-analyst` | Tanya jawab Owner dengan AI, unduh file |
 | `usecase/luma-mcp-sambungan` | `/api/mcp-connections`, `/mcp`, `/oauth` | Menyambungkan Claude, ChatGPT, Gemini milik Owner |
+| `usecase/api-integrasi` | `/api/api-keys`, header `X-Api-Key` | x-api-key untuk aplikasi luar |
 | `usecase/notifikasi` | `/api/notifications` + worker `notifications` | Kabar di tombol lonceng |
 | `usecase/bantuan-masukan` | `/api/feedbacks` | Laporan dan masukan ke tim Luma |
 | `usecase/ai-connect` | `/api/ai-connector` | Sambungan ke Middleware AI dan akun AI |
@@ -94,6 +95,7 @@ luma-backend-projek | berisi | luma-backend-projek/usecase/pemasaran-konten-ai
 luma-backend-projek | berisi | luma-backend-projek/usecase/inventori-stok-masuk
 luma-backend-projek | berisi | luma-backend-projek/usecase/chat-ai
 luma-backend-projek | berisi | luma-backend-projek/usecase/luma-mcp-sambungan
+luma-backend-projek | berisi | luma-backend-projek/usecase/api-integrasi
 luma-backend-projek | berisi | luma-backend-projek/usecase/bantuan-masukan
 Luma | sama dengan | Luma CRM
 ```

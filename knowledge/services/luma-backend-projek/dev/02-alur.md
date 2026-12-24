@@ -10,6 +10,7 @@
 6. Owner menghubungkan **Midtrans** (`midtrans-hubungkan`) lalu mengaktifkan **Metode Pembayaran** non-tunai.
 7. Berjualan di **Kasir** (`transaksi-kasir`) dan mencatat belanja di **Inventory** (`inventori-stok-masuk`).
 8. Owner bertanya ke **Chat AI** (`chat-ai`) atau menyambungkan AI miliknya lewat **Luma MCP** (`luma-mcp-sambungan`).
+9. Aplikasi lain yang butuh data usaha dihubungkan Owner lewat **API integrasi** di Profil (`api-integrasi`).
 9. Pemasaran: **AI Connect** → **Akun Sosial Media** → **Brief & Aset** → **Konten** atau **Jadwal Tayang**.
 
 ## Status per entitas

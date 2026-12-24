@@ -30,7 +30,7 @@ dan `owner_id` (usaha).
 | `ai_connector_credentials` | Secret key Middleware AI usaha | `owner_id`, `api_key` (terenkripsi), `key_prefix`, `source` (`own`/`automatic`), `account_email`, `account_password` (terenkripsi), `is_connected`, `last_error`, `last_checked_at` |
 | `ai_chats` | Obrolan Chat AI | `owner_id`, `user_id`, `title`, `summary`, `summarized_until` |
 | `ai_chat_messages` | Tanya jawab Chat AI | `chat_id`, `question`, `attachments` (nama file saja), `answer` |
-| `mcp_connections` | Sambungan AI milik Owner (Luma MCP) | `owner_id`, `name`, `type` (`key`/`login`), `key_prefix`, `last_used_at`, `expires_at`; rahasia berupa hash |
+| `mcp_connections` | Sambungan AI milik Owner (Luma MCP) dan key API integrasi | `owner_id`, `name`, `type` (`key`/`login` = Luma MCP, `api` = API integrasi), `key_prefix`, `access` (izin data dan cabang key `api`), `last_used_at`, `expires_at`; rahasia berupa hash |
 | `notifications` | Kabar di tombol lonceng, semua jenis | `type`, `title`, `message`, `menu`, `reference_id`, `company_id`, `user_id` (hanya untuk satu orang), `read_by` (yang sudah membaca) |
 | `feedbacks` | Laporan ke tim Luma | `feedback_number` (`FB/...`), `type`, `title`, `module`, `details`, `status`, `attachment_url`, `reporter_name` |
 | `feedback_status_histories` | Riwayat status laporan | `feedback_id`, `status`, `note` |

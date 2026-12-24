@@ -1,6 +1,6 @@
 {
  "source": {
-  "repo": "luma-backend-projek@98f808418eda",
+  "repo": "luma-backend-projek@8ab7abba8956",
   "file": "routes declared in code (luma-routes)",
   "ref": "dev",
   "commit": ""
@@ -157,6 +157,38 @@
    ]
   },
   {
+   "group": "luma-backend-projek:api-keys",
+   "upstreams": [
+    "luma-backend-projek"
+   ],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/api/api-keys",
+     "target": "/api/api-keys",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/api-keys",
+     "target": "/api/api-keys",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "DELETE",
+     "path": "/api/api-keys/{id}",
+     "target": "/api/api-keys/{id}",
+     "scopes": [
+      "login"
+     ]
+    }
+   ]
+  },
+  {
    "group": "luma-backend-projek:cabangs",
    "upstreams": [
     "luma-backend-projek"
@@ -238,7 +270,9 @@
      "method": "GET",
      "path": "/api/companies",
      "target": "/api/companies",
-     "scopes": []
+     "scopes": [
+      "login"
+     ]
     },
     {
      "method": "GET",
@@ -428,7 +462,9 @@
      "method": "GET",
      "path": "/api/flex-params",
      "target": "/api/flex-params",
-     "scopes": []
+     "scopes": [
+      "login"
+     ]
     },
     {
      "method": "POST",
@@ -442,13 +478,17 @@
      "method": "GET",
      "path": "/api/flex-params/header/{header_id}",
      "target": "/api/flex-params/header/{header_id}",
-     "scopes": []
+     "scopes": [
+      "login"
+     ]
     },
     {
      "method": "GET",
      "path": "/api/flex-params/type/{type_param}",
      "target": "/api/flex-params/type/{type_param}",
-     "scopes": []
+     "scopes": [
+      "login"
+     ]
     },
     {
      "method": "GET",

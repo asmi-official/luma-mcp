@@ -62,7 +62,7 @@ Menu **Luma AI → Luma MCP** (`/luma-ai/mcp`), khusus **Owner**.
 ## Data yang dicek
 
 `mcp_connections` (`name`, `type` = `key` / `login`, `key_prefix`, `last_used_at`, `expires_at`). Rahasianya disimpan sebagai
-hash, jadi tidak bisa ditampilkan ulang.
+hash, jadi tidak bisa ditampilkan ulang. Baris `type = api` di tabel yang sama milik `api-integrasi` dan tidak tampil di sini.
 
 ```relasi
 Luma MCP | membuka | /luma-ai/mcp
@@ -72,4 +72,5 @@ Luma MCP | membuka | /hubungkan-ai
 Luma MCP belum disiapkan di server ini | ditangani oleh | Tim IT
 Hanya Owner yang dapat menyambungkan AI ke data usaha | ditolak bila | Aturan: hanya Owner yang menyambungkan AI
 Luma MCP | dibedakan dengan | AI Connect
+Luma MCP | dibedakan dengan | API integrasi
 ```

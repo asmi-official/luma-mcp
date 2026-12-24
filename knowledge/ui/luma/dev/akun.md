@@ -6,7 +6,8 @@
 |---|---|---|
 | Login | `/login` | "Masuk untuk melanjutkan ke Luma": **Email**, **Password**, tombol **Masuk**, tautan **Daftar di sini** |
 | Register | `/register` | "Daftarkan bisnis Anda, kelola dengan cerdas.": **Nama Toko**, **Alamat**, **Nama Lengkap**, **Username**, **Nomor Telepon / WhatsApp**, **Email**, **Password**, persetujuan syarat dan ketentuan, tombol **Daftar Sekarang**, tautan **Masuk disini** |
-| Profil | `/profil` | Dibuka dari ikon profil di kanan atas. **Data Diri**: foto, **Nama Lengkap**, **Nomor HP**, tombol **Simpan Perubahan**. **Akun**: Email, Username, Role (hanya dibaca), tombol **Keluar** |
+| Profil | `/profil` | Dibuka dari ikon profil di kanan atas. **Data Diri**: foto, **Nama Lengkap**, **Nomor HP**, tombol **Simpan Perubahan**. **Akun**: Email, Username, Role (hanya dibaca), tombol **Keluar**. **API Integrasi** (hanya Owner): **Buat x-api-key**, **Dokumentasi untuk Developer**, daftar key dengan tombol **Cabut** |
+| Dokumentasi API | `/dokumentasi-api` | Panduan untuk developer aplikasi luar: cara memakai key, batas, error, dan daftar alamat API. Terbuka tanpa login |
 
 ## Cara pakai
 
@@ -23,6 +24,10 @@ login di `/login` dengan email dan password yang diberikan Owner.
 **Mengubah profil sendiri**: klik ikon profil di kanan atas, ubah nama, nomor HP, atau foto (ikon kamera di foto: JPG, PNG, WEBP,
 maksimal 5MB), lalu klik **Simpan Perubahan**. Email, username, dan role tidak bisa diubah di sini.
 
+**Menghubungkan aplikasi lain (API integrasi)**, hanya Owner: Profil → **API Integrasi** → **Buat x-api-key**, isi **Nama Aplikasi**,
+pilih **Data yang Dibuka**, cabang, dan masa berlaku, klik **Buat Key**, lalu salin key-nya (hanya tampil sekali). **Cabut** untuk
+mematikan key.
+
 **Keluar**: ikon profil → **Keluar** → **Ya, Keluar**. Hanya keluar di perangkat itu.
 
 ## Tombol dan API
@@ -34,6 +39,9 @@ maksimal 5MB), lalu klik **Simpan Perubahan**. Email, username, dan role tidak b
 | (otomatis saat sesi habis) | `POST /api/users/refresh-token` |
 | (memuat profil) | `GET /api/users/profile` |
 | Profil — **Simpan Perubahan** | `PUT /api/users/profile` |
+| Profil — (memuat API Integrasi) | `GET /api/api-keys` |
+| Profil — **Buat Key** | `POST /api/api-keys` |
+| Profil — **Ya, Cabut** | `DELETE /api/api-keys/{id}` |
 | Profil — **Keluar** | tidak memanggil server; sesi di perangkat dihapus |
 
 ## Pesan di layar
@@ -47,7 +55,8 @@ maksimal 5MB), lalu klik **Simpan Perubahan**. Email, username, dan role tidak b
 - Profil: `Profil tersimpan`, `Nama lengkap minimal 2 karakter`, `Nomor HP harus 10-15 digit angka`,
   `Foto harus JPG, PNG, atau WEBP`, `Ukuran foto maksimal 5MB`, dan `Nomor telepon sudah terdaftar` dari server.
 
-Detail aturan: `luma-backend-projek/usecase/akun-profil`, `luma-backend-projek/usecase/akun-register`, `luma-backend-projek/usecase/akun-login`.
+Detail aturan: `luma-backend-projek/usecase/akun-profil`, `luma-backend-projek/usecase/akun-register`, `luma-backend-projek/usecase/akun-login`,
+`luma-backend-projek/usecase/api-integrasi`.
 
 ```relasi
 Halaman Register — tombol Daftar Sekarang | memanggil | POST /api/users/register
@@ -56,6 +65,9 @@ Halaman Register | membuka | /register
 Halaman Login | membuka | /login
 Halaman Profil — tombol Simpan Perubahan | memanggil | PUT /api/users/profile
 Halaman Profil | membuka | /profil
+Halaman Profil — tombol Buat Key | memanggil | POST /api/api-keys
+Halaman Profil — tombol Ya, Cabut | memanggil | DELETE /api/api-keys/{id}
+Dokumentasi API | membuka | /dokumentasi-api
 Logout | sama dengan | Keluar di halaman Profil
 Halaman Login | sama dengan | Login Luma
 ```
