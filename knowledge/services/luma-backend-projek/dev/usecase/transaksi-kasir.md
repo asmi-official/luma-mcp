@@ -23,6 +23,8 @@ dan cabang; buka detail untuk mencetak struk atau **Cek Pembayaran**.
 
 - "Harga atau promo baru saja berubah. Periksa totalnya lalu coba lagi.": harga di layar sudah lama; ulangi.
 - "Pembayaran dibatalkan: Stok ... tersisa ...": kurangi jumlahnya, atau tambah stok produknya.
+- Tanda **Tes**: dibayar lewat Midtrans Sandbox (`midtrans-hubungkan`). Tidak memotong stok dan tidak dihitung di ringkasan,
+  Dashboard, Detail Cabang, analitik produk, maupun jawaban Chat AI.
 - Karyawan butuh menu **Kasir** di role-nya, dan hanya melihat cabang yang diberikan kepadanya.
 - Stok bahan di **Inventory** belum berkurang otomatis dari penjualan.
 
@@ -59,7 +61,8 @@ Daftar: `search`, `payment_method`, `source`, `start_date` dan `end_date` (maks.
 3. `subtotal` = harga setelah promo x jumlah; `tax` = 10% dari subtotal; `total` = subtotal + tax.
 4. Tunai: disimpan Lunas dan stok langsung berkurang. Lainnya: QR, nomor VA, atau tagihan dibuat di Midtrans, lalu
    disimpan Menunggu.
-5. Status Lunas selalu dibaca dari Midtrans. Bila stok ternyata kurang saat uangnya masuk, transaksi tetap Lunas dan
+5. Dibuat lewat Midtrans Sandbox: `is_test = true`; saat Lunas stok tidak berubah dan tidak ada notifikasi. Tunai selalu asli.
+6. Status Lunas selalu dibaca dari Midtrans, dengan credential mode asalnya. Bila stok ternyata kurang saat uangnya masuk, transaksi tetap Lunas dan
    kekurangannya ditulis di keterangan.
 
 ## Validasi

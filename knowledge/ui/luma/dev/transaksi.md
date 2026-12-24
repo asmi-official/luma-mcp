@@ -11,6 +11,8 @@
    **Lihat Pesanan**.
 3. Pilih **Metode Pembayaran**: **Tunai** atau **QRIS** (yang nonaktif tidak bisa dipilih).
 4. QRIS: pelanggan memindai QR di layar **Bayar via QRIS**. Layar berubah sendiri saat uangnya masuk.
+   Selama Midtrans Sandbox dipakai, Kasir menampilkan **Mode tes** dan judulnya **Bayar via QRIS (Tes)**: tekan **Salin**, **Buka
+   Simulator**, tempel di QR Code Image Url, lalu Scan QR.
 5. **Pembayaran Berhasil**: **Cetak Struk** bila perlu.
 
 | Tombol | API |
@@ -24,6 +26,8 @@
 "Lihat semua transaksi penjualan dari kasir di setiap cabang, lengkap dengan item dan metode pembayarannya." Ringkasan **Total
 Penjualan**, **Transaksi Tercatat**, **Rata-rata Transaksi**. Pencarian "Cari nomor transaksi, produk, atau kasir..."; saring
 periode (Hari Ini, 7 Hari Terakhir, Bulan Ini, Bulan Lalu, 90 Hari Terakhir, Semua periode), status, metode, dan cabang.
+
+Tanda **Tes**: dibayar lewat Midtrans Sandbox, tidak dihitung di ringkasan.
 
 **Detail Transaksi**: item pesanan, total, dan **Bukti Pembayaran Midtrans** (ID transaksi, dibayar lewat, waktu lunas). Tombol
 **Cek Pembayaran** untuk yang masih Menunggu dan **Cetak Struk**.

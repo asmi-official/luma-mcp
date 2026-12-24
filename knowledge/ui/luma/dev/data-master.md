@@ -42,10 +42,11 @@ pencarian "Cari nama metode...".
 **Kasir** hanya memakai **Tunai** dan **QRIS**.
 
 **Cara mengaktifkan QRIS**
-1. (Owner) Klik **Hubungkan Sekarang** (credential lama: **Perbarui**), ikuti panduan: Login ke Midtrans, pilih environment Production, Settings →
-   Access Keys, salin Merchant ID, Client Key, Server Key ke form, simpan.
+1. (Owner) Di **Koneksi Midtrans** klik **Hubungkan** pada kartu **Sandbox** (tes) atau **Production** (pembayaran asli); credential
+   lama: **Perbarui**. Ikuti panduan: Login ke Midtrans, pastikan environment-nya sama, Settings → Access Keys, salin Merchant ID, Client Key, Server Key ke form, simpan.
 2. Klik **Tambah Metode**, pilih jenis metode, lalu nyalakan toggle-nya.
-3. Tunai bisa langsung dinyalakan tanpa Midtrans.
+3. Kartu bertanda **Dipakai** adalah mode yang berlaku. Ganti dengan **Pakai Mode Ini**, lalu **Ya, Pakai**.
+4. Tunai bisa langsung dinyalakan tanpa Midtrans.
 
 | Tombol | API |
 |---|---|
@@ -53,7 +54,8 @@ pencarian "Cari nama metode...".
 | **Tambah Metode** | `POST /api/payment-methods` |
 | Toggle aktif | `PUT /api/payment-methods/{id}` |
 | Status Midtrans | `GET /api/payment-gateway` |
-| **Hubungkan Sekarang** | `POST /api/payment-gateway` |
+| **Pakai Mode Ini** | `PUT /api/payment-gateway/active` |
+| **Hubungkan** | `POST /api/payment-gateway` |
 | **Simpan Perubahan** credential | `PUT /api/payment-gateway` |
 
 Detail: `luma-backend-projek/usecase/metode-pembayaran`, `luma-backend-projek/usecase/midtrans-hubungkan`.

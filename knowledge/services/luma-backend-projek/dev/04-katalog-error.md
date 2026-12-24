@@ -64,7 +64,7 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Payment gateway belum aktif` | 400 | `metode-pembayaran` | Koneksi Midtrans dimatikan | Aktifkan koneksi Midtrans |
 | `Metode pembayaran ini sudah terdaftar untuk owner Anda` | 409 | `metode-pembayaran` | Jenis metode sudah ada | Aktifkan baris yang ada |
 | `Hanya Owner yang dapat mengakses credential payment gateway` | 403 | `midtrans-hubungkan` | Bukan Owner | Minta Owner |
-| `Credential Midtrans tidak valid` | 400 | `midtrans-hubungkan` | Server Key ditolak | Salin ulang dari portal Midtrans |
+| `Credential Midtrans tidak valid` | 400 | `midtrans-hubungkan` | Server Key ditolak, atau dari environment lain | Salin ulang dari environment yang sama (Sandbox/Production) |
 | `Credential Midtrans tidak memiliki akses` | 400 | `midtrans-hubungkan` | Environment/akun belum aktif | Cek Sandbox/Production di Midtrans |
 | `Midtrans sudah terhubung, gunakan update untuk mengubah credential` | 409 | `midtrans-hubungkan` | Sudah terhubung | Ubah credential, bukan hubungkan |
 | `Koneksi ke Midtrans timeout, silakan coba lagi` | 500 | `midtrans-hubungkan` | Jaringan lambat | Coba lagi |

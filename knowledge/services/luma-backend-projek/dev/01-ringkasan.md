@@ -72,7 +72,7 @@ yang sama. Semua API di bawah `/api` (port bawaan 4000), file upload di `/files/
 | Middleware AI | AI Connect, konten AI (chat, gambar, video) | `MIDDLEWARE_BASE_URL`, `MIDDLEWARE_TIMEOUT_MS` |
 | 9Router | model chat/gambar yang dipakai lewat middleware | `NINEROUTER_URL`, `NINEROUTER_KEY`, `NINEROUTER_MODEL` |
 | luma-mcp | data dan pengetahuan untuk Chat AI (lewat middleware) dan Luma MCP | `LUMA_MCP_URL`, `LUMA_MCP_API_KEY`, `LUMA_CONTEXT_SECRET`, `LUMA_APP_ENV` |
-| Midtrans | uji credential, membuat dan mengecek pembayaran | `MIDTRANS_BASE_URL` |
+| Midtrans | uji credential, membuat dan mengecek pembayaran | per usaha: Sandbox / Production |
 | Meta (Instagram, Facebook), TikTok | login resmi, posting | `META_APP_ID`, `META_APP_SECRET`, `INSTAGRAM_APP_ID`, `INSTAGRAM_APP_SECRET`, `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET`, `OAUTH_REDIRECT_BASE_URL`, `PUBLIC_BASE_URL` |
 | ffmpeg | menyambung klip video, gambar → video TikTok | terpasang di server |
 

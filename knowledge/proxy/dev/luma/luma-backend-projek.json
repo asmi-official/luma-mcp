@@ -1169,6 +1169,14 @@
      ]
     },
     {
+     "method": "PUT",
+     "path": "/api/payment-gateway/active",
+     "target": "/api/payment-gateway/active",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
      "method": "DELETE",
      "path": "/api/payment-gateway",
      "target": "/api/payment-gateway",

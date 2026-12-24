@@ -14,7 +14,8 @@ kartunya menampilkan logo bank dan e-wallet yang didukung.
 Menu **Metode Pembayaran** (`/data-master/metode-pembayaran`, "Aktifkan metode pembayaran dan atur biaya
 transaksinya"). Ringkasan **Total Metode**, **Metode Aktif**, **Metode Nonaktif**; pencarian "Cari nama metode...".
 **Tambah Metode** memilih jenis metode; toggle tiap baris untuk aktif/nonaktif. Bila Midtrans belum terhubung,
-halaman menampilkan peringatan dan toggle metode non-tunai terkunci; tombol **Hubungkan Sekarang** ada di halaman ini.
+halaman menampilkan peringatan dan metode non-tunai tidak bisa diaktifkan; **Koneksi Midtrans** (Sandbox untuk tes, Production
+untuk pembayaran asli) ada di halaman ini. Kasir memberi tanda **Mode tes** selama Sandbox dipakai.
 
 - "Payment gateway belum terhubung": hubungkan Midtrans dulu (hanya Owner).
 - "Payment gateway belum aktif": koneksi Midtrans dimatikan; aktifkan lagi.
