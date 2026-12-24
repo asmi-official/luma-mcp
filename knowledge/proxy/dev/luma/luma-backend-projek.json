@@ -1,6 +1,6 @@
 {
  "source": {
-  "repo": "luma-backend-projek@89f15a8dbc62",
+  "repo": "luma-backend-projek@23e5a8976881",
   "file": "routes declared in code (luma-routes)",
   "ref": "dev",
   "commit": ""
@@ -17,6 +17,54 @@
      "path": "/",
      "target": "/",
      "scopes": []
+    }
+   ]
+  },
+  {
+   "group": "luma-backend-projek:ai-analyst",
+   "upstreams": [
+    "luma-backend-projek"
+   ],
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/api/ai-analyst/chat",
+     "target": "/api/ai-analyst/chat",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/ai-analyst/chats",
+     "target": "/api/ai-analyst/chats",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/ai-analyst/chats/{id}",
+     "target": "/api/ai-analyst/chats/{id}",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "DELETE",
+     "path": "/api/ai-analyst/chats/{id}",
+     "target": "/api/ai-analyst/chats/{id}",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/ai-analyst/files",
+     "target": "/api/ai-analyst/files",
+     "scopes": [
+      "login"
+     ]
     }
    ]
   },
@@ -259,6 +307,38 @@
    ]
   },
   {
+   "group": "luma-backend-projek:feedbacks",
+   "upstreams": [
+    "luma-backend-projek"
+   ],
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/api/feedbacks",
+     "target": "/api/feedbacks",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/feedbacks",
+     "target": "/api/feedbacks",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/feedbacks/{id}",
+     "target": "/api/feedbacks/{id}",
+     "scopes": [
+      "login"
+     ]
+    }
+   ]
+  },
+  {
    "group": "luma-backend-projek:flex-params",
    "upstreams": [
     "luma-backend-projek"
@@ -332,40 +412,40 @@
    "endpoints": [
     {
      "method": "POST",
-     "path": "/api/inventories",
-     "target": "/api/inventories",
+     "path": "/api/inventories/batches",
+     "target": "/api/inventories/batches",
      "scopes": [
       "login"
      ]
     },
     {
      "method": "GET",
-     "path": "/api/inventories",
-     "target": "/api/inventories",
+     "path": "/api/inventories/batches",
+     "target": "/api/inventories/batches",
      "scopes": [
       "login"
      ]
     },
     {
      "method": "GET",
-     "path": "/api/inventories/{id}",
-     "target": "/api/inventories/{id}",
+     "path": "/api/inventories/batches/{id}",
+     "target": "/api/inventories/batches/{id}",
      "scopes": [
       "login"
      ]
     },
     {
      "method": "PUT",
-     "path": "/api/inventories/{id}",
-     "target": "/api/inventories/{id}",
+     "path": "/api/inventories/batches/{id}",
+     "target": "/api/inventories/batches/{id}",
      "scopes": [
       "login"
      ]
     },
     {
      "method": "DELETE",
-     "path": "/api/inventories/{id}",
-     "target": "/api/inventories/{id}",
+     "path": "/api/inventories/batches/{id}",
+     "target": "/api/inventories/batches/{id}",
      "scopes": [
       "login"
      ]
@@ -697,6 +777,30 @@
      "scopes": [
       "login"
      ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/marketing-contents/{id}/resume",
+     "target": "/api/marketing-contents/{id}/resume",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "PUT",
+     "path": "/api/marketing-contents/{id}/scenes/{sceneId}",
+     "target": "/api/marketing-contents/{id}/scenes/{sceneId}",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/marketing-contents/{id}/scenes/{sceneId}/regenerate",
+     "target": "/api/marketing-contents/{id}/scenes/{sceneId}/regenerate",
+     "scopes": [
+      "login"
+     ]
     }
    ]
   },
@@ -884,6 +988,54 @@
      "method": "POST",
      "path": "/api/marketing-social-accounts/{id}/check",
      "target": "/api/marketing-social-accounts/{id}/check",
+     "scopes": [
+      "login"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "luma-backend-projek:mcp-connections",
+   "upstreams": [
+    "luma-backend-projek"
+   ],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/api/mcp-connections",
+     "target": "/api/mcp-connections",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/mcp-connections",
+     "target": "/api/mcp-connections",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/mcp-connections/authorization",
+     "target": "/api/mcp-connections/authorization",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/mcp-connections/authorization",
+     "target": "/api/mcp-connections/authorization",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "DELETE",
+     "path": "/api/mcp-connections/{id}",
+     "target": "/api/mcp-connections/{id}",
      "scopes": [
       "login"
      ]
@@ -1183,6 +1335,60 @@
      "scopes": [
       "login"
      ]
+    }
+   ]
+  },
+  {
+   "group": "luma-backend-projek:transactions",
+   "upstreams": [
+    "luma-backend-projek"
+   ],
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/api/transactions",
+     "target": "/api/transactions",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/transactions",
+     "target": "/api/transactions",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/transactions/{id}",
+     "target": "/api/transactions/{id}",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/transactions/{id}/cancel-payment",
+     "target": "/api/transactions/{id}/cancel-payment",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/transactions/{id}/check-payment",
+     "target": "/api/transactions/{id}/check-payment",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/transactions/{id}/midtrans-callback",
+     "target": "/api/transactions/{id}/midtrans-callback",
+     "scopes": []
     }
    ]
   },

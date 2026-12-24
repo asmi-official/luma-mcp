@@ -8,7 +8,7 @@ worker tiap 5 menit. Produk yang ikut promo menyimpan `promo_id` dan `promo_disc
 
 ## Untuk user
 
-Menu **Event & Promo** (`/data-master/event-promo`, judul "Promo & Event", "Buat dan kelola promo, voucher, serta
+Menu **Event Promo** (`/data-master/event-promo`, judul "Promo & Event", "Buat dan kelola promo, voucher, serta
 kampanye diskon"). Daftar dengan pencarian "Cari nama promo....", ringkasan jumlah per status. **Tambah Promo**:
 
 - **Informasi Promo**: **Nama Promo** (contoh "Weekend Hemat"), **Deskripsi**.
@@ -24,6 +24,9 @@ Aksi per baris: lihat detail, ubah, nonaktifkan/aktifkan kembali, hapus.
 - "Ada produk yang masih terikat promo lain yang sedang berjalan": produk itu masih ikut promo lain berstatus Aktif
   atau Terjadwal (nama promonya disebut di pesan). Keluarkan dulu dari promo itu, atau tunggu promo itu selesai /
   nonaktifkan.
+- Harga promo dipakai otomatis di **Kasir** selama promonya berjalan.
+- Promo milik satu cabang dan hanya bisa berisi produk cabang itu.
+- Tanggal dan jam promo memakai WIB.
 - Promo tidak langsung aktif di jam mulai? Status diperbarui setiap 5 menit, jadi bisa terlambat sampai 5 menit.
 
 ## Pemicu
@@ -39,13 +42,14 @@ Aksi per baris: lihat detail, ubah, nonaktifkan/aktifkan kembali, hapus.
 | Hapus | `DELETE /api/promos/{id}` | `deletePromoService` |
 | Selaraskan status (otomatis) | worker `promo-status`, tiap 5 menit | `worker/promos/worker.ts`, `syncPromoStatusService` |
 
-Semua API butuh login; data dibatasi ke usaha requester.
+Membaca: semua akun usaha (dipakai Kasir). Mengubah: butuh menu **Event Promo**. Karyawan hanya melihat cabangnya.
 
 ## Input
 
 | Field | Wajib | Aturan | Keterangan |
 |---|---|---|---|
-| `name` | Ya | unik per usaha | |
+| `company_id` | Tidak | cabang milik usaha | kosong = Pusat; tidak bisa diubah |
+| `name` | Ya | unik per cabang | |
 | `discount_type` | Ya (tambah) | `percentage`, `fixed`, `special_price` | |
 | `discount_value` | Ya (tambah) | ≥ 0; persentase ≤ 100 | persen / nominal potongan / harga tetap |
 | `discount_text`, `discount_description`, `description` | Tidak | | teks tampilan |
@@ -56,10 +60,10 @@ Semua API butuh login; data dibatasi ke usaha requester.
 
 ## Alur
 
-1. Cek nama, tanggal, minimal satu produk, aturan per tipe diskon; nama belum dipakai di usaha.
+1. Cek nama, tanggal, minimal satu produk, aturan per tipe diskon; nama belum dipakai di cabang itu.
 2. Status awal: dari input, atau dari periode (sudah lewat → `Selesai`, belum mulai → `Terjadwal`, sedang
    berjalan → `Aktif`).
-3. Simpan promo, lalu **sinkron produk**: semua produk harus milik usaha; produk yang sedang ikut promo lain berstatus
+3. Simpan promo, lalu **sinkron produk**: semua produk harus dari cabang yang sama; produk yang sedang ikut promo lain berstatus
    `Aktif`/`Terjadwal` ditolak; produk lama yang tidak ada di daftar dilepas (`promo_id`/`promo_discount` dikosongkan);
    produk di daftar diberi `promo_id` dan `promo_discount` (kosong → null).
 4. Ubah: promo `Selesai` tidak bisa diubah; `start_date` baru tidak boleh sebelum hari ini; sinkron produk lagi.
@@ -72,7 +76,7 @@ Semua API butuh login; data dibatasi ke usaha requester.
 
 | No | Kondisi | Pesan error persis | HTTP | Sumber |
 |---|---|---|---|---|
-| 1 | Nama kosong | `Validasi gagal` + `Nama promo wajib diisi` | 400 | `promos/service.ts` |
+| 1 | Nama kosong | `Validasi gagal` + `Nama promo wajib diisi` | 400 | `promos/validation.ts` |
 | 2 | Tanggal kosong | `Validasi gagal` + `Tanggal mulai wajib diisi` / `Tanggal selesai wajib diisi` | 400 | idem |
 | 3 | Mulai sebelum hari ini | `Validasi gagal` + `Tanggal mulai tidak boleh sebelum hari ini` | 400 | idem |
 | 4 | Selesai sebelum mulai | `Validasi gagal` + `Tanggal selesai tidak boleh sebelum tanggal mulai` | 400 | idem |
@@ -84,7 +88,7 @@ Semua API butuh login; data dibatasi ke usaha requester.
 | 10 | Nama dipakai | `Nama promo sudah digunakan` (field `name`) | 409 | idem |
 | 11 | Promo tidak ada / beda usaha | `Promo tidak ditemukan` | 404 | idem |
 | 12 | Ubah promo Selesai | `Promo yang sudah selesai tidak dapat diubah` (field `status`: `Promo dengan status Selesai tidak dapat diubah`) | 400 | idem |
-| 13 | Produk tidak ada / beda usaha | `Produk tidak ditemukan: <id>, <id>` | 404 | `products/service.ts` |
+| 13 | Produk tidak ada / beda cabang | `Produk tidak ditemukan: <id>, <id>` | 404 | `products/service.ts` |
 | 14 | Produk di promo lain yang berjalan | `Ada produk yang masih terikat promo lain yang sedang berjalan` + per produk `<nama produk> sedang dipakai promo "<nama promo>" (<status>)` | 409 | `products/service.ts` |
 | 15 | `products` bukan array | `Validasi gagal` + `products harus berupa array` | 400 | `products/service.ts` |
 | 16 | Tipe/status tidak dikenal (model) | `Tipe diskon harus 'percentage', 'fixed', atau 'special_price'` / `Status harus salah satu dari: Aktif, Terjadwal, Nonaktif, Selesai` | 400 | `promos/model.ts` |
@@ -129,14 +133,13 @@ curl -X POST http://localhost:4000/api/promos -H 'Authorization: Bearer <token>'
 
 ## Catatan / belum jelas
 
-- "Hari ini" dihitung dengan tanggal UTC server, sedangkan jam promo dibandingkan dengan jam lokal server. Di sekitar
-  tengah malam WIB batas tanggal bisa bergeser; perlu dicek tim.
 - Promo `Terjadwal` yang tanggal selesainya lewat tanpa pernah `Aktif` tidak diubah worker menjadi `Selesai`.
 
 ```relasi
 Event & Promo | membuka | /data-master/event-promo
 Event & Promo — tombol Tambah Promo | memanggil | POST /api/promos
 Promo | berisi | Produk
+Kasir | membaca dari | Promo
 Promo Terjadwal | lalu | Promo Aktif
 Promo Aktif | lalu | Promo Selesai
 Promo Aktif | lalu | Promo Terjadwal

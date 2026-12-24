@@ -40,8 +40,11 @@ nama lengkap, nomor telepon, dan foto. Email, username, dan role dikelola Owner 
 | 1 | User tidak ada | `User tidak ditemukan` | 404 | `users/service.ts`, `users/controller.ts` |
 | 2 | Nomor telepon dipakai user lain | `Nomor telepon sudah terdaftar` (field `phone`) | 409 | `users/service.ts` |
 | 3 | Format field salah | `Validasi gagal` + pesan model (mis. `Nomor telepon harus antara 10-15 digit`) | 400 | `users/model.ts` |
+| 4 | Akun tidak tertaut usaha (aksi yang butuh data usaha) | `Akun Anda belum terhubung ke usaha mana pun` | 403 | `access/service.ts` |
 
 ## Respons
+
+`GET` (`Berhasil mengambil profil`) juga membawa `menus`: daftar menu yang boleh dibuka, atau `null` untuk Owner (semua).
 
 ```json
 {"status":"success","message":"Profil berhasil diupdate","data":{"id":"<uuid>","username":"budisantoso",
@@ -54,6 +57,6 @@ nama lengkap, nomor telepon, dan foto. Email, username, dan role dikelola Owner 
 `users` (`full_name`, `phone`, `photo_id`, `photo_url`), `files` (`ref_id` = id user, `ref_type = FILE_USER`).
 
 ```relasi
-
+Menu aplikasi | dicek oleh | GET /api/users/profile
 Nomor telepon sudah terdaftar | ditolak bila | Aturan: nomor telepon user unik di seluruh Luma
 ```

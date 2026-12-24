@@ -2,12 +2,14 @@
 
 ## Dashboard (`/dashboard`)
 
-Halaman awal setelah login. Ringkasannya masih tampilan tetap (belum mengambil data dari server).
+Halaman awal setelah login. Angka dan grafiknya masih **data contoh**, belum diambil dari usaha Anda. Untuk angka asli, buka
+**Riwayat Transaksi**, **Pengeluaran**, atau tanya **Chat AI**.
 
 ## Produk (`/product`)
 
 "Kelola produk yang tersedia di bisnis Anda." Daftar dengan pencarian "Cari nama produk atau SKU....", filter, ringkasan
-aktif/nonaktif, menu aksi per baris (detail, ubah, hapus), dan analitik penjualan produk (tampilan).
+aktif/nonaktif, menu aksi **Ubah Produk**, **Lihat Detail**, **Analitik Penjualan** (masih tampilan), **Hapus Produk**. Produk milik satu cabang:
+pilih cabangnya di sidebar dulu.
 
 **Cara menambah produk**
 1. Klik **Tambah Produk** → `/product/create`.
@@ -27,25 +29,25 @@ Detail aturan: `luma-backend-projek/usecase/produk-kelola`.
 
 ## Inventory (`/inventory`)
 
-"Catat dan pantau penyesuaian stok produk di setiap cabang." Kartu **Total Dokumen**, **Draft**, **Selesai**,
-**Produk Disesuaikan**; pencarian "Cari produk, SKU, cabang, atau alasan...".
+"Catat belanjaan dan produk yang memakainya di setiap cabang." Pencarian "Cari nama barang...". Status **Baru**, **Dipakai**,
+**Habis**.
 
-**Cara mencatat penyesuaian**
-1. Buka panel penyesuaian, pilih **Cabang** dan produk.
-2. Pilih **Jenis** (Tambah Stok / Kurangi Stok), isi jumlah, **Alasan** (Stock Opname, Restock, Barang Rusak, Barang
-   Kedaluwarsa, Barang Hilang, Lainnya), **Catatan**.
-3. Lihat **Stok Saat Ini** dan **Stok Setelah Penyesuaian** (perkiraan), simpan sebagai draft, atau
-   **Selesaikan penyesuaian stok?** untuk memfinalkan.
-4. Catatan: penyesuaian tidak mengubah stok di menu Produk.
+**Cara mencatat belanja**
+1. Klik **Tambah Stok Masuk**, pilih **Cabang**.
+2. Isi **Nama Barang**, **Satuan**, **Jumlah**.
+3. Pilih produk yang memakainya dan **Takaran** per satu produk; **Tambah Produk** untuk produk lain. Simpan.
+4. Belanja barang yang sama lagi: menu aksi **Belanja Lagi**. Stok yang masuk duluan dipakai duluan.
+5. **Lihat Detail** menampilkan semua produk pemakai, jumlah masuk, dan urutan pakai.
 
 | Tombol | API |
 |---|---|
-| Daftar | `GET /api/inventories` |
-| Simpan / selesaikan | `POST /api/inventories`, `PUT /api/inventories/{id}` |
-| Detail (**Lihat Detail**) | `GET /api/inventories/{id}` |
-| Hapus | `DELETE /api/inventories/{id}` |
+| Daftar | `GET /api/inventories/batches` |
+| **Tambah Stok Masuk** / **Belanja Lagi** (simpan) | `POST /api/inventories/batches` |
+| **Ubah** (simpan) | `PUT /api/inventories/batches/{id}` |
+| **Lihat Detail** | `GET /api/inventories/batches/{id}` |
+| **Hapus** | `DELETE /api/inventories/batches/{id}` |
 
-Detail aturan: `luma-backend-projek/usecase/inventori-penyesuaian`.
+Detail aturan: `luma-backend-projek/usecase/inventori-stok-masuk`.
 
 ## Pengeluaran (`/pengeluaran`)
 
@@ -57,6 +59,7 @@ Terakhir, Semua periode), status (Draft, Selesai, Void), pencarian "Cari nomor p
 2. Tambah baris barang (nama barang, jumlah, satuan, harga). Total dihitung otomatis.
 3. Unggah **Invoice** (foto struk/PDF) bila ada. Simpan.
 4. Hanya pengeluaran **Draft** yang bisa diubah (**Edit Pengeluaran**).
+5. **Export** mengunduh daftar sesuai filter.
 
 | Tombol | API |
 |---|---|
@@ -70,9 +73,9 @@ Detail aturan: `luma-backend-projek/usecase/pengeluaran-pembelian`.
 Produk — tombol Tambah Produk | memanggil | POST /api/products
 Produk | memanggil | PUT /api/products/{id}
 Produk | memanggil | DELETE /api/products/{id}
-Inventory | memanggil | GET /api/inventories
+Inventory — tombol Tambah Stok Masuk | memanggil | POST /api/inventories/batches
 Pengeluaran | memanggil | POST /api/purchases
 Pengeluaran | memanggil | PUT /api/purchases/{id}
 Produk | membuka | /product/create
-Dashboard | berarti | Ringkasan statis
+Dashboard | berarti | Ringkasan data contoh
 ```

@@ -29,6 +29,7 @@ Semua butuh login.
 | 4 | Email/HP/username dipakai | `Email sudah terdaftar` / `Nomor telepon sudah terdaftar` / `Username sudah digunakan` | 409 | `users/service.ts` |
 | 5 | User tidak ada (detail/hapus) | `User tidak ditemukan` | 404 | `users/service.ts` |
 | 6 | Beda grup usaha (detail/hapus) | `User tersebut bukan karyawan di grup usaha yang sama dengan Anda` | 403 | `users/service.ts` |
+| 7 | Requester bukan Owner (hapus) | `Hanya owner yang dapat menghapus user karyawan` | 403 | `users/service.ts` |
 
 ## Respons
 

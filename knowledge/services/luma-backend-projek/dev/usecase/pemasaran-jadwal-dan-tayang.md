@@ -23,7 +23,8 @@ Status tayang (`status`, label layar):
 ## Untuk user
 
 Menu **Pemasaran → Jadwal Tayang** (`/pemasaran/jadwal`): "AI membuat konten sebelum jam tayang, lalu Luma memostingnya
-ke akun yang kamu izinkan." Tab **Jadwal** dan **Tayang 7 Hari ke Depan** (kalender tayang). Form jadwal: "Pilih brief,
+ke akun yang kamu izinkan." Tab **Akan Tayang (7 hari)**, **Riwayat (60 hari)** (postingan yang sudah lewat
+jam tayangnya, dengan status dan link post), dan **Jadwal**. Form jadwal: "Pilih brief,
 akun yang boleh tayang, dan jam tayangnya. Kontennya dibuat otomatis oleh AI." Isi nama (contoh "Promo Mingguan ASMI"),
 brief, kategori, tema (contoh "Promo beli 2 gratis 1 sampai 31 Desember"), gambar/video, pengulangan, hari, jam tayang
 (maks. 6 per hari), tanggal mulai/selesai, akun, referensi. Aksi jadwal: **Edit**, **Hentikan** / **Aktifkan**,
@@ -38,6 +39,7 @@ Kapan konten dibuat: untuk akun otomatis sekitar **2 jam** sebelum jam tayang; b
 sekitar **24 jam** sebelumnya. Konten akun manual harus disetujui di menu **Konten**; konten untuk akun otomatis
 diposting tanpa menunggu persetujuan.
 
+- Jadwal mengikuti cabang brief-nya; akun, kategori, dan referensi harus dari cabang itu.
 - "Semua jam tayang jadwal ini sudah lewat": pilih tanggal/jam yang akan datang.
 - Tayang **Dilewati** dengan alasan "Konten belum selesai dibuat AI sampai jam tayang" / "Konten ditolak dan belum dibuat
   ulang sampai jam tayang": buat ulang/setujui konten lalu **coba ulang**.
@@ -71,7 +73,8 @@ diposting tanpa menunggu persetujuan.
 | `brief_id` | Ya | brief usaha, aktif, punya warna brand |
 | `category_id` / `category_name` | Ya | seperti di `pemasaran-konten-ai` |
 | `theme` | Tidak | maks. 1000; kosong = AI memilih ide |
-| `media_type`, `duration_sec` | Tidak | `image`/`video`; video 8/16/24 detik |
+| `media_type`, `duration_sec` | Tidak | `image`/`video`; video 30/45/60 detik |
+| `story_template`, `with_text_overlay`, `with_music` | Tidak | pilihan video, sama seperti di `pemasaran-konten-ai` |
 | `repeat_type` | Ya | `once`, `daily`, `weekly` |
 | `days_of_week` | Ya bila `weekly` | angka 0 (Minggu)–6 (Sabtu), minimal 1 |
 | `publish_times` | Ya | `HH:MM` 24 jam WIB, 1–6 jam |
@@ -121,11 +124,12 @@ diposting tanpa menunggu persetujuan.
 | 17 | Tandai status salah | `Tayang ini tidak bisa ditandai` (`Hanya tayang manual, gagal, atau dilewati yang bisa ditandai sudah tayang`) | 409 | idem |
 | 18 | Link post salah | `Link post tidak valid, mis. https://www.instagram.com/p/...` / `Maksimal 1000 karakter` | 400 | idem |
 | 19 | Hapus | `Pilih minimal satu tayang yang akan dihapus` / `Maksimal 200 tayang sekali hapus` / `Sebagian tayang tidak ditemukan` (404) / `Tayang masih berjalan` (`Tayang yang masih terjadwal atau sedang diposting tidak bisa dihapus. Batalkan dulu.`, 409) | 400/404/409 | idem |
+| 20 | Ganti ke brief cabang lain | `Validasi gagal` + `Brief ini milik cabang lain` | 400 | idem |
 
 Alasan yang disimpan penerbit di `error`: `Akun sosial media sudah dihapus`, `Konten tayang ini sudah dihapus`,
 `Konten ditolak dan belum dibuat ulang sampai jam tayang`, `Konten belum selesai dibuat AI sampai jam tayang`,
 `Terlewat: server tidak berjalan saat jam tayang`, `Konten dihapus sebelum jam tayang`, `Dibatalkan pengguna`,
-`Isi PUBLIC_BASE_URL di .env dengan alamat publik backend Luma`, `Instagram mengambil file dari alamat publik HTTPS:
+`Instagram mengambil file dari alamat publik HTTPS:
 isi PUBLIC_BASE_URL di .env (atau jalankan tunnel)`, `Instagram hanya menerima gambar JPEG; buat ulang kontennya`,
 `File <video/gambar> konten tidak ditemukan di server`, `ffmpeg belum terpasang di server, video TikTok tidak bisa dibuat`,
 `Gambar gagal diubah menjadi video: <detail>`, plus error token akun (`Akun sosial media perlu dihubungkan ulang`, dst.)

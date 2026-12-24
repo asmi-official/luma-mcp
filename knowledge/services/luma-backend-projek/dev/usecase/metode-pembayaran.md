@@ -3,20 +3,23 @@
 ## Ringkas
 
 Usaha mengaktifkan metode bayar yang tersedia (master `flex_params` `PAYMENT_METHODS`: **Tunai**, **QRIS**,
-**Virtual Account**, ...). Tunai bebas diaktifkan. Metode selain Tunai hanya bisa diaktifkan bila **Midtrans sudah
+**Virtual Account**, **E-Wallet**). Tunai bebas diaktifkan. Metode selain Tunai hanya bisa diaktifkan bila **Midtrans sudah
 terhubung dan aktif** (`midtrans-hubungkan`). Satu usaha satu baris per jenis metode.
 
 ## Untuk user
 
+**Kasir** hanya memakai **Tunai** dan **QRIS**. Virtual Account dan E-Wallet disiapkan untuk aplikasi pemesanan pelanggan nanti;
+kartunya menampilkan logo bank dan e-wallet yang didukung.
+
 Menu **Metode Pembayaran** (`/data-master/metode-pembayaran`, "Aktifkan metode pembayaran dan atur biaya
 transaksinya"). Ringkasan **Total Metode**, **Metode Aktif**, **Metode Nonaktif**; pencarian "Cari nama metode...".
 **Tambah Metode** memilih jenis metode; toggle tiap baris untuk aktif/nonaktif. Bila Midtrans belum terhubung,
-halaman menampilkan peringatan dan toggle metode non-tunai terkunci; tombol menghubungkan Midtrans ada di halaman ini.
+halaman menampilkan peringatan dan toggle metode non-tunai terkunci; tombol **Hubungkan Sekarang** ada di halaman ini.
 
 - "Payment gateway belum terhubung": hubungkan Midtrans dulu (hanya Owner).
 - "Payment gateway belum aktif": koneksi Midtrans dimatikan; aktifkan lagi.
 - "Metode pembayaran ini sudah terdaftar untuk owner Anda": jenis metode itu sudah ada; cukup aktifkan barisnya.
-- "Anda tidak terikat dengan owner manapun": akun ini tidak tertaut ke usaha mana pun; hubungi Owner/Tim IT.
+- "Akun Anda belum terhubung ke usaha mana pun": akun ini tidak tertaut ke usaha mana pun; hubungi Owner/Tim IT.
 - Menonaktifkan selalu boleh.
 
 ## Pemicu
@@ -29,7 +32,7 @@ halaman menampilkan peringatan dan toggle metode non-tunai terkunci; tombol meng
 | Aktif/nonaktif (`{"active": true}`) | `PUT /api/payment-methods/{id}` | `updatePaymentMethodService` |
 | Hapus (soft delete) | `DELETE /api/payment-methods/{id}` | `deletePaymentMethodService` |
 
-Semua butuh login.
+Membaca: semua akun usaha (dipakai Kasir). Mengubah: butuh menu **Metode Pembayaran**.
 
 ## Input
 
@@ -62,7 +65,8 @@ diaktifkan.
 | 5 | Jenis sudah ada | `Metode pembayaran ini sudah terdaftar untuk owner Anda` (field `key_payment_param_id`: `Metode pembayaran ini sudah terdaftar`) | 409 | idem |
 | 6 | Ubah tanpa `active` | `Validasi gagal` + `active wajib diisi` | 400 | idem |
 | 7 | User tidak ada | `User tidak ditemukan` | 404 | idem |
-| 8 | User tidak terikat usaha | `Anda tidak terikat dengan owner manapun` | 403 | idem |
+| 8 | User tidak terikat usaha | `Akun Anda belum terhubung ke usaha mana pun` | 403 | `access/service.ts` |
+| 9 | Dipakai membayar saat nonaktif | `<metode> sedang nonaktif. Aktifkan di menu Metode Pembayaran` | 400 | `payment-methods/service.ts` |
 
 ## Respons
 
@@ -85,4 +89,7 @@ Midtrans | diatur di | Metode Pembayaran
 Tunai | dibedakan dengan | QRIS
 QRIS | membutuhkan | Midtrans
 Virtual Account | membutuhkan | Midtrans
+E-Wallet | membutuhkan | Midtrans
+Kasir | membutuhkan | Tunai
+Kasir | membutuhkan | QRIS
 ```

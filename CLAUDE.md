@@ -29,7 +29,7 @@ Server (`cmd/luma-mcp`):
     Users: the env signed in X-Luma-Context (prod without one), X-Owner-Id (a uuid) required, `middleware_*` cubes hidden. Settings in `settings.go`.
 
 Knowledge (`knowledge/`, `cmd/luma-index`, `cmd/luma-routes`, `cmd/luma-knowledge`):
-- `knowledge/`: the Luma system (4 repos, `main` for every env; list in `knowledge/README.md`). UI is multi-app.
+- `knowledge/`: the Luma system (4 repos; dev = `main`, uat and prod = newest `v*` tag; list in `knowledge/README.md`). UI is multi-app.
 - `internal/knowledge`: layout (`model.go`), loader, `relasi` parser, glossary, sections.
 - `internal/store`: Postgres. `kb_snapshot` (the whole base as JSONB, with a version) and `kb_sections` (full-text).
 - `internal/routes`: writes `knowledge/proxy/<env>/<app>/<service>.json` (app = `"app"` in service.json, the system
@@ -63,8 +63,8 @@ VPS_KNOWN_HOSTS). Only the `main` branch: environments live in the data, not in 
 4. A user's environment and tenant come from `core.RequestContext`, never from an argument.
 
 Knowledge is written from the code: read the module (service, model, types, controller) and the matching frontend page,
-then write the usecase doc in the samb-dev-mcp format with exact messages. Write for prod, then copy to dev/uat while all
-envs run `main`. Security findings (auth gaps, data leaks) do NOT go into `knowledge/` (users read it): report them to
+then write the usecase doc in the samb-dev-mcp format with exact messages. Write each env from the
+code it runs; on a release, copy the dev docs (and cubes) to uat and prod. Security findings (auth gaps, data leaks) do NOT go into `knowledge/` (users read it): report them to
 the user instead.
 
 ## Commands

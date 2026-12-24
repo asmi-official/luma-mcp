@@ -7,10 +7,10 @@
       "branch": "main"
     },
     "uat": {
-      "branch": "main"
+      "tag": "v*"
     },
     "prod": {
-      "branch": "main"
+      "tag": "v*"
     }
   },
   "areas": {
@@ -19,8 +19,8 @@
     "prod": []
   },
   "source_commits": {
-    "dev": "cfd59bfe4d2e118ceb7812c702a6dc95124db4af",
-    "uat": "cfd59bfe4d2e118ceb7812c702a6dc95124db4af",
-    "prod": "cfd59bfe4d2e118ceb7812c702a6dc95124db4af"
+    "dev": "37e30fa165b49ca61d36de67b326e93968124119",
+    "uat": "fa31a6fd336cf28459ef2ec11254483cafbf062c",
+    "prod": "fa31a6fd336cf28459ef2ec11254483cafbf062c"
   }
 }

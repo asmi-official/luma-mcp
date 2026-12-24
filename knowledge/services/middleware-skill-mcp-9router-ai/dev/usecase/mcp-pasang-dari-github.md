@@ -59,6 +59,8 @@ Sumber: `internal/services/mcpinstall/*`, `internal/clients/docker.go`, `interna
 
 ## Data yang dicek
 
+Nama container memakai awalan `MCP_CONTAINER_PREFIX` (default `mcpx-`); dev dan prod di satu server wajib berbeda.
+
 `m_mcp_installs` (repo, commit, perintah, `status`, `error`, `shared`, pemilik), `m_mcp_install_instances` (container per
 user untuk yang tidak sharing).
 

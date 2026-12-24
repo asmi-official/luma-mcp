@@ -23,6 +23,7 @@
 | `ai_connector_credentials` | `source`, `is_connected` | `own`/`automatic` | key ditolak → `is_connected = false` (own) atau diperbarui sendiri (automatic) |
 | `marketing_social_accounts` | `status` | `connected`, `expired`, `error` | tes/perpanjang berhasil → `connected`; token habis atau cek gagal → `expired` |
 | `marketing_contents` | `status` | `queued`, `generating`, `draft`, `approved`, `rejected`, `failed` | lihat `pemasaran-konten-ai` |
+| `marketing_content_scenes` | `status` | `pending`, `generating`, `done`, `failed` | adegan video; yang gagal dibuat lagi lewat Lanjutkan |
 | `marketing_publications` | `status` | `pending`, `publishing`, `published`, `failed`, `skipped`, `cancelled`, `manual` | lihat `pemasaran-jadwal-dan-tayang` |
 | `marketing_schedules` | `is_active` | true/false | aktif harus punya jam tayang yang akan datang |
 
@@ -39,7 +40,7 @@ Jadwal tayang ─perencana (2 jam / 24 jam sebelum)─▶ Tayang (pending) ─pe
 - Konten untuk akun **otomatis** diposting tanpa menunggu persetujuan; akun **manual** menunggu konten disetujui lalu
   tayang menjadi `manual` (pemilik mengunggah sendiri, lalu **Tandai Sudah Tayang**).
 - Semua panggilan AI memakai secret key usaha ke Middleware AI (`X-API-Key`), endpoint OpenAI-compatible
-  `/v1/chat/completions`, `/v1/images/generations`, `/v1/images/edits`, `/v1/videos/generations`.
+  `/v1/chat/completions`, `/v1/images/generations`, `/v1/images/edits`, `/v1/videos/generations`, `/v1/music/generations`.
 
 ## Worker (berjalan di proses backend)
 
@@ -47,7 +48,7 @@ Jadwal tayang ─perencana (2 jam / 24 jam sebelum)─▶ Tayang (pending) ─pe
 |---|---|---|
 | `promo-status` | 5 menit | selaraskan status promo dengan tanggal/jam |
 | `social-token-refresh` | 15 menit | perpanjang token sosial media (TikTok 2 jam sebelum habis; IG/FB 7 hari) |
-| `marketing-content-generation` | 5 detik | proses antrean konten AI satu per satu; `generating` > 45 menit → gagal |
+| `marketing-content-generation` | 5 detik | proses antrean konten AI satu per satu; `generating` > 150 menit → gagal |
 | `marketing-schedule-planner` | 1 menit | buat konten + tayang untuk jam tayang yang dekat |
 | `marketing-publisher` | 30 detik | posting tayang jatuh tempo; `publishing` > 10 menit → gagal |
 

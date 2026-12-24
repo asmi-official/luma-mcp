@@ -32,7 +32,7 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Gagal membuat kode perusahaan, silakan coba lagi` | 500 | `akun-register`, `cabang-kelola` | Kode unik gagal dibuat | Coba lagi |
 | `Hanya Owner yang dapat mengelola cabang` | 403 | `cabang-kelola` | Bukan Owner | Minta Owner |
 | `Company pusat belum ada, buat company terlebih dahulu` | 404 | `cabang-kelola` | Akun Owner tanpa pusat | Hubungi Tim IT |
-| `Cabang tidak ditemukan` | 404 | `cabang-kelola`, `karyawan-kelola`, `inventori-penyesuaian`, `pengeluaran-pembelian` | Cabang dihapus atau bukan milik usaha | Pilih cabang lain / muat ulang |
+| `Cabang tidak ditemukan` | 404 | `cabang-kelola`, `karyawan-kelola`, `inventori-stok-masuk`, `pengeluaran-pembelian` | Cabang dihapus atau bukan milik usaha | Pilih cabang lain / muat ulang |
 | `Pusat tidak memiliki akun pengelola cabang` | 400 | `cabang-kelola` | Pusat dikelola Owner langsung | Jangan isi akses pengelola untuk pusat |
 | `Format jam harus HH:mm atau HH:mm:ss` | 400 | `cabang-kelola`, `promo-kelola` | Jam salah tulis | Isi seperti 08:00 |
 | `Karyawan tidak ditemukan` | 404 | `karyawan-kelola` | Karyawan dihapus atau beda usaha | Muat ulang daftar |
@@ -45,9 +45,9 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Akses menu role tidak ditemukan` | 404 | `role-pengguna` | Role tanpa menu | Atur menunya |
 | `Value param sudah digunakan untuk type param ini` | 409 | `master-flex-params`, `role-pengguna` | Nama kategori/role sudah ada | Pakai nama lain |
 | `Flex param tidak ditemukan` | 404 | `master-flex-params` | Data master dihapus | Muat ulang |
-| `Nama produk sudah digunakan` | 409 | `produk-kelola` | Nama produk sudah ada di usaha | Pakai nama lain |
+| `Nama produk sudah digunakan` | 409 | `produk-kelola` | Nama produk sudah ada di cabang | Pakai nama lain |
 | `Kategori tidak ditemukan` | 404 | `produk-kelola`, `pemasaran-kategori-konten` | Kategori dihapus | Pilih / buat kategori |
-| `Produk tidak ditemukan` | 404 | `produk-kelola`, `inventori-penyesuaian` | Produk dihapus atau beda usaha | Muat ulang |
+| `Produk tidak ditemukan` | 404 | `produk-kelola`, `inventori-stok-masuk` | Produk dihapus atau beda usaha | Muat ulang |
 | `Produk tidak ditemukan: %s` | 404 | `promo-kelola`, `pengeluaran-pembelian` | Sebagian produk sudah tidak ada | Hapus dari daftar, pilih ulang |
 | `Ada produk yang masih terikat promo lain yang sedang berjalan` | 409 | `promo-kelola` | Produk ikut promo lain Aktif/Terjadwal | Keluarkan dari promo itu atau tunggu selesai |
 | `Nama promo sudah digunakan` | 409 | `promo-kelola` | Nama promo sudah ada | Pakai nama lain |
@@ -57,16 +57,12 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Diskon persentase tidak boleh lebih dari 100%` | 400 | `promo-kelola` | Persen > 100 | Isi 0–100 |
 | `Promo yang sudah selesai tidak dapat diubah` | 400 | `promo-kelola` | Masa promo lewat | Buat promo baru |
 | `Promo tidak ditemukan` | 404 | `promo-kelola` | Promo dihapus | Muat ulang |
-| `Dokumen yang sudah selesai tidak dapat diubah` | 400 | `inventori-penyesuaian` | Penyesuaian sudah final | Buat penyesuaian baru |
-| `Data inventory tidak ditemukan` | 404 | `inventori-penyesuaian` | Dokumen dihapus | Muat ulang |
-| `Jumlah stok harus berupa angka bulat` | 400 | `inventori-penyesuaian` | Jumlah desimal/huruf | Isi bilangan bulat |
 | `Pembelian dengan status %s tidak dapat diubah` | 400 | `pengeluaran-pembelian` | Sudah Selesai / Void | Buat pengeluaran baru |
 | `Barang yang dibeli wajib diisi minimal 1` | 400 | `pengeluaran-pembelian` | Tanpa rincian | Tambah baris barang |
 | `Pembelian tidak ditemukan` | 404 | `pengeluaran-pembelian` | Dokumen dihapus | Muat ulang |
 | `Payment gateway belum terhubung` | 400 | `metode-pembayaran` | Midtrans belum dihubungkan | Owner hubungkan Midtrans |
 | `Payment gateway belum aktif` | 400 | `metode-pembayaran` | Koneksi Midtrans dimatikan | Aktifkan koneksi Midtrans |
 | `Metode pembayaran ini sudah terdaftar untuk owner Anda` | 409 | `metode-pembayaran` | Jenis metode sudah ada | Aktifkan baris yang ada |
-| `Anda tidak terikat dengan owner manapun` | 403 | `metode-pembayaran` | Akun tidak tertaut usaha | Hubungi Owner/Tim IT |
 | `Hanya Owner yang dapat mengakses credential payment gateway` | 403 | `midtrans-hubungkan` | Bukan Owner | Minta Owner |
 | `Credential Midtrans tidak valid` | 400 | `midtrans-hubungkan` | Server Key ditolak | Salin ulang dari portal Midtrans |
 | `Credential Midtrans tidak memiliki akses` | 400 | `midtrans-hubungkan` | Environment/akun belum aktif | Cek Sandbox/Production di Midtrans |
@@ -94,6 +90,8 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Konten belum siap ditinjau` | 409 | `pemasaran-konten-ai` | Belum selesai dibuat | Tunggu |
 | `Konten tidak ditemukan` | 404 | `pemasaran-konten-ai` | Konten dihapus | Muat ulang |
 | `AI tidak berhasil menyusun rancangan gambar, silakan buat ulang` | 502 | `pemasaran-konten-ai` | AI gagal | Buat ulang |
+| `AI tidak berhasil menyusun storyboard video, silakan buat ulang` | 502 | `pemasaran-konten-ai` | AI gagal | Buat ulang |
+| `Adegan %s (%s) gagal dibuat: %s. Adegan yang sudah jadi tetap tersimpan; klik Lanjutkan untuk membuat sisanya.` | 502 | `pemasaran-konten-ai` | Satu adegan video gagal, sering karena kuota video habis | Klik Lanjutkan nanti |
 | `Brief konten ini sudah dihapus` | 400 | `pemasaran-konten-ai` | Brief dihapus | Buat konten dengan brief lain |
 | `Jadwal tidak ditemukan` | 404 | `pemasaran-jadwal-dan-tayang` | Jadwal dihapus | Muat ulang |
 | `Tayang ini tidak bisa dicoba ulang` | 409 | `pemasaran-jadwal-dan-tayang` | Status bukan gagal/dilewati | — |
@@ -101,6 +99,36 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Tayang masih berjalan` | 409 | `pemasaran-jadwal-dan-tayang` | Hapus tayang yang masih terjadwal | Batalkan dulu |
 | `Instagram hanya menerima gambar JPEG; buat ulang kontennya` | 400 | `pemasaran-jadwal-dan-tayang` | Format gambar tidak diterima IG | Buat ulang konten |
 | `ffmpeg belum terpasang di server, video tidak bisa diproses` | 500 | `pemasaran-konten-ai` | Server kurang komponen | Hubungi Tim IT |
+| `Role Anda tidak punya akses ke menu ini` | 403 | `role-pengguna` | Menu tidak dicentang di role | Minta Owner mencentangnya di Role Pengguna |
+| `Role Anda tidak punya akses untuk mengubah data ini` | 403 | `master-flex-params` | Role tanpa menu Kategori | Minta Owner memberi menu Kategori |
+| `Akun Anda belum terhubung ke usaha mana pun` | 403 | semua | Akun tidak tertaut usaha | Hubungi Owner / Tim IT |
+| `Cabang wajib dipilih` | 400 | `cabang-kelola` | Akun tanpa cabang | Minta Owner memberi cabang di menu Karyawan |
+| `Cabang tidak dapat diubah setelah dibuat` | 400 | `cabang-kelola`, `produk-kelola`, `promo-kelola` | Data tetap di cabang asalnya | Buat ulang di cabang yang benar |
+| `Karyawan ini punya akses ke cabang yang tidak Anda kelola. Minta Owner yang mengaturnya.` | 403 | `karyawan-kelola` | Melebihi akses pemberi | Minta Owner |
+| `Role ini punya akses melebihi akses Anda. Minta Owner yang mengaturnya.` | 403 | `karyawan-kelola` | Melebihi akses pemberi | Minta Owner |
+| `Hanya Owner yang dapat mengatur role dan akses menunya` | 403 | `role-pengguna` | Bukan Owner | Minta Owner |
+| `Nama role Owner tidak boleh dipakai` | 400 | `role-pengguna`, `karyawan-kelola` | Nama khusus | Pakai nama lain |
+| `Pilih minimal 1 produk yang memakai barang ini` | 400 | `inventori-stok-masuk` | Barang tanpa produk | Pilih atau buat produknya dulu |
+| `Satuan harus sejenis dengan %s` | 400 | `inventori-stok-masuk` | Satuan takaran beda jenis | Pakai satuan sejenis |
+| `Jumlah tidak boleh kurang dari yang sudah terpakai (%s)` | 400 | `inventori-stok-masuk` | Jumlah baru terlalu kecil | Isi minimal sebesar yang terpakai |
+| `Stok masuk tidak ditemukan` | 404 | `inventori-stok-masuk` | Barang dihapus / cabang lain | Muat ulang |
+| `Harga atau promo baru saja berubah. Periksa totalnya lalu coba lagi.` | 409 | `transaksi-kasir` | Harga di layar sudah lama | Periksa total, ulangi |
+| `Pembayaran dibatalkan: %s` | 409 | `transaksi-kasir` | Produk nonaktif atau stok kurang | Kurangi jumlah atau tambah stok produk |
+| `%s sedang nonaktif. Aktifkan di menu Metode Pembayaran` | 400 | `transaksi-kasir`, `metode-pembayaran` | Metode dimatikan | Aktifkan metodenya |
+| `Server Key Midtrans ditolak. Minta Owner memeriksanya di menu Metode Pembayaran` | 400 | `transaksi-kasir` | Server Key salah | Owner memperbarui credential Midtrans |
+| `Tidak dapat terhubung ke Midtrans, silakan coba lagi` | 500 | `transaksi-kasir` | Gangguan jaringan / Midtrans | Coba lagi, atau pakai Tunai |
+| `Transaksi tidak ditemukan` | 404 | `transaksi-kasir` | Milik usaha atau cabang lain | Muat ulang |
+| `Chat AI hanya untuk Owner` | 403 | `chat-ai` | Bukan Owner | Minta Owner yang bertanya |
+| `Lampiran tidak bisa dikirim` | 400 | `chat-ai` | Jenis / ukuran lampiran | Lihat pesan rincinya |
+| `Obrolan tidak ditemukan` | 404 | `chat-ai` | Obrolan dihapus | Mulai chat baru |
+| `Chat AI belum dikonfigurasi: isi LUMA_CONTEXT_SECRET dan LUMA_APP_ENV di server` | 500 | `chat-ai` | Pengaturan server kurang | Hubungi Tim IT |
+| `Hanya Owner yang dapat menyambungkan AI ke data usaha` | 403 | `luma-mcp-sambungan` | Bukan Owner | Minta Owner |
+| `Luma MCP belum disiapkan di server ini` | 503 | `luma-mcp-sambungan` | Pengaturan server kurang | Hubungi Tim IT |
+| `Permintaan ini sudah kedaluwarsa. Ulangi dari aplikasi AI-mu.` | 400 | `luma-mcp-sambungan` | Halaman izin terlalu lama dibuka | Ulangi dari aplikasi AI |
+| `Data Luma sedang tidak bisa dibaca. Coba lagi sebentar lagi.` | 502 | `luma-mcp-sambungan` | luma-mcp tidak bisa dihubungi | Coba lagi; bila berulang hubungi Tim IT |
+| `Lampiran wajib diunggah` | 400 | `bantuan-masukan` | Laporan tanpa lampiran | Unggah tangkapan layar atau PDF |
+| `Laporan tidak ditemukan` | 404 | `bantuan-masukan` | Laporan usaha lain | Muat ulang |
+| `Rentang tanggal terlalu panjang` | 400 | `transaksi-kasir`, `bantuan-masukan` | Periode lebih dari 90 hari | Pilih periode lebih pendek |
 | `Validasi gagal` | 400 | semua | Isian tidak lengkap/salah | Lihat pesan per kolom |
 | `<kolom> sudah digunakan` | 409 | semua | Data unik bentrok di database | Pakai nilai lain |
 | `Referensi data tidak ditemukan` | 400 | semua | Data yang dirujuk tidak ada | Muat ulang, pilih ulang |

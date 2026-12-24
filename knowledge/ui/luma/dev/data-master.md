@@ -2,7 +2,7 @@
 
 ## Kategori (`/data-master/kategori`)
 
-"Kelola kategori produk & layanan untuk katalog bisnis Anda." Kartu ringkas **Total Kategori**, **Kategori Aktif**,
+"Kelola kategori produk & layanan untuk katalog bisnis Anda." Kategori milik satu cabang. Kartu ringkas **Total Kategori**, **Kategori Aktif**,
 **Item Terkategori**; kartu per kategori. **Tambah Kategori**: nama (contoh "Kopi"), deskripsi, ikon, warna, status.
 
 | Tombol | API |
@@ -16,12 +16,12 @@ Detail: `luma-backend-projek/usecase/master-flex-params`.
 
 ## Role Pengguna (`/data-master/role-pengguna`)
 
-"Atur peran dan hak akses setiap anggota tim Anda." Kartu **Total Role**, **Total Pengguna**, **Akses Penuh**; kartu per
+"Atur peran dan hak akses setiap anggota tim Anda." Hanya Owner yang bisa mengubah. Kartu **Total Role**, **Total Pengguna**, **Akses Penuh**; kartu per
 role dengan tingkat akses (Akses Dasar / Menengah / Tinggi / Penuh).
 
 **Cara membuat role**
 1. Klik **Tambah Role**, isi nama (contoh "manager") dan tanggung jawab, pilih ikon dan warna.
-2. Centang menu yang boleh dipakai role ini. Simpan.
+2. Centang menu yang boleh dipakai role ini (menu induk ikut membuka submenunya). Karyawan hanya melihat menu itu. Simpan.
 3. Pakai role ini saat menambah karyawan atau pengelola cabang.
 
 | Tombol | API |
@@ -39,8 +39,10 @@ Detail: `luma-backend-projek/usecase/role-pengguna`.
 "Aktifkan metode pembayaran dan atur biaya transaksinya". Kartu **Total Metode**, **Metode Aktif**, **Metode Nonaktif**;
 pencarian "Cari nama metode...".
 
-**Cara mengaktifkan QRIS / Virtual Account**
-1. (Owner) Klik **Hubungkan Midtrans**, ikuti panduan: Login ke Midtrans, pilih environment Production, Settings →
+**Kasir** hanya memakai **Tunai** dan **QRIS**.
+
+**Cara mengaktifkan QRIS**
+1. (Owner) Klik **Hubungkan Sekarang** (credential lama: **Perbarui**), ikuti panduan: Login ke Midtrans, pilih environment Production, Settings →
    Access Keys, salin Merchant ID, Client Key, Server Key ke form, simpan.
 2. Klik **Tambah Metode**, pilih jenis metode, lalu nyalakan toggle-nya.
 3. Tunai bisa langsung dinyalakan tanpa Midtrans.
@@ -51,7 +53,7 @@ pencarian "Cari nama metode...".
 | **Tambah Metode** | `POST /api/payment-methods` |
 | Toggle aktif | `PUT /api/payment-methods/{id}` |
 | Status Midtrans | `GET /api/payment-gateway` |
-| **Hubungkan Midtrans** | `POST /api/payment-gateway` |
+| **Hubungkan Sekarang** | `POST /api/payment-gateway` |
 | **Simpan Perubahan** credential | `PUT /api/payment-gateway` |
 
 Detail: `luma-backend-projek/usecase/metode-pembayaran`, `luma-backend-projek/usecase/midtrans-hubungkan`.
@@ -66,7 +68,8 @@ ringkasan per status.
 2. **Informasi Promo**: Nama Promo, Deskripsi. **Aturan Promo**: Jenis Promo (Diskon / Harga Spesial) dan Nilai.
 3. **Periode Promo**: Tanggal Mulai (tidak boleh sebelum hari ini), Tanggal Berakhir, opsional Jam Mulai/Jam Berakhir.
 4. **Produk yang Dipromosikan**: pilih minimal satu produk. Simpan.
-5. Status diperbarui otomatis tiap 5 menit (Terjadwal → Aktif → Selesai).
+5. Harga promo dipakai otomatis di **Kasir**. Tanggal dan jam memakai WIB.
+6. Status diperbarui otomatis tiap 5 menit (Terjadwal → Aktif → Selesai).
 
 | Tombol | API |
 |---|---|
@@ -82,7 +85,7 @@ Detail: `luma-backend-projek/usecase/promo-kelola`.
 Kategori — tombol Tambah Kategori | memanggil | POST /api/flex-params
 Role Pengguna — tombol Tambah Role | memanggil | POST /api/role-menu-permissions
 Metode Pembayaran — tombol Tambah Metode | memanggil | POST /api/payment-methods
-Metode Pembayaran — tombol Hubungkan Midtrans | memanggil | POST /api/payment-gateway
+Metode Pembayaran — tombol Hubungkan Sekarang | memanggil | POST /api/payment-gateway
 Event Promo — tombol Tambah Promo | memanggil | POST /api/promos
 Event Promo | memanggil | PUT /api/promos/{id}
 Event Promo | membuka | /data-master/event-promo/create

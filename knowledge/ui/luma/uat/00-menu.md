@@ -30,7 +30,7 @@ media).
 | `Role Pengguna` | `Data Master` | `/data-master/role-pengguna` | data-master.md | login | Role dan akses menu |
 | `Metode Pembayaran` | `Data Master` | `/data-master/metode-pembayaran` | data-master.md | login; Midtrans hanya Owner | Tunai/QRIS/VA dan koneksi Midtrans |
 | `Event Promo` | `Data Master` | `/data-master/event-promo` | data-master.md | login | Promo dan diskon produk |
-| `Pemasaran` | - | - | pemasaran.md | - | Grup |
+| `Pemasaran` | `Bisnis` | - | pemasaran.md | - | Submenu pemasaran |
 | `Brief & Aset` | `Pemasaran` | `/pemasaran/brief` | pemasaran.md | login | Data brand untuk AI |
 | `Pustaka Aset` | `Pemasaran` | `/pemasaran/pustaka-aset` | pemasaran.md | login | Folder gambar/video referensi |
 | `Konten` | `Pemasaran` | `/pemasaran/konten` | pemasaran.md | login | Konten AI dan peninjauan |

@@ -4,7 +4,7 @@ Pengetahuan yang dilayani modul `service-context`. Formatnya sama dengan samb-de
 ini berubah, jalankan `go run ./cmd/luma-index` supaya indeks di PostgreSQL dibangun ulang. Server yang sedang jalan
 memuat versi baru dalam 30 detik, tanpa restart.
 
-Sumber kode (branch `main` untuk dev, uat, prod):
+Sumber kode (dev = branch `main`; uat dan prod = tag rilis `v*` terbaru, diatur di `environments`):
 
 | Folder | Repo |
 |---|---|

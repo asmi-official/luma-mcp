@@ -18,7 +18,8 @@ barang (nama barang, jumlah, satuan, harga), dan **Invoice** (unggah, **Lihat in
 
 - "Pembelian dengan status Selesai tidak dapat diubah" / "... Void ...": dokumen sudah final atau dibatalkan.
 - "Barang yang dibeli wajib diisi minimal 1": tambahkan minimal satu baris barang.
-- Pengeluaran tidak menambah stok produk.
+- Pengeluaran tidak menambah stok produk maupun barang di **Inventory**; catat barangnya terpisah di menu **Inventory**.
+- **Export** mengunduh daftar sesuai filter.
 
 ## Pemicu
 
@@ -30,7 +31,7 @@ barang (nama barang, jumlah, satuan, harga), dan **Invoice** (unggah, **Lihat in
 | Ubah | `PUT /api/purchases/{id}` | `updatePurchaseService` |
 | Hapus (+ bukti + rincian) | `DELETE /api/purchases/{id}` | `deletePurchaseService` |
 
-Semua butuh login; data dibatasi ke usaha requester.
+Butuh menu **Pengeluaran** di role. Karyawan hanya melihat cabang yang diberikan kepadanya.
 
 ## Input
 
@@ -42,7 +43,7 @@ Semua butuh login; data dibatasi ke usaha requester.
 | `status` | Tidak | `Draft` (default), `Selesai`, `Void` | |
 | `items` | Ya | array minimal 1 | |
 | `items[].item_name` | Ya | | nama barang |
-| `items[].product_id` | Tidak | produk milik usaha | bila barang adalah produk terdaftar |
+| `items[].product_id` | Tidak | produk dari cabang yang sama | bila barang adalah produk terdaftar |
 | `items[].quantity` | Ya | angka ≥ 0, boleh desimal (1.5 kg) | |
 | `items[].unit` | Ya | | satuan |
 | `items[].unit_price` | Ya | angka ≥ 0 | |
@@ -52,7 +53,7 @@ Ubah: `items` tidak dikirim = rincian tetap; dikirim = rincian lama diganti selu
 
 ## Alur
 
-1. Cek tanggal, cabang, minimal 1 barang; cabang dan produk di rincian milik usaha.
+1. Cek tanggal, cabang, minimal 1 barang; cabang milik usaha dan produk di rincian dari cabang itu.
 2. Nomor dari naming series `PURCHASE` (prefix `PBL`).
 3. Bukti diunggah jadi dokumen (bila ada).
 4. Rincian: `subtotal = quantity × unit_price`, `total_amount = Σ subtotal` (2 desimal).
@@ -70,7 +71,7 @@ Ubah: `items` tidak dikirim = rincian tetap; dikirim = rincian lama diganti selu
 | 2 | `items` bukan JSON array | `Validasi gagal` + `items harus berupa JSON array yang valid` | 400 | `purchases/controller.ts` |
 | 3 | Nama barang / satuan kosong | `Validasi gagal` + `Nama barang wajib diisi` / `Satuan wajib diisi` (field `items[i].…`) | 400 | `purchases/service.ts` |
 | 4 | Jumlah/harga bukan angka atau negatif | `Validasi gagal` + `Nilai harus berupa angka` / `Nilai tidak boleh negatif` | 400 | idem |
-| 5 | Cabang bukan milik usaha | `Cabang tidak ditemukan` | 404 | idem |
+| 5 | Cabang bukan milik usaha / di luar akses | `Cabang tidak ditemukan` | 404 | idem |
 | 6 | Produk rincian tidak ada | `Produk tidak ditemukan: <id>` | 404 | idem |
 | 7 | Dokumen tidak ada | `Pembelian tidak ditemukan` | 404 | idem |
 | 8 | Ubah selain Draft | `Pembelian dengan status <Selesai/Void> tidak dapat diubah` (field `status`: `Hanya pembelian berstatus Draft yang dapat diubah`) | 400 | idem |

@@ -10,11 +10,15 @@ Tabel `flex_params` menyimpan banyak jenis master data, dibedakan oleh `type_par
 | `CATEGORY_OWNER` | Kategori produk milik usaha | Menu **Data Master → Kategori** |
 | `ROLE_OWNER` | Role pengguna milik usaha | Menu **Data Master → Role Pengguna** (`role-pengguna`) |
 | `MENU_APP_LUMA` | Menu sidebar aplikasi (bertingkat: grup → menu → submenu) | Diisi admin Luma |
-| `PAYMENT_METHODS` | Jenis metode bayar (Tunai, QRIS, Virtual Account) | Diisi admin Luma; dipakai `metode-pembayaran` |
+| `PAYMENT_METHODS` | Jenis metode bayar (Tunai, QRIS, Virtual Account, E-Wallet) | Diisi admin Luma; dipakai `metode-pembayaran` |
 | `SOCIAL_PLATFORMS` | Platform sosial media (Instagram, Facebook, TikTok, ...) | Diisi admin Luma; dipakai `pemasaran-akun-sosial-media` |
+| `UNIT` | Satuan barang (kg, gram, liter, pcs, ...) dengan `conversion` ke satuan dasarnya (`header_id`) | Bawaan Luma, terkunci; dipakai `inventori-stok-masuk` |
+| `TRANSACTION_SOURCE` | Asal transaksi (sekarang LUMA) | Bawaan Luma, terkunci; dipakai `transaksi-kasir` |
+| `VA_BANK` | Bank Virtual Account + logo | Bawaan Luma, terkunci |
+| `EWALLET` | E-wallet (GoPay, ShopeePay, OVO, DANA) + logo | Bawaan Luma, terkunci |
 | `CONTENT_CATEGORIES` | Kategori konten pemasaran (bawaan Luma `owner_id` kosong, atau milik usaha) | Menu **Kategori Konten** (`pemasaran-kategori-konten`) |
 
-Jenis yang namanya berakhiran `_OWNER` wajib punya `value_param` unik per usaha.
+Jenis yang namanya berakhiran `_OWNER` wajib punya `value_param` unik: role per usaha, kategori per cabang.
 
 ## Untuk user
 
@@ -22,7 +26,9 @@ Menu **Kategori** (`/data-master/kategori`, "Kelola kategori produk & layanan un
 kategori dengan ringkasan **Total Kategori**, **Kategori Aktif**, **Item Terkategori**. Tambah kategori: isi nama
 (contoh "Kopi"), deskripsi, ikon dan warna, status Aktif/Nonaktif.
 
-- "Value param sudah digunakan untuk type param ini": nama kategori/role itu sudah ada di usaha Anda.
+- Kategori milik satu cabang, seperti produknya. Karyawan butuh menu **Kategori** untuk mengubahnya.
+- "Value param sudah digunakan untuk type param ini": nama kategori itu sudah ada di cabang ini, atau nama role itu sudah ada di
+  usaha Anda.
 
 ## Pemicu
 
@@ -64,13 +70,15 @@ level induk + 1 (tanpa induk = 1).
 | 5 | Bulk: `items` bukan JSON array | `Validasi gagal` + `items harus berupa JSON array yang valid` | 400 | `flex-params/controller.ts` |
 | 6 | Bulk: `items` kosong | `Validasi gagal` + `items wajib diisi minimal 1 data` | 400 | `flex-params/controller.ts` |
 | 7 | Field model kosong | `Validasi gagal` + `Type param wajib diisi` / `Value param wajib diisi` / ... | 400 | `flex-params/model.ts` |
+| 8 | Mengubah master bawaan | `Master satuan tidak dapat diubah lewat API` / `Asal transaksi tidak dapat diubah lewat API` / `Master bank Virtual Account tidak dapat diubah lewat API` / `Master e-wallet tidak dapat diubah lewat API` | 403 | `flex-params/service.ts` |
+| 9 | Karyawan tanpa menu Kategori, atau mengubah jenis lain | `Role Anda tidak punya akses untuk mengubah data ini` | 403 | `flex-params/service.ts` |
 
 ## Aturan bisnis
 
 - Foto disimpan sebagai dokumen `files` (`ref_type = FILE_FLEX_PARAM`); hapus flex param ikut menghapus fotonya.
 - Daftar tidak otomatis disaring per usaha: halaman Kategori mengirim filter `type_param` dan `owner_id`.
 - Sidebar aplikasi mengambil semua menu `MENU_APP_LUMA` yang `active = true` (maks. 100) dan menyusunnya per
-  `header_id`; bila kosong, memakai susunan menu bawaan.
+  `header_id`, lalu hanya menampilkan menu yang boleh dibuka role; bila kosong, memakai susunan menu bawaan.
 
 ## Respons
 
@@ -80,15 +88,16 @@ level induk + 1 (tanpa induk = 1).
 
 ## Data yang dicek
 
-`flex_params` (`type_param`, `value_param`, `owner_id`, `header_id`, `level`, `active`, `photo_url`).
+`flex_params` (`type_param`, `value_param`, `owner_id`, `company_id`, `conversion`, `header_id`, `level`, `active`, `photo_url`).
 
 ```relasi
 Kategori | membuka | /data-master/kategori
 Kategori — tombol Tambah Kategori | memanggil | POST /api/flex-params
-Value param sudah digunakan untuk type param ini | ditolak bila | Aturan: nama master *_OWNER unik per usaha
+Value param sudah digunakan untuk type param ini | ditolak bila | Aturan: nama role unik per usaha, nama kategori unik per cabang
 Kategori produk | sama dengan | CATEGORY_OWNER
 Role Pengguna | sama dengan | ROLE_OWNER
 Menu aplikasi | sama dengan | MENU_APP_LUMA
+Flex params | berisi | Satuan
 Flex params | berisi | Kategori produk
 Flex params | berisi | Role Pengguna
 Flex params | berisi | Menu aplikasi

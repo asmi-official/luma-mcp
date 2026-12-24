@@ -17,7 +17,7 @@ Tidak ada menu khusus "Company" di aplikasi: nama toko diisi saat **Register**, 
 | Daftar | `GET /api/companies` | Tidak | `getAllCompanies` (filter/sort/paginasi) |
 | Detail | `GET /api/companies/{id}` | Ya | `getCompanyById` |
 | Ubah | `PUT /api/companies/{id}` | Ya, Owner pemilik | `updateCompanyService` |
-| Hapus | `DELETE /api/companies/{id}` | Ya | `deleteCompanyService` (soft delete) |
+| Hapus | `DELETE /api/companies/{id}` | Ya, Owner pemilik | `deleteCompanyService` (soft delete) |
 
 ## Validasi
 
@@ -28,6 +28,7 @@ Tidak ada menu khusus "Company" di aplikasi: nama toko diisi saat **Register**, 
 | 3 | Ubah oleh bukan Owner pemilik | `Hanya owner pemilik company yang dapat mengupdate data ini` | 403 | `company/service.ts` |
 | 4 | Nama kosong (model) | `Validasi gagal` + `Nama perusahaan wajib diisi` / `Nama perusahaan tidak boleh kosong` | 400 | `company/model.ts` |
 | 5 | Kode gagal dibuat | `Gagal membuat kode perusahaan, silakan coba lagi` | 500 | `company/service.ts` |
+| 6 | Hapus oleh bukan Owner pemilik | `Hanya owner pemilik company yang dapat menghapus data ini` | 403 | `company/service.ts` |
 
 ## Aturan bisnis
 

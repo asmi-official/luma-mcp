@@ -1,10 +1,10 @@
-# Produk, promo, dan penyesuaian stok Luma CRM.
+# Produk, promo, dan stok masuk Luma CRM.
 cubes:
   - name: products
     title: Produk
     description: >
-      Produk sebuah usaha. Nama unik per usaha. stock adalah angka di produk; stok masuk (inventories)
-      tidak mengubahnya.
+      Produk milik satu cabang (branch_name); nama unik per cabang, jadi produk yang sama di dua cabang adalah dua baris.
+      stock berkurang saat transaksi Kasir lunas; stok masuk (inventories) tidak mengubahnya.
     sql: SELECT * FROM public.products WHERE deleted_at IS NULL
     meta:
       service: luma-backend-projek
@@ -23,6 +23,11 @@ cubes:
       - name: owner_id
         title: Usaha (id Owner)
         sql: "{CUBE}.owner_id"
+        type: string
+      - name: branch_name
+        title: Cabang
+        description: Cabang pemilik
+        sql: "(SELECT c.company_name FROM public.companies c WHERE c.id = {CUBE}.company_id)"
         type: string
       - name: sku
         title: SKU
@@ -109,7 +114,7 @@ cubes:
   - name: promos
     title: Promo
     description: >
-      Promo sebuah usaha. discount_type percentage (persen), fixed (potongan rupiah), atau special_price (harga khusus).
+      Promo milik satu cabang (branch_name). discount_type percentage (persen), fixed (potongan rupiah), atau special_price (harga khusus).
       Status: Aktif, Terjadwal, Nonaktif, Selesai.
     sql: SELECT * FROM public.promos WHERE deleted_at IS NULL
     meta:
@@ -124,6 +129,11 @@ cubes:
       - name: owner_id
         title: Usaha (id Owner)
         sql: "{CUBE}.owner_id"
+        type: string
+      - name: branch_name
+        title: Cabang
+        description: Cabang pemilik
+        sql: "(SELECT c.company_name FROM public.companies c WHERE c.id = {CUBE}.company_id)"
         type: string
       - name: name
         title: Nama promo

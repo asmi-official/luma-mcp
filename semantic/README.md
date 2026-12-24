@@ -62,16 +62,8 @@ Lewat `docker compose` di root repo (lihat README utama). `semantic/.env` berisi
 `CUBEJS_DB_*_<ENV>` (Luma) dan `CUBEJS_DS_MIDDLEWARE_*_<ENV>` (Middleware AI), plus `CUBEJS_API_SECRET` yang sama
 dengan `CUBE_API_SECRET` di `.env`.
 
-## Data penjualan (belum ada)
+## Data penjualan
 
-Per Desember 2026 Luma belum menyimpan transaksi penjualan: menu Kasir menghitung di layar tetapi tidak menyimpan
-transaksi, dan belum ada tabel penjualan/invoice di database (baru penghitung nomor `INVOICE` di `naming_series`).
-Jadi omzet, penjualan per produk, dan produk paling laku belum bisa dianalisis. Begitu backend punya tabelnya, tambah
-`cubes/prod/luma-backend-projek/penjualan.yml` (lalu salin ke uat dan dev) mengikuti aturan di atas:
-
-- cube transaksi (`sales` atau nama tabelnya) dengan `owner_id`, nomor, tanggal (time dimension), cabang (join
-  `companies`), metode bayar, status dengan label layar, dan measure `count`, total, rata-rata per transaksi;
-- cube baris transaksi dengan join ke transaksi dan `products`, measure jumlah barang dan subtotal (untuk "produk
-  paling laku");
-- segment untuk status yang sering ditanya (mis. dibatalkan), lalu tambahkan barisnya di peta pertanyaan skill
-  `skills/analis-bisnis-luma/SKILL.md`.
+`penjualan.yml` (`transactions` dan `transaction_items`) baru ada di `dev`, karena tabelnya belum dirilis ke prod. Saat
+backend yang menyimpan transaksi dirilis, salin file itu ke folder env-nya. Measure uang hanya menghitung transaksi
+Lunas. Bila asal transaksi lain ditambah (marketplace), bedakan lewat `transactions.source_name`.

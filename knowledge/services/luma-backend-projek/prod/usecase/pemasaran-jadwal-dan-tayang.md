@@ -23,7 +23,8 @@ Status tayang (`status`, label layar):
 ## Untuk user
 
 Menu **Pemasaran → Jadwal Tayang** (`/pemasaran/jadwal`): "AI membuat konten sebelum jam tayang, lalu Luma memostingnya
-ke akun yang kamu izinkan." Tab **Jadwal** dan **Tayang 7 Hari ke Depan** (kalender tayang). Form jadwal: "Pilih brief,
+ke akun yang kamu izinkan." Tab **Akan Tayang (7 hari)**, **Riwayat (60 hari)** (postingan yang sudah lewat
+jam tayangnya, dengan status dan link post), dan **Jadwal**. Form jadwal: "Pilih brief,
 akun yang boleh tayang, dan jam tayangnya. Kontennya dibuat otomatis oleh AI." Isi nama (contoh "Promo Mingguan ASMI"),
 brief, kategori, tema (contoh "Promo beli 2 gratis 1 sampai 31 Desember"), gambar/video, pengulangan, hari, jam tayang
 (maks. 6 per hari), tanggal mulai/selesai, akun, referensi. Aksi jadwal: **Edit**, **Hentikan** / **Aktifkan**,
@@ -71,7 +72,8 @@ diposting tanpa menunggu persetujuan.
 | `brief_id` | Ya | brief usaha, aktif, punya warna brand |
 | `category_id` / `category_name` | Ya | seperti di `pemasaran-konten-ai` |
 | `theme` | Tidak | maks. 1000; kosong = AI memilih ide |
-| `media_type`, `duration_sec` | Tidak | `image`/`video`; video 8/16/24 detik |
+| `media_type`, `duration_sec` | Tidak | `image`/`video`; video 30/45/60 detik |
+| `story_template`, `with_text_overlay`, `with_music` | Tidak | pilihan video, sama seperti di `pemasaran-konten-ai` |
 | `repeat_type` | Ya | `once`, `daily`, `weekly` |
 | `days_of_week` | Ya bila `weekly` | angka 0 (Minggu)–6 (Sabtu), minimal 1 |
 | `publish_times` | Ya | `HH:MM` 24 jam WIB, 1–6 jam |

@@ -17,10 +17,19 @@ memperlakukan semuanya sebagai satu hal. Kolom "Sama dengan" dipisah koma, hanya
 | Kategori produk | kategori | Kategori untuk produk (`CATEGORY_OWNER`), dikelola di menu Kategori |
 | Event Promo | Event & Promo, Promo & Event, promo, diskon | Promo diskon untuk produk dalam periode tertentu |
 | Harga Spesial | special_price, harga khusus | Jenis promo dengan harga tetap |
-| Penyesuaian stok | Inventory, inventori, stock adjustment | Catatan tambah/kurang stok per cabang (tidak mengubah stok produk) |
+| Inventory | inventori | Menu barang per cabang: stok masuk dan takaran produk (versi lama: penyesuaian stok) |
+| Stok masuk | belanja stok, barang masuk, batch | Satu belanja barang/bahan per cabang beserta produk yang memakainya |
+| Takaran produk | takaran, resep, bahan per produk | Jumlah barang yang terpakai untuk satu produk |
+| Transaksi | penjualan, order, transaksi kasir | Penjualan yang dibayar di Kasir |
+| Omzet | total penjualan, pendapatan kotor | Jumlah total transaksi lunas |
+| Kasir | POS, point of sale | Menu untuk menjual produk |
+| Chat AI | Analis AI, tanya AI | Tanya jawab Owner dengan AI tentang usahanya |
+| Luma MCP | sambungan AI, konektor Luma | Cara Owner menyambungkan Claude/ChatGPT/Gemini miliknya ke data Luma |
+| Bantuan & Feedback | Bantuan & Masukan, feedback, laporan masalah | Laporan dan masukan ke tim Luma |
 | Pengeluaran | Pembelian, belanja, purchase | Catatan belanja barang & biaya operasional (`PBL/...`) |
-| Metode Pembayaran | metode bayar, payment method | Tunai, QRIS, Virtual Account yang diaktifkan usaha |
+| Metode Pembayaran | metode bayar, payment method | Tunai, QRIS, Virtual Account, E-Wallet yang diaktifkan usaha |
 | Midtrans | payment gateway | Penyedia pembayaran untuk QRIS dan Virtual Account |
+| E-Wallet | dompet digital, ewallet | Metode bayar GoPay, ShopeePay, OVO lewat Midtrans |
 | Virtual Account | VA | Metode bayar transfer bank lewat Midtrans |
 | Tunai | cash, bayar tunai | Metode bayar tanpa payment gateway |
 | AI Connect | koneksi AI | Menu Luma untuk menyambungkan usaha ke Middleware AI dan akun AI |
