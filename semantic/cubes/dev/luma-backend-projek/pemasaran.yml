@@ -497,6 +497,20 @@ cubes:
         title: Kategori konten
         sql: "(SELECT f.value_param FROM public.flex_params f WHERE f.id = {CUBE}.category_id)"
         type: string
+      - name: jam_tayang
+        title: Jam tayang (WIB)
+        sql: "(SELECT string_agg(j, ', ' ORDER BY j) FROM jsonb_array_elements_text({CUBE}.publish_times) j)"
+        type: string
+      - name: hari_tayang
+        title: Hari tayang
+        description: Hanya untuk jadwal mingguan
+        sql: "(SELECT string_agg((ARRAY['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'])[h::int + 1], ', ' ORDER BY h) FROM jsonb_array_elements_text({CUBE}.days_of_week) h)"
+        type: string
+      - name: akun_tujuan
+        title: Akun tujuan
+        description: Akun sosial media tempat jadwal ini diposting
+        sql: "(SELECT string_agg(a.account_name, ', ' ORDER BY a.account_name) FROM public.marketing_schedule_accounts sa JOIN public.marketing_social_accounts a ON a.id = sa.social_account_id WHERE sa.schedule_id = {CUBE}.id AND a.deleted_at IS NULL)"
+        type: string
       - name: repeat_type
         title: Pengulangan
         type: string

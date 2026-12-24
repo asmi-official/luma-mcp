@@ -147,3 +147,61 @@ cubes:
       - name: tidak_terhubung
         title: Tidak terhubung
         sql: "NOT {CUBE}.is_connected"
+
+  - name: mcp_connections
+    title: Sambungan Luma MCP
+    description: >
+      Aplikasi AI milik Owner (mis. Claude atau ChatGPT) yang disambungkan lewat menu Luma MCP. Yang diputuskan tidak tampil.
+    sql: SELECT * FROM public.mcp_connections WHERE deleted_at IS NULL
+    meta:
+      service: luma-backend-projek
+      topics: aplikasi AI yang tersambung, Luma MCP
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        sql: "{CUBE}.owner_id"
+        type: string
+      - name: type
+        title: Cara menyambung
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.type = 'key'"
+              label: API key
+            - sql: "{CUBE}.type = 'login'"
+              label: Login Luma
+          else:
+            label: Lainnya
+      - name: name
+        title: Nama
+        sql: "{CUBE}.name"
+        type: string
+      - name: key_prefix
+        title: Awalan key
+        description: Kosong untuk sambungan lewat login
+        sql: "{CUBE}.key_prefix"
+        type: string
+      - name: last_used_at
+        title: Terakhir dipakai
+        sql: "{CUBE}.last_used_at"
+        type: time
+      - name: expires_at
+        title: Berlaku sampai
+        description: Kosong = sampai diputuskan
+        sql: "{CUBE}.expires_at"
+        type: time
+      - name: created_at
+        title: Dibuat
+        sql: "{CUBE}.created_at"
+        type: time
+
+    measures:
+      - name: count
+        title: Jumlah sambungan
+        type: count
