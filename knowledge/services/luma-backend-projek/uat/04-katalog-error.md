@@ -94,6 +94,8 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Konten belum siap ditinjau` | 409 | `pemasaran-konten-ai` | Belum selesai dibuat | Tunggu |
 | `Konten tidak ditemukan` | 404 | `pemasaran-konten-ai` | Konten dihapus | Muat ulang |
 | `AI tidak berhasil menyusun rancangan gambar, silakan buat ulang` | 502 | `pemasaran-konten-ai` | AI gagal | Buat ulang |
+| `AI tidak berhasil menyusun storyboard video, silakan buat ulang` | 502 | `pemasaran-konten-ai` | AI gagal | Buat ulang |
+| `Adegan %s (%s) gagal dibuat: %s. Adegan yang sudah jadi tetap tersimpan; klik Lanjutkan untuk membuat sisanya.` | 502 | `pemasaran-konten-ai` | Satu adegan video gagal, sering karena kuota video habis | Klik Lanjutkan nanti |
 | `Brief konten ini sudah dihapus` | 400 | `pemasaran-konten-ai` | Brief dihapus | Buat konten dengan brief lain |
 | `Jadwal tidak ditemukan` | 404 | `pemasaran-jadwal-dan-tayang` | Jadwal dihapus | Muat ulang |
 | `Tayang ini tidak bisa dicoba ulang` | 409 | `pemasaran-jadwal-dan-tayang` | Status bukan gagal/dilewati | — |

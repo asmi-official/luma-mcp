@@ -2,10 +2,10 @@
   "title": "Middleware AI (proxy 9Router dengan skill, memori, MCP, gambar/video/musik, akun AI)",
   "app": "middleware-ai",
   "repo": "https://github.com/Bauagg/middleware-skill-mcp-9router-ai.git",
-  "environments": { "dev": { "branch": "main" }, "uat": { "branch": "main" }, "prod": { "branch": "main" } },
+  "environments": { "dev": { "branch": "main" }, "uat": { "tag": "v*" }, "prod": { "tag": "v*" } },
   "schemas": ["middleware_skill_ai"],
   "upstreams": ["middleware-skill-mcp-9router-ai"],
-  "source_commits": { "dev": "9f139454a4b17f564ba2da32fdecedcc22ccd73f", "uat": "9f139454a4b17f564ba2da32fdecedcc22ccd73f", "prod": "9f139454a4b17f564ba2da32fdecedcc22ccd73f" },
+  "source_commits": { "dev": "bc6aa7cca2d789a4a9645052440e66312aa74cec", "uat": "76937f857ba09291db3eb29dcf3543fc657e57bf", "prod": "76937f857ba09291db3eb29dcf3543fc657e57bf" },
   "routes": {
     "source": "internal/middleware/auth.go: Auth (global) dan public()",
     "checks": ["auth"],

@@ -55,14 +55,11 @@ func states(t Target) (map[core.Env]State, error) {
 	return out, nil
 }
 
-// checkout puts the target's clone at the branch env runs and returns folder and commit.
+// checkout puts the target's clone at the branch or tag env runs and returns folder and commit.
 func checkout(o Options, t Target, env core.Env, fetched map[string]bool) (string, string, error) {
 	rule := t.Rules[env]
-	if rule.Branch == "" {
-		return "", "", fmt.Errorf("%s: only branch rules are supported", rule.Label())
-	}
 	fetch := o.Fetch && !fetched[t.Repo]
-	dir, head, err := repos.Checkout(o.ReposDir, t.Repo, rule.Branch, fetch)
+	dir, head, err := repos.Checkout(o.ReposDir, t.Repo, rule.Branch, rule.Tag, fetch)
 	if err == nil && fetch {
 		fetched[t.Repo] = true
 	}

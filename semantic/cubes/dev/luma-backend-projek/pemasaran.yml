@@ -20,6 +20,10 @@ cubes:
         title: Usaha (id Owner)
         sql: "{CUBE}.owner_id"
         type: string
+      - name: branch_name
+        title: Cabang
+        sql: "(SELECT c.company_name FROM public.companies c WHERE c.id = {CUBE}.company_id)"
+        type: string
       - name: platform_name
         title: Platform
         sql: "(SELECT f.value_param FROM public.flex_params f WHERE f.id = {CUBE}.platform_id)"
@@ -90,7 +94,7 @@ cubes:
 
   - name: marketing_briefs
     title: Brief brand
-    description: Brief brand sebuah usaha (nama brand unik per usaha), dasar pembuatan konten AI.
+    description: Brief brand sebuah usaha (nama brand unik per cabang), dasar pembuatan konten AI.
     sql: SELECT * FROM public.marketing_briefs WHERE deleted_at IS NULL
     meta:
       service: luma-backend-projek
@@ -104,6 +108,10 @@ cubes:
       - name: owner_id
         title: Usaha (id Owner)
         sql: "{CUBE}.owner_id"
+        type: string
+      - name: branch_name
+        title: Cabang
+        sql: "(SELECT c.company_name FROM public.companies c WHERE c.id = {CUBE}.company_id)"
         type: string
       - name: brand_name
         title: Nama brand
@@ -202,6 +210,10 @@ cubes:
         title: Usaha (id Owner)
         sql: "{CUBE}.owner_id"
         type: string
+      - name: branch_name
+        title: Cabang
+        sql: "(SELECT c.company_name FROM public.companies c WHERE c.id = {CUBE}.company_id)"
+        type: string
       - name: name
         title: Nama folder
         sql: "{CUBE}.name"
@@ -233,6 +245,10 @@ cubes:
       - name: owner_id
         title: Usaha (id Owner)
         sql: "{CUBE}.owner_id"
+        type: string
+      - name: branch_name
+        title: Cabang
+        sql: "(SELECT c.company_name FROM public.companies c WHERE c.id = {CUBE}.company_id)"
         type: string
       - name: name
         title: Nama aset
@@ -278,6 +294,10 @@ cubes:
       - name: owner_id
         title: Usaha (id Owner)
         sql: "{CUBE}.owner_id"
+        type: string
+      - name: branch_name
+        title: Cabang
+        sql: "(SELECT c.company_name FROM public.companies c WHERE c.id = {CUBE}.company_id)"
         type: string
       - name: status
         title: Status
@@ -459,6 +479,10 @@ cubes:
         title: Usaha (id Owner)
         sql: "{CUBE}.owner_id"
         type: string
+      - name: branch_name
+        title: Cabang
+        sql: "(SELECT c.company_name FROM public.companies c WHERE c.id = {CUBE}.company_id)"
+        type: string
       - name: name
         title: Nama jadwal
         sql: "{CUBE}.name"
@@ -558,6 +582,10 @@ cubes:
       - name: owner_id
         title: Usaha (id Owner)
         sql: "{CUBE}.owner_id"
+        type: string
+      - name: branch_name
+        title: Cabang
+        sql: "(SELECT c.company_name FROM public.companies c WHERE c.id = {CUBE}.company_id)"
         type: string
       - name: status
         title: Status

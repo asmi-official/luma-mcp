@@ -15,7 +15,7 @@ import (
 
 // Generate writes knowledge/proxy/<env>/<app>/<service>.json for every environment from the code of the services in
 // base: one file per service, in the folder of its app (service.json "app", else its own name), so the services of one
-// system sit together. The branch each env runs is checked out (fetched first when fetch is true) and its routes read.
+// system sit together. The branch or tag each env runs is checked out (fetched first when fetch is true) and its routes read.
 // Route files no service writes any more (and the older layouts) are removed. logf reports progress.
 func Generate(base *knowledge.Base, knowledgeDir, reposDir string, fetch bool, logf func(string, ...any)) error {
 	for _, env := range core.Envs {
@@ -25,11 +25,11 @@ func Generate(base *knowledge.Base, knowledgeDir, reposDir string, fetch bool, l
 			if rule == nil || svc.Repo == "" {
 				continue
 			}
-			if rule.Branch == "" {
-				logf("%s %s: only branch rules are supported (got %s); skipped", svc.Name, env, rule.Label())
+			if rule.Branch == "" && rule.Tag == "" {
+				logf("%s %s: only branch and tag rules are supported (got %s); skipped", svc.Name, env, rule.Label())
 				continue
 			}
-			clone, commit, err := repos.Checkout(reposDir, svc.Repo, rule.Branch, fetch)
+			clone, commit, err := repos.Checkout(reposDir, svc.Repo, rule.Branch, rule.Tag, fetch)
 			if err != nil {
 				return fmt.Errorf("%s %s: %w", svc.Name, env, err)
 			}
@@ -50,7 +50,7 @@ func Generate(base *knowledge.Base, knowledgeDir, reposDir string, fetch bool, l
 				return err
 			}
 			written[filepath.Clean(path)] = true
-			logf("%s %s/%s: %d routes (%s, branch %s, %s)", env, svc.AppOf(), svc.Name, len(rs), kind, rule.Branch, short)
+			logf("%s %s/%s: %d routes (%s, %s, %s)", env, svc.AppOf(), svc.Name, len(rs), kind, rule.Label(), short)
 		}
 		if err := removeStale(filepath.Join(knowledgeDir, "proxy", string(env)), written); err != nil {
 			return err

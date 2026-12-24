@@ -24,6 +24,8 @@ lalu unggah gambar dan video contoh ke dalamnya." Aksi aset: **Ganti Nama**, **P
 **Video**.
 
 - "Nama brand sudah dipakai": brand dengan nama itu sudah ada di usaha Anda.
+- Data pemasaran milik satu cabang: pilih cabangnya di sidebar dulu (**Pilih Cabang**). Cabang tidak bisa diganti setelah dibuat.
+- Brief hanya bisa memakai foto produk cabang yang sama; aset mengikuti cabang foldernya.
 - "Produk <nama> belum punya foto": tambahkan foto di menu **Produk** dulu.
 - "Folder masih berisi <n> aset": pindahkan atau hapus asetnya dulu.
 - File aset: JPG, PNG, WEBP, GIF, MP4, MOV, WEBM, maks. 100 MB. Aset brief (logo/foto produk) harus gambar.
@@ -44,7 +46,8 @@ Semua butuh login; data dibatasi ke usaha. Sumber: `marketing-briefs/service.ts`
 
 | Field | Wajib | Aturan |
 |---|---|---|
-| `brand_name` | Ya | maks. 150, unik per usaha (tidak peduli huruf besar/kecil) |
+| `brand_name` | Ya | maks. 150, unik per cabang (tidak peduli huruf besar/kecil) |
+| `company_id` | Tidak | cabang milik usaha; kosong = Pusat; tidak bisa diubah |
 | `description` | Tidak | maks. 3000 |
 | `target_audience` | Tidak | maks. 500 |
 | `brand_colors` | Tidak | daftar hex (`#4e5bd6`), maks. 30 |
@@ -85,6 +88,8 @@ Aset brief: `kind` (`logo` / `foto_produk`), `name` (maks. 150), `product_id`, `
 | 16 | Unggah tanpa file / tipe salah | `Validasi gagal` + `Pilih gambar atau video` / `Aset harus berupa gambar atau video` | 400 | idem |
 | 17 | Thumbnail salah | `Validasi gagal` + `Thumbnail hanya untuk video dan harus berupa gambar` | 400 | idem |
 | 18 | Filter jenis salah | `Validasi gagal` + `Jenis aset harus image atau video` | 400 | idem |
+| 19 | Pindah aset ke folder cabang lain | `Validasi gagal` + `Folder ini milik cabang lain` | 400 | idem |
+| 20 | Role tanpa menu Brief & Aset / Pustaka Aset | `Role Anda tidak punya akses ke menu ini` | 403 | `middlewares/require-menu.ts` |
 
 ## Respons
 
@@ -109,6 +114,6 @@ Folder aset | berisi | Aset pemasaran
 Konten pemasaran | membutuhkan | Brief
 Konten pemasaran | membaca dari | Aset pemasaran
 Folder masih berisi aset | ditolak bila | Aturan: folder berisi aset tidak bisa dihapus
-Nama brand sudah dipakai | ditolak bila | Aturan: nama brand unik per usaha
+Nama brand sudah dipakai | ditolak bila | Aturan: nama brand unik per cabang
 Brief | sama dengan | Brief brand
 ```

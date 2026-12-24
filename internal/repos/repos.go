@@ -27,10 +27,13 @@ func Clone(reposDir, repoURL string) string {
 	return filepath.Join(reposDir, strings.TrimSuffix(path.Base(repoURL), ".git"))
 }
 
-// Checkout makes the clone of repoURL show the tip of origin/<branch> and returns
-// its folder and commit. With fetch false nothing is downloaded: the clone must exist
-// and the branch is taken from what was fetched before.
-func Checkout(reposDir, repoURL, branch string, fetch bool) (dir, head string, err error) {
+// Checkout makes the clone of repoURL show the tip of origin/<branch>, or without a branch the
+// newest tag matching the glob tag, and returns its folder and commit. With fetch false nothing
+// is downloaded: the clone must exist and the code is taken from what was fetched before.
+func Checkout(reposDir, repoURL, branch, tag string, fetch bool) (dir, head string, err error) {
+	if branch == "" && tag == "" {
+		return "", "", errors.New("only branch and tag rules are supported")
+	}
 	dir = Clone(reposDir, repoURL)
 	if _, statErr := os.Stat(dir); errors.Is(statErr, os.ErrNotExist) {
 		if !fetch {
@@ -44,15 +47,36 @@ func Checkout(reposDir, repoURL, branch string, fetch bool) (dir, head string, e
 		}
 	}
 	if fetch {
-		if err := Git(dir, "fetch", "-q", "origin"); err != nil {
+		if err := Git(dir, "fetch", "-q", "--tags", "origin"); err != nil {
 			return "", "", err
 		}
 	}
-	if err := Git(dir, "checkout", "-q", "-f", "-B", branch, "origin/"+branch); err != nil {
+	args := []string{"checkout", "-q", "-f", "-B", branch, "origin/" + branch}
+	if branch == "" {
+		newest, err := newestTag(dir, tag)
+		if err != nil {
+			return "", "", err
+		}
+		args = []string{"checkout", "-q", "-f", "--detach", "refs/tags/" + newest}
+	}
+	if err := Git(dir, args...); err != nil {
 		return "", "", err
 	}
 	head, err = Output(dir, "rev-parse", "HEAD")
 	return dir, head, err
+}
+
+// newestTag is the highest version among the tags matching glob.
+func newestTag(dir, glob string) (string, error) {
+	out, err := Output(dir, "tag", "--list", glob, "--sort=-v:refname")
+	if err != nil {
+		return "", err
+	}
+	newest, _, _ := strings.Cut(out, "\n")
+	if newest == "" {
+		return "", fmt.Errorf("no tag matches %s in %s", glob, dir)
+	}
+	return newest, nil
 }
 
 // CommitsSince counts the commits from..HEAD; -1 when from is not in the clone.

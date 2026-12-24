@@ -29,9 +29,10 @@ dan `owner_id` (usaha).
 | `marketing_brief_assets` | Logo/foto produk brief | `brief_id`, `kind` (`logo`/`foto_produk`), `name`, `product_id`, `file_id`, `file_url`, `position`, `is_active` |
 | `marketing_asset_folders` | Folder Pustaka Aset | `owner_id`, `name` (unik per usaha) |
 | `marketing_assets` | Aset Pustaka Aset | `owner_id`, `folder_id`, `name`, `media_type` (`image`/`video`), `file_url`, `thumbnail_url` |
-| `marketing_contents` | Konten AI | `owner_id`, `brief_id`, `brief_version`, `platform_id`, `format_id`, `category_id`, `prompt`, `media_type`, `duration_sec`, `brand_colors`, `status`, `error`, `style_notes`, `image_prompt`, `image_model`, `result_url`, `thumbnail_url`, `caption`, `scheduled_at`, `reviewed_at`, `reviewed_by`, `started_at`, `finished_at` |
+| `marketing_contents` | Konten AI | `owner_id`, `brief_id`, `brief_version`, `platform_id`, `format_id`, `category_id`, `prompt`, `media_type`, `duration_sec`, `story_template`, `with_text_overlay`, `with_music`, `music_url`, `brand_colors`, `status`, `error`, `style_notes`, `image_prompt`, `image_model`, `result_url`, `thumbnail_url`, `caption`, `scheduled_at`, `reviewed_at`, `reviewed_by`, `started_at`, `finished_at` |
+| `marketing_content_scenes` | Adegan video | `content_id`, `position`, `title`, `duration_sec`, `visual`, `dialog`, `speaker`, `on_screen_text`, `music_level` (`full`/`soft`/`none`), `uses_product`, `status`, `attempts`, `clip_url`, `error` |
 | `marketing_content_references` | Referensi konten | `content_id`, `asset_id`, `position` |
-| `marketing_schedules` | Jadwal tayang | `owner_id`, `name`, `brief_id`, `category_id`, `theme`, `media_type`, `duration_sec`, `repeat_type` (`once`/`daily`/`weekly`), `days_of_week`, `publish_times`, `start_date`, `end_date`, `is_active` |
+| `marketing_schedules` | Jadwal tayang | `owner_id`, `name`, `brief_id`, `category_id`, `theme`, `media_type`, `duration_sec`, `story_template`, `with_text_overlay`, `with_music`, `repeat_type` (`once`/`daily`/`weekly`), `days_of_week`, `publish_times`, `start_date`, `end_date`, `is_active` |
 | `marketing_schedule_accounts` | Akun tujuan jadwal | `schedule_id`, `social_account_id` |
 | `marketing_schedule_references` | Referensi jadwal | `schedule_id`, `asset_id`, `position` |
 | `marketing_publications` | Tayang per akun | `owner_id`, `schedule_id`, `content_id`, `social_account_id`, `scheduled_at`, `status`, `error`, `permalink`, `published_at` |

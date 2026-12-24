@@ -1,6 +1,6 @@
 {
  "source": {
-  "repo": "luma-backend-projek@89f15a8dbc62",
+  "repo": "luma-backend-projek@b9b865c323fd",
   "file": "routes declared in code (luma-routes)",
   "ref": "uat",
   "commit": ""
@@ -694,6 +694,30 @@
      "method": "POST",
      "path": "/api/marketing-contents/{id}/reject",
      "target": "/api/marketing-contents/{id}/reject",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/marketing-contents/{id}/resume",
+     "target": "/api/marketing-contents/{id}/resume",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "PUT",
+     "path": "/api/marketing-contents/{id}/scenes/{sceneId}",
+     "target": "/api/marketing-contents/{id}/scenes/{sceneId}",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/marketing-contents/{id}/scenes/{sceneId}/regenerate",
+     "target": "/api/marketing-contents/{id}/scenes/{sceneId}/regenerate",
      "scopes": [
       "login"
      ]

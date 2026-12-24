@@ -25,12 +25,15 @@ API: `/api/marketing-asset-folders`, `/api/marketing-assets`.
 
 Tab **Semua**, **Diproses**, **Perlu Ditinjau**, **Disetujui**, **Ditolak**, **Gagal**.
 1. Buat konten: pilih brief, akun **Tayang di**, kategori (atau ketik baru), perintah untuk AI (opsional), **Referensi**,
-   gambar/video, **Waktu tayang** (kosong = segera).
+   **Gambar** atau **Video** (30/45/60 detik, **Drama singkat (dialog)** atau **Showcase produk**, teks di layar, backsound),
+   **Waktu tayang** (kosong = segera).
 2. Tunggu: kartu diperbarui sendiri saat gambar & caption siap (Antre → Sedang Dibuat → Perlu Ditinjau/Disetujui).
 3. Tinjau: **Edit** caption, setujui, tolak, buat ulang, **Hapus**.
+4. Video: lihat tiap adegan, **Ubah** atau **Buat ulang adegan**, **Lanjutkan** bila berhenti di tengah, **Buat Ulang Semua**.
 
 API: `POST /api/marketing-contents/generate`, `GET /api/marketing-contents`, `PUT /api/marketing-contents/{id}`,
-`POST /api/marketing-contents/{id}/approve|reject|regenerate`, `DELETE /api/marketing-contents/{id}`.
+`POST /api/marketing-contents/{id}/approve|reject|regenerate|resume`, `PUT /api/marketing-contents/{id}/scenes/{sceneId}`,
+`POST /api/marketing-contents/{id}/scenes/{sceneId}/regenerate`, `DELETE /api/marketing-contents/{id}`.
 
 ## Kategori Konten (`/pemasaran/kategori-konten`)
 
@@ -42,7 +45,7 @@ arahan untuk AI. Kategori bawaan Luma tidak bisa diubah. API: `/api/marketing-co
 "AI membuat konten sebelum jam tayang, lalu Luma memostingnya ke akun yang kamu izinkan."
 1. Tab **Jadwal**: buat jadwal (nama, brief, kategori, tema, gambar/video, pengulangan sekali/harian/mingguan, hari,
    jam tayang WIB, tanggal mulai/selesai, akun, referensi). Aksi **Edit**, **Hentikan** / **Aktifkan**, **Hapus**.
-2. Tab **Tayang 7 Hari ke Depan**: kalender tayang dengan status (Terjadwal, Sedang Diposting, Tayang, Gagal, Dilewati,
+2. Tab **Akan Tayang (7 hari)** dan **Riwayat (60 hari)**: daftar tayang dengan status (Terjadwal, Sedang Diposting, Tayang, Gagal, Dilewati,
    Dibatalkan, Unggah Manual). Aksi: coba ulang, batalkan, salin caption, **Tandai Sudah Tayang** (link post opsional),
    **Hapus dari daftar**.
 

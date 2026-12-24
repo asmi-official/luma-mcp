@@ -21,7 +21,8 @@ Menu aksi per baris: **Lihat Detail**, **Ubah Cabang**, **Hapus Cabang**. Di **U
 untuk mempertahankan password saat ini (isi untuk mereset). Pusat tampil juga di daftar, tetapi "Pusat dikelola
 langsung oleh Owner, jadi tidak memiliki akun pengelola cabang."
 
-- Hanya **Owner** yang bisa membuka dan mengelola cabang; role lain mendapat "Hanya Owner yang dapat mengelola cabang".
+- Hanya **Owner** yang bisa menambah, mengubah, dan menghapus cabang; karyawan dengan menu **Cabang** hanya melihat cabang yang
+  diberikan kepadanya. Role lain mendapat "Hanya Owner yang dapat mengelola cabang".
 - "Company pusat belum ada": akun Owner belum punya company pusat (normalnya dibuat saat registrasi). Hubungi Tim IT.
 - "Email sudah terdaftar" / "Username sudah digunakan" / "Nomor telepon sudah terdaftar" untuk pengelola: data itu
   sudah dipakai akun lain di Luma.
@@ -36,7 +37,8 @@ langsung oleh Owner, jadi tidak memiliki akun pengelola cabang."
 | Ubah | `PUT /api/cabangs/{id}` | `updateCabangService` |
 | Hapus | `DELETE /api/cabangs/{id}` | `deleteCabangService` (soft delete) |
 
-Semua butuh login.
+Semua butuh login. Daftar terbuka untuk semua akun (dipakai pilihan cabang di form), tetapi karyawan hanya menerima cabangnya;
+detail butuh menu **Cabang**.
 
 ## Input (tambah)
 
@@ -78,6 +80,8 @@ Ubah: semua field opsional; `manager` berisi field yang mau diganti saja. Bila c
 | 9 | Cabang bukan milik Owner / tidak ada | `Cabang tidak ditemukan` | 404 | `company/service.ts` |
 | 10 | Kirim `manager` untuk pusat | `Pusat tidak memiliki akun pengelola cabang` (field `manager`: `Akses pengelola hanya tersedia untuk cabang, bukan pusat`) | 400 | `company/service.ts` |
 | 11 | Kode gagal dibuat 10 kali | `Gagal membuat kode perusahaan, silakan coba lagi` | 500 | `company/service.ts` |
+| 12 | Data baru tanpa cabang yang bisa dipakai | `Validasi gagal` + `Cabang wajib dipilih` | 400 | `access/service.ts` |
+| 13 | Memindahkan data ke cabang lain | `Validasi gagal` + `Cabang tidak dapat diubah setelah dibuat` | 400 | `access/service.ts` |
 
 ## Aturan bisnis
 
@@ -86,6 +90,8 @@ Ubah: semua field opsional; `manager` berisi field yang mau diganti saja. Bila c
 - Data cabang milik Owner lain dijawab "tidak ditemukan" (404), bukan "tidak punya akses".
 - Password pengelola hanya diganti bila dikirim; tidak pernah dikembalikan di respons.
 - `company_cabang`, `header_id`, `owner_id`, `company_code` tidak bisa diubah lewat body.
+- Produk, kategori, promo, stok masuk, dan data pemasaran masing-masing milik satu cabang dan tidak bisa dipindah. Tanpa pilihan
+  cabang, data baru masuk ke Pusat.
 - Menghapus cabang tidak menghapus akun pengelolanya.
 
 ## Perubahan status dan efek samping

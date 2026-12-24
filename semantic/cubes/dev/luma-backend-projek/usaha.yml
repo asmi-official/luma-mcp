@@ -153,7 +153,7 @@ cubes:
   - name: karyawans
     title: Karyawan
     description: >
-      Data karyawan sebuah usaha, per cabang (branch). active = karyawan boleh login.
+      Data karyawan sebuah usaha. companies = cabang utamanya; akses_cabang = semua cabang yang boleh dikelola. active = karyawan boleh login.
     sql: SELECT * FROM public.karyawans WHERE deleted_at IS NULL
     meta:
       service: luma-backend-projek
@@ -172,6 +172,11 @@ cubes:
       - name: owner_id
         title: Usaha (id Owner)
         sql: "{CUBE}.owner_id"
+        type: string
+      - name: akses_cabang
+        title: Akses cabang
+        description: Semua cabang yang boleh dikelola karyawan, dipisah koma
+        sql: "(SELECT string_agg(c.company_name, ', ' ORDER BY c.company_name) FROM public.karyawan_branches kb JOIN public.companies c ON c.id = kb.company_id WHERE kb.karyawan_id = {CUBE}.id AND kb.deleted_at IS NULL AND c.deleted_at IS NULL)"
         type: string
       - name: employee_id
         title: ID karyawan
@@ -248,9 +253,16 @@ cubes:
         description: Kosong untuk baris bawaan
         sql: "{CUBE}.owner_id"
         type: string
+      - name: branch_name
+        title: Cabang
+        description: Terisi untuk master per cabang, mis. kategori produk
+        sql: "(SELECT c.company_name FROM public.companies c WHERE c.id = {CUBE}.company_id)"
+        type: string
       - name: type_param
         title: Jenis
-        description: CATEGORY_OWNER, ROLE_OWNER, MENU_APP_LUMA, PAYMENT_METHODS, SOCIAL_PLATFORMS, CONTENT_CATEGORIES, CONTENT_FORMATS
+        description: >
+          CATEGORY_OWNER, ROLE_OWNER, MENU_APP_LUMA, PAYMENT_METHODS, SOCIAL_PLATFORMS, CONTENT_CATEGORIES,
+          CONTENT_FORMATS, UNIT, TRANSACTION_SOURCE, VA_BANK, EWALLET
         sql: "{CUBE}.type_param"
         type: string
       - name: value_param
