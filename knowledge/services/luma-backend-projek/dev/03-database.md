@@ -18,7 +18,7 @@ dan `owner_id` (usaha).
 | `role_menu_permissions` | Role ↔ menu | `owner_id`, `flex_param_role_id`, `flex_param_menu_id` (unik per kombinasi yang belum dihapus) |
 | `naming_series` | Penghitung nomor dokumen | `type_naming_series` (`PRODUCT`, `INVOICE`, `KARYAWAN`, `PURCHASE`, `FEEDBACK`), `owner_id`, `prefix`, `year`, `company_code`, `seq` |
 | `files` | File upload | `file_url`, `ref_id`, `ref_type` (`FILE_USER`, `FILE_PRODUCT`, `FILE_FLEX_PARAM`, `FILE_PURCHASE`, `FILE_MARKETING_CONTENT`, `FILE_MARKETING_BRIEF_ASSET`, aset pustaka) |
-| `products` | Produk | `owner_id`, `company_id` (cabang), `sku`, `name` (unik per cabang), `category`, `category_id`, `unit`, `cost_price`, `sell_price` (DECIMAL 12,2), `stock`, `active`, `promo_id`, `promo_discount`, `photo_url` |
+| `products` | Produk | `owner_id`, `company_id` (cabang), `sku`, `name` (unik per cabang), `category`, `category_id`, `unit`, `cost_price`, `sell_price` (DECIMAL 12,2), `stock`, `active`, `promo_id`, `promo_discount`, `photo_url`, `source_product_id` (hasil salin: produk paling awal; kosong bila dibuat sendiri) |
 | `promos` | Promo | `owner_id`, `company_id` (cabang), `name` (unik per cabang), `discount_type` (`percentage`/`fixed`/`special_price`), `discount_value`, `start_date`, `end_date`, `start_time`, `end_time`, `status` |
 | `inventories` | Stok masuk: satu belanja barang/bahan | `owner_id`, `company_id`, `name`, `unit_id` (`UNIT`), `stock` (jumlah masuk), `remaining_stock` (sisa), `notes` |
 | `inventory_items` | Produk pemakai barang + takaran | `inventory_id`, `product_id`, `quantity` (per 1 produk), `unit_id` |
@@ -58,7 +58,7 @@ dan `owner_id` (usaha).
 - `karyawans.branch_id` → `companies`; `karyawans.user_id` → `users`; `karyawans.flex_params_role_id` → `flex_params`.
 - `products.company_id`, `promos.company_id`, dan `company_id` di semua tabel `marketing_*` utama → `companies` (cabang pemilik).
 - `karyawan_branches.karyawan_id` → `karyawans`; `karyawan_branches.company_id` → `companies`.
-- `products.category_id` → `flex_params`; `products.promo_id` → `promos`.
+- `products.category_id` → `flex_params`; `products.promo_id` → `promos`; `products.source_product_id` → `products`.
 - `inventory_items.inventory_id` → `inventories`; `inventory_items.product_id` → `products`; `inventories.company_id` → `companies`.
 - `purchase_items.purchase_id` → `purchases`; `purchase_items.product_id` → `products`.
 - `transaction_items.transaction_id` → `transactions`; `transaction_items.product_id` → `products`.
