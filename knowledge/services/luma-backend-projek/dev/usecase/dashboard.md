@@ -65,6 +65,8 @@ Kegagalan AI tidak menjadi error HTTP: `/insight` menjawab 200 dengan `status: f
 - Hanya transaksi Lunas menurut waktu lunasnya. **Penjualan** termasuk PPN; laba dan angka produk sebelum PPN.
 - `growth_percent` kosong bila tidak ada pembanding.
 - Stok menipis = produk aktif dengan stok 10 atau kurang.
+- Angka periode lebih dari 31 hari disimpan di memori server 5 menit, jadi transaksi terbaru bisa telat terlihat di sana. Periode
+  yang lebih pendek, stok menipis, dan aktivitas selalu dihitung baru.
 - Insight disimpan di memori server: satu tulisan per cabang dan periode setiap hari, untuk periode Hari Ini tiap 3 jam. Server yang
   dinyalakan ulang menulisnya lagi saat Dashboard dibuka.
 - Peluang Bisnis: temuan dan angkanya dihitung dari transaksi, sarannya ditulis AI bersama insight (satu kali panggilan AI). Bila AI
@@ -81,6 +83,7 @@ Tidak ada data yang berubah. `/insight` memakai kuota AI usaha itu.
 |---|---|---|
 | Insight belum selesai | `processing` | Tunggu 1 sampai 2 menit |
 | AI gagal | `failed` + `message` | Tekan **Coba Lagi** |
+| Transaksi baru belum masuk di periode panjang | Angka paling lama 5 menit yang lalu | Tunggu 5 menit, atau pilih periode 30 hari ke bawah |
 | Belum ada penjualan | `empty` | Catat transaksi di Kasir |
 
 ## Contoh request
