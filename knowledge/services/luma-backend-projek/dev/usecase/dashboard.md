@@ -58,7 +58,8 @@ Buka **Dashboard** (`/dashboard`). Pilih cabang di kotak **Bisnis** dan periode 
 | 9 | Jenis aktivitas salah | `Validasi gagal` + `Jenis aktivitas tidak dikenal` | 400 | idem |
 | 10 | Produk tidak terjual di periode itu | `Produk ini belum terjual di periode ini` | 404 | idem |
 
-Kegagalan AI tidak menjadi error HTTP: `/insight` menjawab 200 dengan `status: failed` dan `message` penyebabnya.
+Kegagalan AI tidak menjadi error HTTP: `/insight` menjawab 200 dengan `status: failed`, `message` penyebabnya, dan `code`
+bila AI-nya yang bermasalah (`ai_limit`, `ai_timeout`, `ai_unavailable`). Kegagalan dicoba lagi sendiri setelah satu jam.
 
 ## Aturan bisnis
 
@@ -82,7 +83,8 @@ Tidak ada data yang berubah. `/insight` memakai kuota AI usaha itu.
 | Kasus | Hasil | Yang bisa dilakukan user |
 |---|---|---|
 | Insight belum selesai | `processing` | Tunggu 1 sampai 2 menit |
-| AI gagal | `failed` + `message` | Tekan **Coba Lagi** |
+| AI limit, terlalu lama, atau gangguan | `failed` + `message` + `code`; kartu Insight menampilkan **AI sedang limit** / **AI belum merespons** / **AI sedang gangguan**, Peluang Bisnis memakai saran bawaan | Tekan **Coba Lagi** beberapa saat lagi; Owner bisa menyambungkan akun AI sendiri di **AI Connect** sebagai cadangan |
+| AI gagal karena hal lain | `failed` + `message` | Tekan **Coba Lagi** |
 | Transaksi baru belum masuk di periode panjang | Angka paling lama 5 menit yang lalu | Tunggu 5 menit, atau pilih periode 30 hari ke bawah |
 | Belum ada penjualan | `empty` | Catat transaksi di Kasir |
 
