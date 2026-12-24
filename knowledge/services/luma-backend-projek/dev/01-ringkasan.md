@@ -40,6 +40,7 @@ yang sama. Semua API di bawah `/api` (port bawaan 4000), file upload di `/files/
 | `usecase/akun-profil` | `GET`/`PUT /api/users/profile` | Profil dan foto sendiri |
 | `usecase/akun-user-karyawan` | `/api/users` (`POST`, `GET`/`DELETE /{id}`) | Endpoint lama user karyawan |
 | `usecase/company-kelola` | `/api/companies` | Company pusat |
+| `usecase/dashboard` | `/api/dashboard` | Ringkasan penjualan satu periode dan insight AI |
 | `usecase/cabang-kelola` | `/api/cabangs` | Cabang + akun pengelola cabang |
 | `usecase/karyawan-kelola` | `/api/karyawan` | Karyawan, akses login, reset password |
 | `usecase/role-pengguna` | `/api/role-menu-permissions` | Role dan akses menu |
@@ -82,6 +83,7 @@ luma-backend-projek | mengirim ke | Facebook
 luma-backend-projek | mengirim ke | TikTok
 luma-backend-projek | berisi | luma-backend-projek/usecase/akun-register
 luma-backend-projek | berisi | luma-backend-projek/usecase/cabang-kelola
+luma-backend-projek | berisi | luma-backend-projek/usecase/dashboard
 luma-backend-projek | berisi | luma-backend-projek/usecase/karyawan-kelola
 luma-backend-projek | berisi | luma-backend-projek/usecase/produk-kelola
 luma-backend-projek | berisi | luma-backend-projek/usecase/promo-kelola

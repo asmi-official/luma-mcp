@@ -32,7 +32,7 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Gagal membuat kode perusahaan, silakan coba lagi` | 500 | `akun-register`, `cabang-kelola` | Kode unik gagal dibuat | Coba lagi |
 | `Hanya Owner yang dapat mengelola cabang` | 403 | `cabang-kelola` | Bukan Owner | Minta Owner |
 | `Company pusat belum ada, buat company terlebih dahulu` | 404 | `cabang-kelola` | Akun Owner tanpa pusat | Hubungi Tim IT |
-| `Cabang tidak ditemukan` | 404 | `cabang-kelola`, `karyawan-kelola`, `inventori-stok-masuk`, `pengeluaran-pembelian` | Cabang dihapus atau bukan milik usaha | Pilih cabang lain / muat ulang |
+| `Cabang tidak ditemukan` | 404 | `cabang-kelola`, `dashboard`, `karyawan-kelola`, `inventori-stok-masuk`, `pengeluaran-pembelian` | Cabang dihapus atau bukan milik usaha | Pilih cabang lain / muat ulang |
 | `Pusat tidak memiliki akun pengelola cabang` | 400 | `cabang-kelola` | Pusat dikelola Owner langsung | Jangan isi akses pengelola untuk pusat |
 | `Format jam harus HH:mm atau HH:mm:ss` | 400 | `cabang-kelola`, `promo-kelola` | Jam salah tulis | Isi seperti 08:00 |
 | `Karyawan tidak ditemukan` | 404 | `karyawan-kelola` | Karyawan dihapus atau beda usaha | Muat ulang daftar |
@@ -104,6 +104,10 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Akun Anda belum terhubung ke usaha mana pun` | 403 | semua | Akun tidak tertaut usaha | Hubungi Owner / Tim IT |
 | `Cabang wajib dipilih` | 400 | `cabang-kelola` | Akun tanpa cabang | Minta Owner memberi cabang di menu Karyawan |
 | `Cabang tidak dapat diubah setelah dibuat` | 400 | `cabang-kelola`, `produk-kelola`, `promo-kelola` | Data tetap di cabang asalnya | Buat ulang di cabang yang benar |
+| `Periode tidak dikenal` | 400 | `dashboard` | Periode salah | Pilih periode dari daftar |
+| `Rentang paling panjang 366 hari` | 400 | `dashboard` | Rentang tanggal terlalu panjang | Pilih rentang lebih pendek |
+| `Tanggal akhir tidak boleh melewati hari ini` | 400 | `dashboard` | Tanggal di masa depan | Pilih sampai hari ini |
+| `Produk ini belum terjual di periode ini` | 404 | `dashboard` | Tidak ada penjualan produk itu | Pilih periode lain |
 | `Karyawan ini punya akses ke cabang yang tidak Anda kelola. Minta Owner yang mengaturnya.` | 403 | `karyawan-kelola` | Melebihi akses pemberi | Minta Owner |
 | `Role ini punya akses melebihi akses Anda. Minta Owner yang mengaturnya.` | 403 | `karyawan-kelola` | Melebihi akses pemberi | Minta Owner |
 | `Hanya Owner yang dapat mengatur role dan akses menunya` | 403 | `role-pengguna` | Bukan Owner | Minta Owner |

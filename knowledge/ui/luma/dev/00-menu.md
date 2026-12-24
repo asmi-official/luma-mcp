@@ -22,7 +22,7 @@ digulir.
 
 | Menu (label persis) | Induk | URL di browser | Area (file) | Permission | Ringkas |
 |---|---|---|---|---|---|
-| `Dashboard` | - | `/dashboard` | bisnis.md | login | Halaman awal (masih data contoh) |
+| `Dashboard` | - | `/dashboard` | bisnis.md | login | Halaman awal: ringkasan usaha dan insight AI |
 | `Transaksi` | - | - | - | - | Grup |
 | `Kasir` | `Transaksi` | `/kasir` | transaksi.md | menu Kasir di role | Menjual produk, bayar Tunai atau QRIS |
 | `Riwayat Transaksi` | `Transaksi` | `/riwayat-transaksi` | transaksi.md | menu Kasir atau Riwayat Transaksi di role | Daftar transaksi, status bayar, cetak struk, export |
