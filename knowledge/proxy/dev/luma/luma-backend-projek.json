@@ -1,6 +1,6 @@
 {
  "source": {
-  "repo": "luma-backend-projek@f8cdbf009408",
+  "repo": "luma-backend-projek@42766383b734",
   "file": "routes declared in code (luma-routes)",
   "ref": "dev",
   "commit": ""
@@ -1060,6 +1060,30 @@
      "method": "DELETE",
      "path": "/api/mcp-connections/{id}",
      "target": "/api/mcp-connections/{id}",
+     "scopes": [
+      "login"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "luma-backend-projek:notifications",
+   "upstreams": [
+    "luma-backend-projek"
+   ],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/api/notifications",
+     "target": "/api/notifications",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/notifications/read",
+     "target": "/api/notifications/read",
      "scopes": [
       "login"
      ]

@@ -55,6 +55,7 @@ yang sama. Semua API di bawah `/api` (port bawaan 4000), file upload di `/files/
 | `usecase/dokumen-upload` | `/api/documents` | Upload file |
 | `usecase/chat-ai` | `/api/ai-analyst` | Tanya jawab Owner dengan AI, unduh file |
 | `usecase/luma-mcp-sambungan` | `/api/mcp-connections`, `/mcp`, `/oauth` | Menyambungkan Claude, ChatGPT, Gemini milik Owner |
+| `usecase/notifikasi` | `/api/notifications` + worker `notifications` | Kabar di tombol lonceng |
 | `usecase/bantuan-masukan` | `/api/feedbacks` | Laporan dan masukan ke tim Luma |
 | `usecase/ai-connect` | `/api/ai-connector` | Sambungan ke Middleware AI dan akun AI |
 | `usecase/pemasaran-akun-sosial-media` | `/api/marketing-social-accounts` + worker `social-token-refresh` | Akun IG/FB/TikTok |
@@ -88,6 +89,7 @@ luma-backend-projek | berisi | luma-backend-projek/usecase/karyawan-kelola
 luma-backend-projek | berisi | luma-backend-projek/usecase/produk-kelola
 luma-backend-projek | berisi | luma-backend-projek/usecase/promo-kelola
 luma-backend-projek | berisi | luma-backend-projek/usecase/transaksi-kasir
+luma-backend-projek | berisi | luma-backend-projek/usecase/notifikasi
 luma-backend-projek | berisi | luma-backend-projek/usecase/pemasaran-konten-ai
 luma-backend-projek | berisi | luma-backend-projek/usecase/inventori-stok-masuk
 luma-backend-projek | berisi | luma-backend-projek/usecase/chat-ai

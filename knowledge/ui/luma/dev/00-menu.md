@@ -15,6 +15,9 @@ Susunannya dari master `flex_params` `MENU_APP_LUMA` yang aktif; bila kosong, me
 Kategori, Event Promo, Kasir, dan halaman Pemasaran memakai satu cabang, jadi meminta **Pilih Cabang** saat **Semua Cabang**
 dipilih. Karyawan hanya melihat cabang yang diberikan kepadanya.
 
+**Notifikasi:** tombol lonceng di kanan atas menampilkan angka yang belum dibaca. Klik untuk melihat kabar pembayaran, stok, promo,
+konten tayang, dan status laporan; klik satu notifikasi untuk membuka menunya. Detail: `luma-backend-projek/usecase/notifikasi`.
+
 **Daftar:** di laptop dan tablet ada **Baris per halaman** (20/50/100) dan **Ke halaman**; di HP daftar bertambah sendiri saat
 digulir.
 
