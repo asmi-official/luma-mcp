@@ -57,6 +57,8 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Cabang tujuan harus berbeda dari cabang asal` | 400 | `produk-salin-cabang`, `kategori-salin-cabang` | Cabang asal ikut dipilih | Pilih cabang lain |
 | `Cabang asal belum punya kategori` | 400 | `kategori-salin-cabang` | Cabang yang dibuka masih kosong | Buka cabang yang kategorinya mau disalin |
 | `Cabang asal belum punya produk` | 400 | `produk-salin-cabang` | Cabang yang dibuka masih kosong | Buka cabang yang produknya mau disalin |
+| `Salin produk sebelumnya masih berjalan. Tunggu sampai selesai, lalu coba lagi.` | 409 | `produk-salin-cabang` | Satu usaha menjalankan satu salin produk | Tunggu notifikasinya, lalu salin lagi |
+| `Salin kategori sebelumnya masih berjalan. Tunggu sampai selesai, lalu coba lagi.` | 409 | `kategori-salin-cabang` | Satu usaha menjalankan satu salin kategori | Tunggu notifikasinya, lalu salin lagi |
 | `Sekali salin maksimal 1.000 produk. Kurangi produk atau cabangnya.` | 400 | `produk-salin-cabang` | Produk × cabang tujuan lebih dari 1.000 | Salin per beberapa cabang |
 | `Kategori tidak ditemukan` | 404 | `produk-kelola`, `pemasaran-kategori-konten` | Kategori dihapus | Pilih / buat kategori |
 | `Produk tidak ditemukan` | 404 | `produk-kelola`, `inventori-stok-masuk` | Produk dihapus atau beda usaha | Muat ulang |

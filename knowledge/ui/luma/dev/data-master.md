@@ -7,13 +7,14 @@
 
 **Salin ke Cabang** (di HP: ikon salin di sebelah tombol tambah), atau **Salin ke Cabang Lain** di menu aksi satu kategori:
 pilih **Semua kategori** / **Pilih kategori**, centang **Ke cabang** (bisa dicari), pilih **Perbarui** atau **Lewati** untuk yang
-sudah ada, klik **Salin Kategori**.
+sudah ada, klik **Salin Kategori**. Form langsung tertutup; persennya terlihat di atas daftar dan hasilnya masuk ke notifikasi.
 
 | Tombol | API |
 |---|---|
 | Daftar (filter `type_param = CATEGORY_OWNER` dan `owner_id`) | `GET /api/flex-params` |
 | **Tambah Kategori** | `POST /api/flex-params` |
 | **Salin Kategori** | `POST /api/flex-params/categories/copy` |
+| Persen salinan yang berjalan | `GET /api/copy-jobs/running` |
 | Ubah | `PUT /api/flex-params/{id}` |
 | Hapus | `DELETE /api/flex-params/{id}` |
 

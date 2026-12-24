@@ -1,6 +1,6 @@
 {
  "source": {
-  "repo": "luma-backend-projek@164e500180d6",
+  "repo": "luma-backend-projek@42cab409cd89",
   "file": "routes declared in code (luma-routes)",
   "ref": "dev",
   "commit": ""
@@ -342,6 +342,30 @@
      "method": "DELETE",
      "path": "/api/companies/{id}",
      "target": "/api/companies/{id}",
+     "scopes": [
+      "login"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "luma-backend-projek:copy-jobs",
+   "upstreams": [
+    "luma-backend-projek"
+   ],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/api/copy-jobs/running",
+     "target": "/api/copy-jobs/running",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/copy-jobs/{id}",
+     "target": "/api/copy-jobs/{id}",
      "scopes": [
       "login"
      ]
