@@ -23,8 +23,8 @@ hanya untuk dibaca; yang bisa diklik adalah tombolnya:
 | Stok menipis | Penjualan membuat stok produk menjadi 10 atau kurang | Detail produknya |
 | Stok habis | Penjualan membuat stok produk menjadi 0 | Detail produknya |
 | Produk sedang disalin / Kategori sedang disalin | Salin ke Cabang baru dimulai; baris ini lalu berganti menjadi hasilnya | Produk / Kategori |
-| Produk selesai disalin / Kategori selesai disalin | Salin ke Cabang selesai | Hasil per cabang di halaman Produk / Kategori |
-| {n} produk dilewati saat disalin | Salin produk selesai, tetapi ada produk yang kategorinya belum ada di cabang tujuan | Hasil per cabang di halaman Produk, dengan **Buka Kategori** |
+| Produk selesai disalin / Kategori selesai disalin | Salin ke Cabang selesai | Form Salin ke Cabang dengan hasil per cabang di atasnya |
+| {n} produk dilewati saat disalin | Salin produk selesai, tetapi ada produk yang kategorinya belum ada di cabang tujuan | Form Salin ke Cabang dengan hasil per cabang, kategori yang belum ada, dan **Buka Kategori** |
 | Produk gagal disalin / Kategori gagal disalin | Salinannya dibatalkan seluruhnya, beserta alasannya | Produk / Kategori |
 | Promo berakhir besok | Sehari sebelum tanggal selesai promo | Detail promonya |
 | Konten sudah tayang | Posting otomatis berhasil | Tayangnya di Jadwal Tayang |
