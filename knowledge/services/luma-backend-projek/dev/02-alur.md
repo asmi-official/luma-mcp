@@ -56,6 +56,7 @@ Jadwal tayang ─perencana (2 jam / 24 jam sebelum)─▶ Tayang (pending) ─pe
 | `marketing-schedule-planner` | 1 menit | buat konten + tayang untuk jam tayang yang dekat |
 | `marketing-publisher` | 30 detik | posting tayang jatuh tempo; `publishing` > 10 menit → gagal |
 | pengecek pembayaran transaksi | 1 menit | baca status Midtrans untuk transaksi `pending` |
+| `notifications` | 5 menit | Mengabarkan promo yang berakhir besok dan perubahan status laporan; menghapus notifikasi lebih dari 90 hari |
 
 ## Integrasi
 
