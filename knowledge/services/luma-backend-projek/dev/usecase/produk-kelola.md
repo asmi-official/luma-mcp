@@ -31,7 +31,7 @@ Menu **Produk** (`/product`, "Kelola produk yang tersedia di bisnis Anda."): daf
 | Daftar (`page`, `limit`, `filter`, `sort`, `order`, `search`) | `GET /api/products` | `getAllProductsService` |
 | Detail | `GET /api/products/{id}` | `getProductByIdService` |
 | Analitik penjualan | `GET /api/products/{id}/sales-analytics` | `products/sales-analytics.ts` `getProductSalesAnalyticsService` |
-| Salin ke cabang lain | `POST /api/products/copy` | `products/copy.ts` `copyProductsService` (lihat `produk-salin-cabang`) |
+| Salin ke cabang lain | `POST /api/products/copy` | `products/copy.ts` `startProductCopyService` (lihat `produk-salin-cabang`) |
 | Ubah (multipart) | `PUT /api/products/{id}` | `updateProductService` |
 | Hapus (soft delete) | `DELETE /api/products/{id}` | `deleteProductService` |
 

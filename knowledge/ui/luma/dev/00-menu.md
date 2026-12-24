@@ -16,7 +16,7 @@ Kategori, Event Promo, Kasir, dan halaman Pemasaran memakai satu cabang, jadi me
 dipilih. Karyawan hanya melihat cabang yang diberikan kepadanya.
 
 **Notifikasi:** tombol lonceng di kanan atas menampilkan angka yang belum dibaca. Klik untuk melihat kabar pembayaran, stok, promo,
-konten tayang, dan status laporan; klik satu notifikasi untuk membuka menunya. Detail: `luma-backend-projek/usecase/notifikasi`.
+konten tayang, salinan ke cabang, dan status laporan; klik satu notifikasi untuk membuka menunya. Detail: `luma-backend-projek/usecase/notifikasi`.
 
 **Panduan halaman ini:** tombol tanda tanya di kanan atas, di sebelah lonceng, membuka panduan untuk menu yang sedang dibuka.
 

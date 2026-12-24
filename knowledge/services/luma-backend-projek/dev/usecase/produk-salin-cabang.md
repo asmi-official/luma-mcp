@@ -12,9 +12,11 @@ Menu **Produk**, buka cabang asalnya, lalu **Salin ke Cabang**. Untuk satu produ
 Tombolnya hanya muncul kalau cabang yang bisa dibuka lebih dari satu.
 
 - **Kategorinya harus sudah ada di cabang tujuan.** Salin kategorinya dulu di **Data Master → Kategori > Salin ke Cabang**
-  (`kategori-salin-cabang`). Produk yang kategorinya belum ada di sana dilewati: tidak dibuat dan tidak diperbarui. Form tetap
-  terbuka dan menampilkan laporan: jumlah yang dilewati per cabang dan per kategori, dengan tautan **Buka Kategori**. Laporan
-  yang sama masuk ke lonceng notifikasi yang menyalin ("{n} produk dilewati saat disalin").
+  (`kategori-salin-cabang`). Produk yang kategorinya belum ada di sana dilewati: tidak dibuat dan tidak diperbarui. Laporannya
+  menyebut kategori mana yang belum ada di tiap cabang dan berapa produknya, dengan tautan **Buka Kategori**.
+- **Tidak perlu menunggu.** Form langsung tertutup dan pengguna bebas membuka menu lain. Halaman **Produk** menampilkan kartu loading
+  dengan persennya sampai 100%, lalu hasilnya dengan tautan **Lihat Laporan**. Hasil yang sama masuk ke lonceng notifikasi.
+- Selama masih berjalan, tombolnya menjadi **Sedang Menyalin** dan salin produk berikutnya menunggu. Salin kategori tidak ikut menunggu.
 - **Produk yang disalin**: **Semua produk** atau **Pilih produk**. **Ke cabang**: boleh lebih dari satu;
   mulai 6 cabang ada kotak **Cari cabang...**.
 - **Produk yang sudah ada di sana**: **Perbarui** menyamakan nama, foto, kategori, satuan, dan deskripsi dengan cabang asal.
@@ -30,7 +32,9 @@ Tombolnya hanya muncul kalau cabang yang bisa dibuka lebih dari satu.
 
 | Aksi | API | Sumber |
 |---|---|---|
-| Salin | `POST /api/products/copy` | `products/copy.ts` `copyProductsService`, `utils/copy-plan.ts` `planCopies` |
+| Salin | `POST /api/products/copy` | `products/copy.ts` `startProductCopyService`, `copy-jobs/service.ts` `runCopyJob`, `utils/copy-plan.ts` `planCopies` |
+| Persen yang berjalan | `GET /api/copy-jobs/running` | `copy-jobs/service.ts` `getRunningCopiesService` |
+| Hasil satu salinan | `GET /api/copy-jobs/{id}` | `copy-jobs/service.ts` `getCopyService` |
 
 Butuh menu **Produk**. Karyawan hanya bisa menyalin dari dan ke cabang yang dikelolanya.
 
@@ -46,12 +50,13 @@ Butuh menu **Produk**. Karyawan hanya bisa menyalin dari dan ke cabang yang dike
 
 ## Alur
 
-1. Cek cabang asal, cabang tujuan, dan produknya.
+1. Cek cabang asal, cabang tujuan, dan produknya, catat salinannya, lalu balas. Langkah berikutnya berjalan di latar belakang.
 2. Di tiap cabang tujuan, produk dicocokkan dari produk asalnya, lalu dari namanya untuk produk yang dibuat sendiri.
 3. Kategori dicocokkan dari kategori asalnya, lalu dari namanya. Kategori tidak pernah dibuat di sini; produk yang kategorinya
    belum ada di cabang tujuan dilewati.
 4. Foto digandakan, jadi menghapus satu produk tidak menghilangkan foto di cabang lain.
 5. Produk baru dibuat, produk yang sudah ada diperbarui (bila `update_existing`) atau dilewati.
+6. Notifikasi "sedang disalin" berganti menjadi hasilnya.
 
 ## Validasi
 
@@ -64,10 +69,12 @@ Butuh menu **Produk**. Karyawan hanya bisa menyalin dari dan ke cabang yang dike
 | 5 | Lebih dari 1.000 salinan sekali kirim | `Validasi gagal` + `Sekali salin maksimal 1.000 produk. Kurangi produk atau cabangnya.` | 400 | `products/copy.ts` |
 | 6 | Cabang bukan miliknya | `Cabang tidak ditemukan` | 404 | `access/copy-branches.ts` |
 | 7 | Produk bukan dari cabang asal | `Produk tidak ditemukan` | 404 | `products/copy.ts` |
+| 8 | Salin produk lain di usaha ini masih berjalan | `Salin produk sebelumnya masih berjalan. Tunggu sampai selesai, lalu coba lagi.` | 409 | `copy-jobs/service.ts` |
 
 ## Aturan bisnis
 
-- Satu kali salin adalah satu transaksi database: kalau satu produk gagal disimpan, seluruh salinan di semua cabang dibatalkan.
+- Satu kali salin adalah satu transaksi database: kalau satu produk gagal disimpan, seluruh salinan di semua cabang dibatalkan
+  dan notifikasinya menjadi **Produk gagal disalin**. Server yang dimulai ulang di tengah jalan juga membatalkannya.
 - Produk selalu punya kategori milik cabangnya sendiri, karena itu yang kategorinya belum ada dilewati.
 - Salinan dari salinan tetap menunjuk produk paling awal, jadi menyalin bolak-balik antar cabang tidak membuat dobel.
 - Nama yang di cabang tujuan sedang dipakai produk lain tidak ditimpa: produk yang diperbarui tetap memakai nama lamanya,
@@ -81,7 +88,8 @@ Butuh menu **Produk**. Karyawan hanya bisa menyalin dari dan ke cabang yang dike
 | `products` | baris baru, `source_product_id` | — → ada | Produk belum ada di cabang tujuan |
 | `products` | nama, kategori, satuan, deskripsi, foto | lama → sama dengan asal | `update_existing` |
 | `products` | `cost_price`, `sell_price` | lama → sama dengan asal | `update_existing` dan `update_price` |
-| `notifications` | `PRODUCT_COPY_SKIPPED` | — → ada | Ada produk yang dilewati karena kategorinya belum ada |
+| `notifications` | `type` | — → `PRODUCT_COPY_RUNNING` | Salinan mulai |
+| `notifications` | `type`, `details` | `PRODUCT_COPY_RUNNING` → `PRODUCT_COPY_DONE` / `PRODUCT_COPY_SKIPPED` / `PRODUCT_COPY_FAILED` | Selesai / ada kategori yang belum ada / gagal |
 | `files` | foto | — → ada / diganti | Produk punya foto |
 | `naming_series` | `seq` (`PRODUCT`) | bertambah sebanyak produk baru | Produk baru |
 
@@ -93,10 +101,21 @@ Butuh menu **Produk**. Karyawan hanya bisa menyalin dari dan ke cabang yang dike
 
 ## Respons
 
+Balasan langsung, sebelum salinannya selesai (HTTP 202):
+
 ```json
-{"status":"success","message":"Produk berhasil disalin","data":[{"company_id":"<cabang A>","company_name":"Cabang A",
- "copied":12,"updated":5,"skipped":3,"without_category":3,"missing_categories":[{"name":"Minuman","products":3}]}]}
+{"status":"success","message":"Produk sedang disalin. Hasilnya muncul di notifikasi.","data":{"id":"<id salinan>"}}
 ```
+
+Hasilnya, dari `GET /api/copy-jobs/<id salinan>` atau `details` notifikasinya:
+
+```json
+{"status":"success","message":"Berhasil mengambil salinan","data":{"id":"<id salinan>","kind":"PRODUCT","status":"skipped","message":"Dari Pusat ke 1 cabang: 12 produk baru, 5 diperbarui, 3 dilewati. 3 di antaranya karena kategorinya belum ada di cabang tujuan.",
+ "source_name":"Pusat","results":[{"company_id":"<cabang A>","company_name":"Cabang A",
+ "copied":12,"updated":5,"skipped":3,"without_category":3,"missing_categories":[{"name":"Minuman","products":3}]}]}}
+```
+
+`status`: `running` (dengan `progress` persen), `done`, `skipped` (selesai, ada yang kategorinya belum ada), atau `failed` (alasannya di `message`, tidak ada yang berubah).
 
 `skipped` = semua yang dilewati; `without_category` = di antaranya yang dilewati karena kategorinya belum ada di cabang itu, dirinci di `missing_categories`.
 
@@ -107,6 +126,7 @@ Butuh menu **Produk**. Karyawan hanya bisa menyalin dari dan ke cabang yang dike
 ```relasi
 Produk — tombol Salin Produk | memanggil | POST /api/products/copy
 Salin produk | menyimpan data di | products
+Salin produk | menyimpan data di | notifications
 Salin produk | membutuhkan | Cabang
 Salin produk | membutuhkan | Kategori produk
 Produk hasil salin | bagian dari | Produk
