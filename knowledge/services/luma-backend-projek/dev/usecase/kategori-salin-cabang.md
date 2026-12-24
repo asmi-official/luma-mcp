@@ -15,7 +15,8 @@ Menu **Data Master → Kategori**, buka cabang asalnya, lalu **Salin ke Cabang**
   ada kotak **Cari cabang...**.
 - **Kategori yang sudah ada di sana**: **Perbarui** menyamakan nama, deskripsi, dan ikon. **Lewati** hanya memasukkan kategori baru.
 - **Tidak perlu menunggu.** Form langsung tertutup dan pengguna bebas membuka menu lain. Halaman **Kategori** menampilkan kartu loading
-  dengan persennya sampai 100%, lalu hasilnya dengan tautan **Lihat Laporan**. Hasil yang sama masuk ke lonceng notifikasi.
+  dengan persennya sampai 100%, lalu satu baris kabar selesai. **Lihat Detail**, di baris itu atau di lonceng notifikasi, membuka form
+  **Salin ke Cabang** dengan hasil per cabang dan tombol **Buka Produk** di atasnya (tutup dengan X).
 - Selama masih berjalan, tombolnya menjadi **Sedang Menyalin** dan salin kategori berikutnya menunggu. Salin produk tidak ikut menunggu.
 - Produknya tidak ikut. Setelah kategorinya ada di cabang tujuan, salin produknya dengan **Salin ke Cabang** di menu **Produk**
   (`produk-salin-cabang`). Produk yang kategorinya belum ada di sana dilewati.

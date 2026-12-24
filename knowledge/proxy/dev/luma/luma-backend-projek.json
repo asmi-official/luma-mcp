@@ -1,6 +1,6 @@
 {
  "source": {
-  "repo": "luma-backend-projek@42cab409cd89",
+  "repo": "luma-backend-projek@ea6279faa781",
   "file": "routes declared in code (luma-routes)",
   "ref": "dev",
   "commit": ""
@@ -286,6 +286,14 @@
      "method": "GET",
      "path": "/api/cashier-shifts/current",
      "target": "/api/cashier-shifts/current",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/cashier-shifts/{id}",
+     "target": "/api/cashier-shifts/{id}",
      "scopes": [
       "login"
      ]

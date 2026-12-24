@@ -7,25 +7,29 @@ Kabar penting usaha di tombol lonceng, kanan atas setiap halaman. Semua jenis ad
 
 ## Untuk user
 
-Angka merah di lonceng adalah jumlah yang belum dibaca. Klik lonceng untuk melihat daftarnya, klik satu notifikasi untuk
-membuka menunya (cabang aktif ikut pindah), atau klik **Tandai semua dibaca**.
+Angka merah di lonceng adalah jumlah yang belum dibaca. Klik lonceng untuk melihat daftarnya. Kartunya
+hanya untuk dibaca; yang bisa diklik adalah tombolnya:
 
-| Notifikasi | Kapan muncul | Menu yang dibuka |
+- **Lihat Detail**: membuka datanya langsung di menunya, misalnya transaksinya, dan cabang aktif ikut pindah. Kalau datanya sudah
+  dihapus, halamannya menampilkan `Data dari notifikasi ini tidak bisa dibuka. Mungkin sudah dihapus.`
+- **Tandai dibaca** untuk satu notifikasi, atau **Tandai semua dibaca** di bawah daftar.
+
+| Notifikasi | Kapan muncul | Yang dibuka Lihat Detail |
 |---|---|---|
-| Pembayaran berhasil | Pembayaran lewat Midtrans (sekarang QRIS di Kasir) lunas | Riwayat Transaksi |
-| Pembayaran masuk, stok kurang | Pembayaran lunas, tetapi stoknya keburu terjual | Riwayat Transaksi |
-| Transaksi dibatalkan | Transaksi Lunas dibatalkan, beserta siapa dan alasannya | Riwayat Transaksi |
-| Uang kasir kurang / Uang kasir lebih | Uang di laci tidak cocok saat Tutup Kasir | Riwayat Transaksi |
-| Stok menipis | Penjualan membuat stok produk menjadi 10 atau kurang | Produk |
-| Stok habis | Penjualan membuat stok produk menjadi 0 | Produk |
+| Pembayaran berhasil | Pembayaran lewat Midtrans (sekarang QRIS di Kasir) lunas | Transaksinya |
+| Pembayaran masuk, stok kurang | Pembayaran lunas, tetapi stoknya keburu terjual | Transaksinya |
+| Transaksi dibatalkan | Transaksi Lunas dibatalkan, beserta siapa dan alasannya | Transaksinya |
+| Uang kasir kurang / Uang kasir lebih | Uang di laci tidak cocok saat Tutup Kasir | Laporan kasirnya di Riwayat Transaksi > Tutup Kasir |
+| Stok menipis | Penjualan membuat stok produk menjadi 10 atau kurang | Detail produknya |
+| Stok habis | Penjualan membuat stok produk menjadi 0 | Detail produknya |
 | Produk sedang disalin / Kategori sedang disalin | Salin ke Cabang baru dimulai; baris ini lalu berganti menjadi hasilnya | Produk / Kategori |
-| Produk selesai disalin / Kategori selesai disalin | Salin ke Cabang selesai | Laporan per cabang |
-| {n} produk dilewati saat disalin | Salin produk selesai, tetapi ada produk yang kategorinya belum ada di cabang tujuan | Laporan per cabang, dengan **Buka Kategori** |
+| Produk selesai disalin / Kategori selesai disalin | Salin ke Cabang selesai | Form Salin ke Cabang dengan hasil per cabang di atasnya |
+| {n} produk dilewati saat disalin | Salin produk selesai, tetapi ada produk yang kategorinya belum ada di cabang tujuan | Form Salin ke Cabang dengan hasil per cabang, kategori yang belum ada, dan **Buka Kategori** |
 | Produk gagal disalin / Kategori gagal disalin | Salinannya dibatalkan seluruhnya, beserta alasannya | Produk / Kategori |
-| Promo berakhir besok | Sehari sebelum tanggal selesai promo | Event Promo |
-| Konten sudah tayang | Posting otomatis berhasil | Jadwal Tayang |
-| Konten tidak jadi tayang | Posting otomatis gagal atau dilewati, beserta alasannya | Jadwal Tayang |
-| Laporan Anda sedang ditinjau / sedang diproses / sudah selesai / tidak dilanjutkan | Tim Luma mengubah status laporan | Bantuan & Feedback |
+| Promo berakhir besok | Sehari sebelum tanggal selesai promo | Detail promonya |
+| Konten sudah tayang | Posting otomatis berhasil | Tayangnya di Jadwal Tayang |
+| Konten tidak jadi tayang | Posting otomatis gagal atau dilewati, beserta alasannya | Tayangnya di Jadwal Tayang |
+| Laporan Anda sedang ditinjau / sedang diproses / sudah selesai / tidak dilanjutkan | Tim Luma mengubah status laporan | Laporannya di Bantuan & Feedback |
 
 - Penjualan Tunai tidak dikabarkan, karena kasir sudah melihatnya sendiri.
 - Stok menipis hanya dikabarkan sekali saat melewati 10, bukan di setiap penjualan. Mengubah stok di menu Produk tidak mengirim kabar.
@@ -63,6 +67,9 @@ membuka menunya (cabang aktif ikut pindah), atau klik **Tandai semua dibaca**.
  "company":{"id":"<uuid>","company_name":"Pusat"},"is_read":false,"details":null,"created_at":"2026-12-24T08:00:00.000Z"}],
  "meta":{"page":1,"limit":20,"total":1,"total_pages":1}}
 ```
+
+`reference_id` menunjuk datanya sesuai jenisnya. Untuk status laporan isinya baris riwayat status, dan id laporannya ada di
+`details.feedback_id`.
 
 ## Data yang dicek
 
