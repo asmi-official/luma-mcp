@@ -6,7 +6,7 @@
 |---|---|---|
 | Login | `/login` | "Masuk untuk melanjutkan ke Luma": **Email**, **Password**, tombol **Masuk**, tautan **Daftar di sini** |
 | Register | `/register` | "Daftarkan bisnis Anda, kelola dengan cerdas.": **Nama Toko**, **Alamat**, **Nama Lengkap**, **Username**, **Nomor Telepon / WhatsApp**, **Email**, **Password**, persetujuan syarat dan ketentuan, tombol **Daftar Sekarang**, tautan **Masuk disini** |
-| Profil | `/profil` | Dibuka dari ikon profil di kanan atas. **Data Diri**: foto, **Nama Lengkap**, **Nomor HP**, tombol **Simpan Perubahan**. **Akun**: Email, Username, Role (hanya dibaca), tombol **Keluar**. **API Integrasi** (hanya Owner): **Buat x-api-key**, **Dokumentasi untuk Developer**, daftar key dengan tombol **Cabut**, dan **Salin Ulang Data** bila ada key uji coba |
+| Profil | `/profil` | Dibuka dari ikon profil di kanan atas. **Data Diri**: foto, **Nama Lengkap**, **Nomor HP**, tombol **Simpan Perubahan**. **Akun**: Email, Username, Role (hanya dibaca), tombol **Keluar**. **API Integrasi** (hanya Owner): **Buat x-api-key**, **Dokumentasi**, daftar key dengan tombol **Cabut**, dan **Salin Ulang Data** bila ada key uji coba. **Butuh Aplikasi Khusus?** (hanya Owner): **Konsultasi via WhatsApp** |
 | Dokumentasi API | `/dokumentasi-api` | Panduan untuk developer aplikasi luar: cara memakai key, batas, error, dan daftar alamat API. Terbuka tanpa login |
 
 ## Cara pakai
@@ -27,6 +27,9 @@ maksimal 5MB), lalu klik **Simpan Perubahan**. Email, username, dan role tidak b
 **Menghubungkan aplikasi lain (API integrasi)**, hanya Owner: Profil → **API Integrasi** → **Buat x-api-key**, isi **Nama Aplikasi**,
 pilih **Jenis Key** (**Uji coba** atau **Data asli**), **Data yang Dibuka**, cabang, dan masa berlaku, klik **Buat Key**, lalu salin key-nya (hanya tampil sekali). **Cabut** untuk
 mematikan key.
+
+**Minta dibuatkan aplikasi khusus**, hanya Owner: Profil → **Butuh Aplikasi Khusus?** → **Konsultasi via WhatsApp**. WhatsApp tim Luma
+terbuka dengan pesan yang sudah berisi nama dan usaha, tinggal dikirim. Cocok kalau belum punya developer sendiri.
 
 **Keluar**: ikon profil → **Keluar** → **Ya, Keluar**. Hanya keluar di perangkat itu.
 

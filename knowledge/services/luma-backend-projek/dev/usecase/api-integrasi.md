@@ -15,8 +15,9 @@ Halaman **Profil** (ikon profil di kanan atas) → bagian **API Integrasi**, khu
 3. Di **Data yang Dibuka**, pilih **Tidak**, **Baca**, atau **Baca & ubah** untuk tiap data. Buka seperlunya saja.
 4. Pilih cabang (semua atau tertentu, hanya untuk Data asli) dan masa berlaku (30 hari, 90 hari, 1 tahun, atau selamanya), lalu **Buat Key**.
 5. Salin key-nya. Key hanya tampil **sekali**.
-6. Beri developer key itu dan tautan **Dokumentasi untuk Developer** (`/dokumentasi-api`, bisa dibuka tanpa login).
+6. Beri developer key itu dan tautan **Dokumentasi** (`/dokumentasi-api`, bisa dibuka tanpa login).
 
+- Belum punya developer? Klik **Konsultasi via WhatsApp** di bagian **Butuh Aplikasi Khusus?**, tim Luma bisa membuatkan aplikasinya.
 - Buat satu key untuk satu aplikasi. Key bocor atau tidak dipakai: klik **Cabut** → **Ya, Cabut**, langsung berlaku.
 - Key hilang tidak bisa ditampilkan lagi: cabut, lalu buat yang baru.
 - Izin key tidak bisa diubah: buat key baru dengan izin yang benar, lalu cabut yang lama.
