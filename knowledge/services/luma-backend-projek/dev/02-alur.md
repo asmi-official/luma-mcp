@@ -19,7 +19,8 @@
 |---|---|---|---|
 | `promos` | `status` | `Aktif`, `Terjadwal`, `Nonaktif`, `Selesai` | awal dari periode; worker: `Terjadwal`→`Aktif`, `Aktif`↔`Terjadwal` (jam), `Aktif`→`Selesai`; toggle ↔ `Nonaktif`; `Selesai` tidak bisa diubah |
 | `inventories` | (dihitung) | Baru, Dipakai, Habis | dari `stock` dan `remaining_stock`; urutan pakai dari yang masuk lebih dulu |
-| `transactions` | `status` | `pending`, `paid`, `cancelled`, `refunded` | Tunai langsung `paid`; QRIS/VA/E-Wallet `pending` → `paid` / `cancelled` menurut Midtrans |
+| `transactions` | `status` | `pending`, `paid`, `cancelled`, `refunded` | Tunai langsung `paid`; QRIS/VA/E-Wallet `pending` → `paid` / `cancelled` menurut Midtrans; `paid` → `refunded` lewat Batalkan Transaksi |
+| `cashier_shifts` | `closed_at` | kosong = buka, terisi = ditutup | Buka Kasir → Tutup Kasir (`tutup-kasir`) |
 | `feedbacks` | `status` | `submitted`, `reviewing`, `in_progress`, `resolved`, `rejected` | diubah tim Luma langsung |
 | `purchases` | `status` | `Draft`, `Selesai`, `Void` | `Draft`→`Selesai`/`Void`; hanya `Draft` yang bisa diubah |
 | `karyawans` | `active` | true/false | akses login; dicek saat login |

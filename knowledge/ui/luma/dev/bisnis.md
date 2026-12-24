@@ -47,7 +47,7 @@ pilih cabangnya di sidebar dulu.
 | Analitik Penjualan | `GET /api/products/{id}/sales-analytics` |
 | Hapus | `DELETE /api/products/{id}` |
 
-**Analitik Penjualan** satu produk, 30 hari terakhir: jumlah terjual, pendapatan sebelum PPN, perubahan dibanding 30 hari
+**Analitik Penjualan** satu produk, 30 hari terakhir: jumlah terjual, pendapatan sebelum pajak, perubahan dibanding 30 hari
 sebelumnya, rata-rata terjual per hari (Senin sampai Minggu), dan peringkat di kategorinya. Hanya transaksi Lunas.
 
 Detail aturan: `luma-backend-projek/usecase/produk-kelola`.

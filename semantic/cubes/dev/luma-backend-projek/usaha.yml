@@ -133,6 +133,11 @@ cubes:
         title: Jam tutup
         sql: "{CUBE}.close_time"
         type: string
+      - name: tax_rate
+        title: Pajak penjualan (%)
+        description: Diatur Owner per cabang; 0 = tanpa pajak
+        sql: "{CUBE}.tax_rate"
+        type: number
       - name: created_at
         title: Dibuat
         sql: "{CUBE}.created_at"

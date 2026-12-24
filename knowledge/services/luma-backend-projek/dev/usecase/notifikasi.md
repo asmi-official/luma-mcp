@@ -14,6 +14,8 @@ membuka menunya (cabang aktif ikut pindah), atau klik **Tandai semua dibaca**.
 |---|---|---|
 | Pembayaran berhasil | Pembayaran lewat Midtrans (sekarang QRIS di Kasir) lunas | Riwayat Transaksi |
 | Pembayaran masuk, stok kurang | Pembayaran lunas, tetapi stoknya keburu terjual | Riwayat Transaksi |
+| Transaksi dibatalkan | Transaksi Lunas dibatalkan, beserta siapa dan alasannya | Riwayat Transaksi |
+| Uang kasir kurang / Uang kasir lebih | Uang di laci tidak cocok saat Tutup Kasir | Riwayat Transaksi |
 | Stok menipis | Penjualan membuat stok produk menjadi 10 atau kurang | Produk |
 | Stok habis | Penjualan membuat stok produk menjadi 0 | Produk |
 | Promo berakhir besok | Sehari sebelum tanggal selesai promo | Event Promo |
@@ -31,7 +33,7 @@ membuka menunya (cabang aktif ikut pindah), atau klik **Tandai semua dibaca**.
 
 - `GET /api/notifications` (login): `notifications/service.ts` `getNotificationsService`. Dipanggil aplikasi tiap 30 detik.
 - `POST /api/notifications/read` (login): `readNotificationsService`.
-- Pengirim: `notifications/events.ts`, dipanggil dari `transactions/service.ts` dan `marketing-publications/publisher.ts`.
+- Pengirim: `notifications/events.ts`, dipanggil dari `transactions/service.ts`, `cashier-shifts/service.ts`, dan `marketing-publications/publisher.ts`.
 - Worker `notifications` tiap 5 menit: promo yang berakhir besok, perubahan status laporan, dan pembersihan.
 
 ## Input

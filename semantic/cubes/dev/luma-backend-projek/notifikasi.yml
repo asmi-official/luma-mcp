@@ -29,6 +29,10 @@ cubes:
               label: Pembayaran berhasil
             - sql: "{CUBE}.type = 'PAYMENT_STOCK_SHORT'"
               label: "Pembayaran masuk, stok kurang"
+            - sql: "{CUBE}.type = 'TRANSACTION_REFUNDED'"
+              label: Transaksi dibatalkan
+            - sql: "{CUBE}.type = 'SHIFT_DIFFERENCE'"
+              label: Uang kasir tidak cocok
             - sql: "{CUBE}.type = 'STOCK_LOW'"
               label: Stok menipis
             - sql: "{CUBE}.type = 'STOCK_EMPTY'"

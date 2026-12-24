@@ -66,6 +66,6 @@ dengan `CUBE_API_SECRET` di `.env`.
 
 ## Data penjualan
 
-`penjualan.yml` (`transactions`, `transaction_items`, dan `product_pairs`) baru ada di `dev`, karena tabelnya belum dirilis ke prod. Saat
-backend yang menyimpan transaksi dirilis, salin file itu ke folder env-nya. Measure uang hanya menghitung transaksi
+`penjualan.yml` (`transactions`, `transaction_items`, dan `product_pairs`) dan `tutup-kasir.yml` (`cashier_shifts`) baru ada di `dev`,
+karena tabelnya belum dirilis ke prod. Saat backend yang menyimpan transaksi dirilis, salin kedua file itu ke folder env-nya. Measure uang hanya menghitung transaksi
 Lunas. Bila asal transaksi lain ditambah (marketplace), bedakan lewat `transactions.source_name`.

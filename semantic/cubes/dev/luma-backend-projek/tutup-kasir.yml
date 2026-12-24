@@ -1,0 +1,110 @@
+# Buka dan tutup kasir (tab Tutup Kasir di Riwayat Transaksi). Hitungannya sama dengan backend, cashier-shifts/repository.ts.
+cubes:
+  - name: cashier_shifts
+    title: Tutup kasir
+    description: >
+      Satu baris = satu kasir membuka sampai menutup laci di satu cabang. Untuk audit: siapa yang uangnya kurang atau lebih,
+      kapan, dan berapa. Seharusnya = modal awal + penjualan tunai - uang yang dikembalikan. Untuk omzet pakai transactions,
+      karena penjualan dari luar layar Kasir tidak punya shift.
+    sql: >
+      SELECT s.*, COALESCE(m.cash_sales, 0) AS cash_sales, COALESCE(m.cash_refunds, 0) AS cash_refunds,
+      s.opening_cash + COALESCE(m.cash_sales, 0) - COALESCE(m.cash_refunds, 0) AS expected_cash
+      FROM public.cashier_shifts s
+      LEFT JOIN LATERAL (
+      SELECT SUM(t.total) FILTER (WHERE t.shift_id = s.id) AS cash_sales,
+      SUM(t.total) FILTER (WHERE t.refund_shift_id = s.id) AS cash_refunds
+      FROM public.transactions t
+      JOIN public.flex_params f ON f.id = t.payment_method_id AND UPPER(TRIM(f.value_param)) = 'TUNAI'
+      WHERE (t.shift_id = s.id OR t.refund_shift_id = s.id) AND t.status IN ('paid', 'refunded') AND NOT t.is_test
+      ) m ON true
+    meta:
+      service: luma-backend-projek
+      topics: tutup kasir, buka kasir, shift, selisih uang, uang laci, modal awal, audit kasir
+
+    joins:
+      - name: companies
+        relationship: many_to_one
+        sql: "{CUBE}.company_id = {companies}.id"
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        sql: "{CUBE}.owner_id"
+        type: string
+      - name: cashier_name
+        title: Kasir
+        sql: "(SELECT u.full_name FROM public.users u WHERE u.id = {CUBE}.user_id)"
+        type: string
+      - name: closed_by_name
+        title: Ditutup oleh
+        sql: "(SELECT u.full_name FROM public.users u WHERE u.id = {CUBE}.closed_by)"
+        type: string
+      - name: opened_at
+        title: Dibuka
+        sql: "{CUBE}.opened_at"
+        type: time
+      - name: closed_at
+        title: Ditutup
+        description: Kosong bila masih buka
+        sql: "{CUBE}.closed_at"
+        type: time
+      - name: opening_cash
+        title: Modal awal
+        sql: "{CUBE}.opening_cash"
+        type: number
+      - name: cash_sales
+        title: Penjualan tunai
+        sql: "{CUBE}.cash_sales"
+        type: number
+      - name: cash_refunds
+        title: Uang dikembalikan
+        description: Tunai yang keluar dari laci untuk transaksi yang dibatalkan
+        sql: "{CUBE}.cash_refunds"
+        type: number
+      - name: expected_cash
+        title: Seharusnya
+        sql: "{CUBE}.expected_cash"
+        type: number
+      - name: closing_cash
+        title: Hasil hitung
+        description: Uang di laci yang dihitung kasir; kosong bila masih buka
+        sql: "{CUBE}.closing_cash"
+        type: number
+      - name: difference
+        title: Selisih
+        description: Hasil hitung - seharusnya. Negatif = uang kurang, positif = lebih, kosong = masih buka
+        sql: "({CUBE}.closing_cash - {CUBE}.expected_cash)"
+        type: number
+      - name: note
+        title: Catatan
+        sql: "{CUBE}.note"
+        type: string
+
+    measures:
+      - name: count
+        title: Jumlah shift
+        type: count
+      - name: jumlah_selisih
+        title: Jumlah shift yang uangnya tidak cocok
+        type: count
+        filters:
+          - sql: "{CUBE}.closing_cash <> {CUBE}.expected_cash"
+      - name: total_kurang
+        title: Total uang kurang
+        description: Dijumlahkan sebagai angka positif
+        sql: "GREATEST({CUBE}.expected_cash - {CUBE}.closing_cash, 0)"
+        type: sum
+      - name: total_lebih
+        title: Total uang lebih
+        sql: "GREATEST({CUBE}.closing_cash - {CUBE}.expected_cash, 0)"
+        type: sum
+
+    segments:
+      - name: masih_buka
+        title: Masih buka
+        sql: "{CUBE}.closed_at IS NULL"

@@ -1,6 +1,6 @@
 {
  "source": {
-  "repo": "luma-backend-projek@8031b374f96b",
+  "repo": "luma-backend-projek@2b94a209f329",
   "file": "routes declared in code (luma-routes)",
   "ref": "dev",
   "commit": ""
@@ -254,6 +254,46 @@
      "method": "GET",
      "path": "/api/cabangs/{id}/summary",
      "target": "/api/cabangs/{id}/summary",
+     "scopes": [
+      "login"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "luma-backend-projek:cashier-shifts",
+   "upstreams": [
+    "luma-backend-projek"
+   ],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/api/cashier-shifts",
+     "target": "/api/cashier-shifts",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/cashier-shifts",
+     "target": "/api/cashier-shifts",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/cashier-shifts/current",
+     "target": "/api/cashier-shifts/current",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/cashier-shifts/{id}/close",
+     "target": "/api/cashier-shifts/{id}/close",
      "scopes": [
       "login"
      ]
@@ -1217,17 +1257,17 @@
      ]
     },
     {
-     "method": "PUT",
-     "path": "/api/payment-gateway/active",
-     "target": "/api/payment-gateway/active",
+     "method": "DELETE",
+     "path": "/api/payment-gateway",
+     "target": "/api/payment-gateway",
      "scopes": [
       "login"
      ]
     },
     {
-     "method": "DELETE",
-     "path": "/api/payment-gateway",
-     "target": "/api/payment-gateway",
+     "method": "PUT",
+     "path": "/api/payment-gateway/active",
+     "target": "/api/payment-gateway/active",
      "scopes": [
       "login"
      ]
@@ -1549,6 +1589,14 @@
      "path": "/api/transactions/{id}/midtrans-callback",
      "target": "/api/transactions/{id}/midtrans-callback",
      "scopes": []
+    },
+    {
+     "method": "POST",
+     "path": "/api/transactions/{id}/refund",
+     "target": "/api/transactions/{id}/refund",
+     "scopes": [
+      "login"
+     ]
     }
    ]
   },
