@@ -29,10 +29,11 @@ Menu **Produk** (`/product`, "Kelola produk yang tersedia di bisnis Anda."): daf
 | Tambah (multipart, field foto `photo`) | `POST /api/products` | `products/service.ts` `createProductService` |
 | Daftar (`page`, `limit`, `filter`, `sort`, `order`, `search`) | `GET /api/products` | `getAllProductsService` |
 | Detail | `GET /api/products/{id}` | `getProductByIdService` |
+| Analitik penjualan | `GET /api/products/{id}/sales-analytics` | `products/sales-analytics.ts` `getProductSalesAnalyticsService` |
 | Ubah (multipart) | `PUT /api/products/{id}` | `updateProductService` |
 | Hapus (soft delete) | `DELETE /api/products/{id}` | `deleteProductService` |
 
-Membaca: semua akun usaha (dipakai Kasir dan form lain). Mengubah: butuh menu **Produk**. Karyawan hanya melihat cabangnya.
+Membaca: semua akun usaha (dipakai Kasir dan form lain). Mengubah dan membuka analitik penjualan: butuh menu **Produk**. Karyawan hanya melihat cabangnya.
 
 ## Input
 

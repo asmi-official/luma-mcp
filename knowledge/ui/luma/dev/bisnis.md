@@ -8,7 +8,7 @@ Halaman awal setelah login. Angka dan grafiknya masih **data contoh**, belum dia
 ## Produk (`/product`)
 
 "Kelola produk yang tersedia di bisnis Anda." Daftar dengan pencarian "Cari nama produk atau SKU....", filter, ringkasan
-aktif/nonaktif, menu aksi **Ubah Produk**, **Lihat Detail**, **Analitik Penjualan** (masih tampilan), **Hapus Produk**. Produk milik satu cabang:
+aktif/nonaktif, menu aksi **Ubah Produk**, **Lihat Detail**, **Analitik Penjualan**, **Hapus Produk**. Produk milik satu cabang:
 pilih cabangnya di sidebar dulu.
 
 **Cara menambah produk**
@@ -23,7 +23,11 @@ pilih cabangnya di sidebar dulu.
 | **Tambah Produk** (simpan) | `POST /api/products` (multipart, foto `photo`) |
 | Ubah (simpan) | `PUT /api/products/{id}` |
 | Detail | `GET /api/products/{id}` |
+| Analitik Penjualan | `GET /api/products/{id}/sales-analytics` |
 | Hapus | `DELETE /api/products/{id}` |
+
+**Analitik Penjualan** satu produk, 30 hari terakhir: jumlah terjual, pendapatan sebelum PPN, perubahan dibanding 30 hari
+sebelumnya, rata-rata terjual per hari (Senin sampai Minggu), dan peringkat di kategorinya. Hanya transaksi Lunas.
 
 Detail aturan: `luma-backend-projek/usecase/produk-kelola`.
 

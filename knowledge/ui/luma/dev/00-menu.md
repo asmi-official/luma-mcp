@@ -47,7 +47,6 @@ digulir.
 | `AI Connect` | `Luma AI` | `/luma-ai/ai-connect` | luma-ai.md | Owner | Sambungan ke Middleware AI dan akun AI |
 | `Chat AI` | `Luma AI` | `/luma-ai/chat` | luma-ai.md | Owner | Tanya jawab dengan AI tentang data usaha |
 | `Luma MCP` | `Luma AI` | `/luma-ai/mcp` | luma-ai.md | Owner | Menyambungkan Claude, ChatGPT, Gemini milik Owner |
-| `Laporan` | `Analisis` | `/laporan` | - | menu di role | Belum ada halamannya |
 | `Pengelolaan` | - | - | pengelolaan.md | - | Grup |
 | `Karyawan` | `Pengelolaan` | `/karyawan` | pengelolaan.md | menu di role | Karyawan dan akses login |
 | `Cabang` | `Pengelolaan` | `/cabang` | pengelolaan.md | lihat: menu di role; ubah: Owner | Cabang dan pengelola cabang |
@@ -60,6 +59,7 @@ Menu `Evaluasi` dan `Iklan` sudah punya tempat di urutan menu tetapi belum ada h
 | URL | Halaman |
 |---|---|
 | `/login`, `/register` | Masuk dan daftar (area akun.md) |
+| `/profil` | Profil sendiri dan tombol **Keluar**, dibuka dari ikon profil di kanan atas, untuk semua role (area akun.md) |
 | `/product/create`, `/product/{id}/update` | Tambah/ubah produk |
 | `/karyawan/create`, `/karyawan/{id}/update` | Tambah/ubah karyawan |
 | `/cabang/create`, `/cabang/update/{id}`, `/cabang/detail/{id}`, `/cabang/detail/{id}/inventory` | Cabang |
@@ -81,5 +81,4 @@ Pengelolaan | berisi | Karyawan
 Pengelolaan | berisi | Cabang
 Transaksi | berisi | Kasir
 Transaksi | berisi | Riwayat Transaksi
-Laporan | berarti | Menu yang belum ada halamannya
 ```

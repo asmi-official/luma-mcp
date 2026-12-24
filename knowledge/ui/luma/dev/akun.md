@@ -1,4 +1,4 @@
-# Akun: daftar, masuk, sesi — Luma CRM
+# Akun: daftar, masuk, profil, keluar — Luma CRM
 
 ## Layar
 
@@ -6,6 +6,7 @@
 |---|---|---|
 | Login | `/login` | "Masuk untuk melanjutkan ke Luma": **Email**, **Password**, tombol **Masuk**, tautan **Daftar di sini** |
 | Register | `/register` | "Daftarkan bisnis Anda, kelola dengan cerdas.": **Nama Toko**, **Alamat**, **Nama Lengkap**, **Username**, **Nomor Telepon / WhatsApp**, **Email**, **Password**, persetujuan syarat dan ketentuan, tombol **Daftar Sekarang**, tautan **Masuk disini** |
+| Profil | `/profil` | Dibuka dari ikon profil di kanan atas. **Data Diri**: foto, **Nama Lengkap**, **Nomor HP**, tombol **Simpan**. **Akun**: Email, Username, Role (hanya dibaca), tombol **Keluar** |
 
 ## Cara pakai
 
@@ -19,6 +20,11 @@
 **Karyawan / pengelola cabang** tidak mendaftar sendiri: akunnya dibuat Owner di menu **Karyawan** atau **Cabang**, lalu
 login di `/login` dengan email dan password yang diberikan Owner.
 
+**Mengubah profil sendiri**: klik ikon profil di kanan atas, ubah nama, nomor HP, atau foto (**Ubah Foto**: JPG, PNG, WEBP,
+maksimal 5MB), lalu klik **Simpan**. Email, username, dan role tidak bisa diubah di sini.
+
+**Keluar**: ikon profil → **Keluar** → **Ya, Keluar**. Hanya keluar di perangkat itu.
+
 ## Tombol dan API
 
 | Layar — tombol | API |
@@ -27,6 +33,8 @@ login di `/login` dengan email dan password yang diberikan Owner.
 | Login — **Masuk** | `POST /api/users/login` |
 | (otomatis saat sesi habis) | `POST /api/users/refresh-token` |
 | (memuat profil) | `GET /api/users/profile` |
+| Profil — **Simpan** | `PUT /api/users/profile` |
+| Profil — **Keluar** | tidak memanggil server; sesi di perangkat dihapus |
 
 ## Pesan di layar
 
@@ -36,12 +44,18 @@ login di `/login` dengan email dan password yang diberikan Owner.
 - Login gagal: pesan server (`Email tidak terdaftar`, `Password salah`, `Akses login karyawan sedang dinonaktifkan`),
   atau `Email atau password salah` bila server tidak memberi pesan.
 
-Detail aturan: `luma-backend-projek/usecase/akun-register`, `luma-backend-projek/usecase/akun-login`.
+- Profil: `Profil tersimpan`, `Nama lengkap minimal 2 karakter`, `Nomor HP harus 10-15 digit angka`,
+  `Foto harus JPG, PNG, atau WEBP`, `Ukuran foto maksimal 5MB`, dan `Nomor telepon sudah terdaftar` dari server.
+
+Detail aturan: `luma-backend-projek/usecase/akun-profil`, `luma-backend-projek/usecase/akun-register`, `luma-backend-projek/usecase/akun-login`.
 
 ```relasi
 Halaman Register — tombol Daftar Sekarang | memanggil | POST /api/users/register
 Halaman Login — tombol Masuk | memanggil | POST /api/users/login
 Halaman Register | membuka | /register
 Halaman Login | membuka | /login
+Halaman Profil — tombol Simpan | memanggil | PUT /api/users/profile
+Halaman Profil | membuka | /profil
+Logout | sama dengan | Keluar di halaman Profil
 Halaman Login | sama dengan | Login Luma
 ```
