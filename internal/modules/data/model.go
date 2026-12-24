@@ -131,11 +131,18 @@ func (m *Module) model(ctx context.Context, rc core.RequestContext, in modelIn) 
 			index = append(index, indexCube{c.Name, c.Title, c.Meta.Topics, measures})
 		}
 		out := map[string]any{
-			"env": env, "cubes": index, "docs": docs,
-			"next": "data_model with cubes: every one the question needs, in one call, for their measures, dimensions and segments; then data_query",
+			"env": env, "today": today(), "cubes": index, "docs": docs,
+			"next": "when ready_queries cover the question, data_query right away; else data_model with cubes: every one the question needs, in one call, for their measures, dimensions and segments; then data_query",
 		}
 		if rc.Audience == core.User {
 			out["how_to_answer"] = ownerGuide
+			ready, err := recipesFor(chosen)
+			if err != nil {
+				return nil, err
+			}
+			if len(ready) > 0 {
+				out["ready_queries"], out["ready_queries_note"] = ready, recipesNote
+			}
 		}
 		return tool.JSON(out)
 	}

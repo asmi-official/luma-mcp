@@ -5,6 +5,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"time"
 
 	"luma-mcp/internal/core"
 	"luma-mcp/internal/tool"
@@ -58,6 +59,11 @@ type cubeTime struct {
 
 // timezone of Luma's businesses: "today", months and days start at midnight WIB, not UTC
 const timezone = "Asia/Jakarta"
+
+// today in WIB, which has no daylight saving; a model does not know the date by itself.
+func today() string {
+	return time.Now().In(time.FixedZone("WIB", 7*60*60)).Format("Monday 2006-01-02")
+}
 
 type cubeQuery struct {
 	Measures       []string          `json:"measures"`
