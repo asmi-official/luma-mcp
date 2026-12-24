@@ -8,7 +8,7 @@ tabel `files` dengan `ref_type = FILE_USER`.
 ## Untuk user
 
 Profil dipakai aplikasi untuk menampilkan nama dan foto di bagian atas layar. Yang disediakan untuk diubah sendiri:
-nama lengkap, nomor telepon, dan foto. Email, username, dan role dikelola Owner (menu **Karyawan** / **Cabang**).
+nama lengkap, nomor telepon, dan foto, di halaman **Profil** (ikon profil di kanan atas). Email, username, dan role dikelola Owner (menu **Karyawan** / **Cabang**).
 
 - "Nomor telepon sudah terdaftar": nomor itu dipakai akun lain di Luma.
 
@@ -31,7 +31,8 @@ nama lengkap, nomor telepon, dan foto. Email, username, dan role dikelola Owner 
 2. Bila `phone` berubah, cek belum dipakai user lain.
 3. Foto: sudah punya foto → file lama diganti (dokumen yang sama diperbarui, file lama dihapus dari disk); belum →
    dokumen baru dibuat. `photo_id` dan `photo_url` user diisi dari dokumen.
-4. Simpan perubahan dan kembalikan profil terbaru (tanpa password).
+4. Karyawan: nama dan nomor telepon di menu **Karyawan** ikut diubah.
+5. Simpan perubahan dan kembalikan profil terbaru (tanpa password).
 
 ## Validasi
 
@@ -54,7 +55,8 @@ nama lengkap, nomor telepon, dan foto. Email, username, dan role dikelola Owner 
 
 ## Data yang dicek
 
-`users` (`full_name`, `phone`, `photo_id`, `photo_url`), `files` (`ref_id` = id user, `ref_type = FILE_USER`).
+`users` (`full_name`, `phone`, `photo_id`, `photo_url`), `files` (`ref_id` = id user, `ref_type = FILE_USER`),
+`karyawans` (`name`, `phone`).
 
 ```relasi
 Menu aplikasi | dicek oleh | GET /api/users/profile
