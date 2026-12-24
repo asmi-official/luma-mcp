@@ -289,3 +289,37 @@ cubes:
       - name: count
         title: Jumlah
         type: count
+
+  - name: role_menus
+    title: Akses menu per role
+    description: >
+      Satu baris = satu menu yang boleh dibuka sebuah role. Owner tidak ada di sini karena boleh membuka semua menu.
+    sql: SELECT * FROM public.role_menu_permissions WHERE deleted_at IS NULL
+    meta:
+      service: luma-backend-projek
+      topics: role, hak akses, menu yang boleh dibuka karyawan
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        sql: "{CUBE}.owner_id"
+        type: string
+      - name: role_name
+        title: Role
+        description: Sama dengan karyawans.role_name
+        sql: "(SELECT f.value_param FROM public.flex_params f WHERE f.id = {CUBE}.flex_param_role_id)"
+        type: string
+      - name: menu_name
+        title: Menu
+        sql: "(SELECT f.value_param FROM public.flex_params f WHERE f.id = {CUBE}.flex_param_menu_id)"
+        type: string
+
+    measures:
+      - name: count
+        title: Jumlah akses menu
+        type: count

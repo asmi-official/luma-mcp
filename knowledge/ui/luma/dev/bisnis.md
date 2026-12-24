@@ -2,8 +2,29 @@
 
 ## Dashboard (`/dashboard`)
 
-Halaman awal setelah login. Angka dan grafiknya masih **data contoh**, belum diambil dari usaha Anda. Untuk angka asli, buka
-**Riwayat Transaksi**, **Pengeluaran**, atau tanya **Chat AI**.
+Halaman awal setelah login. Angkanya diambil dari transaksi Lunas usaha Anda, mengikuti cabang yang dipilih di kotak **Bisnis** dan
+periode di kanan atas: Hari Ini, 7 Hari Terakhir, 30 Hari Terakhir, 3 Bulan Terakhir, 6 Bulan Terakhir, Tahun Ini, atau
+Rentang Tanggal. Angka tampil untuk Owner dan karyawan yang punya menu **Cabang**; karyawan lain hanya melihat sapaan.
+
+- **Penjualan**, **Estimasi Laba**, **Transaksi**, **Rata-rata Transaksi**, masing-masing dibanding periode sebelumnya.
+  Estimasi laba = harga jual dikurangi harga modal, belum dikurangi biaya lain.
+- **Tren Penjualan** dan **Jam Tersibuk**.
+- **Insight dari Luma**: ditulis AI dari angka di atas, bisa makan waktu 1 sampai 2 menit. **Lihat Analisis Lengkap** membuka
+  hasil lengkap dan rekomendasinya.
+- **Produk / Layanan Terlaris**: **Lihat Semua** membuka daftar dengan pencarian, kategori, dan urutan. Klik produk untuk detailnya.
+- **Peluang Bisnis**: Potensi Bundling, Produk Berkembang, Optimalkan Jam Sepi. Temuannya dihitung dari
+  transaksi dan muncul bila datanya cukup; sarannya ditulis AI. Sebelum AI selesai, tampil saran bawaan. **Lihat Rekomendasi**
+  membuka alasan dan langkahnya.
+- **Perlu Perhatian**: stok 10 atau kurang, dan produk yang penjualannya turun.
+- **Aktivitas Terbaru**: transaksi Lunas, pengeluaran, dan stok masuk.
+
+| Bagian | API |
+|---|---|
+| Angka, grafik, produk, stok, aktivitas terbaru | `GET /api/dashboard` |
+| Insight dari Luma | `GET /api/dashboard/insight` |
+| Semua produk terlaris | `GET /api/dashboard/products` |
+| Detail produk | `GET /api/dashboard/products/{id}` |
+| Semua Aktivitas | `GET /api/dashboard/activities` |
 
 ## Produk (`/product`)
 
@@ -81,5 +102,7 @@ Inventory — tombol Tambah Stok Masuk | memanggil | POST /api/inventories/batch
 Pengeluaran | memanggil | POST /api/purchases
 Pengeluaran | memanggil | PUT /api/purchases/{id}
 Produk | membuka | /product/create
-Dashboard | berarti | Ringkasan data contoh
+Dashboard | memanggil | GET /api/dashboard
+Dashboard | memanggil | GET /api/dashboard/insight
+Dashboard | berarti | Ringkasan penjualan, laba, dan produk usaha dalam satu periode
 ```

@@ -108,6 +108,10 @@ cubes:
       - name: stok_habis
         title: Stok habis
         sql: "COALESCE({CUBE}.stock, 0) <= 0"
+      - name: stok_menipis
+        title: Stok menipis
+        description: Produk aktif dengan stok 10 atau kurang, termasuk yang habis; sama dengan Perlu Perhatian di Dashboard
+        sql: "{CUBE}.active AND COALESCE({CUBE}.stock, 0) <= 10"
       - name: sedang_promo
         title: Sedang ikut promo
         sql: "{CUBE}.promo_id IS NOT NULL"
@@ -288,3 +292,53 @@ cubes:
       - name: habis
         title: Habis
         sql: "{CUBE}.remaining_stock <= 0"
+
+  - name: inventory_items
+    title: Takaran bahan per produk
+    description: >
+      Bahan dari stok masuk yang terpakai untuk membuat 1 produk. Stok bahan belum berkurang otomatis saat produk terjual.
+    sql: SELECT * FROM public.inventory_items WHERE deleted_at IS NULL
+    meta:
+      service: luma-backend-projek
+      topics: takaran, resep, bahan per produk, komposisi
+
+    joins:
+      - name: inventories
+        relationship: many_to_one
+        sql: "{CUBE}.inventory_id = {inventories}.id"
+      - name: products
+        relationship: many_to_one
+        sql: "{CUBE}.product_id = {products}.id"
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        sql: "{CUBE}.owner_id"
+        type: string
+      - name: product_name
+        title: Produk
+        sql: "(SELECT p.name FROM public.products p WHERE p.id = {CUBE}.product_id)"
+        type: string
+      - name: bahan
+        title: Bahan
+        sql: "(SELECT i.name FROM public.inventories i WHERE i.id = {CUBE}.inventory_id)"
+        type: string
+      - name: quantity
+        title: Takaran per 1 produk
+        sql: "{CUBE}.quantity"
+        type: number
+      - name: unit_name
+        title: Satuan takaran
+        description: Bisa berbeda dari satuan stoknya (stok kg, takaran gram)
+        sql: "(SELECT f.value_param FROM public.flex_params f WHERE f.id = {CUBE}.unit_id)"
+        type: string
+
+    measures:
+      - name: count
+        title: Jumlah takaran
+        type: count
