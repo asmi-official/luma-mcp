@@ -82,6 +82,7 @@ cubes:
     sql: SELECT * FROM public.companies WHERE deleted_at IS NULL
     meta:
       service: luma-backend-projek
+      topics: cabang, pusat, ekspansi
 
     dimensions:
       - name: id
@@ -157,6 +158,7 @@ cubes:
     sql: SELECT * FROM public.karyawans WHERE deleted_at IS NULL
     meta:
       service: luma-backend-projek
+      topics: karyawan, tim, jumlah pegawai
 
     joins:
       - name: companies

@@ -58,7 +58,7 @@ func (f *fakeCube) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	switch {
 	case strings.HasSuffix(r.URL.Path, "/v1/meta"):
 		w.Write([]byte(`{"cubes":[
-			{"name":"purchases","title":"Pembelian","meta":{"service":"luma-backend-projek"},
+			{"name":"purchases","title":"Pembelian","meta":{"service":"luma-backend-projek","topics":"uang keluar"},
 			 "measures":[{"name":"purchases.count","shortTitle":"Jumlah","type":"number"}],
 			 "dimensions":[{"name":"purchases.status","title":"Status","type":"string"}],"segments":[]},
 			{"name":"purchase_items","title":"Rincian pembelian","meta":{"service":"luma-backend-projek"},
@@ -174,6 +174,10 @@ func TestUserReadsProdOfOwnBusinessOnly(t *testing.T) {
 	// the list names the cubes and measures only; the members come with one cube, so neither is cut by the client
 	if !strings.Contains(text, "purchases.count") || strings.Contains(text, "purchases.status") {
 		t.Errorf("list of cubes = %s", text)
+	}
+	// with the words owners use and how to answer them
+	if !strings.Contains(text, "uang keluar") || !strings.Contains(text, "Laba bersih = laba kotor") {
+		t.Errorf("list of cubes without topics or guide = %s", text)
 	}
 	if text, isErr = call(t, cs, "data_model", map[string]any{"cube": "purchases"}); isErr || !strings.Contains(text, "purchases.status") {
 		t.Errorf("one cube = %s", text)

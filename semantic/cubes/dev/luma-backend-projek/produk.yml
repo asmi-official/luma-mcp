@@ -8,6 +8,7 @@ cubes:
     sql: SELECT * FROM public.products WHERE deleted_at IS NULL
     meta:
       service: luma-backend-projek
+      topics: stok habis atau menumpuk, harga jual, harga modal, margin, nilai stok
 
     joins:
       - name: promos
@@ -119,6 +120,7 @@ cubes:
     sql: SELECT * FROM public.promos WHERE deleted_at IS NULL
     meta:
       service: luma-backend-projek
+      topics: diskon, promo aktif, event
 
     dimensions:
       - name: id
@@ -198,6 +200,7 @@ cubes:
     sql: SELECT * FROM public.inventories WHERE deleted_at IS NULL
     meta:
       service: luma-backend-projek
+      topics: bahan baku, stok masuk, sisa bahan
 
     joins:
       - name: companies
