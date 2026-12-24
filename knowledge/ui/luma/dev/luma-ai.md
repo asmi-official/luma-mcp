@@ -11,7 +11,7 @@ Tanya jawab dengan AI tentang data usaha, ide, atau isi lampiran.
 
 | Tombol | API |
 |---|---|
-| Kirim | `POST /api/ai-analyst/chat` |
+| Kirim | `POST /api/ai-analyst/chat`, lalu `GET /api/ai-analyst/answers/{id}` sampai selesai |
 | **Riwayat** | `GET /api/ai-analyst/chats`, `GET /api/ai-analyst/chats/{id}` |
 | Hapus obrolan | `DELETE /api/ai-analyst/chats/{id}` |
 | Unduh file | `POST /api/ai-analyst/files` |
