@@ -38,8 +38,9 @@ cabang...".
    otomatis.
 3. **Akses Cabang**: nyalakan **Aktifkan akun pengelola**, isi Username, Nama Pengguna, Email, Nomor HP Pengelola,
    Password, Role. Simpan.
-4. **Lihat Detail** (`/cabang/detail/{id}`): ringkasan cabang, pengguna, dan stok masuk cabang
-   (`/cabang/detail/{id}/inventory`).
+4. **Lihat Detail** (`/cabang/detail/{id}`): angka hari ini (penjualan, transaksi, pengeluaran, stok menipis), arus kas bulan
+   berjalan, lima transaksi dan pengeluaran terbaru, produk yang stoknya menipis, aktivitas terbaru, dan karyawan cabang.
+   **Lihat Semua** membuka halamannya dan memindahkan pilihan cabang di sidebar ke cabang itu.
 5. **Ubah Cabang** (`/cabang/update/{id}`): kosongkan Password untuk mempertahankan password pengelola.
 
 | Tombol | API |
@@ -47,7 +48,8 @@ cabang...".
 | Daftar | `GET /api/cabangs` |
 | **Tambah Cabang** (simpan) | `POST /api/cabangs` |
 | **Ubah Cabang** (simpan) | `PUT /api/cabangs/{id}` |
-| **Lihat Detail** | `GET /api/cabangs/{id}` |
+| Angka hari ini di daftar | `GET /api/cabangs/today-totals` |
+| **Lihat Detail** | `GET /api/cabangs/{id}`, `GET /api/cabangs/{id}/summary` |
 | **Hapus Cabang** | `DELETE /api/cabangs/{id}` |
 
 Detail: `luma-backend-projek/usecase/cabang-kelola`.

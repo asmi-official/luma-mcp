@@ -34,11 +34,13 @@ langsung oleh Owner, jadi tidak memiliki akun pengelola cabang."
 | Tambah | `POST /api/cabangs` | `company/router-cabang.ts`, `company/service.ts` `createCabangService` |
 | Daftar | `GET /api/cabangs` | `getAllCabangsService` (paginasi, `search`, `filter`, `sort`) |
 | Detail | `GET /api/cabangs/{id}` | `getCabangByIdService` |
+| Angka hari ini tiap cabang | `GET /api/cabangs/today-totals` | `company/summary.ts` `getCabangTodayTotalsService` |
+| Ringkasan satu cabang | `GET /api/cabangs/{id}/summary` | `company/summary.ts` `getCabangSummaryService` |
 | Ubah | `PUT /api/cabangs/{id}` | `updateCabangService` |
 | Hapus | `DELETE /api/cabangs/{id}` | `deleteCabangService` (soft delete) |
 
 Semua butuh login. Daftar terbuka untuk semua akun (dipakai pilihan cabang di form), tetapi karyawan hanya menerima cabangnya;
-detail butuh menu **Cabang**.
+detail, ringkasan, dan angka hari ini butuh menu **Cabang**.
 
 ## Input (tambah)
 
@@ -93,6 +95,11 @@ Ubah: semua field opsional; `manager` berisi field yang mau diganti saja. Bila c
 - Produk, kategori, promo, stok masuk, dan data pemasaran masing-masing milik satu cabang dan tidak bisa dipindah. Tanpa pilihan
   cabang, data baru masuk ke Pusat.
 - Menghapus cabang tidak menghapus akun pengelolanya.
+- Angka di daftar dan **Lihat Detail** memakai WIB. Penjualan = transaksi Lunas menurut waktu lunasnya, termasuk PPN.
+  Pengeluaran = yang berstatus Selesai menurut tanggalnya (Draft dan Void tidak dihitung). Arus bersih = penjualan dikurangi
+  pengeluaran sejak tanggal 1 bulan ini.
+- Stok menipis = produk aktif dengan stok 10 atau kurang; lima yang paling sedikit ditampilkan. Bahan baku tidak dihitung.
+- Kartu Transaksi dan Pengeluaran di detail hanya tampil bila pengguna punya menu Riwayat Transaksi dan Pengeluaran.
 
 ## Perubahan status dan efek samping
 
@@ -140,7 +147,7 @@ Pesan lain: `Berhasil mengambil data cabang` (daftar, berpaginasi), `Berhasil me
 
 ## Catatan / belum jelas
 
-- Ringkasan di halaman Detail Cabang (Penjualan/Transaksi/Pengeluaran Hari Ini) masih angka 0: belum ada API-nya.
+- Kartu dan daftar di Detail Cabang tidak menampilkan bahan baku (menu Inventory), hanya stok produk.
 
 ```relasi
 Cabang | membuka | /cabang
