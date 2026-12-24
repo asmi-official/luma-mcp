@@ -126,16 +126,16 @@ func querySchema(s *jsonschema.Schema) {
 	s.Properties["filters"].Items.Properties["operator"].Enum = operators
 	td := s.Properties["time_dimensions"].Items
 	td.Properties["granularity"].Enum = granularities
-	two := 2
+	one, two := 1, 2 // a phrase alone in a list is accepted too: models write it often
 	td.Properties["date_range"] = &jsonschema.Schema{
-		Description: `"last 30 days", "this month", or ["2026-11-01", "2026-11-30"]`,
+		Description: `"last 30 days" (ending today), "this month", or ["2026-11-01", "2026-11-30"]`,
 		AnyOf: []*jsonschema.Schema{
 			{Type: "string"},
-			{Type: "array", Items: &jsonschema.Schema{Type: "string"}, MinItems: &two, MaxItems: &two},
+			{Type: "array", Items: &jsonschema.Schema{Type: "string"}, MinItems: &one, MaxItems: &two},
 		},
 	}
-	one := 1.0
-	s.Properties["limit"].Minimum = &one
+	minLimit := 1.0
+	s.Properties["limit"].Minimum = &minLimit
 }
 
 func orEmpty[T any](s []T) []T {
