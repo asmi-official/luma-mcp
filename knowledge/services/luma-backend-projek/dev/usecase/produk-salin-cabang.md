@@ -11,7 +11,8 @@ membuatnya dobel, walau namanya sudah diganti.
 Menu **Produk**, buka cabang asalnya, lalu **Salin ke Cabang**. Untuk satu produk: menu aksi > **Salin ke Cabang Lain**.
 Tombolnya hanya muncul kalau cabang yang bisa dibuka lebih dari satu.
 
-- **Produk yang disalin**: **Semua produk** atau **Pilih produk**. **Ke cabang**: boleh lebih dari satu.
+- **Produk yang disalin**: **Semua produk** atau **Pilih produk**. **Ke cabang**: boleh lebih dari satu;
+  mulai 6 cabang ada kotak **Cari cabang...**.
 - **Produk yang sudah ada di sana**: **Perbarui** menyamakan nama, foto, kategori, satuan, dan deskripsi dengan cabang asal.
   **Lewati** hanya memasukkan produk baru.
 - **Harga produk yang sudah ada** (muncul bila **Perbarui**): **Harga cabang tetap** untuk harga yang beda tiap wilayah, atau
@@ -25,7 +26,7 @@ Tombolnya hanya muncul kalau cabang yang bisa dibuka lebih dari satu.
 
 | Aksi | API | Sumber |
 |---|---|---|
-| Salin | `POST /api/products/copy` | `products/copy.ts` `copyProductsService`, `products/copy-plan.ts` `planCopies` |
+| Salin | `POST /api/products/copy` | `products/copy.ts` `copyProductsService`, `utils/copy-plan.ts` `planCopies` |
 
 Butuh menu **Produk**. Karyawan hanya bisa menyalin dari dan ke cabang yang dikelolanya.
 
@@ -43,7 +44,7 @@ Butuh menu **Produk**. Karyawan hanya bisa menyalin dari dan ke cabang yang dike
 
 1. Cek cabang asal, cabang tujuan, dan produknya.
 2. Di tiap cabang tujuan, produk dicocokkan dari produk asalnya, lalu dari namanya untuk produk yang dibuat sendiri.
-3. Kategori dicocokkan dari namanya; yang belum ada dibuat di cabang tujuan dengan ikon yang sama.
+3. Kategori dicocokkan dari kategori asalnya, lalu dari namanya; yang belum ada dibuat di cabang tujuan dengan ikon yang sama.
 4. Foto digandakan, jadi menghapus satu produk tidak menghilangkan foto di cabang lain.
 5. Produk baru dibuat, produk yang sudah ada diperbarui (bila `update_existing`) atau dilewati.
 
@@ -51,12 +52,12 @@ Butuh menu **Produk**. Karyawan hanya bisa menyalin dari dan ke cabang yang dike
 
 | No | Kondisi | Pesan error persis | HTTP | Sumber |
 |---|---|---|---|---|
-| 1 | Cabang tujuan kosong | `Validasi gagal` + `Pilih minimal 1 cabang` | 400 | `products/copy.ts` |
-| 2 | Tujuan sama dengan asal | `Validasi gagal` + `Cabang tujuan harus berbeda dari cabang asal` | 400 | `products/copy.ts` |
-| 3 | `product_ids` kosong | `Validasi gagal` + `Pilih minimal 1 produk` | 400 | `products/copy.ts` |
+| 1 | Cabang tujuan kosong | `Validasi gagal` + `Pilih minimal 1 cabang` | 400 | `access/copy-branches.ts` |
+| 2 | Tujuan sama dengan asal | `Validasi gagal` + `Cabang tujuan harus berbeda dari cabang asal` | 400 | `access/copy-branches.ts` |
+| 3 | `product_ids` kosong | `Validasi gagal` + `Pilih minimal 1 produk` | 400 | `access/copy-branches.ts` |
 | 4 | Cabang asal tidak punya produk | `Validasi gagal` + `Cabang asal belum punya produk` | 400 | `products/copy.ts` |
 | 5 | Lebih dari 1.000 salinan sekali kirim | `Validasi gagal` + `Sekali salin maksimal 1.000 produk. Kurangi produk atau cabangnya.` | 400 | `products/copy.ts` |
-| 6 | Cabang bukan miliknya | `Cabang tidak ditemukan` | 404 | `products/copy.ts` |
+| 6 | Cabang bukan miliknya | `Cabang tidak ditemukan` | 404 | `access/copy-branches.ts` |
 | 7 | Produk bukan dari cabang asal | `Produk tidak ditemukan` | 404 | `products/copy.ts` |
 
 ## Aturan bisnis

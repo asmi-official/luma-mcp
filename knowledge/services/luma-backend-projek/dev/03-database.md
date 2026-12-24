@@ -14,7 +14,7 @@ dan `owner_id` (usaha).
 | `companies` | Pusat dan cabang | `company_name`, `company_code` (4 karakter, unik), `company_cabang` (true = cabang), `header_id` (pusat), `owner_id`, `user_id`, `address`, `phone`, `open_time`, `close_time`, `tax_rate` (pajak penjualan, persen) |
 | `karyawans` | Data karyawan | `owner_id`, `branch_id` (company), `name`, `email`, `phone`, `employee_id` (unik per usaha), `role`, `flex_params_role_id`, `active` (akses login), `user_id` (akun), `last_login` |
 | `karyawan_branches` | Cabang yang boleh dikelola karyawan | `karyawan_id`, `company_id` (unik per pasangan) |
-| `flex_params` | Master serbaguna | `type_param` (`CATEGORY_OWNER`, `ROLE_OWNER`, `MENU_APP_LUMA`, `PAYMENT_METHODS`, `UNIT`, `TRANSACTION_SOURCE`, `VA_BANK`, `EWALLET`, `SOCIAL_PLATFORMS`, `CONTENT_CATEGORIES`, `CONTENT_FORMATS`), `value_param`, `description`, `owner_id` (null = global/bawaan), `company_id` (cabang, untuk kategori), `conversion` (untuk satuan), `header_id`, `level`, `icon`, `color_icon`, `color_bg_icon`, `active`, `photo_url` |
+| `flex_params` | Master serbaguna | `type_param` (`CATEGORY_OWNER`, `ROLE_OWNER`, `MENU_APP_LUMA`, `PAYMENT_METHODS`, `UNIT`, `TRANSACTION_SOURCE`, `VA_BANK`, `EWALLET`, `SOCIAL_PLATFORMS`, `CONTENT_CATEGORIES`, `CONTENT_FORMATS`), `value_param`, `description`, `owner_id` (null = global/bawaan), `company_id` (cabang, untuk kategori), `source_param_id` (kategori hasil salin: kategori paling awal), `conversion` (untuk satuan), `header_id`, `level`, `icon`, `color_icon`, `color_bg_icon`, `active`, `photo_url` |
 | `role_menu_permissions` | Role ↔ menu | `owner_id`, `flex_param_role_id`, `flex_param_menu_id` (unik per kombinasi yang belum dihapus) |
 | `naming_series` | Penghitung nomor dokumen | `type_naming_series` (`PRODUCT`, `INVOICE`, `KARYAWAN`, `PURCHASE`, `FEEDBACK`), `owner_id`, `prefix`, `year`, `company_code`, `seq` |
 | `files` | File upload | `file_url`, `ref_id`, `ref_type` (`FILE_USER`, `FILE_PRODUCT`, `FILE_FLEX_PARAM`, `FILE_PURCHASE`, `FILE_MARKETING_CONTENT`, `FILE_MARKETING_BRIEF_ASSET`, aset pustaka) |
@@ -58,7 +58,7 @@ dan `owner_id` (usaha).
 - `karyawans.branch_id` → `companies`; `karyawans.user_id` → `users`; `karyawans.flex_params_role_id` → `flex_params`.
 - `products.company_id`, `promos.company_id`, dan `company_id` di semua tabel `marketing_*` utama → `companies` (cabang pemilik).
 - `karyawan_branches.karyawan_id` → `karyawans`; `karyawan_branches.company_id` → `companies`.
-- `products.category_id` → `flex_params`; `products.promo_id` → `promos`; `products.source_product_id` → `products`.
+- `products.category_id` → `flex_params`; `products.promo_id` → `promos`; `products.source_product_id` → `products`. `flex_params.source_param_id` → `flex_params`.
 - `inventory_items.inventory_id` → `inventories`; `inventory_items.product_id` → `products`; `inventories.company_id` → `companies`.
 - `purchase_items.purchase_id` → `purchases`; `purchase_items.product_id` → `products`.
 - `transaction_items.transaction_id` → `transactions`; `transaction_items.product_id` → `products`.

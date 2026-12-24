@@ -41,7 +41,7 @@ aktif/nonaktif, menu aksi **Ubah Produk**, **Lihat Detail**, **Analitik Penjuala
 **Cara menyalin produk ke cabang lain** (tombol ini muncul kalau cabangnya lebih dari satu)
 1. Buka cabang asalnya, klik **Salin ke Cabang** (di HP: ikon salin di sebelah tombol tambah), atau **Salin ke Cabang Lain** di menu aksi satu produk.
 2. **Produk yang disalin**: **Semua produk** atau **Pilih produk**.
-3. **Ke cabang**: centang satu, beberapa, atau **Pilih semua cabang**.
+3. **Ke cabang**: centang satu, beberapa, atau **Pilih semua cabang**. Mulai 6 cabang ada kotak **Cari cabang...** dan daftarnya bisa di-scroll.
 4. **Produk yang sudah ada di sana**: **Perbarui** (nama, foto, kategori, satuan, dan deskripsi disamakan dengan cabang ini, stok tetap) atau **Lewati**.
 5. **Harga produk yang sudah ada** (muncul bila **Perbarui**): **Harga cabang tetap** atau **Samakan harga**. Klik **Salin Produk**. Produk baru tersalin lengkap dengan harga dan stoknya.
 

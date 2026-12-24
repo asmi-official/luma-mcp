@@ -46,6 +46,7 @@ yang sama. Semua API di bawah `/api` (port bawaan 4000), file upload di `/files/
 | `usecase/karyawan-kelola` | `/api/karyawan` | Karyawan, akses login, reset password |
 | `usecase/role-pengguna` | `/api/role-menu-permissions` | Role dan akses menu |
 | `usecase/master-flex-params` | `/api/flex-params` | Kategori, menu, role, metode bayar (master) |
+| `usecase/kategori-salin-cabang` | `/api/flex-params/categories/copy` | Menyalin kategori ke cabang lain |
 | `usecase/produk-kelola` | `/api/products` | Produk, SKU, foto |
 | `usecase/produk-salin-cabang` | `/api/products/copy` | Menyalin produk ke cabang lain |
 | `usecase/promo-kelola` | `/api/promos` + worker `promo-status` | Promo dan status otomatis |
@@ -92,6 +93,7 @@ luma-backend-projek | berisi | luma-backend-projek/usecase/dashboard
 luma-backend-projek | berisi | luma-backend-projek/usecase/karyawan-kelola
 luma-backend-projek | berisi | luma-backend-projek/usecase/produk-kelola
 luma-backend-projek | berisi | luma-backend-projek/usecase/produk-salin-cabang
+luma-backend-projek | berisi | luma-backend-projek/usecase/kategori-salin-cabang
 luma-backend-projek | berisi | luma-backend-projek/usecase/promo-kelola
 luma-backend-projek | berisi | luma-backend-projek/usecase/transaksi-kasir
 luma-backend-projek | berisi | luma-backend-projek/usecase/notifikasi
