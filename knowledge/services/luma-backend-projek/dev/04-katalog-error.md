@@ -9,7 +9,8 @@
 `message` adalah ringkasan; detail per isian ada di `errors[].message` (yang ditampilkan di bawah kolom form).
 `status` `fail` = kesalahan yang bisa diperbaiki pengguna (HTTP 4xx); `error` = gangguan server (HTTP 5xx).
 HTTP: **400** input/aturan, **401** belum login atau sesi habis, **403** tidak punya hak, **404** tidak ditemukan (juga
-untuk data milik usaha lain), **409** bentrok/duplikat/status tidak sesuai, **500/502/504** gangguan server atau layanan
+untuk data milik usaha lain), **409** bentrok/duplikat/status tidak sesuai, **429** terlalu sering,
+**500/502/504** gangguan server atau layanan
 luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (bagian Validasi).
 
 ## Daftar error
@@ -133,6 +134,13 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Luma MCP belum disiapkan di server ini` | 503 | `luma-mcp-sambungan` | Pengaturan server kurang | Hubungi Tim IT |
 | `Permintaan ini sudah kedaluwarsa. Ulangi dari aplikasi AI-mu.` | 400 | `luma-mcp-sambungan` | Halaman izin terlalu lama dibuka | Ulangi dari aplikasi AI |
 | `Data Luma sedang tidak bisa dibaca. Coba lagi sebentar lagi.` | 502 | `luma-mcp-sambungan` | luma-mcp tidak bisa dihubungi | Coba lagi; bila berulang hubungi Tim IT |
+| `Hanya Owner yang dapat mengatur API integrasi` | 403 | `api-integrasi` | Bukan Owner | Minta Owner |
+| `x-api-key tidak berlaku` | 401 | `api-integrasi` | Key salah, kedaluwarsa, atau dicabut | Owner membuat key baru di Profil |
+| `Alamat ini tidak dibuka untuk API integrasi` | 403 | `api-integrasi` | Alamat di luar daftar | Lihat `/dokumentasi-api` |
+| `Key ini tidak punya izin membuka <data>` | 403 | `api-integrasi` | Data itu tidak dibuka untuk key ini | Buat key baru dengan izin data itu |
+| `Key ini hanya boleh membaca <data>` | 403 | `api-integrasi` | Izin key hanya baca | Buat key baru dengan izin **Baca & ubah** |
+| `Maksimal 120 permintaan per menit. Coba lagi dalam <n> detik.` | 429 | `api-integrasi` | Aplikasi memanggil terlalu sering | Tunggu sesuai `Retry-After` |
+| `Data master ini dipakai semua usaha, jadi tidak dapat diubah lewat API` | 403 | `master-flex-params` | Satuan, menu, bank, dan master bawaan lain | Tidak bisa diubah; hubungi Tim IT |
 | `Lampiran wajib diunggah` | 400 | `bantuan-masukan` | Laporan tanpa lampiran | Unggah tangkapan layar atau PDF |
 | `Laporan tidak ditemukan` | 404 | `bantuan-masukan` | Laporan usaha lain | Muat ulang |
 | `Rentang tanggal terlalu panjang` | 400 | `transaksi-kasir`, `bantuan-masukan` | Periode lebih dari 90 hari | Pilih periode lebih pendek |

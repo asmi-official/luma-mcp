@@ -36,9 +36,9 @@ kategori dengan ringkasan **Total Kategori**, **Kategori Aktif**, **Item Terkate
 |---|---|---|
 | Buat (opsional foto, field `photo`) | `POST /api/flex-params` | Ya |
 | Buat banyak (`items` JSON array + file) | `POST /api/flex-params/bulk` | Ya |
-| Daftar (filter/sort/paginasi) | `GET /api/flex-params` | Tidak |
-| Daftar per jenis | `GET /api/flex-params/type/{type_param}` | Tidak |
-| Daftar per induk | `GET /api/flex-params/header/{header_id}` | Tidak |
+| Daftar (filter/sort/paginasi) | `GET /api/flex-params` | Ya |
+| Daftar per jenis | `GET /api/flex-params/type/{type_param}` | Ya |
+| Daftar per induk | `GET /api/flex-params/header/{header_id}` | Ya |
 | Detail | `GET /api/flex-params/{id}` | Ya |
 | Ubah (opsional ganti foto) | `PUT /api/flex-params/{id}` | Ya |
 | Hapus (+ hapus foto) | `DELETE /api/flex-params/{id}` | Ya |
@@ -70,13 +70,15 @@ level induk + 1 (tanpa induk = 1).
 | 5 | Bulk: `items` bukan JSON array | `Validasi gagal` + `items harus berupa JSON array yang valid` | 400 | `flex-params/controller.ts` |
 | 6 | Bulk: `items` kosong | `Validasi gagal` + `items wajib diisi minimal 1 data` | 400 | `flex-params/controller.ts` |
 | 7 | Field model kosong | `Validasi gagal` + `Type param wajib diisi` / `Value param wajib diisi` / ... | 400 | `flex-params/model.ts` |
-| 8 | Mengubah master bawaan | `Master satuan tidak dapat diubah lewat API` / `Asal transaksi tidak dapat diubah lewat API` / `Master bank Virtual Account tidak dapat diubah lewat API` / `Master e-wallet tidak dapat diubah lewat API` | 403 | `flex-params/service.ts` |
+| 8 | Membuat, mengubah, atau menghapus master yang dipakai semua usaha (selain `*_OWNER`) | `Data master ini dipakai semua usaha, jadi tidak dapat diubah lewat API` | 403 | `flex-params/service.ts` |
 | 9 | Karyawan tanpa menu Kategori, atau mengubah jenis lain | `Role Anda tidak punya akses untuk mengubah data ini` | 403 | `flex-params/service.ts` |
 
 ## Aturan bisnis
 
 - Foto disimpan sebagai dokumen `files` (`ref_type = FILE_FLEX_PARAM`); hapus flex param ikut menghapus fotonya.
-- Daftar tidak otomatis disaring per usaha: halaman Kategori mengirim filter `type_param` dan `owner_id`.
+- Daftar berisi master bersama dan data milik usaha sendiri; kategori karyawan hanya dari cabang yang boleh dikelolanya. Data usaha
+  lain dibalas `Flex param tidak ditemukan`.
+- Kategori Konten diubah lewat `pemasaran-kategori-konten`, bukan alamat ini.
 - Sidebar aplikasi mengambil semua menu `MENU_APP_LUMA` yang `active = true` (maks. 100) dan menyusunnya per
   `header_id`, lalu hanya menampilkan menu yang boleh dibuka role; bila kosong, memakai susunan menu bawaan.
 
