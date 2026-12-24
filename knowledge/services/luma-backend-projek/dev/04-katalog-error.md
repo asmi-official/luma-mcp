@@ -22,7 +22,14 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Token tidak valid` | 401 | `akun-login` | Sesi rusak | Logout lalu login |
 | `Refresh token tidak ditemukan` | 401 | `akun-login` | Sesi lengkap habis | Login lagi |
 | `Email tidak terdaftar` | 401 | `akun-login` | Email belum punya akun | Cek ejaan atau daftar |
-| `Password salah` | 401 | `akun-login` | Password tidak cocok | Ulangi; minta Owner reset |
+| `Password salah` | 401 | `akun-login` | Password tidak cocok | Ulangi, atau klik **Lupa password?** |
+| `Sesi sudah berakhir. Silakan login kembali` | 401 | `akun-login` | Password baru saja diganti | Login dengan password baru |
+| `Kode salah atau sudah tidak berlaku` | 400 | `akun-lupa-password` | Kode salah, lewat 10 menit, atau bukan kode terbaru | Pakai kode dari email terbaru, atau kirim ulang |
+| `Terlalu banyak kode yang salah. Minta kode baru` | 400 | `akun-lupa-password` | 5 kali salah | Klik **Kirim ulang kode** |
+| `Tunggu {n} detik sebelum meminta kode lagi` | 429 | `akun-lupa-password` | Jeda antar kode 60 detik | Tunggu |
+| `Sudah terlalu banyak meminta kode hari ini. Coba lagi besok` | 429 | `akun-lupa-password` | 10 kode dalam 24 jam | Coba besok; karyawan bisa minta Owner mereset |
+| `Email gagal dikirim. Coba lagi beberapa saat lagi` | 502 | `akun-lupa-password` | Server email bermasalah | Coba lagi sebentar lagi |
+| `Pengiriman email belum aktif. Hubungi admin LUMA` | 503 | `akun-lupa-password` | Akun pengirim email belum diisi di server | Hubungi tim Luma |
 | `Akses login karyawan sedang dinonaktifkan` | 401 | `akun-login` | Owner mematikan akses login | Minta Owner aktifkan di menu Karyawan |
 | `Email sudah terdaftar` | 409 | `akun-register`, `cabang-kelola`, `karyawan-kelola` | Email dipakai akun lain di Luma | Pakai email lain |
 | `Nomor telepon sudah terdaftar` | 409 | `akun-register`, `akun-profil`, `cabang-kelola` | Nomor HP dipakai akun lain | Pakai nomor lain |

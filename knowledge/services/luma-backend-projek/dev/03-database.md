@@ -9,7 +9,8 @@ dan `owner_id` (usaha).
 
 | Tabel | Isi | Kolom penting |
 |---|---|---|
-| `users` | Semua akun login | `email`, `username`, `phone` (unik global), `password` (bcrypt), `role`, `type_user` (`owner`/`pengelola_cabang`/`karyawan`), `company_id`, `header_id` (Owner), `photo_url`, `agree` |
+| `users` | Semua akun login | `email`, `username`, `phone` (unik global), `password` (bcrypt), `role`, `type_user` (`owner`/`pengelola_cabang`/`karyawan`), `company_id`, `header_id` (Owner), `photo_url`, `agree`, `password_changed_at` |
+| `password_resets` | Kode Lupa Password (tanpa soft delete) | `user_id`, `code_hash`, `attempts` (tebakan salah), `expires_at`, `created_at` |
 | `companies` | Pusat dan cabang | `company_name`, `company_code` (4 karakter, unik), `company_cabang` (true = cabang), `header_id` (pusat), `owner_id`, `user_id`, `address`, `phone`, `open_time`, `close_time`, `tax_rate` (pajak penjualan, persen) |
 | `karyawans` | Data karyawan | `owner_id`, `branch_id` (company), `name`, `email`, `phone`, `employee_id` (unik per usaha), `role`, `flex_params_role_id`, `active` (akses login), `user_id` (akun), `last_login` |
 | `karyawan_branches` | Cabang yang boleh dikelola karyawan | `karyawan_id`, `company_id` (unik per pasangan) |
