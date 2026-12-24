@@ -1,4 +1,16 @@
-# Bantuan & Feedback — Luma CRM
+# Panduan, Bantuan & Feedback — Luma CRM
+
+## Panduan (`/panduan`)
+
+Cara memakai Luma langkah demi langkah. Isinya tertulis di aplikasi, jadi tetap bisa dibuka saat AI sedang limit atau belum
+dihubungkan. Karyawan hanya melihat topik untuk menu yang boleh dibukanya.
+
+1. Buka **Panduan** di menu samping, atau klik tanda tanya di kanan atas untuk panduan halaman yang sedang dibuka.
+2. Cari di "Cari, mis. QRIS atau tutup kasir", atau pilih topiknya. Untuk usaha baru, mulai dari **Mulai di sini**.
+3. Tombol di bawah panduan membuka menunya, misalnya **Buka Kasir**.
+
+Alamat satu topik: `/panduan?topik=<id>`, misalnya `mulai`, `kasir`, `metode-pembayaran`, `produk`, `chat-ai`, `ai-connect`,
+`luma-mcp`. Halaman ini tidak memanggil API.
 
 ## Bantuan & Masukan (`/bantuan`)
 

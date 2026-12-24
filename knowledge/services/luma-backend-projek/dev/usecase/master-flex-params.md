@@ -27,6 +27,7 @@ kategori dengan ringkasan **Total Kategori**, **Kategori Aktif**, **Item Terkate
 (contoh "Kopi"), deskripsi, ikon dan warna, status Aktif/Nonaktif.
 
 - Kategori milik satu cabang, seperti produknya. Karyawan butuh menu **Kategori** untuk mengubahnya.
+- Kategori yang sama dipakai banyak cabang? Pakai **Salin ke Cabang** (`kategori-salin-cabang`), tidak perlu mengetik ulang.
 - "Value param sudah digunakan untuk type param ini": nama kategori itu sudah ada di cabang ini, atau nama role itu sudah ada di
   usaha Anda.
 
@@ -36,6 +37,7 @@ kategori dengan ringkasan **Total Kategori**, **Kategori Aktif**, **Item Terkate
 |---|---|---|
 | Buat (opsional foto, field `photo`) | `POST /api/flex-params` | Ya |
 | Buat banyak (`items` JSON array + file) | `POST /api/flex-params/bulk` | Ya |
+| Salin kategori ke cabang lain | `POST /api/flex-params/categories/copy` (lihat `kategori-salin-cabang`) | Ya |
 | Daftar (filter/sort/paginasi) | `GET /api/flex-params` | Ya |
 | Daftar per jenis | `GET /api/flex-params/type/{type_param}` | Ya |
 | Daftar per induk | `GET /api/flex-params/header/{header_id}` | Ya |
@@ -78,6 +80,7 @@ level induk + 1 (tanpa induk = 1).
 - Foto disimpan sebagai dokumen `files` (`ref_type = FILE_FLEX_PARAM`); hapus flex param ikut menghapus fotonya.
 - Daftar berisi master bersama dan data milik usaha sendiri; kategori karyawan hanya dari cabang yang boleh dikelolanya. Data usaha
   lain dibalas `Flex param tidak ditemukan`.
+- Mengganti nama kategori produk ikut mengganti nama kategori di produknya.
 - Kategori Konten diubah lewat `pemasaran-kategori-konten`, bukan alamat ini.
 - Sidebar aplikasi mengambil semua menu `MENU_APP_LUMA` yang `active = true` (maks. 100) dan menyusunnya per
   `header_id`, lalu hanya menampilkan menu yang boleh dibuka role; bila kosong, memakai susunan menu bawaan.
@@ -90,7 +93,7 @@ level induk + 1 (tanpa induk = 1).
 
 ## Data yang dicek
 
-`flex_params` (`type_param`, `value_param`, `owner_id`, `company_id`, `conversion`, `header_id`, `level`, `active`, `photo_url`).
+`flex_params` (`type_param`, `value_param`, `owner_id`, `company_id`, `source_param_id`, `conversion`, `header_id`, `level`, `active`, `photo_url`).
 
 ```relasi
 Kategori | membuka | /data-master/kategori

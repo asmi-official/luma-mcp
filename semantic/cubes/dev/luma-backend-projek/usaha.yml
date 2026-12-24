@@ -265,6 +265,15 @@ cubes:
         description: Terisi untuk master per cabang, mis. kategori produk
         sql: "(SELECT c.company_name FROM public.companies c WHERE c.id = {CUBE}.company_id)"
         type: string
+      - name: shared_param_id
+        title: Kategori yang sama di semua cabang
+        description: Nilainya sama untuk kategori asal dan semua salinannya, walau namanya sudah diganti di cabang lain
+        sql: "COALESCE({CUBE}.source_param_id, {CUBE}.id)"
+        type: string
+      - name: is_copy
+        title: Hasil salin dari cabang lain
+        sql: "({CUBE}.source_param_id IS NOT NULL)"
+        type: boolean
       - name: type_param
         title: Jenis
         description: >

@@ -4,6 +4,7 @@ cubes:
     title: Produk
     description: >
       Produk milik satu cabang (branch_name); nama unik per cabang, jadi produk yang sama di dua cabang adalah dua baris.
+      Untuk menggabungkan atau membandingkan produk yang sama di beberapa cabang, pakai shared_product_id (hasil Salin ke Cabang), bukan nama.
       stock berkurang saat transaksi Kasir lunas; stok masuk (inventories) tidak mengubahnya.
     sql: SELECT * FROM public.products WHERE deleted_at IS NULL
     meta:
@@ -30,6 +31,15 @@ cubes:
         description: Cabang pemilik
         sql: "(SELECT c.company_name FROM public.companies c WHERE c.id = {CUBE}.company_id)"
         type: string
+      - name: shared_product_id
+        title: Produk yang sama di semua cabang
+        description: Nilainya sama untuk produk asal dan semua salinannya, walau namanya sudah diganti di cabang lain
+        sql: "COALESCE({CUBE}.source_product_id, {CUBE}.id)"
+        type: string
+      - name: is_copy
+        title: Hasil salin dari cabang lain
+        sql: "({CUBE}.source_product_id IS NOT NULL)"
+        type: boolean
       - name: sku
         title: SKU
         sql: "{CUBE}.sku"

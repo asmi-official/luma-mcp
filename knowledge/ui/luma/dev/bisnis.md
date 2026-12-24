@@ -6,6 +6,9 @@ Halaman awal setelah login. Angkanya diambil dari transaksi Lunas usaha Anda, me
 periode di kanan atas: Hari Ini, 7 Hari Terakhir, 30 Hari Terakhir, 3 Bulan Terakhir, 6 Bulan Terakhir, Tahun Ini, atau
 Rentang Tanggal. Angka tampil untuk Owner dan karyawan yang punya menu **Cabang**; karyawan lain hanya melihat sapaan.
 
+- **Mulai di sini** (hanya Owner, sampai ada transaksi pertama): empat langkah untuk usaha baru, yaitu menyalakan pembayaran Tunai,
+  membuat kategori, menambah produk, dan mencoba jualan. Langkah yang sudah selesai tercentang sendiri. Tanda silang
+  menyembunyikannya di browser itu; langkahnya tetap ada di **Panduan**.
 - **Penjualan**, **Estimasi Laba**, **Transaksi**, **Rata-rata Transaksi**, masing-masing dibanding periode sebelumnya.
   Estimasi laba = harga jual dikurangi harga modal, belum dikurangi biaya lain.
 - **Tren Penjualan** dan **Jam Tersibuk**.
@@ -29,8 +32,8 @@ Rentang Tanggal. Angka tampil untuk Owner dan karyawan yang punya menu **Cabang*
 ## Produk (`/product`)
 
 "Kelola produk yang tersedia di bisnis Anda." Daftar dengan pencarian "Cari nama produk atau SKU....", filter, ringkasan
-aktif/nonaktif, menu aksi **Ubah Produk**, **Lihat Detail**, **Analitik Penjualan**, **Hapus Produk**. Produk milik satu cabang:
-pilih cabangnya di sidebar dulu.
+aktif/nonaktif, menu aksi **Ubah Produk**, **Lihat Detail**, **Analitik Penjualan**, **Salin ke Cabang Lain**,
+**Hapus Produk**. Produk milik satu cabang: pilih cabangnya di sidebar dulu.
 
 **Cara menambah produk**
 1. Klik **Tambah Produk** → `/product/create`.
@@ -38,9 +41,17 @@ pilih cabangnya di sidebar dulu.
 3. **Harga & Stok**: Harga Beli (Modal), Harga Jual, Stok Awal.
 4. **Foto Produk** (opsional) dan **Status Produk** (Aktif/Nonaktif). Simpan.
 
+**Cara menyalin produk ke cabang lain** (tombol ini muncul kalau cabangnya lebih dari satu)
+1. Buka cabang asalnya, klik **Salin ke Cabang** (di HP: ikon salin di sebelah tombol tambah), atau **Salin ke Cabang Lain** di menu aksi satu produk.
+2. **Produk yang disalin**: **Semua produk** atau **Pilih produk**.
+3. **Ke cabang**: centang satu, beberapa, atau **Pilih semua cabang**. Mulai 6 cabang ada kotak **Cari cabang...** dan daftarnya bisa di-scroll.
+4. **Produk yang sudah ada di sana**: **Perbarui** (nama, foto, kategori, satuan, dan deskripsi disamakan dengan cabang ini, stok tetap) atau **Lewati**.
+5. **Harga produk yang sudah ada** (muncul bila **Perbarui**): **Harga cabang tetap** atau **Samakan harga**. Klik **Salin Produk**. Produk baru tersalin lengkap dengan harga dan stoknya.
+
 | Tombol | API |
 |---|---|
 | Daftar / cari | `GET /api/products` |
+| **Salin Produk** | `POST /api/products/copy` |
 | **Tambah Produk** (simpan) | `POST /api/products` (multipart, foto `photo`) |
 | Ubah (simpan) | `PUT /api/products/{id}` |
 | Detail | `GET /api/products/{id}` |
@@ -50,7 +61,7 @@ pilih cabangnya di sidebar dulu.
 **Analitik Penjualan** satu produk, 30 hari terakhir: jumlah terjual, pendapatan sebelum pajak, perubahan dibanding 30 hari
 sebelumnya, rata-rata terjual per hari (Senin sampai Minggu), dan peringkat di kategorinya. Hanya transaksi Lunas.
 
-Detail aturan: `luma-backend-projek/usecase/produk-kelola`.
+Detail aturan: `luma-backend-projek/usecase/produk-kelola` dan `luma-backend-projek/usecase/produk-salin-cabang`.
 
 ## Inventory (`/inventory`)
 
@@ -96,6 +107,7 @@ Detail aturan: `luma-backend-projek/usecase/pengeluaran-pembelian`.
 
 ```relasi
 Produk — tombol Tambah Produk | memanggil | POST /api/products
+Produk — tombol Salin Produk | memanggil | POST /api/products/copy
 Produk | memanggil | PUT /api/products/{id}
 Produk | memanggil | DELETE /api/products/{id}
 Inventory — tombol Tambah Stok Masuk | memanggil | POST /api/inventories/batches

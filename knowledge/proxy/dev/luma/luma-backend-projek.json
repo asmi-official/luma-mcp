@@ -1,6 +1,6 @@
 {
  "source": {
-  "repo": "luma-backend-projek@bd501ec5d8d9",
+  "repo": "luma-backend-projek@164e500180d6",
   "file": "routes declared in code (luma-routes)",
   "ref": "dev",
   "commit": ""
@@ -518,6 +518,14 @@
      "method": "POST",
      "path": "/api/flex-params/bulk",
      "target": "/api/flex-params/bulk",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/flex-params/categories/copy",
+     "target": "/api/flex-params/categories/copy",
      "scopes": [
       "login"
      ]
@@ -1366,6 +1374,14 @@
      "method": "GET",
      "path": "/api/products",
      "target": "/api/products",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/products/copy",
+     "target": "/api/products/copy",
      "scopes": [
       "login"
      ]

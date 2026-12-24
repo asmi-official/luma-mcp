@@ -54,6 +54,10 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Value param sudah digunakan untuk type param ini` | 409 | `master-flex-params`, `role-pengguna` | Nama kategori/role sudah ada | Pakai nama lain |
 | `Flex param tidak ditemukan` | 404 | `master-flex-params` | Data master dihapus | Muat ulang |
 | `Nama produk sudah digunakan` | 409 | `produk-kelola` | Nama produk sudah ada di cabang | Pakai nama lain |
+| `Cabang tujuan harus berbeda dari cabang asal` | 400 | `produk-salin-cabang`, `kategori-salin-cabang` | Cabang asal ikut dipilih | Pilih cabang lain |
+| `Cabang asal belum punya kategori` | 400 | `kategori-salin-cabang` | Cabang yang dibuka masih kosong | Buka cabang yang kategorinya mau disalin |
+| `Cabang asal belum punya produk` | 400 | `produk-salin-cabang` | Cabang yang dibuka masih kosong | Buka cabang yang produknya mau disalin |
+| `Sekali salin maksimal 1.000 produk. Kurangi produk atau cabangnya.` | 400 | `produk-salin-cabang` | Produk × cabang tujuan lebih dari 1.000 | Salin per beberapa cabang |
 | `Kategori tidak ditemukan` | 404 | `produk-kelola`, `pemasaran-kategori-konten` | Kategori dihapus | Pilih / buat kategori |
 | `Produk tidak ditemukan` | 404 | `produk-kelola`, `inventori-stok-masuk` | Produk dihapus atau beda usaha | Muat ulang |
 | `Produk tidak ditemukan: %s` | 404 | `promo-kelola`, `pengeluaran-pembelian` | Sebagian produk sudah tidak ada | Hapus dari daftar, pilih ulang |

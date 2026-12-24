@@ -5,14 +5,19 @@
 "Kelola kategori produk & layanan untuk katalog bisnis Anda." Kategori milik satu cabang. Kartu ringkas **Total Kategori**, **Kategori Aktif**,
 **Item Terkategori**; kartu per kategori. **Tambah Kategori**: nama (contoh "Kopi"), deskripsi, ikon, warna, status.
 
+**Salin ke Cabang** (di HP: ikon salin di sebelah tombol tambah), atau **Salin ke Cabang Lain** di menu aksi satu kategori:
+pilih **Semua kategori** / **Pilih kategori**, centang **Ke cabang** (bisa dicari), pilih **Perbarui** atau **Lewati** untuk yang
+sudah ada, klik **Salin Kategori**.
+
 | Tombol | API |
 |---|---|
 | Daftar (filter `type_param = CATEGORY_OWNER` dan `owner_id`) | `GET /api/flex-params` |
 | **Tambah Kategori** | `POST /api/flex-params` |
+| **Salin Kategori** | `POST /api/flex-params/categories/copy` |
 | Ubah | `PUT /api/flex-params/{id}` |
 | Hapus | `DELETE /api/flex-params/{id}` |
 
-Detail: `luma-backend-projek/usecase/master-flex-params`.
+Detail: `luma-backend-projek/usecase/master-flex-params`, `luma-backend-projek/usecase/kategori-salin-cabang`.
 
 ## Role Pengguna (`/data-master/role-pengguna`)
 
@@ -85,6 +90,7 @@ Detail: `luma-backend-projek/usecase/promo-kelola`.
 
 ```relasi
 Kategori — tombol Tambah Kategori | memanggil | POST /api/flex-params
+Kategori — tombol Salin Kategori | memanggil | POST /api/flex-params/categories/copy
 Role Pengguna — tombol Tambah Role | memanggil | POST /api/role-menu-permissions
 Metode Pembayaran — tombol Tambah Metode | memanggil | POST /api/payment-methods
 Metode Pembayaran — tombol Hubungkan Sekarang | memanggil | POST /api/payment-gateway

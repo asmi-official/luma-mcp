@@ -18,6 +18,7 @@ Menu **Produk** (`/product`, "Kelola produk yang tersedia di bisnis Anda."): daf
 
 - Setiap produk milik satu cabang. Pilih cabangnya di sidebar dulu; saat **Semua Cabang** dipilih, halaman meminta **Pilih
   Cabang** untuk menambah produk. Cabang produk tidak bisa diganti.
+- Menu yang sama dipakai banyak cabang? Pakai **Salin ke Cabang** (`produk-salin-cabang`), tidak perlu mengetik ulang.
 - "Nama produk sudah digunakan": nama itu sudah dipakai produk lain di cabang yang sama.
 - "Kategori tidak ditemukan": kategori yang dipilih sudah dihapus; pilih kategori lain atau buat di menu **Kategori**.
 - Stok berubah sendiri? Stok produk berkurang setiap kali terjual di **Kasir**. Barang di menu **Inventory** tidak mengubahnya.
@@ -30,6 +31,7 @@ Menu **Produk** (`/product`, "Kelola produk yang tersedia di bisnis Anda."): daf
 | Daftar (`page`, `limit`, `filter`, `sort`, `order`, `search`) | `GET /api/products` | `getAllProductsService` |
 | Detail | `GET /api/products/{id}` | `getProductByIdService` |
 | Analitik penjualan | `GET /api/products/{id}/sales-analytics` | `products/sales-analytics.ts` `getProductSalesAnalyticsService` |
+| Salin ke cabang lain | `POST /api/products/copy` | `products/copy.ts` `copyProductsService` (lihat `produk-salin-cabang`) |
 | Ubah (multipart) | `PUT /api/products/{id}` | `updateProductService` |
 | Hapus (soft delete) | `DELETE /api/products/{id}` | `deleteProductService` |
 
