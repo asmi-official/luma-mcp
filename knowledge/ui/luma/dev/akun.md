@@ -21,7 +21,7 @@
 login di `/login` dengan email dan password yang diberikan Owner.
 
 **Mengubah profil sendiri**: klik ikon profil di kanan atas, ubah nama, nomor HP, atau foto (ikon kamera di foto: JPG, PNG, WEBP,
-maksimal 5MB), lalu klik **Simpan**. Email, username, dan role tidak bisa diubah di sini.
+maksimal 5MB), lalu klik **Simpan Perubahan**. Email, username, dan role tidak bisa diubah di sini.
 
 **Keluar**: ikon profil → **Keluar** → **Ya, Keluar**. Hanya keluar di perangkat itu.
 
