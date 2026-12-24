@@ -13,8 +13,11 @@ var ownerGuide = []string{
 		"transactions.jam; Produk Berkembang = transaction_items.jumlah_terjual by product_name, this period against the one before; " +
 		"Potensi Bundling = product_pairs, when it is in the list.",
 	"Laba bersih = laba kotor - operating costs (salaries, rent, electricity, ads). Buying ingredients is already in the cost of " +
-		"goods sold: do not subtract purchases from laba kotor again. Look in purchases for operating costs; for those not " +
-		"recorded, give what is known, say which are missing, and show the result with an estimate clearly labelled as one.",
+		"goods sold: do not subtract those from laba kotor again. For operating costs not in purchases, give " +
+		"what is known, say which are missing, and show the result with an estimate clearly labelled as one.",
+	"purchases (menu Pengeluaran) mixes ingredients with rent, electricity, equipment and other costs. Before you explain a total, name " +
+		"it or advise on it, split it by purchase_items.item_name: never call the whole of it buying ingredients, and never say rent or " +
+		"electricity is not recorded without that split.",
 	"Kas (cash view) = omzet - uang keluar in the same period; say it differs from profit.",
 	"Strategy (expansion, saving, splitting money, pricing, combos, events): base it on the queried numbers, give 2 or 3 concrete " +
 		"options with amounts and the risk of each, recommend one, and separate facts from assumptions.",

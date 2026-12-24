@@ -49,9 +49,14 @@ var ownerRecipes = []recipe{
 		Measures:   []string{"product_pairs.transaksi_bersama"},
 		Dimensions: []string{"product_pairs.product", "product_pairs.other_product", "product_pairs.normal_price"},
 		Order:      desc("product_pairs.transaksi_bersama"), Limit: 10}},
-	{"pembelian, uang keluar", queryIn{
+	{"total uang keluar (ingredients, rent, electricity and other costs together); always with the split below", queryIn{
 		Measures:       []string{"purchases.total_selesai", "purchases.count"},
 		TimeDimensions: inPeriod("purchases.purchase_date", "month", "this month")}},
+	{"rincian uang keluar per barang: tells ingredients from rent, electricity and other costs", queryIn{
+		Measures:       []string{"purchase_items.total_subtotal"},
+		Dimensions:     []string{"purchase_items.item_name"},
+		Segments:       []string{"purchases.selesai"},
+		TimeDimensions: inPeriod("purchases.purchase_date", "", "this month"), Order: desc("purchase_items.total_subtotal"), Limit: 30}},
 	{"stok produk jadi yang menipis (10 or less)", queryIn{
 		Dimensions: []string{"products.name", "products.stock", "products.unit", "products.branch_name"},
 		Segments:   []string{"products.stok_menipis"}, Limit: 20}},
