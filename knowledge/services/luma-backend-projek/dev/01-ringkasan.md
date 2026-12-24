@@ -37,6 +37,7 @@ yang sama. Semua API di bawah `/api` (port bawaan 4000), file upload di `/files/
 |---|---|---|
 | `usecase/akun-register` | `POST /api/users/register` | Daftar Owner + company pusat |
 | `usecase/akun-login` | `POST /api/users/login`, `/refresh-token` | Login, token, karyawan nonaktif |
+| `usecase/akun-lupa-password` | `/api/password-resets` | Kode OTP lewat email, ganti password |
 | `usecase/akun-profil` | `GET`/`PUT /api/users/profile` | Profil dan foto sendiri |
 | `usecase/akun-user-karyawan` | `/api/users` (`POST`, `GET`/`DELETE /{id}`) | Endpoint lama user karyawan |
 | `usecase/company-kelola` | `/api/companies` | Company pusat |
@@ -70,6 +71,7 @@ yang sama. Semua API di bawah `/api` (port bawaan 4000), file upload di `/files/
 | Layanan | Untuk | Konfigurasi |
 |---|---|---|
 | PostgreSQL `luma` | semua data | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` |
+| SMTP (Gmail) | mengirim kode Lupa Password | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` |
 | Middleware AI | AI Connect, konten AI (chat, gambar, video) | `MIDDLEWARE_BASE_URL`, `MIDDLEWARE_TIMEOUT_MS` |
 | 9Router | model chat/gambar yang dipakai lewat middleware | `NINEROUTER_URL`, `NINEROUTER_KEY`, `NINEROUTER_MODEL` |
 | luma-mcp | data dan pengetahuan untuk Chat AI (lewat middleware) dan Luma MCP | `LUMA_MCP_URL`, `LUMA_MCP_API_KEY`, `LUMA_CONTEXT_SECRET`, `LUMA_APP_ENV` |

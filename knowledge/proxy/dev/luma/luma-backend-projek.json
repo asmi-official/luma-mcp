@@ -1,6 +1,6 @@
 {
  "source": {
-  "repo": "luma-backend-projek@2b94a209f329",
+  "repo": "luma-backend-projek@bd501ec5d8d9",
   "file": "routes declared in code (luma-routes)",
   "ref": "dev",
   "commit": ""
@@ -1223,6 +1223,32 @@
      "scopes": [
       "login"
      ]
+    }
+   ]
+  },
+  {
+   "group": "luma-backend-projek:password-resets",
+   "upstreams": [
+    "luma-backend-projek"
+   ],
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/api/password-resets",
+     "target": "/api/password-resets",
+     "scopes": []
+    },
+    {
+     "method": "POST",
+     "path": "/api/password-resets/confirm",
+     "target": "/api/password-resets/confirm",
+     "scopes": []
+    },
+    {
+     "method": "POST",
+     "path": "/api/password-resets/verify",
+     "target": "/api/password-resets/verify",
+     "scopes": []
     }
    ]
   },
