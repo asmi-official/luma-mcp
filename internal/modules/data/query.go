@@ -4,6 +4,7 @@ import (
 	"context"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -39,6 +40,7 @@ type (
 )
 
 var (
+	isDate        = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}`)
 	memberPattern = regexp.MustCompile(`^[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$`)
 	operators     = []any{"equals", "notEquals", "contains", "notContains", "startsWith", "endsWith", "gt", "gte", "lt", "lte",
 		"set", "notSet", "inDateRange", "notInDateRange", "beforeDate", "afterDate"}
@@ -61,8 +63,21 @@ type cubeTime struct {
 const timezone = "Asia/Jakarta"
 
 // today in WIB, which has no daylight saving; a model does not know the date by itself.
-func today() string {
-	return time.Now().In(time.FixedZone("WIB", 7*60*60)).Format("Monday 2006-01-02")
+func today() string { return nowWIB().Format("Monday 2006-01-02") }
+
+func nowWIB() time.Time { return time.Now().In(time.FixedZone("WIB", 7*60*60)) }
+
+var lastDays = regexp.MustCompile(`(?i)^\s*last (\d{1,3}) days\s*$`)
+
+// withToday makes "last N days" the N days ending today, as the Dashboard counts them; Cube would end it yesterday, and
+// the same question would get another number in Chat AI.
+func withToday(phrase string, now time.Time) any {
+	m := lastDays.FindStringSubmatch(phrase)
+	if m == nil {
+		return phrase
+	}
+	n, _ := strconv.Atoi(m[1])
+	return []any{now.AddDate(0, 0, 1-max(n, 1)).Format(time.DateOnly), now.Format(time.DateOnly)}
 }
 
 type cubeQuery struct {
@@ -105,12 +120,25 @@ func (m *Module) toCube(in queryIn) (cubeQuery, error) {
 		if !slices.Contains(operators, any(f.Operator)) {
 			return cubeQuery{}, core.Errorf("filter on %s: operator %q is not one of the list", f.Member, f.Operator)
 		}
+		if len(f.Values) == 1 && strings.HasSuffix(f.Operator, "nDateRange") {
+			if r, ok := withToday(f.Values[0], nowWIB()).([]any); ok {
+				f.Values = []string{r[0].(string), r[1].(string)}
+			}
+		}
 		q.Filters = append(q.Filters, cubeFilter(f))
 	}
 	for _, t := range in.TimeDimensions {
 		check(t.Dimension)
+		// a phrase alone in a list is still a phrase
+		if r, ok := t.DateRange.([]any); ok && len(r) == 1 {
+			if phrase, ok := r[0].(string); ok && !isDate.MatchString(phrase) {
+				t.DateRange = phrase
+			}
+		}
 		switch r := t.DateRange.(type) {
-		case nil, string:
+		case nil:
+		case string:
+			t.DateRange = withToday(r, nowWIB())
 		case []any:
 			if len(r) != 2 {
 				return cubeQuery{}, core.Errorf("date_range of %s: a phrase or two dates", t.Dimension)
