@@ -33,12 +33,13 @@ Supaya developer bisa mencoba dengan kasus bisnis yang sebenarnya tanpa mengubah
 - 20 produk itu mewakili tiap kategori, lalu bergiliran dari yang sedang promo, stoknya menipis, memakai bahan inventory, dan paling laku.
   Kategori, promo, dan bahan ikut hanya kalau dipakai produk itu. Usaha dengan 20 produk atau kurang disalin semua produknya.
 - Yang diganti data contoh: harga modal (60% dari harga jual), nama, email, dan nomor HP karyawan, transaksi, dan pengeluaran.
-- Yang tidak pernah disalin: kunci Midtrans, akun sosial media, x-api-key, catatan stok, pemasaran, dan chat.
+- Yang tidak pernah disalin: kunci Midtrans (Sandbox maupun Production), akun sosial media, x-api-key, catatan stok, pemasaran, dan chat.
 - Usaha yang belum punya produk mendapat usaha karangan (Kopi Contoh). Setelah produknya ada, klik **Salin Ulang Data**.
 - Bebas ditambah, diubah, dan dihapus. Data asli tidak ikut berubah, dan salinannya tidak tampil di aplikasi Luma.
 - Salinan tidak mengikuti perubahan usaha asli dengan sendirinya. **Salin Ulang Data** → **Ya, Salin Ulang** mengambil data terbaru:
   perubahan lewat key uji coba hilang dan ID datanya berubah, tetapi key tetap berlaku.
-- Pembayaran QRIS, VA, dan e-wallet hanya simulasi: pending, lalu lunas saat statusnya dicek. Tidak ada uang yang berpindah.
+- Pembayaran QRIS, VA, dan e-wallet hanya simulasi: pending, lalu lunas saat statusnya dicek. Tidak ada uang yang berpindah. Simulasi ini tidak memakai Midtrans
+  Sandbox, jadi penjualannya tetap memotong stok dan masuk Dashboard usaha contoh.
 - Konten AI dan posting sosial media tidak jalan dengan key uji coba.
 
 ## Data yang bisa dibuka
