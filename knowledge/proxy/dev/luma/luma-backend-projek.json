@@ -1,6 +1,6 @@
 {
  "source": {
-  "repo": "luma-backend-projek@ea6279faa781",
+  "repo": "luma-backend-projek@7f2fe69f01f5",
   "file": "routes declared in code (luma-routes)",
   "ref": "dev",
   "commit": ""
@@ -110,6 +110,14 @@
      "method": "POST",
      "path": "/api/ai-connector/accounts/{id}/check",
      "target": "/api/ai-connector/accounts/{id}/check",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "PUT",
+     "path": "/api/ai-connector/api-key",
+     "target": "/api/ai-connector/api-key",
      "scopes": [
       "login"
      ]
