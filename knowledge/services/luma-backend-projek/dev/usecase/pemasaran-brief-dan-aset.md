@@ -3,7 +3,8 @@
 ## Ringkas
 
 **Brief** adalah data brand yang dibaca AI sebelum membuat gambar dan menulis caption: nama brand, deskripsi, target
-pembeli, warna brand, hashtag, catatan untuk AI, dan aset gambar (**logo** / **foto produk**). Isi brief diberi `version`
+pembeli, warna brand, hashtag, catatan untuk AI, dan aset gambar (**logo** / **foto produk** /
+**contoh gaya**). Isi brief diberi `version`
 yang naik setiap kali isinya berubah. **Pustaka Aset** adalah folder berisi gambar/video contoh (referensi gaya) yang
 bisa dipilih saat membuat konten.
 
@@ -13,7 +14,8 @@ Menu **Pemasaran → Brief & Aset** (`/pemasaran/brief`): "Isi data brand, foto 
 memakainya untuk setiap konten promosi." Form brief:
 - **Tentang Brand**: nama brand, deskripsi, target pembeli.
 - **Tampilan Brand**: warna ("Warna dipakai AI untuk latar, tulisan, dan dekorasi gambar.").
-- **Logo & Foto Produk**: unggah gambar, atau pilih produk yang sudah punya foto ("Cari produk yang punya foto...").
+- **Logo, Foto Produk & Contoh Gaya**: unggah gambar, atau pilih produk yang sudah punya foto ("Cari produk yang punya
+  foto..."). **Contoh Gaya** berisi 1 sampai 3 poster brand sendiri; AI meniru gayanya di setiap gambar supaya seragam.
 - **Catatan untuk AI** ("Dibaca AI sebelum membuat gambar dan menulis caption."). Gaya bahasa caption diatur lewat
   **Kategori Konten** saat membuat konten.
 
@@ -55,10 +57,13 @@ Semua butuh login; data dibatasi ke usaha. Sumber: `marketing-briefs/service.ts`
 | `notes` | Tidak | maks. 2000 |
 | `is_active` | Tidak | |
 
-Aset brief: `kind` (`logo` / `foto_produk`), `name` (maks. 150), `product_id`, `position` (bulat ≥ 0), `is_active`.
+Aset brief: `kind` (`logo` / `foto_produk` / `contoh_gaya`), `name` (maks. 150), `product_id`, `position` (bulat ≥ 0), `is_active`.
 
 ## Aturan bisnis
 
+- **Contoh Gaya** (`contoh_gaya`): poster brand sendiri. Maks. 3 pertama dikirim ke pembuat gambar untuk setiap gambar,
+  slide, dan Story brief itu, supaya latar, huruf, ilustrasi, dan hiasannya terlihat satu seri; teks dan objeknya tetap
+  baru. Hasilnya mirip, tidak persis sama. Tidak dipakai untuk video.
 - `version` naik hanya bila isi (nama, deskripsi, target, warna, hashtag, catatan) benar-benar berubah; aktif/nonaktif
   tidak dihitung. Konten yang dibuat AI mencatat versi brief yang dipakai.
 - Aset brief dari produk meminjam foto produk (tidak menyalin); file milik aset sendiri dihapus saat aset dihapus atau
@@ -76,7 +81,7 @@ Aset brief: `kind` (`logo` / `foto_produk`), `name` (maks. 150), `product_id`, `
 | 4 | Warna salah | `Validasi gagal` + `Warna "<nilai>" tidak valid, gunakan format hex seperti #4e5bd6` | 400 | idem |
 | 5 | Nama brand dipakai | `Nama brand sudah dipakai` (field `brand_name`: `Nama brand sudah dipakai brief lain`) | 409 | idem |
 | 6 | Brief tidak ada | `Brief tidak ditemukan` | 404 | idem |
-| 7 | Jenis aset salah | `Validasi gagal` + `Jenis aset harus salah satu dari: logo, foto_produk` | 400 | idem |
+| 7 | Jenis aset salah | `Validasi gagal` + `Jenis aset harus salah satu dari: logo, foto_produk, contoh_gaya` | 400 | idem |
 | 8 | Aset bukan gambar / tanpa sumber | `Validasi gagal` + `Aset harus berupa gambar` / `Unggah gambar atau pilih produk` | 400 | idem |
 | 9 | Produk tidak ada / tanpa foto | `Validasi gagal` + `Produk tidak ditemukan` / `Produk <nama> belum punya foto` | 400 | idem |
 | 10 | Lepas produk tanpa gambar pengganti | `Validasi gagal` + `Unggah gambar pengganti sebelum melepas produk` | 400 | idem |

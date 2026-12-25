@@ -39,6 +39,20 @@ Kapan konten dibuat: untuk akun otomatis sekitar **2 jam** sebelum jam tayang; b
 sekitar **24 jam** sebelumnya. Konten akun manual harus disetujui di menu **Konten**; konten untuk akun otomatis
 diposting tanpa menunggu persetujuan.
 
+Pilihan untuk konten rutin di form jadwal:
+
+- **Siapkan seminggu tiap Sabtu**: mulai hari Sabtu, AI membuat semua konten Senin sampai Minggu berikutnya sekaligus,
+  jadi sempat dicek di menu **Konten** atau tab **Akan Tayang**. Jadwal yang baru dibuat langsung menyiapkan sisa minggu
+  ini. Tidak ada untuk jadwal **Sekali**.
+- **Kategori bergantian** (maks. 7): kategori berganti tiap hari tayang, urut dari atas, lalu kembali ke yang pertama.
+  Semua konten di hari yang sama memakai kategori yang sama.
+- **Sekalian Story**: 30 menit setelah setiap postingan, Story dengan topik yang sama tayang di Instagram dan Facebook.
+- **Facebook cukup 1 gambar** (jadwal slide): slide hanya untuk Instagram, Facebook memakai satu gambar.
+
+Tanpa tema, AI memilih satu topik per hari yang dipakai semua platform dan Story-nya, sambil mengikuti hasil postingan
+sebelumnya dan momen terdekat. Konten yang gagal dibuat (misalnya kuota gambar habis) dicoba lagi tiap jam selama 2 hari,
+kecuali video.
+
 - Jadwal mengikuti cabang brief-nya; akun, kategori, dan referensi harus dari cabang itu.
 - "Semua jam tayang jadwal ini sudah lewat": pilih tanggal/jam yang akan datang.
 - Tayang **Dilewati** dengan alasan "Konten belum selesai dibuat AI sampai jam tayang" / "Konten ditolak dan belum dibuat
@@ -74,6 +88,10 @@ diposting tanpa menunggu persetujuan.
 | `name` | Ya | maks. 150 |
 | `brief_id` | Ya | brief usaha, aktif, punya warna brand |
 | `category_id` / `category_name` | Ya | seperti di `pemasaran-konten-ai` |
+| `categories` | Tidak | daftar `{category_id}` / `{category_name}`, 1–7, bergantian tiap hari tayang; menggantikan `category_id` / `category_name` |
+| `prepare_weekly` | Tidak | default false; diabaikan bila `once` |
+| `with_story` | Tidak | default false; diabaikan bila `media_type` `story` |
+| `facebook_single_image` | Tidak | default false; hanya untuk `carousel` |
 | `theme` | Tidak | maks. 1000; kosong = AI memilih ide |
 | `media_type`, `slide_count`, `duration_sec` | Tidak | `image`/`carousel`/`story`/`video`; slide 3/4/5 gambar; video 30/45/60 detik |
 | `story_template`, `with_text_overlay`, `with_music` | Tidak | pilihan video, sama seperti di `pemasaran-konten-ai` |
@@ -90,7 +108,10 @@ diposting tanpa menunggu persetujuan.
 
 1. Validasi jadwal (lihat tabel). Simpan jadwal, akun, dan referensi. `next_publish_at` dihitung dari jadwal (WIB).
 2. Perencana tiap menit: untuk jam tayang yang sudah dekat (2 jam; 24 jam bila ada akun manual), buat satu konten AI per
-   platform dan satu tayang per akun; dijalankan berulang tanpa membuat dobel.
+   platform dan satu tayang per akun; dijalankan berulang tanpa membuat dobel. `prepare_weekly`: sejak Sabtu, semua jam
+   tayang sampai Minggu pekan berikutnya. `with_story`: tambah satu konten Story per platform 30 menit setelahnya.
+   Konten dikerjakan urut jam tayang; stok yang tayangnya lebih dari 24 jam lagi dikerjakan paling akhir. Gambar dan Story
+   yang ukurannya sama dibuat sekali lalu dipakai platform lain di jam yang sama; caption tetap per platform.
 3. Penerbit tiap 30 detik: tandai `publishing` > 10 menit sebagai `failed`; ambil tayang jatuh tempo:
    - akun sudah dihapus → `skipped`;
    - konten belum siap (dihapus, ditolak, gagal, belum selesai; akun manual: belum disetujui) → `skipped` dengan alasan;
@@ -102,7 +123,8 @@ diposting tanpa menunggu persetujuan.
      `permalink`; error → `failed`.
 4. Coba ulang: hanya `failed`/`skipped`, konten harus siap; jam tayang lewat → segera.
 5. Ubah/hentikan/hapus jadwal: tayang yang belum terjadi dihapus; konten `queued` yang tidak dipakai tayang lain
-   ikut dihapus (menghemat kuota AI).
+   ikut dihapus (menghemat kuota AI). Konten yang sudah jadi dipakai lagi di jam yang sama, kecuali brief, kategori, tema,
+   jenis, atau jumlah slidenya berubah: konten itu diganti yang baru.
 
 ## Validasi
 
@@ -128,6 +150,8 @@ diposting tanpa menunggu persetujuan.
 | 18 | Link post salah | `Link post tidak valid, mis. https://www.instagram.com/p/...` / `Maksimal 1000 karakter` | 400 | idem |
 | 19 | Hapus | `Pilih minimal satu tayang yang akan dihapus` / `Maksimal 200 tayang sekali hapus` / `Sebagian tayang tidak ditemukan` (404) / `Tayang masih berjalan` (`Tayang yang masih terjadwal atau sedang diposting tidak bisa dihapus. Batalkan dulu.`, 409) | 400/404/409 | idem |
 | 20 | Ganti ke brief cabang lain | `Validasi gagal` + `Brief ini milik cabang lain` | 400 | idem |
+| 21 | Story bertepatan dengan jam lain | `Validasi gagal` + `Story tayang 30 menit setelah postingan <jam>, bertepatan dengan jam tayang lain. Ubah salah satu jamnya` | 400 | `marketing-schedules/options.ts` |
+| 22 | Kategori bergantian | `Kategori wajib dipilih` / `Maksimal 7 kategori` | 400 | idem |
 
 Alasan yang disimpan penerbit di `error`: `Akun sosial media sudah dihapus`, `Konten tayang ini sudah dihapus`,
 `Konten ditolak dan belum dibuat ulang sampai jam tayang`, `Konten belum selesai dibuat AI sampai jam tayang`,
@@ -148,10 +172,12 @@ dan pesan platform.
 | `marketing_publications` | `status` | `failed`/`skipped` → `pending` | Coba ulang |
 | `marketing_publications` | `status` | `pending`/`failed`/`manual` → `cancelled` | Batalkan |
 | `marketing_contents` | baris baru | — → `queued` | Perencana |
+| `marketing_contents` | `status` | `failed` → `queued` | Otomatis tiap jam, konten jadwal selain video yang tayangnya masih menunggu |
 
 ## Data yang dicek
 
-`marketing_schedules` (`repeat_type`, `days_of_week`, `publish_times`, `start_date`, `end_date`, `is_active`),
+`marketing_schedules` (`repeat_type`, `days_of_week`, `publish_times`, `start_date`, `end_date`, `is_active`,
+`category_ids`, `prepare_weekly`, `with_story`, `facebook_single_image`),
 `marketing_schedule_accounts`, `marketing_schedule_references`, `marketing_publications` (`schedule_id`, `content_id`,
 `social_account_id`, `scheduled_at`, `status`, `error`, `permalink`, `published_at`).
 
