@@ -48,6 +48,9 @@ Detail konten menampilkan **Gaya ditiru**, **Warna**, **Referensi**, **Jadwal**,
 - "Konten sedang dibuat AI": tunggu sampai selesai sebelum mengubah, membuat ulang, atau meninjau.
 - Gagal dengan "AI tidak berhasil ..., silakan buat ulang": klik buat ulang. Bila berulang, cek akun AI di AI Connect.
 - Konten **Sedang Dibuat** lebih dari 2,5 jam otomatis dianggap gagal (server terputus).
+- Gambar kadang dibuat dua kali: AI memeriksa hasilnya dan mengulang sekali bila ada teks, harga, atau produk yang salah.
+  Tetap periksa gambar sebelum disetujui.
+- Gambar tidak memuat logo halal resmi. Bila catatan brief meminta, yang ditulis hanya kata "Halal".
 - Menghapus konten membatalkan tayang yang belum jalan ("Konten dihapus sebelum jam tayang").
 
 ## Pemicu
@@ -93,6 +96,8 @@ Detail konten menampilkan **Gaya ditiru**, **Warna**, **Referensi**, **Jadwal**,
    - tanpa perintah → AI mengusulkan ide (chat);
    - gambar: AI membaca referensi → catatan gaya + prompt gambar (warna dari brief); gambar dibuat via
      `/v1/images/edits` bila brief punya foto produk/logo (tampil apa adanya), selain itu `/v1/images/generations`;
+     gambar jadi lalu diperiksa (rasio, ejaan, harga, klaim, segel halal karangan, keaslian produk); yang bermasalah dibuat
+     ulang satu kali dan yang masalahnya paling sedikit dipakai (`marketing-contents/image-review.ts`);
    - video: AI menyusun storyboard sekali (panduan tokoh dan gaya, suasana musik, adegan) ke `marketing_content_scenes`; tiap
      adegan dibuat berurutan lewat `/v1/videos/generations` (Veo; foto produk hanya di adegan produk) dan langsung disimpan;
      backsound dibuat sekali lewat `/v1/music/generations` (gagal = video jadi tanpa musik); klip disambung, diberi teks layar

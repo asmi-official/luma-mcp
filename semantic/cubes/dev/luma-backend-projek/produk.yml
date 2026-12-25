@@ -294,6 +294,11 @@ cubes:
         description: Kelompokkan per name dan unit_name
         sql: "{CUBE}.remaining_stock"
         type: sum
+      - name: persen_sisa
+        title: Sisa (%)
+        description: Total sisa dibagi total masuk. Paling kecil = paling menipis. Kelompokkan per name dan unit_name
+        sql: "ROUND(100.0 * SUM({CUBE}.remaining_stock) / NULLIF(SUM({CUBE}.stock), 0), 1)"
+        type: number
 
     segments:
       - name: masih_ada
