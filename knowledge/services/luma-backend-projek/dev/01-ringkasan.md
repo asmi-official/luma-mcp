@@ -67,6 +67,7 @@ yang sama. Semua API di bawah `/api` (port bawaan 4000), file upload di `/files/
 | `usecase/pemasaran-kategori-konten` | `/api/marketing-content-categories` | Gaya caption |
 | `usecase/pemasaran-konten-ai` | `/api/marketing-contents` + worker `marketing-content-generation` | Konten AI |
 | `usecase/pemasaran-jadwal-dan-tayang` | `/api/marketing-schedules`, `/api/marketing-publications` + worker perencana & penerbit | Jadwal dan posting |
+| `usecase/pemasaran-audiens` | `/api/marketing-audience` + worker `marketing-audience` | Umur, gender, daerah audiens dan hasil konten |
 
 ## Ketergantungan
 
@@ -98,6 +99,7 @@ luma-backend-projek | berisi | luma-backend-projek/usecase/promo-kelola
 luma-backend-projek | berisi | luma-backend-projek/usecase/transaksi-kasir
 luma-backend-projek | berisi | luma-backend-projek/usecase/notifikasi
 luma-backend-projek | berisi | luma-backend-projek/usecase/pemasaran-konten-ai
+luma-backend-projek | berisi | luma-backend-projek/usecase/pemasaran-audiens
 luma-backend-projek | berisi | luma-backend-projek/usecase/inventori-stok-masuk
 luma-backend-projek | berisi | luma-backend-projek/usecase/chat-ai
 luma-backend-projek | berisi | luma-backend-projek/usecase/luma-mcp-sambungan

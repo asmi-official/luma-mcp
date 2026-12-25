@@ -46,6 +46,7 @@ digulir.
 | `Konten` | `Pemasaran` | `/pemasaran/konten` | pemasaran.md | menu di role | Konten AI dan peninjauan |
 | `Kategori Konten` | `Pemasaran` | `/pemasaran/kategori-konten` | pemasaran.md | menu di role | Gaya caption |
 | `Jadwal Tayang` | `Pemasaran` | `/pemasaran/jadwal` | pemasaran.md | menu di role | Jadwal dan kalender tayang |
+| `Audiens` | `Pemasaran` | `/pemasaran/audiens` | pemasaran.md | menu di role | Umur, gender, daerah audiens dan hasil konten |
 | `Akun Sosial Media` | `Pemasaran` | `/pemasaran/akun-sosial-media` | pemasaran.md | lihat: menu di role; ubah: Owner | IG/FB/TikTok |
 | `Analisis` | - | - | - | - | Grup |
 | `Luma AI` | `Analisis` | - | luma-ai.md | - | Submenu AI |

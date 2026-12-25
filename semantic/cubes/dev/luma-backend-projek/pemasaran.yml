@@ -614,10 +614,11 @@ cubes:
     description: >
       Satu waktu tayang di satu akun sosial media. Status Terjadwal, Sedang Diposting, Tayang, Gagal (alasannya di
       error), Dilewati, Dibatalkan, atau Unggah Manual. Persetujuan konten dibaca dari status kontennya.
+      Hasil postingan (jangkauan, tayangan, suka, komentar, dibagikan) diperbarui dari platform sampai 30 hari setelah tayang.
     sql: SELECT * FROM public.marketing_publications WHERE deleted_at IS NULL
     meta:
       service: luma-backend-projek
-      topics: konten yang tayang atau gagal
+      topics: konten yang tayang atau gagal, konten paling laku, engagement
 
     joins:
       - name: marketing_contents
@@ -690,6 +691,34 @@ cubes:
       - name: count
         title: Jumlah tayang
         type: count
+      - name: reach
+        title: Jangkauan (orang)
+        sql: "({CUBE}.insights->>'reach')::int"
+        type: sum
+      - name: views
+        title: Tayangan
+        sql: "({CUBE}.insights->>'views')::int"
+        type: sum
+      - name: likes
+        title: Suka
+        sql: "({CUBE}.insights->>'likes')::int"
+        type: sum
+      - name: comments
+        title: Komentar
+        sql: "({CUBE}.insights->>'comments')::int"
+        type: sum
+      - name: shares
+        title: Dibagikan
+        sql: "({CUBE}.insights->>'shares')::int"
+        type: sum
+      - name: saves
+        title: Disimpan (Instagram)
+        sql: "({CUBE}.insights->>'saves')::int"
+        type: sum
+      - name: interactions
+        title: Interaksi
+        sql: "({CUBE}.insights->>'interactions')::int"
+        type: sum
 
     segments:
       - name: terjadwal
@@ -701,3 +730,168 @@ cubes:
       - name: gagal
         title: Gagal
         sql: "{CUBE}.status = 'failed'"
+
+  - name: marketing_audience
+    title: Audiens akun sosial media
+    description: >
+      Pengikut, jangkauan, tayangan, dan interaksi (28 hari terakhir) satu akun, satu baris per akun per hari. Untuk
+      keadaan sekarang pakai segment terbaru; untuk perkembangan pakai snapshot_date. Angkanya sudah total 28 hari, jadi
+      kelompokkan per akun dan jangan dijumlahkan antar hari. Umur, gender, dan daerah ada di marketing_audience_demographics.
+    sql: >
+      SELECT s.*, s.snapshot_date = MAX(s.snapshot_date) OVER (PARTITION BY s.social_account_id) AS is_latest
+      FROM public.marketing_audience_snapshots s
+      JOIN public.marketing_social_accounts a ON a.id = s.social_account_id AND a.deleted_at IS NULL
+    meta:
+      service: luma-backend-projek
+      topics: pengikut, followers, jangkauan, siapa yang melihat konten
+
+    joins:
+      - name: marketing_social_accounts
+        relationship: many_to_one
+        sql: "{CUBE}.social_account_id = {marketing_social_accounts}.id"
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        sql: "{CUBE}.owner_id"
+        type: string
+      - name: branch_name
+        title: Cabang
+        sql: "(SELECT c.company_name FROM public.companies c WHERE c.id = {CUBE}.company_id)"
+        type: string
+      - name: status
+        title: Status data
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.status = 'ready'"
+              label: Tersedia
+            - sql: "{CUBE}.status = 'too_small'"
+              label: Belum 100 Pengikut
+            - sql: "{CUBE}.status = 'need_permission'"
+              label: Izin Belum Diberikan
+            - sql: "{CUBE}.status = 'empty'"
+              label: Belum Ada Data
+          else:
+            label: Lainnya
+      - name: snapshot_date
+        title: Tanggal data
+        sql: "{CUBE}.snapshot_date::timestamp"
+        type: time
+      - name: updated_at
+        title: Diperbarui pada
+        sql: "{CUBE}.updated_at"
+        type: time
+
+    measures:
+      - name: followers
+        title: Pengikut
+        sql: "{CUBE}.followers"
+        type: max
+      - name: reach
+        title: Jangkauan 28 hari (orang)
+        sql: "{CUBE}.reach"
+        type: max
+      - name: views
+        title: Tayangan 28 hari
+        sql: "{CUBE}.views"
+        type: max
+      - name: interactions
+        title: Interaksi 28 hari
+        sql: "{CUBE}.interactions"
+        type: max
+
+    segments:
+      - name: terbaru
+        title: Data terbaru tiap akun
+        sql: "{CUBE}.is_latest"
+
+  - name: marketing_audience_demographics
+    title: Umur, gender, dan daerah audiens
+    description: >
+      Umur, gender, kota, dan negara audiens tiap akun sosial media menurut data terbaru. Selalu filter dimension
+      (Umur, Gender, Kota, atau Negara) dan audience, karena orang yang sama dihitung di setiap dimensi. Umur dan gender
+      hanya ada untuk Instagram; datanya baru ada setelah akun punya 100 pengikut.
+    sql: >
+      SELECT s.id || ':' || g.key || ':' || d.key || ':' || v.key AS id, s.social_account_id, s.owner_id, s.company_id,
+             s.snapshot_date, g.key AS audience, d.key AS dimension, v.key AS label, v.value::int AS people
+      FROM (
+        SELECT DISTINCT ON (x.social_account_id) x.* FROM public.marketing_audience_snapshots x
+        JOIN public.marketing_social_accounts a ON a.id = x.social_account_id AND a.deleted_at IS NULL
+        ORDER BY x.social_account_id, x.snapshot_date DESC
+      ) s
+      CROSS JOIN LATERAL jsonb_each(s.demographics) g
+      CROSS JOIN LATERAL jsonb_each(g.value) d
+      CROSS JOIN LATERAL jsonb_each_text(d.value) v
+    meta:
+      service: luma-backend-projek
+      topics: umur, gender, kota, daerah, target iklan, target promo
+
+    joins:
+      - name: marketing_social_accounts
+        relationship: many_to_one
+        sql: "{CUBE}.social_account_id = {marketing_social_accounts}.id"
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        sql: "{CUBE}.owner_id"
+        type: string
+      - name: branch_name
+        title: Cabang
+        sql: "(SELECT c.company_name FROM public.companies c WHERE c.id = {CUBE}.company_id)"
+        type: string
+      - name: audience
+        title: Kelompok
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.audience = 'followers'"
+              label: Pengikut
+            - sql: "{CUBE}.audience = 'engaged'"
+              label: Yang Berinteraksi
+          else:
+            label: Lainnya
+      - name: dimension
+        title: Jenis data
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.dimension = 'age'"
+              label: Umur
+            - sql: "{CUBE}.dimension = 'gender'"
+              label: Gender
+            - sql: "{CUBE}.dimension = 'city'"
+              label: Kota
+            - sql: "{CUBE}.dimension = 'country'"
+              label: Negara
+          else:
+            label: Lainnya
+      - name: label
+        title: Nilai
+        description: Rentang umur (25-34), Perempuan/Laki-laki, nama kota, atau kode negara (ID = Indonesia).
+        sql: >
+          CASE WHEN {CUBE}.dimension <> 'gender' THEN {CUBE}.label
+               WHEN {CUBE}.label = 'F' THEN 'Perempuan' WHEN {CUBE}.label = 'M' THEN 'Laki-laki'
+               ELSE 'Tidak disebutkan' END
+        type: string
+      - name: snapshot_date
+        title: Tanggal data
+        sql: "{CUBE}.snapshot_date::timestamp"
+        type: time
+
+    measures:
+      - name: people
+        title: Jumlah orang
+        sql: "{CUBE}.people"
+        type: sum

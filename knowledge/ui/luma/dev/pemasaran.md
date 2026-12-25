@@ -1,4 +1,4 @@
-# Pemasaran: Brief & Aset, Pustaka Aset, Konten, Kategori Konten, Jadwal Tayang, Akun Sosial Media — Luma CRM
+# Pemasaran: Brief & Aset, Pustaka Aset, Konten, Kategori Konten, Jadwal Tayang, Audiens, Akun Sosial Media — Luma CRM
 
 Urutan yang disarankan: **AI Connect** (Owner, sekali) → **Akun Sosial Media** → **Brief & Aset** → **Konten** atau
 **Jadwal Tayang**.
@@ -57,6 +57,21 @@ arahan untuk AI. Kategori bawaan Luma tidak bisa diubah. API: `/api/marketing-co
 API: `/api/marketing-schedules` (+ `PATCH /{id}/active`), `/api/marketing-publications` (`retry`, `cancel`,
 `mark-published`, `delete`).
 
+## Audiens (`/pemasaran/audiens`)
+
+"Umur, gender, dan daerah orang yang mengikuti dan melihat kontenmu."
+Dua tab, **Dashboard** dan **Log Konten**. Pilihan akun di atas berlaku di keduanya: **Semua Akun** (bawaan, dijumlahkan;
+orang yang mengikuti dua akun terhitung dua kali) atau satu akun.
+1. **Dashboard**: kartu **Pengikut** (dan perubahannya), **Jangkauan**, **Tayangan**, **Interaksi** 28 hari terakhir.
+2. Di tab yang sama, **Siapa Audiensmu**: **Umur**, **Gender**, **Kota**, **Negara**, untuk **Pengikut** atau **Yang Berinteraksi**. Muncul
+   setelah akun punya 100 pengikut. Facebook hanya memberi kota dan negara.
+3. **Log Konten**: jangkauan, tayangan, suka, komentar, dan dibagikan tiap postingan, dengan link postingannya. Bisa
+   dicari (**Cari caption...**) dan disaring menurut kategori (**Semua Kategori**, mis. Promo, Edukasi, **Tanpa kategori**
+   untuk unggahan sendiri) atau jenis (**Semua Jenis**: Gambar, Slide, Story, Video).
+4. **Perbarui** mengambil data terbaru (paling cepat 5 menit sekali); tanpa itu Luma mengambilnya tiap 6 jam.
+
+API: `GET /api/marketing-audience`, `GET /api/marketing-audience/posts`, `POST /api/marketing-audience/{id}/refresh`.
+
 ## Akun Sosial Media (`/pemasaran/akun-sosial-media`)
 
 "Hubungkan akun Instagram, Facebook, dan TikTok bisnismu supaya konten yang kamu setujui tayang sesuai jadwal."
@@ -77,6 +92,8 @@ Konten | memanggil | POST /api/marketing-contents/{id}/approve
 Kategori Konten | memanggil | POST /api/marketing-content-categories
 Jadwal Tayang | memanggil | POST /api/marketing-schedules
 Jadwal Tayang — tombol Tandai Sudah Tayang | memanggil | POST /api/marketing-publications/{id}/mark-published
+Audiens | memanggil | GET /api/marketing-audience
+Audiens — tombol Perbarui | memanggil | POST /api/marketing-audience/{id}/refresh
 Akun Sosial Media — tombol Cek Koneksi | memanggil | POST /api/marketing-social-accounts/{id}/check
 AI Connect | lalu | Akun Sosial Media
 ```

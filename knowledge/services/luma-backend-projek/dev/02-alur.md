@@ -58,6 +58,7 @@ Jadwal tayang ─perencana (2 jam / 24 jam sebelum)─▶ Tayang (pending) ─pe
 | `marketing-content-generation` | 5 detik | proses antrean konten AI satu per satu; `generating` > 150 menit → gagal |
 | `marketing-schedule-planner` | 1 menit | buat konten + tayang untuk jam tayang yang dekat |
 | `marketing-publisher` | 30 detik | posting tayang jatuh tempo; `publishing` > 10 menit → gagal |
+| `marketing-audience` | 30 menit | baca audiens dan hasil postingan akun Instagram/Facebook yang datanya lebih dari 6 jam |
 | pengecek pembayaran transaksi | 1 menit | baca status Midtrans untuk transaksi `pending` |
 | `copy-jobs` | 5 menit | Menandai gagal salin produk atau kategori yang terputus karena server dimulai ulang |
 | `notifications` | 5 menit | Mengabarkan promo yang berakhir besok dan perubahan status laporan; menghapus notifikasi lebih dari 90 hari |
