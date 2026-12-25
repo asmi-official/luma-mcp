@@ -182,6 +182,8 @@ cubes:
               label: Logo
             - sql: "{CUBE}.kind = 'foto_produk'"
               label: Foto produk
+            - sql: "{CUBE}.kind = 'contoh_gaya'"
+              label: Contoh gaya
           else:
             label: Lainnya
       - name: name
@@ -603,6 +605,23 @@ cubes:
         title: Dibuat oleh
         sql: "{CUBE}.created_by"
         type: string
+      - name: categories
+        title: Kategori bergantian
+        description: Nama kategori yang bergantian tiap hari tayang, urut giliran; kosong = satu kategori saja
+        sql: "(SELECT string_agg(k.value_param, ', ' ORDER BY c.position) FROM jsonb_array_elements_text({CUBE}.category_ids) WITH ORDINALITY AS c(id, position) JOIN public.flex_params k ON k.id = c.id::uuid)"
+        type: string
+      - name: prepare_weekly
+        title: Disiapkan seminggu tiap Sabtu
+        sql: "{CUBE}.prepare_weekly"
+        type: boolean
+      - name: with_story
+        title: Sekalian Story
+        sql: "{CUBE}.with_story"
+        type: boolean
+      - name: facebook_single_image
+        title: Facebook cukup 1 gambar
+        sql: "{CUBE}.facebook_single_image"
+        type: boolean
 
     measures:
       - name: count
