@@ -30,7 +30,7 @@ kategori baru), perintah untuk AI (contoh "Promo beli 2 gratis 1 sampai 31 Desem
 diperbarui sendiri saat gambar & caption siap."
 
 **Slide** (carousel): 3, 4, atau 5 gambar yang digeser, ceritanya nyambung sampai ajakan di slide terakhir. Tiap slide memakai
-minimal 1 kuota gambar AI. Bila berhenti di tengah, slide yang sudah jadi tetap tersimpan: klik **Lanjutkan**.
+minimal 1 kuota gambar AI. Logo asli dari brief hanya tampil di slide terakhir. Bila berhenti di tengah, slide yang sudah jadi tetap tersimpan: klik **Lanjutkan**.
 
 **Story**: satu gambar tegak 9:16 yang hilang setelah 24 jam, tanpa caption. Belum ada Story berupa video.
 
