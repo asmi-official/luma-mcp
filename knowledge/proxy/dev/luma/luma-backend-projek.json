@@ -1,6 +1,6 @@
 {
  "source": {
-  "repo": "luma-backend-projek@b58f56ee38c6",
+  "repo": "luma-backend-projek@54af89fd6239",
   "file": "routes declared in code (luma-routes)",
   "ref": "dev",
   "commit": ""
@@ -798,6 +798,38 @@
      "method": "DELETE",
      "path": "/api/marketing-assets/{id}",
      "target": "/api/marketing-assets/{id}",
+     "scopes": [
+      "login"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "luma-backend-projek:marketing-audience",
+   "upstreams": [
+    "luma-backend-projek"
+   ],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/api/marketing-audience",
+     "target": "/api/marketing-audience",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/marketing-audience/posts",
+     "target": "/api/marketing-audience/posts",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/marketing-audience/{id}/refresh",
+     "target": "/api/marketing-audience/{id}/refresh",
      "scopes": [
       "login"
      ]

@@ -48,7 +48,8 @@ dan `owner_id` (usaha).
 | `marketing_schedules` | Jadwal tayang | `owner_id`, `name`, `brief_id`, `category_id`, `theme`, `media_type`, `slide_count`, `duration_sec`, `story_template`, `with_text_overlay`, `with_music`, `repeat_type` (`once`/`daily`/`weekly`), `days_of_week`, `publish_times`, `start_date`, `end_date`, `is_active` |
 | `marketing_schedule_accounts` | Akun tujuan jadwal | `schedule_id`, `social_account_id` |
 | `marketing_schedule_references` | Referensi jadwal | `schedule_id`, `asset_id`, `position` |
-| `marketing_publications` | Tayang per akun | `owner_id`, `schedule_id`, `content_id`, `social_account_id`, `scheduled_at`, `status`, `error`, `permalink`, `published_at` |
+| `marketing_publications` | Tayang per akun | `owner_id`, `schedule_id`, `content_id`, `social_account_id`, `scheduled_at`, `status`, `error`, `permalink`, `published_at`, `insights` (JSONB: `reach`, `views`, `likes`, `comments`, `shares`, `saves`, `interactions`), `insights_at` |
+| `marketing_audience_snapshots` | Audiens per akun per hari | `owner_id`, `company_id`, `social_account_id`, `snapshot_date` (unik per akun), `status` (`ready`/`too_small`/`need_permission`/`empty`), `followers`, `reach`, `views`, `interactions` (28 hari), `demographics` (JSONB: `followers`/`engaged` → `age`/`gender`/`city`/`country` → jumlah orang) |
 | `migrations_meta` | Riwayat migrasi | nama file migrasi |
 
 ## Relasi utama
@@ -66,7 +67,7 @@ dan `owner_id` (usaha).
 - `transactions.shift_id` dan `refund_shift_id` → `cashier_shifts`; `cashier_shifts.company_id` → `companies`.
 - `payment_methods.payment_gateway_id` → `payment_gateways`.
 - `marketing_contents.brief_id` → `marketing_briefs`; `marketing_publications.content_id` → `marketing_contents`;
-  `marketing_publications.social_account_id` → `marketing_social_accounts`.
+  `marketing_publications.social_account_id` dan `marketing_audience_snapshots.social_account_id` → `marketing_social_accounts`.
 
 ## Yang perlu diingat saat membaca data
 

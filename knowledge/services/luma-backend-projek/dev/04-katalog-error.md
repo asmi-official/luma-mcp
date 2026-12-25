@@ -167,6 +167,9 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Lampiran wajib diunggah` | 400 | `bantuan-masukan` | Laporan tanpa lampiran | Unggah tangkapan layar atau PDF |
 | `Laporan tidak ditemukan` | 404 | `bantuan-masukan` | Laporan usaha lain | Muat ulang |
 | `Rentang tanggal terlalu panjang` | 400 | `transaksi-kasir`, `bantuan-masukan` | Periode lebih dari 90 hari | Pilih periode lebih pendek |
+| `Data baru saja diperbarui, coba lagi beberapa menit lagi` | 429 | `pemasaran-audiens` | Tombol Perbarui diklik lagi dalam 5 menit | Tunggu 5 menit |
+| `Data audiens platform ini belum bisa dibaca Luma` | 400 | `pemasaran-audiens` | Akun TikTok atau platform lain | Hanya Instagram dan Facebook |
+| `Akun ini perlu dihubungkan dulu di menu Akun Sosial Media` | 400 | `pemasaran-audiens` | Akun manual, nonaktif, atau token habis | Hubungkan ulang dengan cara tayang otomatis |
 | `Validasi gagal` | 400 | semua | Isian tidak lengkap/salah | Lihat pesan per kolom |
 | `<kolom> sudah digunakan` | 409 | semua | Data unik bentrok di database | Pakai nilai lain |
 | `Referensi data tidak ditemukan` | 400 | semua | Data yang dirujuk tidak ada | Muat ulang, pilih ulang |
