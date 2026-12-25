@@ -18,8 +18,10 @@ Umur, gender, dan daerah hanya ada **per akun**, tidak per postingan. Per postin
 ## Untuk user
 
 Menu **Pemasaran → Audiens** (`/pemasaran/audiens`): "Umur, gender, dan daerah orang yang mengikuti dan melihat
-kontenmu." Pilih akun, lalu lihat **Pengikut**, **Jangkauan**, **Tayangan**, **Interaksi** (28 hari terakhir), **Siapa
-Audiensmu**, dan **Hasil Konten**. Tombol **Perbarui** mengambil data sekarang.
+kontenmu." Pilih **Semua Akun** atau satu akun. Tab **Dashboard**: **Pengikut**, **Jangkauan**, **Tayangan**,
+**Interaksi** (28 hari terakhir), dan **Siapa Audiensmu**. Tab **Log Konten**: hasil tiap postingan, bisa dicari di
+caption dan disaring menurut kategori (mis. Promo, Edukasi) atau jenis konten. Konten yang diunggah sendiri tidak punya
+kategori, jadi ada di **Tanpa kategori**. Tombol **Perbarui** mengambil data sekarang.
 
 - "<n> dari 100 pengikut": platform baru membuka umur, gender, dan daerah setelah akun punya 100 pengikut. Muncul sendiri.
 - "Izin melihat audiens belum diberikan": buka **Akun Sosial Media** → **Hubungkan Ulang**, lalu setujui izin insight.
@@ -32,7 +34,7 @@ Audiensmu**, dan **Hasil Konten**. Tombol **Perbarui** mengambil data sekarang.
 | Aksi | API | Sumber |
 |---|---|---|
 | Daftar akun dan audiensnya (`company_id`) | `GET /api/marketing-audience` | `marketing-audience/service.ts` |
-| Hasil postingan (`company_id`, `social_account_id`, pagination) | `GET /api/marketing-audience/posts` | `getAudiencePostsService` |
+| Hasil postingan (`company_id`, `social_account_id`, `search`, `category_id` atau `none`, `media_type`, pagination) | `GET /api/marketing-audience/posts` | `getAudiencePostsService` |
 | Perbarui satu akun | `POST /api/marketing-audience/{id}/refresh` | `refreshAudienceService` |
 | Pembacaan otomatis | worker `marketing-audience`, tiap 30 menit | `worker/marketing-audience/worker.ts` |
 

@@ -60,10 +60,14 @@ API: `/api/marketing-schedules` (+ `PATCH /{id}/active`), `/api/marketing-public
 ## Audiens (`/pemasaran/audiens`)
 
 "Umur, gender, dan daerah orang yang mengikuti dan melihat kontenmu."
-1. Pilih akun di atas. Kartu **Pengikut** (dan perubahannya), **Jangkauan**, **Tayangan**, **Interaksi** 28 hari terakhir.
-2. **Siapa Audiensmu**: **Umur**, **Gender**, **Kota**, **Negara**, untuk **Pengikut** atau **Yang Berinteraksi**. Muncul
+Dua tab, **Dashboard** dan **Log Konten**. Pilihan akun di atas berlaku di keduanya: **Semua Akun** (bawaan, dijumlahkan;
+orang yang mengikuti dua akun terhitung dua kali) atau satu akun.
+1. **Dashboard**: kartu **Pengikut** (dan perubahannya), **Jangkauan**, **Tayangan**, **Interaksi** 28 hari terakhir.
+2. Di tab yang sama, **Siapa Audiensmu**: **Umur**, **Gender**, **Kota**, **Negara**, untuk **Pengikut** atau **Yang Berinteraksi**. Muncul
    setelah akun punya 100 pengikut. Facebook hanya memberi kota dan negara.
-3. **Hasil Konten**: jangkauan, tayangan, suka, komentar, dan dibagikan tiap postingan, dengan link postingannya.
+3. **Log Konten**: jangkauan, tayangan, suka, komentar, dan dibagikan tiap postingan, dengan link postingannya. Bisa
+   dicari (**Cari caption...**) dan disaring menurut kategori (**Semua Kategori**, mis. Promo, Edukasi, **Tanpa kategori**
+   untuk unggahan sendiri) atau jenis (**Semua Jenis**: Gambar, Slide, Story, Video).
 4. **Perbarui** mengambil data terbaru (paling cepat 5 menit sekali); tanpa itu Luma mengambilnya tiap 6 jam.
 
 API: `GET /api/marketing-audience`, `GET /api/marketing-audience/posts`, `POST /api/marketing-audience/{id}/refresh`.
