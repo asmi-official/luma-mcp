@@ -41,6 +41,20 @@ var ownerRecipes = []recipe{
 		Measures:       []string{"transactions.jumlah_lunas", "transactions.omzet"},
 		Dimensions:     []string{"transactions.payment_method"},
 		TimeDimensions: inPeriod("transactions.waktu", "", "this month")}},
+	{"omzet per hari, best day; granularity week or month for longer periods", queryIn{
+		Measures:       []string{"transactions.omzet", "transactions.jumlah_lunas"},
+		TimeDimensions: inPeriod("transactions.waktu", "day", "this month")}},
+	{"per kasir", queryIn{
+		Measures:       []string{"transactions.jumlah_lunas", "transactions.omzet"},
+		Dimensions:     []string{"transactions.cashier_name"},
+		TimeDimensions: inPeriod("transactions.waktu", "", "this month"), Order: desc("transactions.jumlah_lunas")}},
+	{"per kanal: Kasir, Shopee, Shopee Food, TikTok Shop", queryIn{
+		Measures:       []string{"transactions.omzet", "transactions.jumlah_lunas", "transactions.jumlah_refund"},
+		Dimensions:     []string{"transactions.source_name"},
+		TimeDimensions: inPeriod("transactions.waktu", "", "this month"), Order: desc("transactions.omzet")}},
+	{"pajak yang terkumpul, potongan promo", queryIn{
+		Measures:       []string{"transactions.total_ppn", "transactions.total_potongan"},
+		TimeDimensions: inPeriod("transactions.waktu", "month", "this month")}},
 	{"per cabang", queryIn{
 		Measures:       []string{"transactions.omzet", "transactions.jumlah_lunas"},
 		Dimensions:     []string{"companies.company_name"},
