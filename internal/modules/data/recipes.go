@@ -51,6 +51,7 @@ var ownerRecipes = []recipe{
 		Order:      desc("product_pairs.transaksi_bersama"), Limit: 10}},
 	{"total uang keluar (ingredients, rent, electricity and other costs together); always with the split below", queryIn{
 		Measures:       []string{"purchases.total_selesai", "purchases.count"},
+		Segments:       []string{"purchases.selesai"},
 		TimeDimensions: inPeriod("purchases.purchase_date", "month", "this month")}},
 	{"rincian uang keluar per barang: tells ingredients from rent, electricity and other costs", queryIn{
 		Measures:       []string{"purchase_items.total_subtotal"},
@@ -60,9 +61,10 @@ var ownerRecipes = []recipe{
 	{"stok produk jadi yang menipis (10 or less)", queryIn{
 		Dimensions: []string{"products.name", "products.stock", "products.unit", "products.branch_name"},
 		Segments:   []string{"products.stok_menipis"}, Limit: 20}},
-	{"sisa bahan baku (no minimum is recorded: compare what is left with what came in)", queryIn{
-		Measures:   []string{"inventories.total_remaining", "inventories.total_stock"},
-		Dimensions: []string{"inventories.name", "inventories.unit_name"}, Limit: 50}},
+	{"bahan baku yang menipis, most depleted first (no minimum is recorded, so persen_sisa ranks them)", queryIn{
+		Measures:   []string{"inventories.persen_sisa", "inventories.total_remaining", "inventories.total_stock"},
+		Dimensions: []string{"inventories.name", "inventories.unit_name"},
+		Order:      map[string]string{"inventories.persen_sisa": "asc"}, Limit: 50}},
 	{"harga jual dan modal produk", queryIn{
 		Dimensions: []string{"products.name", "products.sell_price", "products.cost_price", "products.branch_name"},
 		Segments:   []string{"products.aktif"}, Limit: 50}},

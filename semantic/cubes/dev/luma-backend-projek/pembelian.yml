@@ -75,6 +75,7 @@ cubes:
     measures:
       - name: count
         title: Jumlah pembelian
+        description: Semua status, termasuk Draft dan Void. Untuk uang yang keluar pakai bersama segment purchases.selesai
         type: count
       - name: total_amount_sum
         title: Total semua status
