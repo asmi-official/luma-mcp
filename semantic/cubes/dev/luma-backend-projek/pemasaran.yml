@@ -364,6 +364,11 @@ cubes:
         title: Prompt
         sql: "{CUBE}.prompt"
         type: string
+      - name: evaluation
+        title: Evaluasi AI
+        description: Pelajaran dari hasil postingan 90 hari sebelumnya yang dipakai AI saat membuat konten ini; kosong bila data belum cukup
+        sql: "{CUBE}.evaluation"
+        type: string
       - name: caption
         title: Caption
         sql: "{CUBE}.caption"

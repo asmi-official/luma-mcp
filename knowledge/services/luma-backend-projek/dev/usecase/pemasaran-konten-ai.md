@@ -57,7 +57,15 @@ Di detail video ada daftar adegan dengan status **Belum dibuat**, **Sedang dibua
 video) atau **Buat ulang adegan**. Bila berhenti di tengah (misalnya kuota habis), adegan yang sudah jadi tetap tersimpan:
 klik **Lanjutkan**. **Buat Ulang Semua** membuat storyboard dan semua adegan dari awal.
 
-Detail konten menampilkan **Gaya ditiru**, **Warna**, **Referensi**, **Jadwal**, **Dibuat**, **Ditinjau**. Aksi:
+**Evaluasi AI**: sebelum membuat konten, AI membandingkan hasil postingan 90 hari terakhir cabang itu di platform yang sama
+(jangkauan, tayangan, interaksi), lalu memakai 3 pelajarannya untuk ide, gambar, dan caption. Bisa dibaca di detail konten,
+baris **Evaluasi AI**. Mulai jalan setelah ada minimal 5 postingan yang sudah tayang lebih dari 24 jam dan punya angka; Story hanya
+dibandingkan dengan Story. Sebelum itu konten tetap dibuat, tanpa evaluasi.
+
+**Momen**: bila perintah dikosongkan, ide AI mengikuti momen terdekat dari waktu tayang sampai 14 hari sesudahnya, misalnya
+Ramadhan, Idul Fitri, Idul Adha, Natal, Tahun Baru, Imlek, 17 Agustus. Perintah yang diisi tidak diubah.
+
+Detail konten menampilkan **Evaluasi AI**, **Gaya ditiru**, **Warna**, **Referensi**, **Jadwal**, **Dibuat**, **Ditinjau**. Aksi:
 **Edit** caption, setujui, tolak, buat ulang (boleh ganti perintah), **Hapus**.
 
 - Konten mengikuti cabang brief-nya, dan hanya bisa memakai akun, kategori, referensi, dan produk cabang itu.
@@ -125,7 +133,9 @@ Detail konten menampilkan **Gaya ditiru**, **Warna**, **Referensi**, **Jadwal**,
    atau sekarang).
 3. Worker (tiap 5 detik, satu per satu): tandai konten `generating` > 150 menit sebagai gagal; ambil antrean berikutnya.
 4. Proses satu konten lewat middleware (`X-API-Key` usaha):
-   - tanpa perintah → AI mengusulkan ide (chat);
+   - evaluasi hasil postingan sebelumnya → `evaluation` (chat; `marketing-contents/evaluation.ts`). Gagal atau data kurang =
+     dilewati. Buat ulang mengevaluasi lagi, lanjutkan memakai yang sudah ada;
+   - tanpa perintah → AI mengusulkan ide (chat) dari brief, evaluasi, ide sebelumnya, dan momen (`marketing-contents/moments.ts`);
    - gambar: AI membaca referensi → catatan gaya + prompt gambar (warna dari brief); gambar dibuat via
      `/v1/images/edits` bila brief punya foto produk/logo (tampil apa adanya), selain itu `/v1/images/generations`;
      gambar jadi lalu diperiksa (rasio, ejaan, harga, klaim, segel halal karangan, keaslian produk); yang bermasalah dibuat
