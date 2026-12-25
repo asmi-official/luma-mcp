@@ -26,7 +26,7 @@ Menu **Pemasaran → Jadwal Tayang** (`/pemasaran/jadwal`): "AI membuat konten s
 ke akun yang kamu izinkan." Tab **Akan Tayang (7 hari)**, **Riwayat (60 hari)** (postingan yang sudah lewat
 jam tayangnya, dengan status dan link post), dan **Jadwal**. Form jadwal: "Pilih brief,
 akun yang boleh tayang, dan jam tayangnya. Kontennya dibuat otomatis oleh AI." Isi nama (contoh "Promo Mingguan ASMI"),
-brief, kategori, tema (contoh "Promo beli 2 gratis 1 sampai 31 Desember"), gambar/video, pengulangan, hari, jam tayang
+brief, kategori, tema (contoh "Promo beli 2 gratis 1 sampai 31 Desember"), jenis konten (gambar, slide, Story, atau video), pengulangan, hari, jam tayang
 (maks. 6 per hari), tanggal mulai/selesai, akun, referensi. Aksi jadwal: **Edit**, **Hentikan** / **Aktifkan**,
 **Hapus**.
 
@@ -46,6 +46,8 @@ diposting tanpa menunggu persetujuan.
 - "Setujui kontennya dulu di menu Konten, lalu coba ulang": tayang untuk akun manual menunggu persetujuan.
 - "Instagram hanya menerima gambar JPEG; buat ulang kontennya" / "Instagram mengambil file dari alamat publik HTTPS":
   masalah file/alamat server; buat ulang konten, bila berulang hubungi Tim IT.
+- Slide dan Story hanya untuk Instagram dan Facebook (akun TikTok Otomatis ditolak).
+- Konten dari tombol **Unggah** di menu Konten juga muncul di sini. Untuk akun Manual, slide diunduh satu per satu.
 - Mengubah, menghentikan, atau menghapus jadwal membuang tayang yang belum terjadi; perencana membuatnya lagi sesuai isi
   jadwal baru.
 
@@ -73,7 +75,7 @@ diposting tanpa menunggu persetujuan.
 | `brief_id` | Ya | brief usaha, aktif, punya warna brand |
 | `category_id` / `category_name` | Ya | seperti di `pemasaran-konten-ai` |
 | `theme` | Tidak | maks. 1000; kosong = AI memilih ide |
-| `media_type`, `duration_sec` | Tidak | `image`/`video`; video 30/45/60 detik |
+| `media_type`, `slide_count`, `duration_sec` | Tidak | `image`/`carousel`/`story`/`video`; slide 3/4/5 gambar; video 30/45/60 detik |
 | `story_template`, `with_text_overlay`, `with_music` | Tidak | pilihan video, sama seperti di `pemasaran-konten-ai` |
 | `repeat_type` | Ya | `once`, `daily`, `weekly` |
 | `days_of_week` | Ya bila `weekly` | angka 0 (Minggu)–6 (Sabtu), minimal 1 |
@@ -95,7 +97,8 @@ diposting tanpa menunggu persetujuan.
    - akun manual dan konten disetujui → `manual`;
    - terlalu lama terlewat (server mati) → `skipped` "Terlewat: server tidak berjalan saat jam tayang";
    - otomatis: token disiapkan (`pemasaran-akun-sosial-media`), file diposting (gambar: Facebook foto, Instagram foto,
-     TikTok video pendek dari gambar; video: Facebook video Halaman, Instagram Reels, TikTok) → `published` dengan
+     TikTok video pendek dari gambar; slide: postingan beberapa foto di Facebook, carousel di Instagram; Story: Story di
+     Facebook dan Instagram, tanpa caption; video: Facebook video Halaman, Instagram Reels, TikTok) → `published` dengan
      `permalink`; error → `failed`.
 4. Coba ulang: hanya `failed`/`skipped`, konten harus siap; jam tayang lewat → segera.
 5. Ubah/hentikan/hapus jadwal: tayang yang belum terjadi dihapus; konten `queued` yang tidak dipakai tayang lain
@@ -131,7 +134,7 @@ Alasan yang disimpan penerbit di `error`: `Akun sosial media sudah dihapus`, `Ko
 `Terlewat: server tidak berjalan saat jam tayang`, `Konten dihapus sebelum jam tayang`, `Dibatalkan pengguna`,
 `Instagram mengambil file dari alamat publik HTTPS:
 isi PUBLIC_BASE_URL di .env (atau jalankan tunnel)`, `Instagram hanya menerima gambar JPEG; buat ulang kontennya`,
-`File <video/gambar> konten tidak ditemukan di server`, `ffmpeg belum terpasang di server, video TikTok tidak bisa dibuat`,
+`File <video/gambar> konten tidak ditemukan di server`, `File slide <n> tidak ditemukan di server`, `ffmpeg belum terpasang di server, video TikTok tidak bisa dibuat`,
 `Gambar gagal diubah menjadi video: <detail>`, plus error token akun (`Akun sosial media perlu dihubungkan ulang`, dst.)
 dan pesan platform.
 

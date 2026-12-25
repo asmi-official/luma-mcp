@@ -1,6 +1,6 @@
 {
  "source": {
-  "repo": "luma-backend-projek@7f2fe69f01f5",
+  "repo": "luma-backend-projek@b58f56ee38c6",
   "file": "routes declared in code (luma-routes)",
   "ref": "dev",
   "commit": ""
@@ -934,6 +934,14 @@
      "method": "POST",
      "path": "/api/marketing-contents/generate",
      "target": "/api/marketing-contents/generate",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/marketing-contents/upload",
+     "target": "/api/marketing-contents/upload",
      "scopes": [
       "login"
      ]
