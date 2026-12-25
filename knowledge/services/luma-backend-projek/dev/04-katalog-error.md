@@ -110,6 +110,10 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `AI tidak berhasil menyusun rancangan gambar, silakan buat ulang` | 502 | `pemasaran-konten-ai` | AI gagal | Buat ulang |
 | `AI tidak berhasil menyusun storyboard video, silakan buat ulang` | 502 | `pemasaran-konten-ai` | AI gagal | Buat ulang |
 | `Adegan %s (%s) gagal dibuat: %s. Adegan yang sudah jadi tetap tersimpan; klik Lanjutkan untuk membuat sisanya.` | 502 | `pemasaran-konten-ai` | Satu adegan video gagal, sering karena kuota video habis | Klik Lanjutkan nanti |
+| `Slide %d gagal dibuat: %s. Slide yang sudah jadi tetap tersimpan; klik Lanjutkan untuk membuat sisanya.` | 502 | `pemasaran-konten-ai` | Satu slide gagal, sering karena kuota gambar habis | Klik Lanjutkan nanti |
+| `AI tidak berhasil menyusun rancangan slide, silakan buat ulang` | 502 | `pemasaran-konten-ai` | AI gagal | Buat ulang |
+| `Slide dan Story belum bisa diposting ke TikTok. Hapus centang akun %s` | 400 | `pemasaran-konten-ai` | Akun TikTok Otomatis dipilih | Hapus centang akun TikTok |
+| `Konten ini diunggah sendiri. Untuk mengganti gambarnya, hapus lalu unggah lagi.` | 400 | `pemasaran-konten-ai` | Buat ulang konten unggahan | Hapus lalu unggah lagi |
 | `Brief konten ini sudah dihapus` | 400 | `pemasaran-konten-ai` | Brief dihapus | Buat konten dengan brief lain |
 | `Jadwal tidak ditemukan` | 404 | `pemasaran-jadwal-dan-tayang` | Jadwal dihapus | Muat ulang |
 | `Tayang ini tidak bisa dicoba ulang` | 409 | `pemasaran-jadwal-dan-tayang` | Status bukan gagal/dilewati | — |

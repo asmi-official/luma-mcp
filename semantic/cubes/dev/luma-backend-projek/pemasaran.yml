@@ -269,9 +269,10 @@ cubes:
         type: count
 
   - name: marketing_contents
-    title: Konten AI
+    title: Konten pemasaran
     description: >
-      Konten (gambar atau video) yang dibuat AI dari brief. Status Antre dan Sedang Dibuat = AI sedang mengerjakan;
+      Konten (gambar, slide, Story, atau video) yang dibuat AI dari brief, atau diunggah sendiri (source = Diunggah
+      sendiri, tanpa brief dan kategori). Status Antre dan Sedang Dibuat = AI sedang mengerjakan;
       Perlu Ditinjau = menunggu review; lalu Disetujui, Ditolak, atau Gagal (alasannya di error).
     sql: SELECT * FROM public.marketing_contents WHERE deleted_at IS NULL
     meta:
@@ -321,8 +322,32 @@ cubes:
             label: Lainnya
       - name: media_type
         title: Jenis media
-        sql: "{CUBE}.media_type"
         type: string
+        case:
+          when:
+            - sql: "{CUBE}.media_type = 'image'"
+              label: Gambar
+            - sql: "{CUBE}.media_type = 'carousel'"
+              label: Slide
+            - sql: "{CUBE}.media_type = 'story'"
+              label: Story
+            - sql: "{CUBE}.media_type = 'video'"
+              label: Video
+          else:
+            label: Lainnya
+      - name: slide_count
+        title: Jumlah slide
+        sql: "{CUBE}.slide_count"
+        type: number
+      - name: source
+        title: Sumber konten
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.brief_id IS NULL"
+              label: Diunggah sendiri
+          else:
+            label: Dibuat AI
       - name: platform_name
         title: Platform
         sql: "(SELECT f.value_param FROM public.flex_params f WHERE f.id = {CUBE}.platform_id)"
@@ -526,8 +551,23 @@ cubes:
             label: Lainnya
       - name: media_type
         title: Jenis media
-        sql: "{CUBE}.media_type"
         type: string
+        case:
+          when:
+            - sql: "{CUBE}.media_type = 'image'"
+              label: Gambar
+            - sql: "{CUBE}.media_type = 'carousel'"
+              label: Slide
+            - sql: "{CUBE}.media_type = 'story'"
+              label: Story
+            - sql: "{CUBE}.media_type = 'video'"
+              label: Video
+          else:
+            label: Lainnya
+      - name: slide_count
+        title: Jumlah slide
+        sql: "{CUBE}.slide_count"
+        type: number
       - name: approval
         title: Perlu persetujuan
         type: string

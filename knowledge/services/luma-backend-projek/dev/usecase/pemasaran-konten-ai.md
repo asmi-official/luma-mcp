@@ -1,11 +1,14 @@
-# Konten pemasaran dibuat AI — luma-backend-projek
+# Konten pemasaran: dibuat AI atau diunggah sendiri — luma-backend-projek
 
 ## Ringkas
 
-Pengguna memesan konten (gambar atau video + caption) untuk akun sosial media terpilih. Konten masuk **antrean**;
+Pengguna memesan konten (gambar, slide, Story, atau video, + caption) untuk akun sosial media terpilih. Konten masuk **antrean**;
 worker membuatnya satu per satu lewat **Middleware AI** dengan secret key usaha (`ai-connect`), memakai brief brand,
 kategori konten, dan gambar referensi. Satu konten dibuat per platform; satu **tayang** (publikasi) per akun. Hasil
 langsung **Disetujui** bila semua akun tujuannya posting otomatis; bila ada akun manual, hasilnya **Perlu Ditinjau**.
+
+Gambar yang sudah jadi juga bisa **diunggah sendiri** tanpa AI (tombol **Unggah**): tanpa brief, kategori, dan kuota AI, dan
+langsung **Disetujui**.
 
 Status konten (`status`, label layar):
 
@@ -23,8 +26,24 @@ Status konten (`status`, label layar):
 Menu **Pemasaran → Konten** (`/pemasaran/konten`). Tab **Semua**, **Diproses**, **Perlu Ditinjau**, **Disetujui**,
 **Ditolak**, **Gagal**. Buat konten: pilih brief, akun yang boleh menayangkan (**Tayang di**), kategori (atau ketik
 kategori baru), perintah untuk AI (contoh "Promo beli 2 gratis 1 sampai 31 Desember"; kosong = AI memilih ide), gambar
-**Referensi** dari Pustaka Aset (maks. 3, gaya editing yang ditiru), **Gambar** atau **Video**, dan **Waktu tayang** (kosong = segera setelah jadi; maks. 60 hari ke depan). "Satu konten per platform. Kartunya
+**Referensi** dari Pustaka Aset (maks. 3, gaya editing yang ditiru), **Jenis Konten** (**Gambar**, **Slide**, **Story**, atau **Video**), dan **Waktu tayang** (kosong = segera setelah jadi; maks. 60 hari ke depan). "Satu konten per platform. Kartunya
 diperbarui sendiri saat gambar & caption siap."
+
+**Slide** (carousel): 3, 4, atau 5 gambar yang digeser, ceritanya nyambung sampai ajakan di slide terakhir. Tiap slide memakai
+minimal 1 kuota gambar AI. Bila berhenti di tengah, slide yang sudah jadi tetap tersimpan: klik **Lanjutkan**.
+
+**Story**: satu gambar tegak 9:16 yang hilang setelah 24 jam, tanpa caption. Belum ada Story berupa video.
+
+Slide dan Story bisa untuk Instagram dan Facebook. Akun TikTok yang Otomatis tidak bisa dipilih.
+
+**Unggah** (gambar sendiri): pilih **Postingan** atau **Story**, pilih 1 sampai 10 gambar (JPG, PNG, WEBP, maks. 10 MB per
+gambar), atur urutannya, centang akun tujuan, isi caption (Postingan saja, opsional), lalu **Posting Sekarang** atau pilih
+waktu (**Jadwalkan**, maks. 60 hari ke depan).
+- Postingan dengan dua gambar atau lebih menjadi slide. Ukuran semua slide mengikuti gambar pertama (paling pas 1080×1350).
+- Di Story, setiap gambar menjadi satu Story dan tayang berurutan (paling pas 1080×1920).
+- Gambar dengan ukuran lain tidak dipotong: sisanya diisi latar blur dari gambar itu.
+- Akun Otomatis langsung diposting saat jam tayang; untuk akun Manual, unduh gambarnya dari **Jadwal Tayang** lalu unggah sendiri.
+- Konten unggahan tidak bisa **Buat Ulang**. Untuk mengganti gambarnya, hapus lalu unggah lagi.
 
 **Video** (vertikal 9:16) punya pilihan tambahan:
 - cerita: **Drama singkat (dialog)** (tokoh berdialog: hook, masalah, produk, reaksi, ajakan beli) atau **Showcase produk**
@@ -58,12 +77,13 @@ Detail konten menampilkan **Gaya ditiru**, **Warna**, **Referensi**, **Jadwal**,
 | Aksi | API | Sumber |
 |---|---|---|
 | Buat konten (masuk antrean) | `POST /api/marketing-contents/generate` | `marketing-contents/service.ts` `generateContentService` |
+| Unggah gambar jadi (form-data) | `POST /api/marketing-contents/upload` | `marketing-contents/upload.ts` `uploadContentService` |
 | Daftar (`company_id`, `status` dipisah koma, `platform_id`, `category_id`, `brief_id`, `schedule_id`) | `GET /api/marketing-contents` | `getAllContentsService` |
 | Detail | `GET /api/marketing-contents/{id}` | `getContentByIdService` |
 | Ubah caption | `PUT /api/marketing-contents/{id}` | `updateContentService` |
 | Setujui / tolak | `POST /api/marketing-contents/{id}/approve` / `/reject` | `reviewContentService` |
 | Buat ulang | `POST /api/marketing-contents/{id}/regenerate` | `regenerateContentService` |
-| Lanjutkan video | `POST /api/marketing-contents/{id}/resume` | `resumeContentService` |
+| Lanjutkan video atau slide | `POST /api/marketing-contents/{id}/resume` | `resumeContentService` |
 | Ubah adegan (`on_screen_text`, `dialog`, `music_level`) | `PUT /api/marketing-contents/{id}/scenes/{sceneId}` | `updateSceneService` |
 | Buat ulang satu adegan | `POST /api/marketing-contents/{id}/scenes/{sceneId}/regenerate` | `regenerateSceneService` |
 | Hapus | `DELETE /api/marketing-contents/{id}` | `deleteContentService` |
@@ -78,11 +98,23 @@ Detail konten menampilkan **Gaya ditiru**, **Warna**, **Referensi**, **Jadwal**,
 | `category_id` / `category_name` | Ya (salah satu) | kategori aktif; nama baru tersimpan otomatis bila punya akses menu **Kategori Konten** |
 | `prompt` | Tidak | maks. 2000 karakter; kosong = AI mengusulkan ide |
 | `reference_asset_ids` | Tidak | maks. 3 aset Pustaka Aset milik usaha; video harus punya pratinjau |
-| `media_type` | Tidak | `image` (bawaan) / `video` |
+| `media_type` | Tidak | `image` (bawaan) / `carousel` (slide) / `story` / `video` |
+| `slide_count` | Tidak (slide) | 3 (bawaan), 4, atau 5 |
 | `duration_sec` | Video | 30, 45, atau 60 |
 | `story_template` | Tidak (video) | `product_showcase` (bawaan) / `drama_dialog` |
 | `with_text_overlay`, `with_music` | Tidak (video) | bawaan `true` |
 | `publish_at` | Tidak | ISO; tidak lewat (toleransi 1 menit), maks. 60 hari |
+
+## Input (unggah, form-data)
+
+| Field | Wajib | Aturan |
+|---|---|---|
+| `images` | Ya | 1 sampai 10 file JPG/PNG/WEBP, maks. 10 MB per file; urutannya = urutan tayang |
+| `placement` | Ya | `feed` (Postingan; lebih dari satu gambar = `carousel`) / `story` (satu konten per gambar) |
+| `account_ids[]` | Ya | akun aktif cabang itu, minimal 1 |
+| `caption` | Tidak | maks. 2200 karakter; diabaikan untuk Story |
+| `publish_at` | Tidak | sama seperti di atas; kosong = segera |
+| `company_id` | Tidak | cabang; harus cabang yang boleh diakses |
 
 ## Alur
 
@@ -98,6 +130,9 @@ Detail konten menampilkan **Gaya ditiru**, **Warna**, **Referensi**, **Jadwal**,
      `/v1/images/edits` bila brief punya foto produk/logo (tampil apa adanya), selain itu `/v1/images/generations`;
      gambar jadi lalu diperiksa (rasio, ejaan, harga, klaim, segel halal karangan, keaslian produk); yang bermasalah dibuat
      ulang satu kali dan yang masalahnya paling sedikit dipakai (`marketing-contents/image-review.ts`);
+   - slide: semua slide dirancang sekaligus, lalu gambarnya dibuat satu per satu dan langsung disimpan di `slides`; slide 2 dan
+     seterusnya dibuat dengan melihat slide 1 supaya satu gaya (`marketing-contents/carousel.ts`);
+   - Story: satu gambar 1080×1920, tanpa caption;
    - video: AI menyusun storyboard sekali (panduan tokoh dan gaya, suasana musik, adegan) ke `marketing_content_scenes`; tiap
      adegan dibuat berurutan lewat `/v1/videos/generations` (Veo; foto produk hanya di adegan produk) dan langsung disimpan;
      backsound dibuat sekali lewat `/v1/music/generations` (gagal = video jadi tanpa musik); klip disambung, diberi teks layar
@@ -107,6 +142,8 @@ Detail konten menampilkan **Gaya ditiru**, **Warna**, **Referensi**, **Jadwal**,
    otomatis) atau `draft`.
 6. Setujui: tayang yang menunggu persetujuan dilanjutkan. Buat ulang: kembali `queued`, hasil lama diganti setelah hasil
    baru jadi.
+7. Unggah: gambar disesuaikan (JPEG, kanvas feed 4:5 sampai 1.91:1 atau Story 9:16, `marketing-contents/canvas.ts`), satu konten
+   per platform (Story: per gambar, jam tayang berjarak 1 detik) dengan status `approved`, `brief_id` dan `category_id` kosong.
 
 ## Validasi
 
@@ -118,8 +155,8 @@ Detail konten menampilkan **Gaya ditiru**, **Warna**, **Referensi**, **Jadwal**,
 | 4 | Kategori | `Validasi gagal` + `Kategori wajib dipilih` / `Kategori tidak ditemukan` / `Kategori "<nama>" sedang nonaktif` / `Kategori "<nama>" belum ada. Pilih dari daftar, atau minta akses menu Kategori Konten.` | 400 | `marketing-content-categories/service.ts` |
 | 5 | Perintah | `Validasi gagal` + `Perintah untuk AI wajib diisi` (buat ulang) / `Maksimal 2000 karakter` | 400 | `marketing-contents/service.ts` |
 | 6 | Referensi | `Validasi gagal` + `Referensi harus berupa daftar id aset` / `Maksimal 3 referensi` / `Sebagian aset referensi tidak ditemukan` / `Video <nama> belum punya pratinjau, unggah ulang videonya untuk dipakai sebagai referensi` | 400 | idem |
-| 7 | Media | `Validasi gagal` + `Jenis konten harus gambar atau video` / `Durasi video harus 30, 45, 60 detik` / `Template cerita harus drama dialog atau showcase produk` | 400 | `marketing-contents/formats.ts` |
-| 8 | Waktu tayang | `Validasi gagal` + `Waktu tayang tidak valid` / `Waktu tayang sudah lewat, pilih waktu yang akan datang` / `Waktu tayang maksimal 60 hari ke depan` | 400 | `marketing-contents/service.ts` |
+| 7 | Media | `Validasi gagal` + `Jenis konten harus gambar, slide, Story, atau video` / `Jumlah slide harus 3, 4, 5` / `Durasi video harus 30, 45, 60 detik` / `Template cerita harus drama dialog atau showcase produk` | 400 | `marketing-contents/formats.ts` |
+| 8 | Waktu tayang | `Validasi gagal` + `Waktu tayang tidak valid` / `Waktu tayang sudah lewat, pilih waktu yang akan datang` / `Waktu tayang maksimal 60 hari ke depan` | 400 | `marketing-contents/targets.ts` |
 | 9 | AI belum tersambung (bukan Owner) | `Validasi gagal` + `Luma AI bisnis ini belum tersambung. Minta Owner membuka menu AI Connect sekali.` | 400 | idem |
 | 10 | Konten tidak ada | `Konten tidak ditemukan` | 404 | idem |
 | 11 | Sedang dibuat | `Konten sedang dibuat AI` (field `status`: `Tunggu sampai AI selesai membuat konten ini`) | 409 | idem |
@@ -127,14 +164,19 @@ Detail konten menampilkan **Gaya ditiru**, **Warna**, **Referensi**, **Jadwal**,
 | 13 | Caption | `Validasi gagal` + `Caption harus berupa teks` / `Caption wajib diisi` / `Maksimal 2200 karakter` | 400 | idem |
 | 14 | Tinjau sebelum selesai | `Konten belum siap ditinjau` (field `status`: `Hanya konten yang sudah selesai dibuat yang bisa disetujui atau ditolak`) | 409 | idem |
 | 15 | Filter status salah | `Validasi gagal` + `Status "<nilai>" tidak dikenal` | 400 | idem |
-| 16 | Lanjutkan / ubah adegan pada konten gambar | `Validasi gagal` + `Hanya konten video yang bisa dilanjutkan` / `Hanya konten video yang punya adegan` | 400 | idem |
+| 16 | Lanjutkan / ubah adegan pada jenis konten lain | `Validasi gagal` + `Hanya konten video dan slide yang bisa dilanjutkan` / `Hanya konten video yang punya adegan` | 400 | idem |
 | 17 | Adegan tidak ada | `Adegan tidak ditemukan` | 404 | idem |
 | 18 | Isi adegan salah | `Validasi gagal` + `Maksimal 150 karakter` (teks layar) / `Maksimal 300 karakter` (dialog) / `Tingkat backsound harus penuh, pelan, atau tanpa musik` | 400 | idem |
 | 19 | Role tanpa menu Konten | `Role Anda tidak punya akses ke menu ini` | 403 | `middlewares/require-menu.ts` |
+| 20 | Slide/Story ke akun TikTok Otomatis | `Validasi gagal` + `Slide dan Story belum bisa diposting ke TikTok. Hapus centang akun <nama>` | 400 | `marketing-contents/targets.ts` |
+| 21 | Unggah: isian | `Validasi gagal` + `Pilih Postingan atau Story` / `Pilih minimal satu gambar` / `Gambar ke-<n> tidak bisa dibaca, pilih file lain` | 400 | `marketing-contents/upload.ts` |
+| 22 | Buat ulang / lanjutkan konten unggahan | `Validasi gagal` + `Konten ini diunggah sendiri. Untuk mengganti gambarnya, hapus lalu unggah lagi.` | 400 | `marketing-contents/service.ts` |
 
 Kegagalan saat diproses worker (disimpan di `error`, status `failed`): `Brief konten ini sudah dihapus`,
 `AI tidak berhasil mengusulkan ide konten, silakan buat ulang`, `AI tidak berhasil menyusun rancangan gambar, silakan
-buat ulang`, `AI tidak berhasil menyusun storyboard video, silakan buat ulang`,
+buat ulang`, `AI tidak berhasil menyusun rancangan slide, silakan buat ulang`,
+`Slide <n> gagal dibuat: <alasan>. Slide yang sudah jadi tetap tersimpan; klik Lanjutkan untuk membuat sisanya.`,
+`AI tidak berhasil menyusun storyboard video, silakan buat ulang`,
 `Adegan <n> (<judul>) gagal dibuat: <alasan>. Adegan yang sudah jadi tetap tersimpan; klik Lanjutkan untuk membuat sisanya.`, `AI tidak mengembalikan jawaban`,
 `AI tidak mengembalikan gambar`, `Gambar hasil AI gagal diunduh`, `Data dari layanan gambar bukan gambar`,
 `AI tidak mengembalikan video`, `ffmpeg belum terpasang di server, video tidak bisa diproses`, dan semua error AI Connect
@@ -146,6 +188,7 @@ buat ulang`, `AI tidak berhasil menyusun storyboard video, silakan buat ulang`,
 | Entitas | Kolom | Dari → Ke | Kapan |
 |---|---|---|---|
 | `marketing_contents` | `status` | — → `queued` → `generating` → `draft` / `approved` / `failed` | Buat, worker |
+| `marketing_contents` | `status` | — → `approved` | Unggah |
 | `marketing_contents` | `status` | `draft`/`approved`/`rejected` → `approved`/`rejected` | Tinjau |
 | `marketing_contents` | `status` | → `queued` | Buat ulang |
 | `marketing_contents` | `status` | `generating` > 150 menit → `failed` | Worker |
@@ -157,14 +200,14 @@ buat ulang`, `AI tidak berhasil menyusun storyboard video, silakan buat ulang`,
 
 ## Respons
 
-`Konten masuk antrean AI` (201, daftar konten), `Berhasil mengambil data konten` (+ `count_by_status`),
+`Konten masuk antrean AI` (201, daftar konten), `Konten berhasil diunggah` (201, daftar konten), `Berhasil mengambil data konten` (+ `count_by_status`),
 `Berhasil mengambil detail konten`, `Caption berhasil disimpan`, pesan setujui/tolak, `Konten masuk antrean AI lagi`,
-`Video dilanjutkan`, `Adegan diubah, video disusun ulang`, `Adegan dibuat ulang`,
+`Pembuatan konten dilanjutkan`, `Adegan diubah, video disusun ulang`, `Adegan dibuat ulang`,
 `Konten berhasil dihapus`.
 
 ## Data yang dicek
 
-`marketing_contents` (`owner_id`, `company_id`, `brief_id`, `brief_version`, `platform_id`, `format_id`, `category_id`, `prompt`,
+`marketing_contents` (`brief_id` kosong = diunggah sendiri; `slide_count`, `slides`; `owner_id`, `company_id`, `brief_id`, `brief_version`, `platform_id`, `format_id`, `category_id`, `prompt`,
 `media_type`, `duration_sec`, `story_template`, `with_text_overlay`, `with_music`, `status`, `error`, `result_url`, `thumbnail_url`, `caption`, `scheduled_at`,
 `reviewed_by`), `marketing_content_scenes` (adegan video: `position`, `status`, `error`), `marketing_content_references`,
 `marketing_publications` (`content_id`, `social_account_id`).
@@ -172,6 +215,9 @@ buat ulang`, `AI tidak berhasil menyusun storyboard video, silakan buat ulang`,
 ```relasi
 Konten | membuka | /pemasaran/konten
 Konten | memanggil | POST /api/marketing-contents/generate
+Konten — tombol Unggah | memanggil | POST /api/marketing-contents/upload
+Konten pemasaran | berisi | Slide
+Slide | sama dengan | Carousel
 Konten pemasaran | membutuhkan | Brief
 Konten pemasaran | membutuhkan | Kategori konten
 Konten pemasaran | membutuhkan | Akun sosial media
