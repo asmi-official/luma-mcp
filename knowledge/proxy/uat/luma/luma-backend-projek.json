@@ -1,6 +1,6 @@
 {
  "source": {
-  "repo": "luma-backend-projek@b9b865c323fd",
+  "repo": "luma-backend-projek@80f4ccd0b992",
   "file": "routes declared in code (luma-routes)",
   "ref": "uat",
   "commit": ""
@@ -17,6 +17,62 @@
      "path": "/",
      "target": "/",
      "scopes": []
+    }
+   ]
+  },
+  {
+   "group": "luma-backend-projek:ai-analyst",
+   "upstreams": [
+    "luma-backend-projek"
+   ],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/api/ai-analyst/answers/{id}",
+     "target": "/api/ai-analyst/answers/{id}",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/ai-analyst/chat",
+     "target": "/api/ai-analyst/chat",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/ai-analyst/chats",
+     "target": "/api/ai-analyst/chats",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/ai-analyst/chats/{id}",
+     "target": "/api/ai-analyst/chats/{id}",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "DELETE",
+     "path": "/api/ai-analyst/chats/{id}",
+     "target": "/api/ai-analyst/chats/{id}",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/ai-analyst/files",
+     "target": "/api/ai-analyst/files",
+     "scopes": [
+      "login"
+     ]
     }
    ]
   },
@@ -54,6 +110,14 @@
      "method": "POST",
      "path": "/api/ai-connector/accounts/{id}/check",
      "target": "/api/ai-connector/accounts/{id}/check",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "PUT",
+     "path": "/api/ai-connector/api-key",
+     "target": "/api/ai-connector/api-key",
      "scopes": [
       "login"
      ]
@@ -101,6 +165,46 @@
    ]
   },
   {
+   "group": "luma-backend-projek:api-keys",
+   "upstreams": [
+    "luma-backend-projek"
+   ],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/api/api-keys",
+     "target": "/api/api-keys",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/api-keys",
+     "target": "/api/api-keys",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/api-keys/sandbox/reset",
+     "target": "/api/api-keys/sandbox/reset",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "DELETE",
+     "path": "/api/api-keys/{id}",
+     "target": "/api/api-keys/{id}",
+     "scopes": [
+      "login"
+     ]
+    }
+   ]
+  },
+  {
    "group": "luma-backend-projek:cabangs",
    "upstreams": [
     "luma-backend-projek"
@@ -118,6 +222,14 @@
      "method": "GET",
      "path": "/api/cabangs",
      "target": "/api/cabangs",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/cabangs/today-totals",
+     "target": "/api/cabangs/today-totals",
      "scopes": [
       "login"
      ]
@@ -142,6 +254,62 @@
      "method": "DELETE",
      "path": "/api/cabangs/{id}",
      "target": "/api/cabangs/{id}",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/cabangs/{id}/summary",
+     "target": "/api/cabangs/{id}/summary",
+     "scopes": [
+      "login"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "luma-backend-projek:cashier-shifts",
+   "upstreams": [
+    "luma-backend-projek"
+   ],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/api/cashier-shifts",
+     "target": "/api/cashier-shifts",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/cashier-shifts",
+     "target": "/api/cashier-shifts",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/cashier-shifts/current",
+     "target": "/api/cashier-shifts/current",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/cashier-shifts/{id}",
+     "target": "/api/cashier-shifts/{id}",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/cashier-shifts/{id}/close",
+     "target": "/api/cashier-shifts/{id}/close",
      "scopes": [
       "login"
      ]
@@ -166,7 +334,9 @@
      "method": "GET",
      "path": "/api/companies",
      "target": "/api/companies",
-     "scopes": []
+     "scopes": [
+      "login"
+     ]
     },
     {
      "method": "GET",
@@ -188,6 +358,78 @@
      "method": "DELETE",
      "path": "/api/companies/{id}",
      "target": "/api/companies/{id}",
+     "scopes": [
+      "login"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "luma-backend-projek:copy-jobs",
+   "upstreams": [
+    "luma-backend-projek"
+   ],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/api/copy-jobs/running",
+     "target": "/api/copy-jobs/running",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/copy-jobs/{id}",
+     "target": "/api/copy-jobs/{id}",
+     "scopes": [
+      "login"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "luma-backend-projek:dashboard",
+   "upstreams": [
+    "luma-backend-projek"
+   ],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/api/dashboard",
+     "target": "/api/dashboard",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/dashboard/activities",
+     "target": "/api/dashboard/activities",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/dashboard/insight",
+     "target": "/api/dashboard/insight",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/dashboard/products",
+     "target": "/api/dashboard/products",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/dashboard/products/{id}",
+     "target": "/api/dashboard/products/{id}",
      "scopes": [
       "login"
      ]
@@ -259,6 +501,38 @@
    ]
   },
   {
+   "group": "luma-backend-projek:feedbacks",
+   "upstreams": [
+    "luma-backend-projek"
+   ],
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/api/feedbacks",
+     "target": "/api/feedbacks",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/feedbacks",
+     "target": "/api/feedbacks",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/feedbacks/{id}",
+     "target": "/api/feedbacks/{id}",
+     "scopes": [
+      "login"
+     ]
+    }
+   ]
+  },
+  {
    "group": "luma-backend-projek:flex-params",
    "upstreams": [
     "luma-backend-projek"
@@ -276,7 +550,9 @@
      "method": "GET",
      "path": "/api/flex-params",
      "target": "/api/flex-params",
-     "scopes": []
+     "scopes": [
+      "login"
+     ]
     },
     {
      "method": "POST",
@@ -287,16 +563,28 @@
      ]
     },
     {
+     "method": "POST",
+     "path": "/api/flex-params/categories/copy",
+     "target": "/api/flex-params/categories/copy",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
      "method": "GET",
      "path": "/api/flex-params/header/{header_id}",
      "target": "/api/flex-params/header/{header_id}",
-     "scopes": []
+     "scopes": [
+      "login"
+     ]
     },
     {
      "method": "GET",
      "path": "/api/flex-params/type/{type_param}",
      "target": "/api/flex-params/type/{type_param}",
-     "scopes": []
+     "scopes": [
+      "login"
+     ]
     },
     {
      "method": "GET",
@@ -332,40 +620,40 @@
    "endpoints": [
     {
      "method": "POST",
-     "path": "/api/inventories",
-     "target": "/api/inventories",
+     "path": "/api/inventories/batches",
+     "target": "/api/inventories/batches",
      "scopes": [
       "login"
      ]
     },
     {
      "method": "GET",
-     "path": "/api/inventories",
-     "target": "/api/inventories",
+     "path": "/api/inventories/batches",
+     "target": "/api/inventories/batches",
      "scopes": [
       "login"
      ]
     },
     {
      "method": "GET",
-     "path": "/api/inventories/{id}",
-     "target": "/api/inventories/{id}",
+     "path": "/api/inventories/batches/{id}",
+     "target": "/api/inventories/batches/{id}",
      "scopes": [
       "login"
      ]
     },
     {
      "method": "PUT",
-     "path": "/api/inventories/{id}",
-     "target": "/api/inventories/{id}",
+     "path": "/api/inventories/batches/{id}",
+     "target": "/api/inventories/batches/{id}",
      "scopes": [
       "login"
      ]
     },
     {
      "method": "DELETE",
-     "path": "/api/inventories/{id}",
-     "target": "/api/inventories/{id}",
+     "path": "/api/inventories/batches/{id}",
+     "target": "/api/inventories/batches/{id}",
      "scopes": [
       "login"
      ]
@@ -517,6 +805,38 @@
    ]
   },
   {
+   "group": "luma-backend-projek:marketing-audience",
+   "upstreams": [
+    "luma-backend-projek"
+   ],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/api/marketing-audience",
+     "target": "/api/marketing-audience",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/marketing-audience/posts",
+     "target": "/api/marketing-audience/posts",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/marketing-audience/{id}/refresh",
+     "target": "/api/marketing-audience/{id}/refresh",
+     "scopes": [
+      "login"
+     ]
+    }
+   ]
+  },
+  {
    "group": "luma-backend-projek:marketing-briefs",
    "upstreams": [
     "luma-backend-projek"
@@ -652,6 +972,22 @@
     },
     {
      "method": "GET",
+     "path": "/api/marketing-contents/makers",
+     "target": "/api/marketing-contents/makers",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/marketing-contents/upload",
+     "target": "/api/marketing-contents/upload",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
      "path": "/api/marketing-contents/{id}",
      "target": "/api/marketing-contents/{id}",
      "scopes": [
@@ -683,6 +1019,14 @@
      ]
     },
     {
+     "method": "GET",
+     "path": "/api/marketing-contents/{id}/brief",
+     "target": "/api/marketing-contents/{id}/brief",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
      "method": "POST",
      "path": "/api/marketing-contents/{id}/regenerate",
      "target": "/api/marketing-contents/{id}/regenerate",
@@ -694,6 +1038,14 @@
      "method": "POST",
      "path": "/api/marketing-contents/{id}/reject",
      "target": "/api/marketing-contents/{id}/reject",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/marketing-contents/{id}/result",
+     "target": "/api/marketing-contents/{id}/result",
      "scopes": [
       "login"
      ]
@@ -915,6 +1267,120 @@
    ]
   },
   {
+   "group": "luma-backend-projek:mcp-connections",
+   "upstreams": [
+    "luma-backend-projek"
+   ],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/api/mcp-connections",
+     "target": "/api/mcp-connections",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/mcp-connections",
+     "target": "/api/mcp-connections",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/mcp-connections/authorization",
+     "target": "/api/mcp-connections/authorization",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/mcp-connections/authorization",
+     "target": "/api/mcp-connections/authorization",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "DELETE",
+     "path": "/api/mcp-connections/{id}",
+     "target": "/api/mcp-connections/{id}",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "PUT",
+     "path": "/api/mcp-connections/{id}/access",
+     "target": "/api/mcp-connections/{id}/access",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "PUT",
+     "path": "/api/mcp-connections/{id}/callback",
+     "target": "/api/mcp-connections/{id}/callback",
+     "scopes": [
+      "login"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "luma-backend-projek:notifications",
+   "upstreams": [
+    "luma-backend-projek"
+   ],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/api/notifications",
+     "target": "/api/notifications",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/notifications/read",
+     "target": "/api/notifications/read",
+     "scopes": [
+      "login"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "luma-backend-projek:password-resets",
+   "upstreams": [
+    "luma-backend-projek"
+   ],
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/api/password-resets",
+     "target": "/api/password-resets",
+     "scopes": []
+    },
+    {
+     "method": "POST",
+     "path": "/api/password-resets/confirm",
+     "target": "/api/password-resets/confirm",
+     "scopes": []
+    },
+    {
+     "method": "POST",
+     "path": "/api/password-resets/verify",
+     "target": "/api/password-resets/verify",
+     "scopes": []
+    }
+   ]
+  },
+  {
    "group": "luma-backend-projek:payment-gateway",
    "upstreams": [
     "luma-backend-projek"
@@ -948,6 +1414,14 @@
      "method": "DELETE",
      "path": "/api/payment-gateway",
      "target": "/api/payment-gateway",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "PUT",
+     "path": "/api/payment-gateway/active",
+     "target": "/api/payment-gateway/active",
      "scopes": [
       "login"
      ]
@@ -1025,6 +1499,14 @@
      ]
     },
     {
+     "method": "POST",
+     "path": "/api/products/copy",
+     "target": "/api/products/copy",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
      "method": "GET",
      "path": "/api/products/{id}",
      "target": "/api/products/{id}",
@@ -1044,6 +1526,14 @@
      "method": "DELETE",
      "path": "/api/products/{id}",
      "target": "/api/products/{id}",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/products/{id}/sales-analytics",
+     "target": "/api/products/{id}/sales-analytics",
      "scopes": [
       "login"
      ]
@@ -1204,6 +1694,68 @@
      "method": "DELETE",
      "path": "/api/role-menu-permissions/{flex_param_role_id}",
      "target": "/api/role-menu-permissions/{flex_param_role_id}",
+     "scopes": [
+      "login"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "luma-backend-projek:transactions",
+   "upstreams": [
+    "luma-backend-projek"
+   ],
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/api/transactions",
+     "target": "/api/transactions",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/transactions",
+     "target": "/api/transactions",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/transactions/{id}",
+     "target": "/api/transactions/{id}",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/transactions/{id}/cancel-payment",
+     "target": "/api/transactions/{id}/cancel-payment",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/transactions/{id}/check-payment",
+     "target": "/api/transactions/{id}/check-payment",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/transactions/{id}/midtrans-callback",
+     "target": "/api/transactions/{id}/midtrans-callback",
+     "scopes": []
+    },
+    {
+     "method": "POST",
+     "path": "/api/transactions/{id}/refund",
+     "target": "/api/transactions/{id}/refund",
      "scopes": [
       "login"
      ]

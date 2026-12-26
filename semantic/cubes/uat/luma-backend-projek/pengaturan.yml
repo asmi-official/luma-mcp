@@ -22,6 +22,26 @@ cubes:
         title: Provider
         sql: "{CUBE}.provider"
         type: string
+      - name: environment
+        title: Mode
+        description: Sandbox = pembayaran tes tanpa uang asli, Production = pembayaran asli
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.environment = 'sandbox'"
+              label: Sandbox
+          else:
+            label: Production
+      - name: usage
+        title: Pemakaian
+        description: Mode yang dipakai untuk pembayaran baru; paling banyak satu per usaha
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.is_active"
+              label: Dipakai
+          else:
+            label: Tersimpan
       - name: connection
         title: Koneksi
         type: string
@@ -147,3 +167,88 @@ cubes:
       - name: tidak_terhubung
         title: Tidak terhubung
         sql: "NOT {CUBE}.is_connected"
+
+  - name: mcp_connections
+    title: Sambungan Luma MCP dan API integrasi
+    description: >
+      Aplikasi AI milik Owner (mis. Claude atau ChatGPT) yang disambungkan lewat menu Luma MCP, dan aplikasi luar yang diberi
+      x-api-key di Profil (API integrasi). Bedakan lewat type. Yang diputuskan atau dicabut tidak tampil.
+    sql: SELECT * FROM public.mcp_connections WHERE deleted_at IS NULL
+    meta:
+      service: luma-backend-projek
+      topics: aplikasi AI yang tersambung, Luma MCP, API integrasi, x-api-key aplikasi luar
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        sql: "{CUBE}.owner_id"
+        type: string
+      - name: type
+        title: Cara menyambung
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.type = 'key'"
+              label: Luma MCP (API key)
+            - sql: "{CUBE}.type = 'login'"
+              label: Luma MCP (login)
+            - sql: "{CUBE}.type = 'api'"
+              label: API integrasi
+          else:
+            label: Lainnya
+      - name: name
+        title: Nama
+        sql: "{CUBE}.name"
+        type: string
+      - name: is_test
+        title: Key uji coba
+        description: Key API integrasi yang hanya membuka salinan usaha untuk uji coba, bukan data usaha yang asli
+        sql: "COALESCE(({CUBE}.access->>'test')::boolean, false)"
+        type: boolean
+      - name: editable_data
+        title: Data yang boleh diubah
+        description: >
+          Kode data dengan izin Baca & ubah, dipisah koma: products, master (kategori), promos, transactions, inventory,
+          purchases, marketing (pemasaran). Kosong = hanya membaca
+        sql: >
+          (SELECT string_agg(m.key, ', ' ORDER BY m.key)
+          FROM jsonb_each_text(COALESCE({CUBE}.access->'modules', jsonb_build_object())) AS m(key, level) WHERE m.level = 'write')
+        type: string
+      - name: key_prefix
+        title: Awalan key
+        description: Kosong untuk sambungan lewat login
+        sql: "{CUBE}.key_prefix"
+        type: string
+      - name: is_called_automatically
+        title: Dipanggil otomatis untuk konten
+        description: Luma memanggil AI ini sendiri saat ada konten yang harus dibuat; kalau tidak, pemiliknya mengetik /agent-luma-konten di chat
+        sql: "{CUBE}.callback_id IS NOT NULL"
+        type: boolean
+      - name: callback_error
+        title: Sebab panggilan gagal
+        description: Kosong bila panggilan terakhir berhasil
+        sql: "{CUBE}.callback_error"
+        type: string
+      - name: last_used_at
+        title: Terakhir dipakai
+        sql: "{CUBE}.last_used_at"
+        type: time
+      - name: expires_at
+        title: Berlaku sampai
+        description: Kosong = sampai diputuskan
+        sql: "{CUBE}.expires_at"
+        type: time
+      - name: created_at
+        title: Dibuat
+        sql: "{CUBE}.created_at"
+        type: time
+
+    measures:
+      - name: count
+        title: Jumlah sambungan
+        type: count

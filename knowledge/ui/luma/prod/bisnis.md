@@ -2,12 +2,38 @@
 
 ## Dashboard (`/dashboard`)
 
-Halaman awal setelah login. Ringkasannya masih tampilan tetap (belum mengambil data dari server).
+Halaman awal setelah login. Angkanya diambil dari transaksi Lunas usaha Anda, mengikuti cabang yang dipilih di kotak **Bisnis** dan
+periode di kanan atas: Hari Ini, 7 Hari Terakhir, 30 Hari Terakhir, 3 Bulan Terakhir, 6 Bulan Terakhir, Tahun Ini, atau
+Rentang Tanggal. Angka tampil untuk Owner dan karyawan yang punya menu **Cabang**; karyawan lain hanya melihat sapaan.
+
+- **Mulai di sini** (hanya Owner, sampai ada transaksi pertama): empat langkah untuk usaha baru, yaitu menyalakan pembayaran Tunai,
+  membuat kategori, menambah produk, dan mencoba jualan. Langkah yang sudah selesai tercentang sendiri. Tanda silang
+  menyembunyikannya di browser itu; langkahnya tetap ada di **Panduan**.
+- **Penjualan**, **Estimasi Laba**, **Transaksi**, **Rata-rata Transaksi**, masing-masing dibanding periode sebelumnya.
+  Estimasi laba = harga jual dikurangi harga modal, belum dikurangi biaya lain.
+- **Tren Penjualan** dan **Jam Tersibuk**.
+- **Insight dari Luma**: ditulis AI dari angka di atas, bisa makan waktu 1 sampai 2 menit. **Lihat Analisis Lengkap** membuka
+  hasil lengkap dan rekomendasinya.
+- **Produk / Layanan Terlaris**: **Lihat Semua** membuka daftar dengan pencarian, kategori, dan urutan. Klik produk untuk detailnya.
+- **Peluang Bisnis**: Potensi Bundling, Produk Berkembang, Optimalkan Jam Sepi. Temuannya dihitung dari
+  transaksi dan muncul bila datanya cukup; sarannya ditulis AI. Sebelum AI selesai, tampil saran bawaan. **Lihat Rekomendasi**
+  membuka alasan dan langkahnya.
+- **Perlu Perhatian**: stok 10 atau kurang, dan produk yang penjualannya turun.
+- **Aktivitas Terbaru**: transaksi Lunas, pengeluaran, dan stok masuk.
+
+| Bagian | API |
+|---|---|
+| Angka, grafik, produk, stok, aktivitas terbaru | `GET /api/dashboard` |
+| Insight dari Luma | `GET /api/dashboard/insight` |
+| Semua produk terlaris | `GET /api/dashboard/products` |
+| Detail produk | `GET /api/dashboard/products/{id}` |
+| Semua Aktivitas | `GET /api/dashboard/activities` |
 
 ## Produk (`/product`)
 
 "Kelola produk yang tersedia di bisnis Anda." Daftar dengan pencarian "Cari nama produk atau SKU....", filter, ringkasan
-aktif/nonaktif, menu aksi per baris (detail, ubah, hapus), dan analitik penjualan produk (tampilan).
+aktif/nonaktif, menu aksi **Ubah Produk**, **Lihat Detail**, **Analitik Penjualan**, **Salin ke Cabang Lain**,
+**Hapus Produk**. Produk milik satu cabang: pilih cabangnya di sidebar dulu.
 
 **Cara menambah produk**
 1. Klik **Tambah Produk** → `/product/create`.
@@ -15,37 +41,51 @@ aktif/nonaktif, menu aksi per baris (detail, ubah, hapus), dan analitik penjuala
 3. **Harga & Stok**: Harga Beli (Modal), Harga Jual, Stok Awal.
 4. **Foto Produk** (opsional) dan **Status Produk** (Aktif/Nonaktif). Simpan.
 
+**Cara menyalin produk ke cabang lain** (tombol ini muncul kalau cabangnya lebih dari satu)
+1. Buka cabang asalnya, klik **Salin ke Cabang** (di HP: ikon salin di sebelah tombol tambah), atau **Salin ke Cabang Lain** di menu aksi satu produk.
+2. **Produk yang disalin**: **Semua produk** atau **Pilih produk**.
+3. **Ke cabang**: centang satu, beberapa, atau **Pilih semua cabang**. Mulai 6 cabang ada kotak **Cari cabang...** dan daftarnya bisa di-scroll.
+4. **Produk yang sudah ada di sana**: **Perbarui** (nama, foto, kategori, satuan, dan deskripsi disamakan dengan cabang ini, stok tetap) atau **Lewati**.
+5. **Harga produk yang sudah ada** (muncul bila **Perbarui**): **Harga cabang tetap** atau **Samakan harga**. Klik **Salin Produk**. Produk baru tersalin lengkap dengan harga dan stoknya. Produk yang kategorinya belum ada di cabang tujuan dilewati.
+6. Form langsung tertutup. Persennya terlihat di atas daftar produk sampai 100%. **Lihat Detail**, di sana atau di notifikasi, membuka form ini lagi dengan hasilnya di atas, dan **Buka Kategori** bila ada yang dilewati.
+
 | Tombol | API |
 |---|---|
 | Daftar / cari | `GET /api/products` |
+| **Salin Produk** | `POST /api/products/copy` |
+| Persen salinan yang berjalan | `GET /api/copy-jobs/running` |
 | **Tambah Produk** (simpan) | `POST /api/products` (multipart, foto `photo`) |
 | Ubah (simpan) | `PUT /api/products/{id}` |
 | Detail | `GET /api/products/{id}` |
+| Analitik Penjualan | `GET /api/products/{id}/sales-analytics` |
 | Hapus | `DELETE /api/products/{id}` |
 
-Detail aturan: `luma-backend-projek/usecase/produk-kelola`.
+**Analitik Penjualan** satu produk, 30 hari terakhir: jumlah terjual, pendapatan sebelum pajak, perubahan dibanding 30 hari
+sebelumnya, rata-rata terjual per hari (Senin sampai Minggu), dan peringkat di kategorinya. Hanya transaksi Lunas.
+
+Detail aturan: `luma-backend-projek/usecase/produk-kelola` dan `luma-backend-projek/usecase/produk-salin-cabang`.
 
 ## Inventory (`/inventory`)
 
-"Catat dan pantau penyesuaian stok produk di setiap cabang." Kartu **Total Dokumen**, **Draft**, **Selesai**,
-**Produk Disesuaikan**; pencarian "Cari produk, SKU, cabang, atau alasan...".
+"Catat belanjaan dan produk yang memakainya di setiap cabang." Pencarian "Cari nama barang...". Status **Baru**, **Dipakai**,
+**Habis**.
 
-**Cara mencatat penyesuaian**
-1. Buka panel penyesuaian, pilih **Cabang** dan produk.
-2. Pilih **Jenis** (Tambah Stok / Kurangi Stok), isi jumlah, **Alasan** (Stock Opname, Restock, Barang Rusak, Barang
-   Kedaluwarsa, Barang Hilang, Lainnya), **Catatan**.
-3. Lihat **Stok Saat Ini** dan **Stok Setelah Penyesuaian** (perkiraan), simpan sebagai draft, atau
-   **Selesaikan penyesuaian stok?** untuk memfinalkan.
-4. Catatan: penyesuaian tidak mengubah stok di menu Produk.
+**Cara mencatat belanja**
+1. Klik **Tambah Stok Masuk**, pilih **Cabang**.
+2. Isi **Nama Barang**, **Satuan**, **Jumlah**.
+3. Pilih produk yang memakainya dan **Takaran** per satu produk; **Tambah Produk** untuk produk lain. Simpan.
+4. Belanja barang yang sama lagi: menu aksi **Belanja Lagi**. Stok yang masuk duluan dipakai duluan.
+5. **Lihat Detail** menampilkan semua produk pemakai, jumlah masuk, dan urutan pakai.
 
 | Tombol | API |
 |---|---|
-| Daftar | `GET /api/inventories` |
-| Simpan / selesaikan | `POST /api/inventories`, `PUT /api/inventories/{id}` |
-| Detail (**Lihat Detail**) | `GET /api/inventories/{id}` |
-| Hapus | `DELETE /api/inventories/{id}` |
+| Daftar | `GET /api/inventories/batches` |
+| **Tambah Stok Masuk** / **Belanja Lagi** (simpan) | `POST /api/inventories/batches` |
+| **Ubah** (simpan) | `PUT /api/inventories/batches/{id}` |
+| **Lihat Detail** | `GET /api/inventories/batches/{id}` |
+| **Hapus** | `DELETE /api/inventories/batches/{id}` |
 
-Detail aturan: `luma-backend-projek/usecase/inventori-penyesuaian`.
+Detail aturan: `luma-backend-projek/usecase/inventori-stok-masuk`.
 
 ## Pengeluaran (`/pengeluaran`)
 
@@ -57,6 +97,7 @@ Terakhir, Semua periode), status (Draft, Selesai, Void), pencarian "Cari nomor p
 2. Tambah baris barang (nama barang, jumlah, satuan, harga). Total dihitung otomatis.
 3. Unggah **Invoice** (foto struk/PDF) bila ada. Simpan.
 4. Hanya pengeluaran **Draft** yang bisa diubah (**Edit Pengeluaran**).
+5. **Export** mengunduh daftar sesuai filter.
 
 | Tombol | API |
 |---|---|
@@ -68,11 +109,14 @@ Detail aturan: `luma-backend-projek/usecase/pengeluaran-pembelian`.
 
 ```relasi
 Produk — tombol Tambah Produk | memanggil | POST /api/products
+Produk — tombol Salin Produk | memanggil | POST /api/products/copy
 Produk | memanggil | PUT /api/products/{id}
 Produk | memanggil | DELETE /api/products/{id}
-Inventory | memanggil | GET /api/inventories
+Inventory — tombol Tambah Stok Masuk | memanggil | POST /api/inventories/batches
 Pengeluaran | memanggil | POST /api/purchases
 Pengeluaran | memanggil | PUT /api/purchases/{id}
 Produk | membuka | /product/create
-Dashboard | berarti | Ringkasan statis
+Dashboard | memanggil | GET /api/dashboard
+Dashboard | memanggil | GET /api/dashboard/insight
+Dashboard | berarti | Ringkasan penjualan, laba, dan produk usaha dalam satu periode
 ```

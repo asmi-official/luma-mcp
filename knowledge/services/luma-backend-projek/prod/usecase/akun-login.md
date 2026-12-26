@@ -12,8 +12,8 @@ Halaman **Login** (`/login`, "Masuk untuk melanjutkan ke Luma"): isi **Email** d
 Dashboard. Belum punya akun → **Daftar di sini**.
 
 - "Email tidak terdaftar": email itu belum punya akun Luma. Cek ejaan atau daftar.
-- "Password salah": ulangi password. Tidak ada fitur lupa password di aplikasi; karyawan bisa minta Owner mereset
-  password lewat menu **Karyawan**, pengelola cabang lewat menu **Cabang**.
+- "Password salah": ulangi password, atau klik **Lupa password?** untuk menggantinya dengan kode dari email (`akun-lupa-password`).
+  Karyawan juga bisa minta Owner mereset password lewat menu **Karyawan**, pengelola cabang lewat menu **Cabang**.
 - "Akses login karyawan sedang dinonaktifkan": Owner mematikan akses login karyawan ini di menu **Karyawan**.
   Minta Owner mengaktifkannya kembali.
 - Sesi berakhir sendiri: aplikasi memperbarui token otomatis; bila refresh token juga habis (7 hari), login ulang.
@@ -21,7 +21,7 @@ Dashboard. Belum punya akun → **Daftar di sini**.
 ## Pemicu
 
 - `POST /api/users/login` (tanpa login): `users/controller.ts` `login` → `users/service.ts` `loginService`.
-- `POST /api/users/refresh-token` (tanpa login): `users/controller.ts` `refreshToken` → `utils/jwt.ts` `refreshAccessToken`.
+- `POST /api/users/refresh-token` (tanpa login): `users/controller.ts` `refreshToken` → `users/service.ts` `refreshTokenService`.
 - Semua endpoint lain memakai header `Authorization: Bearer <access_token>` (`middlewares/authenticate.ts`).
 
 ## Input
@@ -39,7 +39,8 @@ Dashboard. Belum punya akun → **Daftar di sini**.
 3. Bila user punya baris `karyawans` (akun karyawan): akses `active = false` → 401; aktif → `last_login` diperbarui.
    Owner dan pengelola cabang tanpa baris karyawan selalu boleh login.
 4. Buat token berisi `user_id`, `email`, `role`, `username`.
-5. Refresh: verifikasi refresh token dengan `JWT_REFRESH_SECRET`, terbitkan access token baru (refresh token tidak diganti).
+5. Refresh: verifikasi refresh token dengan `JWT_REFRESH_SECRET`; akunnya sudah tidak ada atau tokennya terbit sebelum
+   `users.password_changed_at` → 401; selain itu terbitkan access token baru (refresh token tidak diganti).
 6. Di frontend (`lib/axios.ts`), respons 401 memicu panggilan `/users/refresh-token` lalu request diulang.
 
 ## Validasi
@@ -53,6 +54,7 @@ Dashboard. Belum punya akun → **Daftar di sini**.
 | 5 | Header Authorization tidak ada / bukan Bearer | `Token tidak ditemukan` (field `authorization`) | 401 | `middlewares/authenticate.ts` |
 | 6 | Access token kedaluwarsa | `Token sudah expired` (field `token`: `Silakan login kembali`) | 401 | `middlewares/authenticate.ts` |
 | 7 | Access token rusak/dimanipulasi | `Token tidak valid` (field `token`: `Token tidak valid atau telah dimanipulasi`) | 401 | `middlewares/authenticate.ts` |
+| 8 | Akun dihapus, atau refresh token terbit sebelum password diganti | `Sesi sudah berakhir. Silakan login kembali` | 401 | `users/service.ts` |
 
 ## Aturan bisnis
 
@@ -66,7 +68,7 @@ Dashboard. Belum punya akun → **Daftar di sini**.
 |---|---|---|---|
 | Sukses | Email & password benar | 200 `Login berhasil` | — |
 | Email salah | | 401 `Email tidak terdaftar` | Cek email / daftar |
-| Password salah | | 401 `Password salah` | Ulangi / minta reset ke Owner |
+| Password salah | | 401 `Password salah` | Ulangi / **Lupa password?** / minta reset ke Owner |
 | Karyawan dinonaktifkan | `karyawans.active = false` | 401 | Minta Owner mengaktifkan |
 | Token habis | access token > 15 menit | 401 `Token sudah expired` → frontend refresh otomatis | — |
 | Refresh token habis | > 7 hari | refresh gagal | Login ulang |
@@ -92,7 +94,7 @@ curl -X POST http://localhost:4000/api/users/refresh-token -H 'Content-Type: app
 
 ## Data yang dicek
 
-`users` (`email`, `role`), `karyawans` (`user_id`, `active`, `last_login`).
+`users` (`email`, `role`, `password_changed_at`), `karyawans` (`user_id`, `active`, `last_login`).
 
 ## Catatan / belum jelas
 

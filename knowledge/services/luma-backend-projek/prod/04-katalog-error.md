@@ -9,7 +9,8 @@
 `message` adalah ringkasan; detail per isian ada di `errors[].message` (yang ditampilkan di bawah kolom form).
 `status` `fail` = kesalahan yang bisa diperbaiki pengguna (HTTP 4xx); `error` = gangguan server (HTTP 5xx).
 HTTP: **400** input/aturan, **401** belum login atau sesi habis, **403** tidak punya hak, **404** tidak ditemukan (juga
-untuk data milik usaha lain), **409** bentrok/duplikat/status tidak sesuai, **500/502/504** gangguan server atau layanan
+untuk data milik usaha lain), **409** bentrok/duplikat/status tidak sesuai, **429** terlalu sering,
+**500/502/504** gangguan server atau layanan
 luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (bagian Validasi).
 
 ## Daftar error
@@ -21,7 +22,14 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Token tidak valid` | 401 | `akun-login` | Sesi rusak | Logout lalu login |
 | `Refresh token tidak ditemukan` | 401 | `akun-login` | Sesi lengkap habis | Login lagi |
 | `Email tidak terdaftar` | 401 | `akun-login` | Email belum punya akun | Cek ejaan atau daftar |
-| `Password salah` | 401 | `akun-login` | Password tidak cocok | Ulangi; minta Owner reset |
+| `Password salah` | 401 | `akun-login` | Password tidak cocok | Ulangi, atau klik **Lupa password?** |
+| `Sesi sudah berakhir. Silakan login kembali` | 401 | `akun-login` | Password baru saja diganti | Login dengan password baru |
+| `Kode salah atau sudah tidak berlaku` | 400 | `akun-lupa-password` | Kode salah, lewat 10 menit, atau bukan kode terbaru | Pakai kode dari email terbaru, atau kirim ulang |
+| `Terlalu banyak kode yang salah. Minta kode baru` | 400 | `akun-lupa-password` | 5 kali salah | Klik **Kirim ulang kode** |
+| `Tunggu {n} detik sebelum meminta kode lagi` | 429 | `akun-lupa-password` | Jeda antar kode 60 detik | Tunggu |
+| `Sudah terlalu banyak meminta kode hari ini. Coba lagi besok` | 429 | `akun-lupa-password` | 10 kode dalam 24 jam | Coba besok; karyawan bisa minta Owner mereset |
+| `Email gagal dikirim. Coba lagi beberapa saat lagi` | 502 | `akun-lupa-password` | Server email bermasalah | Coba lagi sebentar lagi |
+| `Pengiriman email belum aktif. Hubungi admin LUMA` | 503 | `akun-lupa-password` | Akun pengirim email belum diisi di server | Hubungi tim Luma |
 | `Akses login karyawan sedang dinonaktifkan` | 401 | `akun-login` | Owner mematikan akses login | Minta Owner aktifkan di menu Karyawan |
 | `Email sudah terdaftar` | 409 | `akun-register`, `cabang-kelola`, `karyawan-kelola` | Email dipakai akun lain di Luma | Pakai email lain |
 | `Nomor telepon sudah terdaftar` | 409 | `akun-register`, `akun-profil`, `cabang-kelola` | Nomor HP dipakai akun lain | Pakai nomor lain |
@@ -32,7 +40,7 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Gagal membuat kode perusahaan, silakan coba lagi` | 500 | `akun-register`, `cabang-kelola` | Kode unik gagal dibuat | Coba lagi |
 | `Hanya Owner yang dapat mengelola cabang` | 403 | `cabang-kelola` | Bukan Owner | Minta Owner |
 | `Company pusat belum ada, buat company terlebih dahulu` | 404 | `cabang-kelola` | Akun Owner tanpa pusat | Hubungi Tim IT |
-| `Cabang tidak ditemukan` | 404 | `cabang-kelola`, `karyawan-kelola`, `inventori-penyesuaian`, `pengeluaran-pembelian` | Cabang dihapus atau bukan milik usaha | Pilih cabang lain / muat ulang |
+| `Cabang tidak ditemukan` | 404 | `cabang-kelola`, `dashboard`, `karyawan-kelola`, `inventori-stok-masuk`, `pengeluaran-pembelian` | Cabang dihapus atau bukan milik usaha | Pilih cabang lain / muat ulang |
 | `Pusat tidak memiliki akun pengelola cabang` | 400 | `cabang-kelola` | Pusat dikelola Owner langsung | Jangan isi akses pengelola untuk pusat |
 | `Format jam harus HH:mm atau HH:mm:ss` | 400 | `cabang-kelola`, `promo-kelola` | Jam salah tulis | Isi seperti 08:00 |
 | `Karyawan tidak ditemukan` | 404 | `karyawan-kelola` | Karyawan dihapus atau beda usaha | Muat ulang daftar |
@@ -45,9 +53,15 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Akses menu role tidak ditemukan` | 404 | `role-pengguna` | Role tanpa menu | Atur menunya |
 | `Value param sudah digunakan untuk type param ini` | 409 | `master-flex-params`, `role-pengguna` | Nama kategori/role sudah ada | Pakai nama lain |
 | `Flex param tidak ditemukan` | 404 | `master-flex-params` | Data master dihapus | Muat ulang |
-| `Nama produk sudah digunakan` | 409 | `produk-kelola` | Nama produk sudah ada di usaha | Pakai nama lain |
+| `Nama produk sudah digunakan` | 409 | `produk-kelola` | Nama produk sudah ada di cabang | Pakai nama lain |
+| `Cabang tujuan harus berbeda dari cabang asal` | 400 | `produk-salin-cabang`, `kategori-salin-cabang` | Cabang asal ikut dipilih | Pilih cabang lain |
+| `Cabang asal belum punya kategori` | 400 | `kategori-salin-cabang` | Cabang yang dibuka masih kosong | Buka cabang yang kategorinya mau disalin |
+| `Cabang asal belum punya produk` | 400 | `produk-salin-cabang` | Cabang yang dibuka masih kosong | Buka cabang yang produknya mau disalin |
+| `Salin produk sebelumnya masih berjalan. Tunggu sampai selesai, lalu coba lagi.` | 409 | `produk-salin-cabang` | Satu usaha menjalankan satu salin produk | Tunggu notifikasinya, lalu salin lagi |
+| `Salin kategori sebelumnya masih berjalan. Tunggu sampai selesai, lalu coba lagi.` | 409 | `kategori-salin-cabang` | Satu usaha menjalankan satu salin kategori | Tunggu notifikasinya, lalu salin lagi |
+| `Sekali salin maksimal 1.000 produk. Kurangi produk atau cabangnya.` | 400 | `produk-salin-cabang` | Produk × cabang tujuan lebih dari 1.000 | Salin per beberapa cabang |
 | `Kategori tidak ditemukan` | 404 | `produk-kelola`, `pemasaran-kategori-konten` | Kategori dihapus | Pilih / buat kategori |
-| `Produk tidak ditemukan` | 404 | `produk-kelola`, `inventori-penyesuaian` | Produk dihapus atau beda usaha | Muat ulang |
+| `Produk tidak ditemukan` | 404 | `produk-kelola`, `inventori-stok-masuk` | Produk dihapus atau beda usaha | Muat ulang |
 | `Produk tidak ditemukan: %s` | 404 | `promo-kelola`, `pengeluaran-pembelian` | Sebagian produk sudah tidak ada | Hapus dari daftar, pilih ulang |
 | `Ada produk yang masih terikat promo lain yang sedang berjalan` | 409 | `promo-kelola` | Produk ikut promo lain Aktif/Terjadwal | Keluarkan dari promo itu atau tunggu selesai |
 | `Nama promo sudah digunakan` | 409 | `promo-kelola` | Nama promo sudah ada | Pakai nama lain |
@@ -57,18 +71,14 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Diskon persentase tidak boleh lebih dari 100%` | 400 | `promo-kelola` | Persen > 100 | Isi 0–100 |
 | `Promo yang sudah selesai tidak dapat diubah` | 400 | `promo-kelola` | Masa promo lewat | Buat promo baru |
 | `Promo tidak ditemukan` | 404 | `promo-kelola` | Promo dihapus | Muat ulang |
-| `Dokumen yang sudah selesai tidak dapat diubah` | 400 | `inventori-penyesuaian` | Penyesuaian sudah final | Buat penyesuaian baru |
-| `Data inventory tidak ditemukan` | 404 | `inventori-penyesuaian` | Dokumen dihapus | Muat ulang |
-| `Jumlah stok harus berupa angka bulat` | 400 | `inventori-penyesuaian` | Jumlah desimal/huruf | Isi bilangan bulat |
 | `Pembelian dengan status %s tidak dapat diubah` | 400 | `pengeluaran-pembelian` | Sudah Selesai / Void | Buat pengeluaran baru |
 | `Barang yang dibeli wajib diisi minimal 1` | 400 | `pengeluaran-pembelian` | Tanpa rincian | Tambah baris barang |
 | `Pembelian tidak ditemukan` | 404 | `pengeluaran-pembelian` | Dokumen dihapus | Muat ulang |
 | `Payment gateway belum terhubung` | 400 | `metode-pembayaran` | Midtrans belum dihubungkan | Owner hubungkan Midtrans |
 | `Payment gateway belum aktif` | 400 | `metode-pembayaran` | Koneksi Midtrans dimatikan | Aktifkan koneksi Midtrans |
 | `Metode pembayaran ini sudah terdaftar untuk owner Anda` | 409 | `metode-pembayaran` | Jenis metode sudah ada | Aktifkan baris yang ada |
-| `Anda tidak terikat dengan owner manapun` | 403 | `metode-pembayaran` | Akun tidak tertaut usaha | Hubungi Owner/Tim IT |
 | `Hanya Owner yang dapat mengakses credential payment gateway` | 403 | `midtrans-hubungkan` | Bukan Owner | Minta Owner |
-| `Credential Midtrans tidak valid` | 400 | `midtrans-hubungkan` | Server Key ditolak | Salin ulang dari portal Midtrans |
+| `Credential Midtrans tidak valid` | 400 | `midtrans-hubungkan` | Server Key ditolak, atau dari environment lain | Salin ulang dari environment yang sama (Sandbox/Production) |
 | `Credential Midtrans tidak memiliki akses` | 400 | `midtrans-hubungkan` | Environment/akun belum aktif | Cek Sandbox/Production di Midtrans |
 | `Midtrans sudah terhubung, gunakan update untuk mengubah credential` | 409 | `midtrans-hubungkan` | Sudah terhubung | Ubah credential, bukan hubungkan |
 | `Koneksi ke Midtrans timeout, silakan coba lagi` | 500 | `midtrans-hubungkan` | Jaringan lambat | Coba lagi |
@@ -78,6 +88,10 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Secret key middleware ditolak` | 400 | `ai-connect` | Key dihapus di web middleware | Buat key baru, tempel di AI Connect |
 | `AI belum terhubung` | 400 | `ai-connect` | Owner belum membuka AI Connect | Minta Owner membuka AI Connect sekali |
 | `Middleware AI tidak merespons, silakan coba lagi` | 504 | `ai-connect` | Middleware lambat | Coba lagi |
+| `Batas pemakaian AI sedang habis. Silakan coba beberapa saat lagi.` | 429 | `chat-ai`, `dashboard` | Kuota AI habis | Coba lagi nanti, atau sambungkan akun AI di AI Connect |
+| `Jatah coba AI gratis sudah habis. Sambungkan akun AI Anda untuk melanjutkan.` | 402 | `chat-ai`, `dashboard` | 20 jawaban dari AI bawaan Luma sudah terpakai dan belum ada akun AI sendiri | Owner menyambungkan akun AI di **AI Connect** |
+| `AI terlalu lama menjawab. Silakan coba beberapa saat lagi.` | 504 | `chat-ai`, `dashboard` | AI lambat | Coba lagi |
+| `AI sedang tidak bisa dipakai. Silakan coba beberapa saat lagi.` | 502 | `chat-ai`, `dashboard` | Penyedia AI gangguan | Coba lagi nanti; bila terus terjadi hubungi Tim IT |
 | `Tidak dapat terhubung ke middleware AI, pastikan servernya berjalan` | 502 | `ai-connect` | Middleware mati | Hubungi Tim IT |
 | `Hanya Owner yang dapat mengatur akun sosial media` | 403 | `pemasaran-akun-sosial-media` | Bukan Owner | Minta Owner |
 | `Akun sudah terhubung` | 409 | `pemasaran-akun-sosial-media` | Akun sama sudah ada | Pakai Hubungkan Ulang |
@@ -96,6 +110,15 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `AI tidak berhasil menyusun rancangan gambar, silakan buat ulang` | 502 | `pemasaran-konten-ai` | AI gagal | Buat ulang |
 | `AI tidak berhasil menyusun storyboard video, silakan buat ulang` | 502 | `pemasaran-konten-ai` | AI gagal | Buat ulang |
 | `Adegan %s (%s) gagal dibuat: %s. Adegan yang sudah jadi tetap tersimpan; klik Lanjutkan untuk membuat sisanya.` | 502 | `pemasaran-konten-ai` | Satu adegan video gagal, sering karena kuota video habis | Klik Lanjutkan nanti |
+| `Slide %d gagal dibuat: %s. Slide yang sudah jadi tetap tersimpan; klik Lanjutkan untuk membuat sisanya.` | 502 | `pemasaran-konten-ai` | Satu slide gagal, sering karena kuota gambar habis | Klik Lanjutkan nanti |
+| `AI tidak berhasil menyusun rancangan slide, silakan buat ulang` | 502 | `pemasaran-konten-ai` | AI gagal | Buat ulang |
+| `Slide dan Story belum bisa diposting ke TikTok. Hapus centang akun %s` | 400 | `pemasaran-konten-ai` | Akun TikTok Otomatis dipilih | Hapus centang akun TikTok |
+| `Konten ini tidak menunggu gambar` | 409 | `pemasaran-konten-ai` | Gambarnya sudah ada atau sedang dibuat AI Luma | Muat ulang; hapus atau buat ulang kontennya bila perlu |
+| `Konten ini butuh %d gambar, yang dikirim %d` | 400 | `pemasaran-konten-ai`, `luma-mcp-sambungan` | Jumlah gambar tidak sama dengan jumlah slide | Unggah sebanyak slidenya |
+| `Video hanya bisa dibuat AI Luma` | 400 | `pemasaran-konten-ai` | Video dengan pembuat lain | Pilih AI Luma |
+| `AI ini belum boleh membuat konten. Pilih Baca & ubah untuk Pemasaran di menu Luma MCP.` | 400 | `pemasaran-konten-ai`, `pemasaran-jadwal-dan-tayang` | Izin AI-nya hanya baca | **Atur Izin** di Luma MCP |
+| `Alamat panggilan tidak cocok. Salin "Fire URL" dari tugas terjadwal di Claude.` | 400 | `luma-mcp-sambungan` | Alamat bukan Fire URL Claude | Salin ulang Fire URL |
+| `Konten ini diunggah sendiri. Untuk mengganti gambarnya, hapus lalu unggah lagi.` | 400 | `pemasaran-konten-ai` | Buat ulang konten unggahan | Hapus lalu unggah lagi |
 | `Brief konten ini sudah dihapus` | 400 | `pemasaran-konten-ai` | Brief dihapus | Buat konten dengan brief lain |
 | `Jadwal tidak ditemukan` | 404 | `pemasaran-jadwal-dan-tayang` | Jadwal dihapus | Muat ulang |
 | `Tayang ini tidak bisa dicoba ulang` | 409 | `pemasaran-jadwal-dan-tayang` | Status bukan gagal/dilewati | — |
@@ -103,6 +126,55 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Tayang masih berjalan` | 409 | `pemasaran-jadwal-dan-tayang` | Hapus tayang yang masih terjadwal | Batalkan dulu |
 | `Instagram hanya menerima gambar JPEG; buat ulang kontennya` | 400 | `pemasaran-jadwal-dan-tayang` | Format gambar tidak diterima IG | Buat ulang konten |
 | `ffmpeg belum terpasang di server, video tidak bisa diproses` | 500 | `pemasaran-konten-ai` | Server kurang komponen | Hubungi Tim IT |
+| `Role Anda tidak punya akses ke menu ini` | 403 | `role-pengguna` | Menu tidak dicentang di role | Minta Owner mencentangnya di Role Pengguna |
+| `Role Anda tidak punya akses untuk mengubah data ini` | 403 | `master-flex-params` | Role tanpa menu Kategori | Minta Owner memberi menu Kategori |
+| `Akun Anda belum terhubung ke usaha mana pun` | 403 | semua | Akun tidak tertaut usaha | Hubungi Owner / Tim IT |
+| `Cabang wajib dipilih` | 400 | `cabang-kelola` | Akun tanpa cabang | Minta Owner memberi cabang di menu Karyawan |
+| `Cabang tidak dapat diubah setelah dibuat` | 400 | `cabang-kelola`, `produk-kelola`, `promo-kelola` | Data tetap di cabang asalnya | Buat ulang di cabang yang benar |
+| `Periode tidak dikenal` | 400 | `dashboard` | Periode salah | Pilih periode dari daftar |
+| `Rentang paling panjang 366 hari` | 400 | `dashboard` | Rentang tanggal terlalu panjang | Pilih rentang lebih pendek |
+| `Tanggal akhir tidak boleh melewati hari ini` | 400 | `dashboard` | Tanggal di masa depan | Pilih sampai hari ini |
+| `Produk ini belum terjual di periode ini` | 404 | `dashboard` | Tidak ada penjualan produk itu | Pilih periode lain |
+| `Karyawan ini punya akses ke cabang yang tidak Anda kelola. Minta Owner yang mengaturnya.` | 403 | `karyawan-kelola` | Melebihi akses pemberi | Minta Owner |
+| `Role ini punya akses melebihi akses Anda. Minta Owner yang mengaturnya.` | 403 | `karyawan-kelola` | Melebihi akses pemberi | Minta Owner |
+| `Hanya Owner yang dapat mengatur role dan akses menunya` | 403 | `role-pengguna` | Bukan Owner | Minta Owner |
+| `Nama role Owner tidak boleh dipakai` | 400 | `role-pengguna`, `karyawan-kelola` | Nama khusus | Pakai nama lain |
+| `Pilih minimal 1 produk yang memakai barang ini` | 400 | `inventori-stok-masuk` | Barang tanpa produk | Pilih atau buat produknya dulu |
+| `Satuan harus sejenis dengan %s` | 400 | `inventori-stok-masuk` | Satuan takaran beda jenis | Pakai satuan sejenis |
+| `Jumlah tidak boleh kurang dari yang sudah terpakai (%s)` | 400 | `inventori-stok-masuk` | Jumlah baru terlalu kecil | Isi minimal sebesar yang terpakai |
+| `Stok masuk tidak ditemukan` | 404 | `inventori-stok-masuk` | Barang dihapus / cabang lain | Muat ulang |
+| `Harga, promo, atau pajak baru saja berubah. Periksa totalnya lalu coba lagi.` | 409 | `transaksi-kasir` | Harga di layar sudah lama | Periksa total, ulangi |
+| `Pembayaran dibatalkan: %s` | 409 | `transaksi-kasir` | Produk nonaktif atau stok kurang | Kurangi jumlah atau tambah stok produk |
+| `%s sedang nonaktif. Aktifkan di menu Metode Pembayaran` | 400 | `transaksi-kasir`, `metode-pembayaran` | Metode dimatikan | Aktifkan metodenya |
+| `Server Key Midtrans ditolak. Minta Owner memeriksanya di menu Metode Pembayaran` | 400 | `transaksi-kasir` | Server Key salah | Owner memperbarui credential Midtrans |
+| `Tidak dapat terhubung ke Midtrans, silakan coba lagi` | 500 | `transaksi-kasir` | Gangguan jaringan / Midtrans | Coba lagi, atau pakai Tunai |
+| `Uang diterima kurang Rp%s` | 400 | `transaksi-kasir` | Uang tunai lebih kecil dari total | Isi uang yang benar, atau kosongkan bila pas |
+| `Hanya transaksi lunas yang bisa dibatalkan` | 409 | `transaksi-kasir` | Belum lunas, atau sudah dibatalkan | Muat ulang |
+| `Kasir sudah ditutup. Buka kasir lagi sebelum menjual` | 409 | `transaksi-kasir`, `tutup-kasir` | Shift ditutup di perangkat lain | Buka Kasir lagi |
+| `Kasir Anda di cabang ini masih buka. Tutup dulu sebelum membuka lagi` | 409 | `tutup-kasir` | Sudah dibuka di perangkat lain | Muat ulang halaman Kasir |
+| `Kasir ini sudah ditutup` | 409 | `tutup-kasir` | Sudah ditutup orang lain | Muat ulang |
+| `Transaksi tidak ditemukan` | 404 | `transaksi-kasir` | Milik usaha atau cabang lain | Muat ulang |
+| `Chat AI hanya untuk Owner` | 403 | `chat-ai` | Bukan Owner | Minta Owner yang bertanya |
+| `Lampiran tidak bisa dikirim` | 400 | `chat-ai` | Jenis / ukuran lampiran | Lihat pesan rincinya |
+| `Obrolan tidak ditemukan` | 404 | `chat-ai` | Obrolan dihapus | Mulai chat baru |
+| `Chat AI belum dikonfigurasi: isi LUMA_CONTEXT_SECRET dan LUMA_APP_ENV di server` | 500 | `chat-ai` | Pengaturan server kurang | Hubungi Tim IT |
+| `Hanya Owner yang dapat menyambungkan AI ke data usaha` | 403 | `luma-mcp-sambungan` | Bukan Owner | Minta Owner |
+| `Luma MCP belum disiapkan di server ini` | 503 | `luma-mcp-sambungan` | Pengaturan server kurang | Hubungi Tim IT |
+| `Permintaan ini sudah kedaluwarsa. Ulangi dari aplikasi AI-mu.` | 400 | `luma-mcp-sambungan` | Halaman izin terlalu lama dibuka | Ulangi dari aplikasi AI |
+| `Data Luma sedang tidak bisa dibaca. Coba lagi sebentar lagi.` | 502 | `luma-mcp-sambungan` | luma-mcp tidak bisa dihubungi | Coba lagi; bila berulang hubungi Tim IT |
+| `Hanya Owner yang dapat mengatur API integrasi` | 403 | `api-integrasi` | Bukan Owner | Minta Owner |
+| `x-api-key tidak berlaku` | 401 | `api-integrasi` | Key salah, kedaluwarsa, atau dicabut | Owner membuat key baru di Profil |
+| `Alamat ini tidak dibuka untuk API integrasi` | 403 | `api-integrasi` | Alamat di luar daftar | Lihat `/dokumentasi-api` |
+| `Key ini tidak punya izin membuka <data>` | 403 | `api-integrasi` | Data itu tidak dibuka untuk key ini | Buat key baru dengan izin data itu |
+| `Key ini hanya boleh membaca <data>` | 403 | `api-integrasi`, `luma-mcp-sambungan` | Izinnya hanya baca | API integrasi: buat key baru dengan izin **Baca & ubah**. Luma MCP: **Atur Izin** di AI yang tersambung |
+| `Maksimal 120 permintaan per menit. Coba lagi dalam <n> detik.` | 429 | `api-integrasi` | Aplikasi memanggil terlalu sering | Tunggu sesuai `Retry-After` |
+| `Data master ini dipakai semua usaha, jadi tidak dapat diubah lewat API` | 403 | `master-flex-params` | Satuan, menu, bank, dan master bawaan lain | Tidak bisa diubah; hubungi Tim IT |
+| `Lampiran wajib diunggah` | 400 | `bantuan-masukan` | Laporan tanpa lampiran | Unggah tangkapan layar atau PDF |
+| `Laporan tidak ditemukan` | 404 | `bantuan-masukan` | Laporan usaha lain | Muat ulang |
+| `Rentang tanggal terlalu panjang` | 400 | `transaksi-kasir`, `bantuan-masukan` | Periode lebih dari 90 hari | Pilih periode lebih pendek |
+| `Data baru saja diperbarui, coba lagi beberapa menit lagi` | 429 | `pemasaran-audiens` | Tombol Perbarui diklik lagi dalam 5 menit | Tunggu 5 menit |
+| `Data audiens platform ini belum bisa dibaca Luma` | 400 | `pemasaran-audiens` | Akun TikTok atau platform lain | Hanya Instagram dan Facebook |
+| `Akun ini perlu dihubungkan dulu di menu Akun Sosial Media` | 400 | `pemasaran-audiens` | Akun manual, nonaktif, atau token habis | Hubungkan ulang dengan cara tayang otomatis |
 | `Validasi gagal` | 400 | semua | Isian tidak lengkap/salah | Lihat pesan per kolom |
 | `<kolom> sudah digunakan` | 409 | semua | Data unik bentrok di database | Pakai nilai lain |
 | `Referensi data tidak ditemukan` | 400 | semua | Data yang dirujuk tidak ada | Muat ulang, pilih ulang |

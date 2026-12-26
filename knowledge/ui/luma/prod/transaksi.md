@@ -1,0 +1,62 @@
+# Transaksi: Kasir dan Riwayat Transaksi — Luma CRM
+
+## Kasir (`/kasir`)
+
+"Katalog produk untuk transaksi hari ini". Pilih cabang di sidebar dulu, karena produk dan stoknya per cabang.
+
+**Buka Kasir** dulu dan isi **Modal di Laci**; **Tutup Kasir** (kanan atas) saat ganti shift atau di akhir hari.
+
+**Cara menjual**
+1. Cari produk ("Cari Produk...") atau saring kategori, lalu ketuk produknya. Harga promo dipakai otomatis; "Stok habis" tidak
+   bisa dipilih.
+2. Atur jumlah di **Pesanan Baru**. Terlihat Subtotal, **Hemat dari promo**, **Pajak** bila diatur, dan Total. Owner mengubah pajaknya
+   lewat **Atur**. Di HP buka lewat
+   **Lihat Pesanan**.
+3. Pilih **Metode Pembayaran**: **Tunai** atau **QRIS** (yang nonaktif tidak bisa dipilih). Untuk Tunai isi
+   **Uang Diterima** atau tekan nominalnya, lalu **Kembalian** terlihat; kosong = uang pas.
+4. QRIS: pelanggan memindai QR di layar **Bayar via QRIS**. Layar berubah sendiri saat uangnya masuk.
+   Selama Midtrans Sandbox dipakai, Kasir menampilkan **Mode tes** dan judulnya **Bayar via QRIS (Tes)**: tekan **Salin**, **Buka
+   Simulator**, tempel di QR Code Image Url, lalu Scan QR.
+5. **Pembayaran Berhasil**: **Cetak Struk** bila perlu.
+
+| Tombol | API |
+|---|---|
+| Bayar | `POST /api/transactions` |
+| (otomatis menunggu QRIS) | `POST /api/transactions/{id}/check-payment` |
+| **Buka Kasir** | `POST /api/cashier-shifts` |
+| **Tutup Kasir** | `POST /api/cashier-shifts/{id}/close` |
+| **Atur** pajak | `PUT /api/cabangs/{id}` |
+| Batalkan QRIS | `POST /api/transactions/{id}/cancel-payment` |
+
+## Riwayat Transaksi (`/riwayat-transaksi`)
+
+"Lihat semua transaksi penjualan dari kasir di setiap cabang, lengkap dengan item dan metode pembayarannya." Ringkasan **Total
+Penjualan**, **Transaksi Tercatat**, **Rata-rata Transaksi**. Pencarian "Cari nomor transaksi, produk, atau kasir..."; saring
+periode (Hari Ini, 7 Hari Terakhir, Bulan Ini, Bulan Lalu, 90 Hari Terakhir, Semua periode), status, metode, dan cabang.
+
+Tanda **Tes**: dibayar lewat Midtrans Sandbox, tidak dihitung di ringkasan.
+
+**Detail Transaksi**: item pesanan, total, dan **Bukti Pembayaran Midtrans** (ID transaksi, dibayar lewat, waktu lunas). Tombol
+**Cek Pembayaran** untuk yang masih Menunggu dan **Cetak Struk**. **Batalkan Transaksi** untuk yang Lunas,
+dengan alasan.
+
+Tab **Tutup Kasir** (`/riwayat-transaksi/tutup-kasir`): laporan setiap kasir dengan Modal awal, Penjualan tunai, Uang
+dikembalikan, Seharusnya, Hasil hitung, dan selisihnya (**Pas**, **Kurang**, **Lebih**, **Masih buka**).
+
+| Tombol | API |
+|---|---|
+| Daftar | `GET /api/transactions` |
+| Detail | `GET /api/transactions/{id}` |
+| **Cek Pembayaran** | `POST /api/transactions/{id}/check-payment` |
+| **Batalkan Transaksi** | `POST /api/transactions/{id}/refund` |
+| Tab **Tutup Kasir** | `GET /api/cashier-shifts` |
+
+Detail aturan: `luma-backend-projek/usecase/transaksi-kasir` dan `luma-backend-projek/usecase/tutup-kasir`.
+
+```relasi
+Kasir | memanggil | POST /api/transactions
+Riwayat Transaksi | memanggil | GET /api/transactions
+Kasir — tombol Tutup Kasir | memanggil | POST /api/cashier-shifts/{id}/close
+Riwayat Transaksi — tombol Batalkan Transaksi | memanggil | POST /api/transactions/{id}/refund
+Riwayat Transaksi — tombol Cek Pembayaran | memanggil | POST /api/transactions/{id}/check-payment
+```
