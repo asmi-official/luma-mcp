@@ -3,7 +3,8 @@
 ## Ringkas
 
 Owner menyambungkan AI miliknya sendiri (Claude, ChatGPT, Gemini CLI, Claude Code) ke data usahanya lewat alamat **Luma MCP**.
-AI itu selalu lewat backend Luma, hanya bisa **membaca**, dan bisa diputus kapan saja. Ada dua cara masuk: **login Luma** dan
+AI itu selalu lewat backend Luma. Bawaannya hanya bisa **membaca**; Owner boleh mengizinkannya **mengubah** data tertentu, dan
+bisa memutusnya kapan saja. Ada dua cara masuk: **login Luma** dan
 **x-api-key**.
 
 ## Untuk user
@@ -12,9 +13,19 @@ Menu **Luma AI → Luma MCP** (`/luma-ai/mcp`), khusus **Owner**.
 
 1. Salin **Alamat Luma MCP**.
 2. Ikuti **Cara Menyambungkan** untuk aplikasi AI-mu.
-   - **Claude** dan **ChatGPT**: tempel alamatnya sebagai konektor. Halaman izin Luma terbuka; klik **Izinkan**.
-   - **Claude Code** dan **Gemini CLI**: klik **Buat x-api-key**, beri nama, lalu salin. Key hanya tampil **sekali**.
-3. AI yang aktif tampil di **AI yang Tersambung**. **Putuskan** langsung berlaku.
+   - **Claude** dan **ChatGPT**: tempel alamatnya sebagai konektor. Halaman izin Luma terbuka; pilih data yang boleh diubah, lalu klik
+     **Izinkan**.
+   - **Claude Code** dan **Gemini CLI**: klik **Buat x-api-key**, beri nama, pilih izinnya, lalu salin. Key hanya tampil **sekali**.
+3. AI yang aktif tampil di **AI yang Tersambung**. **Atur Izin** mengganti izinnya dan **Putuskan** mencabutnya; keduanya
+   langsung berlaku.
+
+**Izin.** Semua data bisa dibaca. Per data bisa dipilih **Baca** atau **Baca & ubah**: Produk, Kategori & Satuan, Promo,
+Transaksi, Inventory, Pengeluaran, Pemasaran. Metode Pembayaran, Cabang & Dashboard, dan Karyawan hanya bisa dibaca.
+
+**Membuat konten dengan AI sendiri.** Dengan izin Pemasaran **Baca & ubah**, AI itu bisa mendesain gambar postingan, slide, atau
+Story sendiri dan menjadwalkannya ke Instagram dan Facebook, tanpa memakai akun AI di AI Connect. Berguna saat akun AI itu gagal
+atau limit. Konten itu langsung disetujui dan tayang sesuai jadwalnya, jadi minta AI menunjukkan gambarnya dulu. Hasilnya tampil di
+menu Konten.
 
 - Halaman bilang belum disiapkan: server Luma belum lengkap pengaturannya. Hubungi Tim IT.
 - Key hilang atau bocor: **Putuskan** key itu lalu buat yang baru.
@@ -28,6 +39,7 @@ Menu **Luma AI → Luma MCP** (`/luma-ai/mcp`), khusus **Owner**.
 |---|---|---|
 | Alamat dan daftar sambungan | `GET /api/mcp-connections` | `mcp-connections/service.ts` `getMcpConnectionsService` |
 | Buat x-api-key (`name`) | `POST /api/mcp-connections` | `createMcpKeyService` |
+| Atur Izin (`modules`: `read` / `write` per data) | `PUT /api/mcp-connections/{id}/access` | `updateMcpAccessService` |
 | Putuskan | `DELETE /api/mcp-connections/{id}` | `deleteMcpConnectionService` |
 | Halaman izin: baca / putuskan | `GET` / `POST /api/mcp-connections/authorization` | `mcp-connections/oauth.ts` |
 | Pesan dari aplikasi AI | `POST /mcp` | `mcp-connections/public-controller.ts` |
@@ -37,7 +49,9 @@ Menu **Luma AI → Luma MCP** (`/luma-ai/mcp`), khusus **Owner**.
 
 1. Aplikasi AI mengirim pesan ke `/mcp` dengan `X-Api-Key` atau token login.
 2. Backend mencari sambungannya setiap kali dan memastikan akunnya masih Owner.
-3. Pesan diteruskan ke luma-mcp dengan konteks usaha yang ditandatangani backend.
+3. Tool milik backend (`luma_api_endpoints`, `luma_api_read`, `luma_api_write`, `luma_preview_images`, `luma_post_images`) dijawab
+   backend dengan memanggil API Luma sesuai izinnya; perubahannya tercatat sebagai `AI: <nama sambungan>`. Pesan lain diteruskan ke
+   luma-mcp dengan konteks usaha yang ditandatangani backend.
 4. Login: aplikasi mendaftar sendiri, halaman `/hubungkan-ai` meminta izin Owner, lalu token diterbitkan. Access token berlaku
    1 jam; refresh token 30 hari dan sekali pakai.
 
@@ -53,20 +67,25 @@ Menu **Luma AI → Luma MCP** (`/luma-ai/mcp`), khusus **Owner**.
 | 6 | Token login tidak berlaku | `Kode tidak berlaku` / `Refresh token tidak berlaku` / `Kode atau refresh token sudah tidak berlaku` | 400 | idem |
 | 7 | Server belum lengkap | `Luma MCP belum disiapkan di server ini` / `Alamat publik HTTPS backend belum diatur` / `FRONTEND_URL belum diatur di server` | 503 | `clients/luma-mcp.ts`, `mcp-connections/*` |
 | 8 | luma-mcp tidak bisa dihubungi | `Data Luma sedang tidak bisa dibaca. Coba lagi sebentar lagi.` | 502 | `clients/luma-mcp.ts` |
+| 9 | Izin tidak valid | `Validasi gagal` + `Data "{data}" tidak dikenal` / `Izin {data} harus read atau write` / `{data} hanya bisa dibaca lewat API` | 400 | `api-keys/access.ts` |
+| 10 | AI mengubah data yang belum diizinkan | `Key ini hanya boleh membaca {data}` / `Owner belum memberi izin mengubah data ini. Izinnya diatur di Luma, menu Luma AI > Luma MCP.` | 403 / hasil tool | `api-keys/access.ts`, `mcp-connections/tools.ts` |
+| 11 | Gambar SVG dari AI | `Isi SVG tidak ditemukan` / `SVG maksimal 200000 karakter` / `Gambar {url} bukan file di Luma. Pakai file_url dari Pustaka Aset, brief, atau produk.` / `Waktu tayang wajib diisi` | hasil tool | `marketing-contents/svg.ts`, `mcp-connections/tools.ts` |
 
 ## Respons
 
-`Berhasil mengambil sambungan AI`, `Key berhasil dibuat` (201, `key` utuh hanya di sini), `Sambungan berhasil diputuskan`,
+`Berhasil mengambil sambungan AI`, `Key berhasil dibuat` (201, `key` utuh hanya di sini), `Izin AI berhasil disimpan`,
+`Sambungan berhasil diputuskan`,
 `Berhasil mengambil permintaan izin`.
 
 ## Data yang dicek
 
-`mcp_connections` (`name`, `type` = `key` / `login`, `key_prefix`, `last_used_at`, `expires_at`). Rahasianya disimpan sebagai
+`mcp_connections` (`name`, `type` = `key` / `login`, `key_prefix`, `access`, `last_used_at`, `expires_at`). Rahasianya disimpan sebagai
 hash, jadi tidak bisa ditampilkan ulang. Baris `type = api` di tabel yang sama milik `api-integrasi` dan tidak tampil di sini.
 
 ```relasi
 Luma MCP | membuka | /luma-ai/mcp
 Luma MCP — tombol Buat x-api-key | memanggil | POST /api/mcp-connections
+Luma MCP — tombol Atur Izin | memanggil | PUT /api/mcp-connections/{id}/access
 Luma MCP — tombol Putuskan | memanggil | DELETE /api/mcp-connections/{id}
 Luma MCP | membuka | /hubungkan-ai
 Luma MCP belum disiapkan di server ini | ditangani oleh | Tim IT

@@ -210,6 +210,15 @@ cubes:
         description: Key API integrasi yang hanya membuka salinan usaha untuk uji coba, bukan data usaha yang asli
         sql: "COALESCE(({CUBE}.access->>'test')::boolean, false)"
         type: boolean
+      - name: editable_data
+        title: Data yang boleh diubah
+        description: >
+          Kode data dengan izin Baca & ubah, dipisah koma: products, master (kategori), promos, transactions, inventory,
+          purchases, marketing (pemasaran). Kosong = hanya membaca
+        sql: >
+          (SELECT string_agg(m.key, ', ' ORDER BY m.key)
+          FROM jsonb_each_text(COALESCE({CUBE}.access->'modules', jsonb_build_object())) AS m(key, level) WHERE m.level = 'write')
+        type: string
       - name: key_prefix
         title: Awalan key
         description: Kosong untuk sambungan lewat login
