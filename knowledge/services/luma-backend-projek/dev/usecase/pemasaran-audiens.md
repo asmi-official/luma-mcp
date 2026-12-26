@@ -40,7 +40,7 @@ kategori, jadi ada di **Tanpa kategori**. Tombol **Perbarui** mengambil data sek
 
 ## Alur
 
-1. Worker mengambil akun Instagram/Facebook yang otomatis, aktif, terhubung, dan belum dibaca 6 jam terakhir.
+1. Worker mengambil akun Instagram/Facebook yang otomatis, aktif, terhubung, dan belum dibaca 6 jam terakhir. Akun yang baru dihubungkan (atau dihubungkan ulang) lewat login langsung dibaca tanpa menunggu worker.
 2. Baca pengikut, lalu jangkauan, tayangan, interaksi 28 hari. Izin ditolak → `need_permission`.
 3. Pengikut di bawah 100 → `too_small`. Selain itu baca demografinya: ada → `ready`, kosong → `empty`.
 4. Simpan sebagai data hari ini (WIB); pembacaan berikutnya di hari yang sama memperbarui baris itu.

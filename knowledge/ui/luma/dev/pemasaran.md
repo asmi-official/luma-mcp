@@ -68,7 +68,7 @@ orang yang mengikuti dua akun terhitung dua kali) atau satu akun.
 3. **Log Konten**: jangkauan, tayangan, suka, komentar, dan dibagikan tiap postingan, dengan link postingannya. Bisa
    dicari (**Cari caption...**) dan disaring menurut kategori (**Semua Kategori**, mis. Promo, Edukasi, **Tanpa kategori**
    untuk unggahan sendiri) atau jenis (**Semua Jenis**: Gambar, Slide, Story, Video).
-4. **Perbarui** mengambil data terbaru (paling cepat 5 menit sekali); tanpa itu Luma mengambilnya tiap 6 jam.
+4. **Perbarui** mengambil data terbaru (paling cepat 5 menit sekali); tanpa itu Luma mengambilnya tiap 6 jam dan langsung setelah akun dihubungkan ulang.
 
 API: `GET /api/marketing-audience`, `GET /api/marketing-audience/posts`, `POST /api/marketing-audience/{id}/refresh`.
 
