@@ -67,6 +67,8 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Terlalu banyak pesanan. Coba lagi dalam %s detik.` | 429 | `menu-pelanggan` | Lebih dari 5 pesanan per menit dari satu nomor | Tunggu sebentar |
 | `WhatsApp usaha terputus. Hubungkan lagi nomornya` | - | `whatsapp-invoice` | Luma dikeluarkan dari Perangkat Tertaut, jadi struk otomatis gagal terkirim | Hubungkan lagi di Metode Pembayaran |
 | `Terlalu sering meminta kode. Coba lagi dalam %s detik.` | 429 | `whatsapp-invoice` | Lebih dari 3 kode per menit | Tunggu sebentar |
+| `WhatsApp usaha belum terhubung. Owner bisa menghubungkannya di Metode Pembayaran` | 409 | `whatsapp-invoice` | Kasir mengirim struk sebelum Owner menghubungkan WhatsApp | Minta Owner menghubungkannya |
+| `Struk hanya untuk transaksi lunas` | 409 | `whatsapp-invoice` | Transaksinya belum dibayar atau dibatalkan | Selesaikan pembayarannya dulu |
 | `Layanan WhatsApp Luma sedang tidak bisa dihubungi. Coba lagi nanti` | 503 | `whatsapp-invoice` | Layanan pengirim sedang mati | Coba lagi, atau lapor ke tim Luma |
 | `Produk tidak ditemukan` | 404 | `produk-kelola`, `inventori-stok-masuk` | Produk dihapus atau beda usaha | Muat ulang |
 | `Produk tidak ditemukan: %s` | 404 | `promo-kelola`, `pengeluaran-pembelian` | Sebagian produk sudah tidak ada | Hapus dari daftar, pilih ulang |

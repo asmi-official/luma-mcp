@@ -1,6 +1,6 @@
 {
  "source": {
-  "repo": "luma-backend-projek@34d9c291a417",
+  "repo": "luma-backend-projek@e39369ce3631",
   "file": "routes declared in code (luma-routes)",
   "ref": "dev",
   "commit": ""
@@ -1785,6 +1785,14 @@
      "path": "/api/transactions/{id}/midtrans-callback",
      "target": "/api/transactions/{id}/midtrans-callback",
      "scopes": []
+    },
+    {
+     "method": "POST",
+     "path": "/api/transactions/{id}/receipt",
+     "target": "/api/transactions/{id}/receipt",
+     "scopes": [
+      "login"
+     ]
     },
     {
      "method": "POST",
