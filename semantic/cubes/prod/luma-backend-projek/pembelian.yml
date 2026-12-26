@@ -1,13 +1,15 @@
 # Pembelian (pengeluaran) dan rinciannya, Luma CRM.
 cubes:
   - name: purchases
-    title: Pembelian
+    title: Pengeluaran (pembelian)
     description: >
-      Pembelian/pengeluaran sebuah usaha per cabang. Nomor PBL/...; status Draft, Selesai, atau Void. Rinciannya di
-      purchase_items.
+      Satu baris = satu pengeluaran di menu Pengeluaran, per cabang. Nomor PBL/...; status Draft, Selesai, atau Void.
+      Untuk uang yang keluar pakai total_selesai. Isinya campuran: bahan, barang, juga sewa, listrik, atau gaji bila
+      dicatat di menu ini. Jangan menyebut totalnya pembelian bahan; pisahkan dulu lewat purchase_items.item_name.
     sql: SELECT * FROM public.purchases WHERE deleted_at IS NULL
     meta:
       service: luma-backend-projek
+      topics: pengeluaran, belanja, uang keluar, biaya, supplier
 
     joins:
       - name: companies
@@ -73,11 +75,20 @@ cubes:
     measures:
       - name: count
         title: Jumlah pembelian
+        description: Semua status, termasuk Draft dan Void. Untuk uang yang keluar pakai bersama segment purchases.selesai
         type: count
       - name: total_amount_sum
-        title: Total nilai pembelian
+        title: Total semua status
+        description: Termasuk Draft dan Void; untuk uang yang keluar pakai total_selesai
         sql: "{CUBE}.total_amount"
         type: sum
+      - name: total_selesai
+        title: Total pengeluaran
+        description: Uang yang keluar, hanya status Selesai. Campuran bahan dan biaya lain seperti sewa
+        sql: "{CUBE}.total_amount"
+        type: sum
+        filters:
+          - sql: "{CUBE}.status = 'Selesai'"
       - name: avg_amount
         title: Rata-rata nilai pembelian
         sql: "{CUBE}.total_amount"
@@ -101,6 +112,7 @@ cubes:
     sql: SELECT * FROM public.purchase_items WHERE deleted_at IS NULL
     meta:
       service: luma-backend-projek
+      topics: barang yang dibeli, bahan termahal, perubahan harga bahan
 
     joins:
       - name: purchases

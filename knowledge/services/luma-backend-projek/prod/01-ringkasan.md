@@ -1,8 +1,8 @@
 # Ringkasan — luma-backend-projek
 
 Backend REST API **Luma CRM**: aplikasi web untuk pemilik usaha kecil (toko, kafe) dan karyawannya. Luma mengelola
-usaha (company pusat dan cabang), karyawan dan akses login, katalog produk, promo, catatan inventori, pengeluaran,
-metode pembayaran (Midtrans), serta **pemasaran berbasis AI**: brief brand, konten gambar/video yang dibuat AI, jadwal
+usaha (company pusat dan cabang), karyawan dan akses per menu dan cabang, katalog produk, promo, penjualan **Kasir**, stok masuk
+barang dan bahan, pengeluaran, metode pembayaran (Midtrans), **Chat AI**, serta **pemasaran berbasis AI**: brief brand, konten gambar/video yang dibuat AI, jadwal
 tayang, dan posting otomatis ke Instagram, Facebook, dan TikTok. Fitur AI berjalan lewat **Middleware AI**
 (`middleware-skill-mcp-9router-ai`).
 
@@ -15,14 +15,18 @@ yang sama. Semua API di bawah `/api` (port bawaan 4000), file upload di `/files/
 - **Usaha (owner)**: satu Owner = satu usaha. Semua data punya `owner_id`; tidak pernah dikirim client, selalu diturunkan
   dari token: Owner → dirinya; karyawan/pengelola cabang → `header_id`-nya (id Owner). Data milik usaha lain dijawab
   "tidak ditemukan" (404).
+- **Data per cabang**: produk, kategori, promo, stok masuk, transaksi, pengeluaran, dan data pemasaran masing-masing milik satu
+  cabang (`company_id`). Owner melihat semua cabang; karyawan hanya cabang yang diberikan (`karyawan_branches`), pengelola cabang
+  hanya cabangnya. Data cabang lain dijawab "tidak ditemukan" (404).
+- **Akses menu**: karyawan hanya bisa memakai menu di role-nya; dicek server di setiap permintaan (`requireMenu`).
 - **Role**: `Owner` (persis, huruf O besar) adalah role khusus. Role lain dibuat Owner di **Role Pengguna**. Asal user
   (`type_user`): `owner` (register), `pengelola_cabang` (form Cabang), `karyawan` (menu Karyawan).
 - **Company pusat dan cabang**: satu tabel `companies`; pusat dibuat saat registrasi, cabang `company_cabang = true`
   menunjuk pusat lewat `header_id`. `company_code` 4 karakter acak dipakai di nomor dokumen.
 - **Nomor dokumen**: naming series per usaha + tahun + kode company: produk `PROD/2026/K7QD/0000001`, karyawan
-  `EMP/...`, pembelian `PBL/...`.
-- **Master data serbaguna** `flex_params`: kategori produk, role, menu aplikasi, metode bayar, platform sosial media,
-  kategori konten.
+  `EMP/...`, pembelian `PBL/...`, laporan masukan `FB/...`. Transaksi memakai `TRX-...`.
+- **Master data serbaguna** `flex_params`: kategori produk, role, menu aplikasi, metode bayar, satuan, asal
+  transaksi, bank VA, e-wallet, platform sosial media, kategori konten.
 - **Format respons**: sukses `{status:"success", message, data[, meta]}`; gagal `{status:"fail"|"error", message[, errors:[{field, message}]]}`.
 - **Daftar**: `page`, `limit` (maks. 100), `sort`, `order`, `filter` (JSON array `{key, operator, value}`, operator
   `equal`, `notEqual`, `like`, `in`, `gt`, `gte`, `lt`, `lte`), dan `search` di beberapa modul.
@@ -33,35 +37,48 @@ yang sama. Semua API di bawah `/api` (port bawaan 4000), file upload di `/files/
 |---|---|---|
 | `usecase/akun-register` | `POST /api/users/register` | Daftar Owner + company pusat |
 | `usecase/akun-login` | `POST /api/users/login`, `/refresh-token` | Login, token, karyawan nonaktif |
+| `usecase/akun-lupa-password` | `/api/password-resets` | Kode OTP lewat email, ganti password |
 | `usecase/akun-profil` | `GET`/`PUT /api/users/profile` | Profil dan foto sendiri |
 | `usecase/akun-user-karyawan` | `/api/users` (`POST`, `GET`/`DELETE /{id}`) | Endpoint lama user karyawan |
 | `usecase/company-kelola` | `/api/companies` | Company pusat |
+| `usecase/dashboard` | `/api/dashboard` | Ringkasan penjualan satu periode dan insight AI |
 | `usecase/cabang-kelola` | `/api/cabangs` | Cabang + akun pengelola cabang |
 | `usecase/karyawan-kelola` | `/api/karyawan` | Karyawan, akses login, reset password |
 | `usecase/role-pengguna` | `/api/role-menu-permissions` | Role dan akses menu |
 | `usecase/master-flex-params` | `/api/flex-params` | Kategori, menu, role, metode bayar (master) |
+| `usecase/kategori-salin-cabang` | `/api/flex-params/categories/copy` | Menyalin kategori ke cabang lain |
 | `usecase/produk-kelola` | `/api/products` | Produk, SKU, foto |
+| `usecase/produk-salin-cabang` | `/api/products/copy` | Menyalin produk ke cabang lain |
 | `usecase/promo-kelola` | `/api/promos` + worker `promo-status` | Promo dan status otomatis |
-| `usecase/inventori-penyesuaian` | `/api/inventories` | Catatan penyesuaian stok |
+| `usecase/inventori-stok-masuk` | `/api/inventories/batches` | Stok masuk barang dan takaran produk |
 | `usecase/pengeluaran-pembelian` | `/api/purchases` | Pengeluaran/pembelian dan bukti |
-| `usecase/metode-pembayaran` | `/api/payment-methods` | Tunai, QRIS, VA |
+| `usecase/transaksi-kasir` | `/api/transactions` + worker pengecek pembayaran | Kasir, QRIS, Riwayat Transaksi |
+| `usecase/metode-pembayaran` | `/api/payment-methods` | Tunai, QRIS, VA, E-Wallet |
 | `usecase/midtrans-hubungkan` | `/api/payment-gateway` | Credential Midtrans |
 | `usecase/dokumen-upload` | `/api/documents` | Upload file |
+| `usecase/chat-ai` | `/api/ai-analyst` | Tanya jawab Owner dengan AI, unduh file |
+| `usecase/luma-mcp-sambungan` | `/api/mcp-connections`, `/mcp`, `/oauth` | Menyambungkan Claude, ChatGPT, Gemini milik Owner |
+| `usecase/api-integrasi` | `/api/api-keys`, header `X-Api-Key` | x-api-key untuk aplikasi luar |
+| `usecase/notifikasi` | `/api/notifications` + worker `notifications` | Kabar di tombol lonceng |
+| `usecase/bantuan-masukan` | `/api/feedbacks` | Laporan dan masukan ke tim Luma |
 | `usecase/ai-connect` | `/api/ai-connector` | Sambungan ke Middleware AI dan akun AI |
 | `usecase/pemasaran-akun-sosial-media` | `/api/marketing-social-accounts` + worker `social-token-refresh` | Akun IG/FB/TikTok |
 | `usecase/pemasaran-brief-dan-aset` | `/api/marketing-briefs`, `/api/marketing-asset-folders`, `/api/marketing-assets` | Brief brand, Pustaka Aset |
 | `usecase/pemasaran-kategori-konten` | `/api/marketing-content-categories` | Gaya caption |
 | `usecase/pemasaran-konten-ai` | `/api/marketing-contents` + worker `marketing-content-generation` | Konten AI |
 | `usecase/pemasaran-jadwal-dan-tayang` | `/api/marketing-schedules`, `/api/marketing-publications` + worker perencana & penerbit | Jadwal dan posting |
+| `usecase/pemasaran-audiens` | `/api/marketing-audience` + worker `marketing-audience` | Umur, gender, daerah audiens dan hasil konten |
 
 ## Ketergantungan
 
 | Layanan | Untuk | Konfigurasi |
 |---|---|---|
 | PostgreSQL `luma` | semua data | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` |
+| SMTP (Gmail) | mengirim kode Lupa Password | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` |
 | Middleware AI | AI Connect, konten AI (chat, gambar, video) | `MIDDLEWARE_BASE_URL`, `MIDDLEWARE_TIMEOUT_MS` |
 | 9Router | model chat/gambar yang dipakai lewat middleware | `NINEROUTER_URL`, `NINEROUTER_KEY`, `NINEROUTER_MODEL` |
-| Midtrans | uji credential payment gateway | `MIDTRANS_BASE_URL` |
+| luma-mcp | data dan pengetahuan untuk Chat AI (lewat middleware) dan Luma MCP | `LUMA_MCP_URL`, `LUMA_MCP_API_KEY`, `LUMA_CONTEXT_SECRET`, `LUMA_APP_ENV` |
+| Midtrans | uji credential, membuat dan mengecek pembayaran | per usaha: Sandbox / Production |
 | Meta (Instagram, Facebook), TikTok | login resmi, posting | `META_APP_ID`, `META_APP_SECRET`, `INSTAGRAM_APP_ID`, `INSTAGRAM_APP_SECRET`, `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET`, `OAUTH_REDIRECT_BASE_URL`, `PUBLIC_BASE_URL` |
 | ffmpeg | menyambung klip video, gambar → video TikTok | terpasang di server |
 
@@ -73,9 +90,20 @@ luma-backend-projek | mengirim ke | Facebook
 luma-backend-projek | mengirim ke | TikTok
 luma-backend-projek | berisi | luma-backend-projek/usecase/akun-register
 luma-backend-projek | berisi | luma-backend-projek/usecase/cabang-kelola
+luma-backend-projek | berisi | luma-backend-projek/usecase/dashboard
 luma-backend-projek | berisi | luma-backend-projek/usecase/karyawan-kelola
 luma-backend-projek | berisi | luma-backend-projek/usecase/produk-kelola
+luma-backend-projek | berisi | luma-backend-projek/usecase/produk-salin-cabang
+luma-backend-projek | berisi | luma-backend-projek/usecase/kategori-salin-cabang
 luma-backend-projek | berisi | luma-backend-projek/usecase/promo-kelola
+luma-backend-projek | berisi | luma-backend-projek/usecase/transaksi-kasir
+luma-backend-projek | berisi | luma-backend-projek/usecase/notifikasi
 luma-backend-projek | berisi | luma-backend-projek/usecase/pemasaran-konten-ai
+luma-backend-projek | berisi | luma-backend-projek/usecase/pemasaran-audiens
+luma-backend-projek | berisi | luma-backend-projek/usecase/inventori-stok-masuk
+luma-backend-projek | berisi | luma-backend-projek/usecase/chat-ai
+luma-backend-projek | berisi | luma-backend-projek/usecase/luma-mcp-sambungan
+luma-backend-projek | berisi | luma-backend-projek/usecase/api-integrasi
+luma-backend-projek | berisi | luma-backend-projek/usecase/bantuan-masukan
 Luma | sama dengan | Luma CRM
 ```

@@ -13,6 +13,7 @@ edukasi...). Kategori tidak memengaruhi gambar." Tambah: nama (contoh "Promo Leb
 kekeluargaan, sebut diskon 20%, tanpa bahasa gaul"). "Tambah di sini, atau ketik nama kategori baru langsung saat
 membuat konten: kategori itu otomatis tersimpan."
 
+- Kategori bawaan Luma tampil di semua cabang; kategori buatan sendiri milik satu cabang.
 - Membuat/mengubah kategori: **Owner**, atau role yang diberi menu **Kategori Konten** di **Role Pengguna**.
   Lainnya: "Kamu tidak punya akses menu Kategori Konten untuk membuat atau mengubah kategori".
 - "Kategori bawaan Luma tidak bisa diubah".

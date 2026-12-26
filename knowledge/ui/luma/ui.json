@@ -20,7 +20,7 @@
   },
   "source_commits": {
     "dev": "37e30fa165b49ca61d36de67b326e93968124119",
-    "uat": "fa31a6fd336cf28459ef2ec11254483cafbf062c",
-    "prod": "fa31a6fd336cf28459ef2ec11254483cafbf062c"
+    "uat": "37e30fa165b49ca61d36de67b326e93968124119",
+    "prod": "37e30fa165b49ca61d36de67b326e93968124119"
   }
 }

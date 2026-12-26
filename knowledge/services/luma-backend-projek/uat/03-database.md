@@ -9,33 +9,47 @@ dan `owner_id` (usaha).
 
 | Tabel | Isi | Kolom penting |
 |---|---|---|
-| `users` | Semua akun login | `email`, `username`, `phone` (unik global), `password` (bcrypt), `role`, `type_user` (`owner`/`pengelola_cabang`/`karyawan`), `company_id`, `header_id` (Owner), `photo_url`, `agree` |
-| `companies` | Pusat dan cabang | `company_name`, `company_code` (4 karakter, unik), `company_cabang` (true = cabang), `header_id` (pusat), `owner_id`, `user_id`, `address`, `phone`, `open_time`, `close_time` |
+| `users` | Semua akun login | `email`, `username`, `phone` (unik global), `password` (bcrypt), `role`, `type_user` (`owner`/`pengelola_cabang`/`karyawan`), `company_id`, `header_id` (Owner), `photo_url`, `agree`, `password_changed_at` |
+| `password_resets` | Kode Lupa Password (tanpa soft delete) | `user_id`, `code_hash`, `attempts` (tebakan salah), `expires_at`, `created_at` |
+| `companies` | Pusat dan cabang | `company_name`, `company_code` (4 karakter, unik), `company_cabang` (true = cabang), `header_id` (pusat), `owner_id`, `user_id`, `address`, `phone`, `open_time`, `close_time`, `tax_rate` (pajak penjualan, persen) |
 | `karyawans` | Data karyawan | `owner_id`, `branch_id` (company), `name`, `email`, `phone`, `employee_id` (unik per usaha), `role`, `flex_params_role_id`, `active` (akses login), `user_id` (akun), `last_login` |
-| `flex_params` | Master serbaguna | `type_param` (`CATEGORY_OWNER`, `ROLE_OWNER`, `MENU_APP_LUMA`, `PAYMENT_METHODS`, `SOCIAL_PLATFORMS`, `CONTENT_CATEGORIES`, `CONTENT_FORMATS`), `value_param`, `description`, `owner_id` (null = global/bawaan), `header_id`, `level`, `icon`, `color_icon`, `color_bg_icon`, `active`, `photo_url` |
+| `karyawan_branches` | Cabang yang boleh dikelola karyawan | `karyawan_id`, `company_id` (unik per pasangan) |
+| `flex_params` | Master serbaguna | `type_param` (`CATEGORY_OWNER`, `ROLE_OWNER`, `MENU_APP_LUMA`, `PAYMENT_METHODS`, `UNIT`, `TRANSACTION_SOURCE`, `VA_BANK`, `EWALLET`, `SOCIAL_PLATFORMS`, `CONTENT_CATEGORIES`, `CONTENT_FORMATS`), `value_param`, `description`, `owner_id` (null = global/bawaan), `company_id` (cabang, untuk kategori), `source_param_id` (kategori hasil salin: kategori paling awal), `conversion` (untuk satuan), `header_id`, `level`, `icon`, `color_icon`, `color_bg_icon`, `active`, `photo_url` |
 | `role_menu_permissions` | Role ↔ menu | `owner_id`, `flex_param_role_id`, `flex_param_menu_id` (unik per kombinasi yang belum dihapus) |
-| `naming_series` | Penghitung nomor dokumen | `type_naming_series` (`PRODUCT`, `INVOICE`, `KARYAWAN`, `PURCHASE`), `owner_id`, `prefix`, `year`, `company_code`, `seq` |
+| `naming_series` | Penghitung nomor dokumen | `type_naming_series` (`PRODUCT`, `INVOICE`, `KARYAWAN`, `PURCHASE`, `FEEDBACK`), `owner_id`, `prefix`, `year`, `company_code`, `seq` |
 | `files` | File upload | `file_url`, `ref_id`, `ref_type` (`FILE_USER`, `FILE_PRODUCT`, `FILE_FLEX_PARAM`, `FILE_PURCHASE`, `FILE_MARKETING_CONTENT`, `FILE_MARKETING_BRIEF_ASSET`, aset pustaka) |
-| `products` | Produk | `owner_id`, `sku`, `name` (unik per usaha), `category`, `category_id`, `unit`, `cost_price`, `sell_price` (DECIMAL 12,2), `stock`, `active`, `promo_id`, `promo_discount`, `photo_url` |
-| `promos` | Promo | `owner_id`, `name` (unik per usaha), `discount_type` (`percentage`/`fixed`/`special_price`), `discount_value`, `start_date`, `end_date`, `start_time`, `end_time`, `status` |
-| `inventories` | Catatan penyesuaian stok | `owner_id`, `company_id`, `product_id`, `type_of_adjustment`, `stock` (≥ 0), `reason`, `notes`, `status_document` (`Draft`/`Selesai`) |
+| `products` | Produk | `owner_id`, `company_id` (cabang), `sku`, `name` (unik per cabang), `category`, `category_id`, `unit`, `cost_price`, `sell_price` (DECIMAL 12,2), `stock`, `active`, `promo_id`, `promo_discount`, `photo_url`, `source_product_id` (hasil salin: produk paling awal; kosong bila dibuat sendiri) |
+| `promos` | Promo | `owner_id`, `company_id` (cabang), `name` (unik per cabang), `discount_type` (`percentage`/`fixed`/`special_price`), `discount_value`, `start_date`, `end_date`, `start_time`, `end_time`, `status` |
+| `inventories` | Stok masuk: satu belanja barang/bahan | `owner_id`, `company_id`, `name`, `unit_id` (`UNIT`), `stock` (jumlah masuk), `remaining_stock` (sisa), `notes` |
+| `inventory_items` | Produk pemakai barang + takaran | `inventory_id`, `product_id`, `quantity` (per 1 produk), `unit_id` |
 | `purchases` | Pengeluaran/pembelian | `owner_id`, `purchase_number` (`PBL/...`), `purchase_date`, `company_id`, `supplier_name`, `note`, `total_amount` (DECIMAL 14,2), `status` (`Draft`/`Selesai`/`Void`), `attachment_url` |
 | `purchase_items` | Rincian pembelian | `purchase_id`, `item_name`, `product_id`, `quantity` (desimal), `unit`, `unit_price`, `subtotal` |
-| `payment_gateways` | Credential Midtrans | `owner_id`, `provider` (`MIDTRANS`), `merchant_id`, `client_key`, `server_key` (terenkripsi), `is_connected` |
+| `transactions` | Transaksi penjualan (tanpa soft delete) | `owner_id`, `company_id`, `transaction_no` (`TRX-...`), `source_id` (`TRANSACTION_SOURCE`), `payment_method_id` (`PAYMENT_METHODS`), `status` (`pending`/`paid`/`cancelled`/`refunded`), `status_note`, `subtotal`, `discount`, `tax_rate`, `tax`, `total`, `cash_received`, `refunded_at`, `refunded_by`, `shift_id`, `refund_shift_id`, `paid_at`, `payment_proof` (JSONB dari Midtrans), `is_test` (dibayar lewat Sandbox, tidak dihitung), `user_id` (kasir) |
+| `transaction_items` | Produk di transaksi | `transaction_id`, `product_id`, `product_name`, `quantity`, `normal_price`, `price`, `cost_price` (disalin saat dijual), `promo_id` |
+| `cashier_shifts` | Buka dan tutup kasir (tanpa soft delete) | `owner_id`, `company_id`, `user_id` (kasir), `opening_cash`, `closing_cash`, `note`, `opened_at`, `closed_at`, `closed_by` |
+| `payment_gateways` | Credential Midtrans | `owner_id`, `provider` (`MIDTRANS`), `environment` (`sandbox`/`production`), `is_active`, `merchant_id`, `client_key`, `server_key` (terenkripsi), `is_connected` |
 | `payment_methods` | Metode bayar usaha | `owner_id`, `key_payment_param_id` (`PAYMENT_METHODS`), `payment_gateway_id`, `active` |
-| `ai_connector_credentials` | Secret key Middleware AI usaha | `owner_id`, `api_key` (terenkripsi), `key_prefix`, `source` (`own`/`automatic`), `account_email`, `account_password` (terenkripsi), `is_connected`, `last_error`, `last_checked_at` |
+| `ai_connector_credentials` | Secret key Middleware AI usaha | `owner_id`, `api_key` (terenkripsi), `key_prefix`, `source` (`own`/`automatic`), `account_email`, `account_password` (terenkripsi), `is_connected`, `last_error`, `last_checked_at`, `trial_chats` dan `trial_insights` (jatah coba AI bawaan yang sudah terpakai) |
+| `ai_chats` | Obrolan Chat AI | `owner_id`, `user_id`, `title`, `summary`, `summarized_until` |
+| `ai_chat_messages` | Tanya jawab Chat AI | `chat_id`, `question`, `attachments` (nama file saja), `answer` |
+| `mcp_connections` | Sambungan AI milik Owner (Luma MCP) dan key API integrasi | `owner_id`, `name`, `type` (`key`/`login` = Luma MCP, `api` = API integrasi), `key_prefix`, `access` (izin data dan cabang key `api`; `test` = key uji coba), `last_used_at`, `expires_at`, `callback_id` dan `callback_token` (terenkripsi) untuk memanggil AI-nya, `callback_error`; rahasia berupa hash |
+| `notifications` | Kabar di tombol lonceng, semua jenis | `type`, `title`, `message`, `menu`, `reference_id`, `company_id`, `user_id` (hanya untuk satu orang), `read_by` (yang sudah membaca), `details` (persen lalu laporan salin ke cabang) |
+| `feedbacks` | Laporan ke tim Luma | `feedback_number` (`FB/...`), `type`, `title`, `module`, `details`, `status`, `attachment_url`, `reporter_name` |
+| `feedback_status_histories` | Riwayat status laporan | `feedback_id`, `status`, `note` |
+| `feedback_responses` | Tanggapan tim | `feedback_id`, `author_name`, `message` |
 | `marketing_social_accounts` | Akun sosial media | `owner_id`, `platform_id`, `publish_mode` (`api`/`manual`), `account_name`, `username`, `external_id`, token terenkripsi, `token_expires_at`, `status` (`connected`/`expired`/`error`), `is_active`, `last_error`, `last_checked_at` |
-| `marketing_briefs` | Brief brand | `owner_id`, `brand_name` (unik per usaha), `description`, `target_audience`, `brand_colors`, `hashtags` (JSONB), `notes`, `version`, `is_active` |
-| `marketing_brief_assets` | Logo/foto produk brief | `brief_id`, `kind` (`logo`/`foto_produk`), `name`, `product_id`, `file_id`, `file_url`, `position`, `is_active` |
-| `marketing_asset_folders` | Folder Pustaka Aset | `owner_id`, `name` (unik per usaha) |
+| `marketing_briefs` | Brief brand | `owner_id`, `brand_name` (unik per cabang), `description`, `target_audience`, `brand_colors`, `hashtags` (JSONB), `notes`, `version`, `is_active` |
+| `marketing_brief_assets` | Logo, foto produk, dan contoh gaya brief | `brief_id`, `kind` (`logo`/`foto_produk`/`contoh_gaya`), `name`, `product_id`, `file_id`, `file_url`, `position`, `is_active` |
+| `marketing_asset_folders` | Folder Pustaka Aset | `owner_id`, `name` (unik per cabang) |
 | `marketing_assets` | Aset Pustaka Aset | `owner_id`, `folder_id`, `name`, `media_type` (`image`/`video`), `file_url`, `thumbnail_url` |
-| `marketing_contents` | Konten AI | `owner_id`, `brief_id`, `brief_version`, `platform_id`, `format_id`, `category_id`, `prompt`, `media_type`, `duration_sec`, `story_template`, `with_text_overlay`, `with_music`, `music_url`, `brand_colors`, `status`, `error`, `style_notes`, `image_prompt`, `image_model`, `result_url`, `thumbnail_url`, `caption`, `scheduled_at`, `reviewed_at`, `reviewed_by`, `started_at`, `finished_at` |
+| `marketing_contents` | Konten buatan AI atau diunggah sendiri (`brief_id` kosong) | `owner_id`, `brief_id`, `brief_version`, `platform_id`, `format_id`, `category_id`, `prompt`, `media_type` (`image`/`carousel`/`story`/`video`), `mcp_connection_id` (dibuat AI milik Owner), `mcp_called_at`, `is_manual` (gambar diunggah pengguna), `slide_count`, `slides` (JSONB: `prompt`, `file_id`, `url` per slide), `duration_sec`, `story_template`, `with_text_overlay`, `with_music`, `music_url`, `brand_colors`, `status`, `error`, `evaluation`, `style_notes`, `image_prompt`, `image_model`, `result_url`, `thumbnail_url`, `caption`, `scheduled_at`, `reviewed_at`, `reviewed_by`, `started_at`, `finished_at` |
 | `marketing_content_scenes` | Adegan video | `content_id`, `position`, `title`, `duration_sec`, `visual`, `dialog`, `speaker`, `on_screen_text`, `music_level` (`full`/`soft`/`none`), `uses_product`, `status`, `attempts`, `clip_url`, `error` |
 | `marketing_content_references` | Referensi konten | `content_id`, `asset_id`, `position` |
-| `marketing_schedules` | Jadwal tayang | `owner_id`, `name`, `brief_id`, `category_id`, `theme`, `media_type`, `duration_sec`, `story_template`, `with_text_overlay`, `with_music`, `repeat_type` (`once`/`daily`/`weekly`), `days_of_week`, `publish_times`, `start_date`, `end_date`, `is_active` |
+| `marketing_schedules` | Jadwal tayang | `owner_id`, `name`, `brief_id`, `category_id`, `category_ids` (bergantian tiap hari tayang; kosong = `category_id`), `theme`, `media_type`, `slide_count`, `duration_sec`, `story_template`, `with_text_overlay`, `with_music`, `mcp_connection_id`, `is_manual`, `prepare_weekly`, `with_story`, `facebook_single_image`, `repeat_type` (`once`/`daily`/`weekly`), `days_of_week`, `publish_times`, `start_date`, `end_date`, `is_active` |
 | `marketing_schedule_accounts` | Akun tujuan jadwal | `schedule_id`, `social_account_id` |
 | `marketing_schedule_references` | Referensi jadwal | `schedule_id`, `asset_id`, `position` |
-| `marketing_publications` | Tayang per akun | `owner_id`, `schedule_id`, `content_id`, `social_account_id`, `scheduled_at`, `status`, `error`, `permalink`, `published_at` |
+| `marketing_publications` | Tayang per akun | `owner_id`, `schedule_id`, `content_id`, `social_account_id`, `scheduled_at`, `status`, `error`, `permalink`, `published_at`, `insights` (JSONB: `reach`, `views`, `likes`, `comments`, `shares`, `saves`, `interactions`), `insights_at` |
+| `marketing_audience_snapshots` | Audiens per akun per hari | `owner_id`, `company_id`, `social_account_id`, `snapshot_date` (unik per akun), `status` (`ready`/`too_small`/`need_permission`/`empty`), `followers`, `reach`, `views`, `interactions` (28 hari), `demographics` (JSONB: `followers`/`engaged` → `age`/`gender`/`city`/`country` → jumlah orang) |
 | `migrations_meta` | Riwayat migrasi | nama file migrasi |
 
 ## Relasi utama
@@ -43,23 +57,29 @@ dan `owner_id` (usaha).
 - `users.header_id` → Owner; `users.company_id` → `companies` (tempat pengelola cabang / karyawan).
 - `companies.header_id` → company pusat; `companies.owner_id` → Owner.
 - `karyawans.branch_id` → `companies`; `karyawans.user_id` → `users`; `karyawans.flex_params_role_id` → `flex_params`.
-- `products.category_id` → `flex_params`; `products.promo_id` → `promos`.
-- `inventories.product_id` → `products`; `inventories.company_id` → `companies`.
+- `products.company_id`, `promos.company_id`, dan `company_id` di semua tabel `marketing_*` utama → `companies` (cabang pemilik).
+- `karyawan_branches.karyawan_id` → `karyawans`; `karyawan_branches.company_id` → `companies`.
+- `products.category_id` → `flex_params`; `products.promo_id` → `promos`; `products.source_product_id` → `products`. `flex_params.source_param_id` → `flex_params`.
+- `inventory_items.inventory_id` → `inventories`; `inventory_items.product_id` → `products`; `inventories.company_id` → `companies`.
 - `purchase_items.purchase_id` → `purchases`; `purchase_items.product_id` → `products`.
+- `transaction_items.transaction_id` → `transactions`; `transaction_items.product_id` → `products`.
+- `transactions.company_id` → `companies`; `transactions.user_id` → `users`.
+- `transactions.shift_id` dan `refund_shift_id` → `cashier_shifts`; `cashier_shifts.company_id` → `companies`.
 - `payment_methods.payment_gateway_id` → `payment_gateways`.
 - `marketing_contents.brief_id` → `marketing_briefs`; `marketing_publications.content_id` → `marketing_contents`;
-  `marketing_publications.social_account_id` → `marketing_social_accounts`.
+  `marketing_publications.social_account_id` dan `marketing_audience_snapshots.social_account_id` → `marketing_social_accounts`.
 
 ## Yang perlu diingat saat membaca data
 
 - Selalu saring `deleted_at IS NULL` (soft delete) dan `owner_id` usaha yang ditanya.
 - Credential (Midtrans, token sosial media, secret key middleware) terenkripsi; tidak bisa dibaca langsung dari tabel.
-- `inventories` tidak mengubah `products.stock`.
+- `inventories` dan `products.stock` terpisah: transaksi lunas mengurangi `products.stock`, belum mengurangi `remaining_stock`.
 - Cabang tidak punya tabel sendiri: cari `companies` dengan `company_cabang = true`.
 
 ```relasi
 luma-backend-projek | menyimpan data di | luma
 Company pusat | berisi | Cabang
 Pembelian | berisi | Rincian barang pembelian
+Transaksi | berisi | Produk terjual
 Konten pemasaran | berisi | Tayang konten
 ```

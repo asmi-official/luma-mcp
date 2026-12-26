@@ -7,12 +7,13 @@ email, atau ID karyawan...".
 
 **Cara menambah karyawan yang bisa login**
 1. **Tambah Karyawan** → `/karyawan/create`.
-2. **Informasi Karyawan**: Nama Lengkap, Email, Nomor HP, ID Karyawan (kosongkan = otomatis), Cabang, Role.
-3. **Akses Luma**: nyalakan, isi Username dan Password. Simpan.
+2. **Informasi Karyawan**: Nama Lengkap, Email, Nomor HP, ID Karyawan (kosongkan = otomatis), Role, dan **Cabang** (boleh lebih
+   dari satu, **Pilih semua**). Karyawan hanya bisa membuka data cabang yang dipilih dan menu yang ada di role-nya.
+3. **Akses Luma**: nyalakan **Aktifkan akses login**, isi Username dan Password. Simpan.
 4. Karyawan login di `/login` dengan **Email Login** dan password itu.
 
-**Mematikan akses**: menu aksi **Kelola Akses** → Nonaktif. **Ganti password**: aksi ubah password (password baru +
-ulangi). **Hapus**: **Hapus Karyawan** (akun login ikut dihapus).
+**Mematikan akses**: menu aksi **Kelola Akses** → Nonaktif. **Ganti password**: **Kelola Akses** →
+**Reset Password**. **Hapus**: **Hapus Karyawan** (akun login ikut dihapus).
 
 | Tombol | API |
 |---|---|
@@ -26,7 +27,7 @@ ulangi). **Hapus**: **Hapus Karyawan** (akun login ikut dihapus).
 
 Detail: `luma-backend-projek/usecase/karyawan-kelola`.
 
-## Cabang (`/cabang`) — Owner
+## Cabang (`/cabang`) — ubah hanya Owner
 
 "Kelola cabang dan operasional bisnis Anda di satu tempat." Daftar (pusat ditandai), pencarian "Cari nama atau kode
 cabang...".
@@ -37,8 +38,9 @@ cabang...".
    otomatis.
 3. **Akses Cabang**: nyalakan **Aktifkan akun pengelola**, isi Username, Nama Pengguna, Email, Nomor HP Pengelola,
    Password, Role. Simpan.
-4. **Lihat Detail** (`/cabang/detail/{id}`): ringkasan cabang, pengguna, dan inventory cabang
-   (`/cabang/detail/{id}/inventory`, tab Overview / Riwayat Stok).
+4. **Lihat Detail** (`/cabang/detail/{id}`): angka hari ini (penjualan, transaksi, pengeluaran, stok menipis), arus kas bulan
+   berjalan, lima transaksi dan pengeluaran terbaru, produk yang stoknya menipis, aktivitas terbaru, dan karyawan cabang.
+   **Lihat Semua** membuka halamannya dan memindahkan pilihan cabang di sidebar ke cabang itu.
 5. **Ubah Cabang** (`/cabang/update/{id}`): kosongkan Password untuk mempertahankan password pengelola.
 
 | Tombol | API |
@@ -46,7 +48,8 @@ cabang...".
 | Daftar | `GET /api/cabangs` |
 | **Tambah Cabang** (simpan) | `POST /api/cabangs` |
 | **Ubah Cabang** (simpan) | `PUT /api/cabangs/{id}` |
-| **Lihat Detail** | `GET /api/cabangs/{id}` |
+| Angka hari ini di daftar | `GET /api/cabangs/today-totals` |
+| **Lihat Detail** | `GET /api/cabangs/{id}`, `GET /api/cabangs/{id}/summary` |
 | **Hapus Cabang** | `DELETE /api/cabangs/{id}` |
 
 Detail: `luma-backend-projek/usecase/cabang-kelola`.

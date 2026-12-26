@@ -1,0 +1,97 @@
+# Notifikasi di tombol lonceng, Luma CRM. Label jenis sama dengan judul notifikasinya.
+cubes:
+  - name: notifications
+    title: Notifikasi
+    description: >
+      Kabar di tombol lonceng, seperti yang dilihat Owner; status laporan dan kabar salin ke cabang hanya untuk pengirimnya. Yang lebih dari 90 hari
+      sudah dihapus, jadi untuk angka penjualan atau stok pakai cube-nya masing-masing.
+    sql: SELECT * FROM public.notifications WHERE user_id IS NULL OR user_id = owner_id
+    meta:
+      service: luma-backend-projek
+      topics: notifikasi, kabar terbaru, lonceng, peringatan, belum dibaca
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        sql: "{CUBE}.owner_id"
+        type: string
+      - name: type
+        title: Jenis
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.type = 'PAYMENT_SUCCESS'"
+              label: Pembayaran berhasil
+            - sql: "{CUBE}.type = 'PAYMENT_STOCK_SHORT'"
+              label: "Pembayaran masuk, stok kurang"
+            - sql: "{CUBE}.type = 'TRANSACTION_REFUNDED'"
+              label: Transaksi dibatalkan
+            - sql: "{CUBE}.type = 'SHIFT_DIFFERENCE'"
+              label: Uang kasir tidak cocok
+            - sql: "{CUBE}.type = 'STOCK_LOW'"
+              label: Stok menipis
+            - sql: "{CUBE}.type = 'STOCK_EMPTY'"
+              label: Stok habis
+            - sql: "{CUBE}.type = 'PRODUCT_COPY_RUNNING'"
+              label: Produk sedang disalin
+            - sql: "{CUBE}.type = 'PRODUCT_COPY_DONE'"
+              label: Produk selesai disalin
+            - sql: "{CUBE}.type = 'PRODUCT_COPY_SKIPPED'"
+              label: Produk dilewati saat disalin
+            - sql: "{CUBE}.type = 'PRODUCT_COPY_FAILED'"
+              label: Produk gagal disalin
+            - sql: "{CUBE}.type = 'CATEGORY_COPY_RUNNING'"
+              label: Kategori sedang disalin
+            - sql: "{CUBE}.type = 'CATEGORY_COPY_DONE'"
+              label: Kategori selesai disalin
+            - sql: "{CUBE}.type = 'CATEGORY_COPY_FAILED'"
+              label: Kategori gagal disalin
+            - sql: "{CUBE}.type = 'PROMO_ENDING'"
+              label: Promo berakhir besok
+            - sql: "{CUBE}.type = 'CONTENT_PUBLISHED'"
+              label: Konten sudah tayang
+            - sql: "{CUBE}.type = 'CONTENT_FAILED'"
+              label: Konten tidak jadi tayang
+            - sql: "{CUBE}.type = 'FEEDBACK_STATUS'"
+              label: Status laporan
+          else:
+            label: Lainnya
+      - name: title
+        title: Judul
+        sql: "{CUBE}.title"
+        type: string
+      - name: message
+        title: Isi
+        sql: "{CUBE}.message"
+        type: string
+      - name: menu
+        title: Menu yang dibuka
+        sql: "{CUBE}.menu"
+        type: string
+      - name: branch_name
+        title: Cabang
+        sql: "(SELECT c.company_name FROM public.companies c WHERE c.id = {CUBE}.company_id)"
+        type: string
+      - name: sudah_dibaca
+        title: Sudah dibaca Owner
+        sql: "{CUBE}.owner_id = ANY({CUBE}.read_by)"
+        type: boolean
+      - name: created_at
+        title: Waktu
+        sql: "{CUBE}.created_at"
+        type: time
+
+    measures:
+      - name: count
+        title: Jumlah notifikasi
+        type: count
+
+    segments:
+      - name: belum_dibaca
+        title: Belum dibaca Owner
+        sql: "NOT ({CUBE}.owner_id = ANY({CUBE}.read_by))"

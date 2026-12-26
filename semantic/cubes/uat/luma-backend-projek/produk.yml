@@ -1,13 +1,15 @@
-# Produk, promo, dan penyesuaian stok Luma CRM.
+# Produk, promo, dan stok masuk Luma CRM.
 cubes:
   - name: products
     title: Produk
     description: >
-      Produk sebuah usaha. Nama unik per usaha. stock adalah angka di produk; catatan penyesuaian stok (inventories)
-      tidak mengubahnya.
+      Produk milik satu cabang (branch_name); nama unik per cabang, jadi produk yang sama di dua cabang adalah dua baris.
+      Untuk menggabungkan atau membandingkan produk yang sama di beberapa cabang, pakai shared_product_id (hasil Salin ke Cabang), bukan nama.
+      stock berkurang saat transaksi Kasir lunas; stok masuk (inventories) tidak mengubahnya.
     sql: SELECT * FROM public.products WHERE deleted_at IS NULL
     meta:
       service: luma-backend-projek
+      topics: stok habis atau menumpuk, harga jual, harga modal, margin, nilai stok
 
     joins:
       - name: promos
@@ -24,6 +26,20 @@ cubes:
         title: Usaha (id Owner)
         sql: "{CUBE}.owner_id"
         type: string
+      - name: branch_name
+        title: Cabang
+        description: Cabang pemilik
+        sql: "(SELECT c.company_name FROM public.companies c WHERE c.id = {CUBE}.company_id)"
+        type: string
+      - name: shared_product_id
+        title: Produk yang sama di semua cabang
+        description: Nilainya sama untuk produk asal dan semua salinannya, walau namanya sudah diganti di cabang lain
+        sql: "COALESCE({CUBE}.source_product_id, {CUBE}.id)"
+        type: string
+      - name: is_copy
+        title: Hasil salin dari cabang lain
+        sql: "({CUBE}.source_product_id IS NOT NULL)"
+        type: boolean
       - name: sku
         title: SKU
         sql: "{CUBE}.sku"
@@ -102,6 +118,10 @@ cubes:
       - name: stok_habis
         title: Stok habis
         sql: "COALESCE({CUBE}.stock, 0) <= 0"
+      - name: stok_menipis
+        title: Stok menipis
+        description: Produk aktif dengan stok 10 atau kurang, termasuk yang habis; sama dengan Perlu Perhatian di Dashboard
+        sql: "{CUBE}.active AND COALESCE({CUBE}.stock, 0) <= 10"
       - name: sedang_promo
         title: Sedang ikut promo
         sql: "{CUBE}.promo_id IS NOT NULL"
@@ -109,11 +129,12 @@ cubes:
   - name: promos
     title: Promo
     description: >
-      Promo sebuah usaha. discount_type percentage (persen), fixed (potongan rupiah), atau special_price (harga khusus).
+      Promo milik satu cabang (branch_name). discount_type percentage (persen), fixed (potongan rupiah), atau special_price (harga khusus).
       Status: Aktif, Terjadwal, Nonaktif, Selesai.
     sql: SELECT * FROM public.promos WHERE deleted_at IS NULL
     meta:
       service: luma-backend-projek
+      topics: diskon, promo aktif, event
 
     dimensions:
       - name: id
@@ -124,6 +145,11 @@ cubes:
       - name: owner_id
         title: Usaha (id Owner)
         sql: "{CUBE}.owner_id"
+        type: string
+      - name: branch_name
+        title: Cabang
+        description: Cabang pemilik
+        sql: "(SELECT c.company_name FROM public.companies c WHERE c.id = {CUBE}.company_id)"
         type: string
       - name: name
         title: Nama promo
@@ -181,18 +207,16 @@ cubes:
         sql: "{CUBE}.status = 'Terjadwal'"
 
   - name: inventories
-    title: Penyesuaian stok
+    title: Stok masuk
     description: >
-      Catatan penyesuaian stok per produk dan cabang. status_document Draft atau Selesai. Catatan ini tidak mengubah
-      products.stock.
+      Barang yang dibeli (bahan atau barang jadi) per cabang; satu baris = satu kali stok masuk. Stok lama dipakai
+      sampai habis, lalu yang baru. Berbeda dari products.stock.
     sql: SELECT * FROM public.inventories WHERE deleted_at IS NULL
     meta:
       service: luma-backend-projek
+      topics: bahan baku, stok masuk, sisa bahan
 
     joins:
-      - name: products
-        relationship: many_to_one
-        sql: "{CUBE}.product_id = {products}.id"
       - name: companies
         relationship: many_to_one
         sql: "{CUBE}.company_id = {companies}.id"
@@ -207,26 +231,45 @@ cubes:
         title: Usaha (id Owner)
         sql: "{CUBE}.owner_id"
         type: string
-      - name: type_of_adjustment
-        title: Jenis penyesuaian
-        description: Teks yang dipilih saat mencatat, mis. Stok Masuk, Stok Keluar
-        sql: "{CUBE}.type_of_adjustment"
+      - name: name
+        title: Nama barang
+        sql: "{CUBE}.name"
+        type: string
+      - name: unit_name
+        title: Satuan
+        description: Satuan stock dan remaining_stock, mis. Kg. Jangan menjumlahkan barang yang satuannya berbeda
+        sql: "(SELECT f.value_param FROM public.flex_params f WHERE f.id = {CUBE}.unit_id)"
         type: string
       - name: stock
-        title: Jumlah
+        title: Jumlah masuk
         sql: "{CUBE}.stock"
         type: number
-      - name: reason
-        title: Alasan
-        sql: "{CUBE}.reason"
+      - name: remaining_stock
+        title: Sisa
+        sql: "{CUBE}.remaining_stock"
+        type: number
+      - name: status
+        title: Status
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.remaining_stock <= 0"
+              label: Habis
+            - sql: "{CUBE}.remaining_stock < {CUBE}.stock"
+              label: Dipakai
+          else:
+            label: Baru
+      - name: product_names
+        title: Dipakai produk
+        description: Nama produk yang memakai barang ini, dipisah koma
+        sql: >
+          (SELECT string_agg(p.name, ', ' ORDER BY p.name) FROM public.inventory_items i
+          JOIN public.products p ON p.id = i.product_id AND p.deleted_at IS NULL
+          WHERE i.inventory_id = {CUBE}.id AND i.deleted_at IS NULL)
         type: string
       - name: notes
         title: Catatan
         sql: "{CUBE}.notes"
-        type: string
-      - name: status_document
-        title: Status dokumen
-        sql: "{CUBE}.status_document"
         type: string
       - name: created_by
         title: Dibuat oleh
@@ -239,17 +282,78 @@ cubes:
 
     measures:
       - name: count
-        title: Jumlah catatan
+        title: Jumlah stok masuk
         type: count
       - name: total_stock
-        title: Total jumlah
+        title: Total masuk
+        description: Kelompokkan per name dan unit_name
         sql: "{CUBE}.stock"
         type: sum
+      - name: total_remaining
+        title: Total sisa
+        description: Kelompokkan per name dan unit_name
+        sql: "{CUBE}.remaining_stock"
+        type: sum
+      - name: persen_sisa
+        title: Sisa (%)
+        description: Total sisa dibagi total masuk. Paling kecil = paling menipis. Kelompokkan per name dan unit_name
+        sql: "ROUND(100.0 * SUM({CUBE}.remaining_stock) / NULLIF(SUM({CUBE}.stock), 0), 1)"
+        type: number
 
     segments:
-      - name: draft
-        title: Masih Draft
-        sql: "{CUBE}.status_document = 'Draft'"
-      - name: selesai
-        title: Selesai
-        sql: "{CUBE}.status_document = 'Selesai'"
+      - name: masih_ada
+        title: Masih ada sisanya
+        sql: "{CUBE}.remaining_stock > 0"
+      - name: habis
+        title: Habis
+        sql: "{CUBE}.remaining_stock <= 0"
+
+  - name: inventory_items
+    title: Takaran bahan per produk
+    description: >
+      Bahan dari stok masuk yang terpakai untuk membuat 1 produk. Stok bahan belum berkurang otomatis saat produk terjual.
+    sql: SELECT * FROM public.inventory_items WHERE deleted_at IS NULL
+    meta:
+      service: luma-backend-projek
+      topics: takaran, resep, bahan per produk, komposisi
+
+    joins:
+      - name: inventories
+        relationship: many_to_one
+        sql: "{CUBE}.inventory_id = {inventories}.id"
+      - name: products
+        relationship: many_to_one
+        sql: "{CUBE}.product_id = {products}.id"
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        sql: "{CUBE}.owner_id"
+        type: string
+      - name: product_name
+        title: Produk
+        sql: "(SELECT p.name FROM public.products p WHERE p.id = {CUBE}.product_id)"
+        type: string
+      - name: bahan
+        title: Bahan
+        sql: "(SELECT i.name FROM public.inventories i WHERE i.id = {CUBE}.inventory_id)"
+        type: string
+      - name: quantity
+        title: Takaran per 1 produk
+        sql: "{CUBE}.quantity"
+        type: number
+      - name: unit_name
+        title: Satuan takaran
+        description: Bisa berbeda dari satuan stoknya (stok kg, takaran gram)
+        sql: "(SELECT f.value_param FROM public.flex_params f WHERE f.id = {CUBE}.unit_id)"
+        type: string
+
+    measures:
+      - name: count
+        title: Jumlah takaran
+        type: count

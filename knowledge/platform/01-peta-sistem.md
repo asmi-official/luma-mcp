@@ -42,9 +42,9 @@ Instagram/Facebook/TikTok, atau menandai **Unggah Manual** untuk akun manual.
 **4. Chat di web Middleware AI**: user mengisi alamat/key/model 9Router miliknya → middleware menyisipkan skill, context
 pack, catatan memori, tool → 9Router menjawab → log pemakaian dan catatan memori usulan.
 
-**5. Penjualan** (versi dev): Kasir → Tunai langsung lunas, QRIS menunggu Midtrans → Riwayat Transaksi → dibaca Chat AI.
+**5. Penjualan**: Kasir → Tunai langsung lunas, QRIS menunggu Midtrans → Riwayat Transaksi → dibaca Chat AI.
 
-**6. Chat AI** (versi dev): Owner bertanya di Luma → backend menandatangani konteks usaha → Middleware AI → luma-mcp (data lewat
+**6. Chat AI**: Owner bertanya di Luma → backend menandatangani konteks usaha → Middleware AI → luma-mcp (data lewat
 Cube, pengetahuan dari dokumen ini) → jawaban disimpan di Luma.
 
 ## Environment

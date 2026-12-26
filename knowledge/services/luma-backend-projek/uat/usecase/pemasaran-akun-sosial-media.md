@@ -18,6 +18,7 @@ bisnismu supaya konten yang kamu setujui tayang sesuai jadwal." Ringkasan akun t
 dihubungkan ulang"). Pencarian "Cari nama akun atau username...". Aksi per akun: **Cek Koneksi**, **Edit**,
 **Hubungkan Ulang**, **Aktifkan** / **Nonaktifkan**, **Putuskan**.
 
+- Akun milik satu cabang (cabang yang sedang dipilih saat **Hubungkan**); akun yang sama tidak bisa dua kali di cabang itu.
 - Hanya **Owner** yang bisa menambah, mengubah, mengecek, atau memutus akun; karyawan hanya melihat daftar.
 - "Login <platform> belum disiapkan. Hubungi admin Luma.": App ID/secret platform belum diisi di server.
 - "Sesi login sudah kedaluwarsa": jeda login lebih dari 10 menit; ulangi dari tombol Hubungkan.

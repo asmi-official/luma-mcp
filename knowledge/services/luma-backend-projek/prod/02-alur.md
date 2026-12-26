@@ -5,20 +5,27 @@
 1. **Register** Owner (`akun-register`) → user `type_user = owner` + company **pusat** dengan `company_code`.
 2. Owner membuat **Role Pengguna** (`role-pengguna`) dan **Kategori** produk (`master-flex-params`).
 3. Owner menambah **Cabang** (`cabang-kelola`), opsional dengan akun **pengelola cabang**.
-4. Owner menambah **Karyawan** (`karyawan-kelola`), opsional dengan akses login.
+4. Owner menambah **Karyawan** (`karyawan-kelola`), memilih role dan cabang yang boleh dikelola, opsional dengan akses login.
 5. Owner mengisi **Produk** (`produk-kelola`), lalu **Promo** (`promo-kelola`).
 6. Owner menghubungkan **Midtrans** (`midtrans-hubungkan`) lalu mengaktifkan **Metode Pembayaran** non-tunai.
-7. Pemasaran: **AI Connect** → **Akun Sosial Media** → **Brief & Aset** → **Konten** atau **Jadwal Tayang**.
+7. Berjualan di **Kasir** (`transaksi-kasir`) dan mencatat belanja di **Inventory** (`inventori-stok-masuk`).
+8. Owner bertanya ke **Chat AI** (`chat-ai`) atau menyambungkan AI miliknya lewat **Luma MCP** (`luma-mcp-sambungan`).
+9. Aplikasi lain yang butuh data usaha dihubungkan Owner lewat **API integrasi** di Profil (`api-integrasi`).
+9. Pemasaran: **AI Connect** → **Akun Sosial Media** → **Brief & Aset** → **Konten** atau **Jadwal Tayang**.
 
 ## Status per entitas
 
 | Entitas | Kolom | Nilai | Perpindahan |
 |---|---|---|---|
 | `promos` | `status` | `Aktif`, `Terjadwal`, `Nonaktif`, `Selesai` | awal dari periode; worker: `Terjadwal`→`Aktif`, `Aktif`↔`Terjadwal` (jam), `Aktif`→`Selesai`; toggle ↔ `Nonaktif`; `Selesai` tidak bisa diubah |
-| `inventories` | `status_document` | `Draft`, `Selesai` | `Draft`→`Selesai`; `Selesai` final |
+| `inventories` | (dihitung) | Baru, Dipakai, Habis | dari `stock` dan `remaining_stock`; urutan pakai dari yang masuk lebih dulu |
+| `transactions` | `status` | `pending`, `paid`, `cancelled`, `refunded` | Tunai langsung `paid`; QRIS/VA/E-Wallet `pending` → `paid` / `cancelled` menurut Midtrans; `paid` → `refunded` lewat Batalkan Transaksi |
+| `cashier_shifts` | `closed_at` | kosong = buka, terisi = ditutup | Buka Kasir → Tutup Kasir (`tutup-kasir`) |
+| `feedbacks` | `status` | `submitted`, `reviewing`, `in_progress`, `resolved`, `rejected` | diubah tim Luma langsung |
 | `purchases` | `status` | `Draft`, `Selesai`, `Void` | `Draft`→`Selesai`/`Void`; hanya `Draft` yang bisa diubah |
 | `karyawans` | `active` | true/false | akses login; dicek saat login |
 | `payment_methods` | `active` | true/false | non-tunai butuh Midtrans `is_connected` |
+| `payment_gateways` | `environment` + `is_active` | `sandbox`/`production` | mode yang dipakai untuk pembayaran baru; paling banyak satu per usaha |
 | `payment_gateways` | `is_connected` | true/false | true setelah Server Key lolos uji |
 | `ai_connector_credentials` | `source`, `is_connected` | `own`/`automatic` | key ditolak → `is_connected = false` (own) atau diperbarui sendiri (automatic) |
 | `marketing_social_accounts` | `status` | `connected`, `expired`, `error` | tes/perpanjang berhasil → `connected`; token habis atau cek gagal → `expired` |
@@ -51,12 +58,18 @@ Jadwal tayang ─perencana (2 jam / 24 jam sebelum)─▶ Tayang (pending) ─pe
 | `marketing-content-generation` | 5 detik | proses antrean konten AI satu per satu; `generating` > 150 menit → gagal |
 | `marketing-schedule-planner` | 1 menit | buat konten + tayang untuk jam tayang yang dekat |
 | `marketing-publisher` | 30 detik | posting tayang jatuh tempo; `publishing` > 10 menit → gagal |
+| `marketing-audience` | 30 menit | baca audiens dan hasil postingan akun Instagram/Facebook yang datanya lebih dari 6 jam |
+| pengecek pembayaran transaksi | 1 menit | baca status Midtrans untuk transaksi `pending` |
+| `copy-jobs` | 5 menit | Menandai gagal salin produk atau kategori yang terputus karena server dimulai ulang |
+| `notifications` | 5 menit | Mengabarkan promo yang berakhir besok dan perubahan status laporan; menghapus notifikasi lebih dari 90 hari |
 
 ## Integrasi
 
 - **Middleware AI**: daftar akun otomatis (`/api/auth/register`, `/api/auth/login`, `/api/api-keys`), akun AI
   (`/api/ai/*`), layar login noVNC diproksikan lewat `/api/ai-connector/login/vnc`, generasi `/v1/*`.
-- **Midtrans**: hanya uji credential (`GET /v2/<order dummy>/status`); 404 = credential valid.
+- **Midtrans**: uji credential (`GET /v2/<order dummy>/status`; 404 = credential valid), membuat tagihan QRIS/VA/e-wallet,
+  menerima callback, dan membaca statusnya. Lunas hanya bila Midtrans mengatakan lunas.
+- **luma-mcp**: Chat AI lewat middleware (`X-Luma-Context`), Luma MCP langsung dari backend (`/mcp`).
 - **Meta / TikTok**: OAuth, uji token (baca profil), perpanjang token, posting foto/video/Reels.
 
 ## Konfigurasi yang mengubah perilaku
@@ -65,16 +78,21 @@ Jadwal tayang ─perencana (2 jam / 24 jam sebelum)─▶ Tayang (pending) ─pe
 |---|---|
 | `NODE_ENV=development` / `DB_SYNC_ALTER` | auto `sequelize.sync({ alter: true })` saat start (jangan di production) |
 | `BASE_URL` | membentuk `file_url` upload |
-| `PUBLIC_BASE_URL` / `OAUTH_REDIRECT_BASE_URL` | alamat publik file (Instagram mengambil file sendiri, wajib HTTPS) dan callback OAuth |
+| `PUBLIC_BASE_URL` / `OAUTH_REDIRECT_BASE_URL` | alamat publik file (Instagram mengambil file sendiri, wajib HTTPS), callback OAuth, callback Midtrans, alamat Luma MCP |
 | `ENCRYPTION_KEY` | kunci credential; diganti = credential lama tidak terbaca |
-| `MIDTRANS_BASE_URL` | Sandbox atau Production |
 | `MIDDLEWARE_BASE_URL` kosong | AI Connect menampilkan "Luma AI belum disambungkan" |
+| `LUMA_CONTEXT_SECRET`, `LUMA_APP_ENV` | wajib untuk Chat AI dan Luma MCP |
+| `LUMA_MCP_URL`, `LUMA_MCP_API_KEY`, `FRONTEND_URL` | wajib untuk menu Luma MCP; kosong = "belum disiapkan" |
 | `AI_IMAGE_MODEL` | model gambar yang diminta ke middleware |
 
 ```relasi
 Register | lalu | Cabang
 Cabang | lalu | Karyawan
 Produk | lalu | Event & Promo
+Produk | lalu | Kasir
+Produk | lalu | Inventory
+Metode Pembayaran | lalu | Kasir
+Kasir | lalu | Riwayat Transaksi
 Midtrans | lalu | Metode Pembayaran
 AI Connect | lalu | Akun Sosial Media
 Akun Sosial Media | lalu | Brief & Aset

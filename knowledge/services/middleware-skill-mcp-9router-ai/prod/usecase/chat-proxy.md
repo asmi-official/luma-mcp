@@ -18,6 +18,9 @@ chat. Jawaban bisa berisi gambar/video buatan tool.
 - "9Router tidak dapat dihubungi: ...": cek alamat/9Router.
 - Skill apa yang dipakai? Respons membawa header `X-Skill`; jumlah tool MCP di `X-MCP-Tools`.
 
+- Jawaban datang dari akun AI cadangan? Itu terjadi bila 9Router-mu habis kuota, ditolak, error, atau modelnya sedang tidak
+  tersedia. Cadangan tidak bisa melihat gambar yang dilampirkan.
+
 ## Pemicu
 
 | Aksi | API |
@@ -32,14 +35,23 @@ Header: identitas (lihat `akses-dan-akun`), `X-Router-URL` (wajib), `X-Router-Ke
 ## Alur
 
 1. Body dibaca (maks. 20 MB); `stream` kosong diisi `false`.
-2. Pesan user terakhir → pilih skill (cache Redis, BM25 atau embedding; ambigu → pemilih cadangan bertanya ke model).
+2. Pesan yang hanya sapaan atau terima kasih diteruskan tanpa skill, catatan, atau tool, supaya dijawab singkat.
+   Selain itu, pesan user terakhir → pilih skill (cache Redis, BM25 atau embedding; ambigu → pemilih cadangan bertanya ke model).
 3. Gabungkan dengan skill aktif di percakapan; siapkan isi skill sesuai budget token model (`SHORT.md` / dipotong).
 4. Sisipkan **skill → context pack → catatan memori** di awal pesan system.
-5. Tambah tool yang cocok (MCP dan tool bawaan); dengan tool, middleware menjalankan putaran panggil-tool (maks.
-   `MCP_MAX_STEPS`) sampai ada jawaban akhir.
-6. Teruskan ke 9Router (stream SSE dialirkan apa adanya); `Authorization`, `X-API-Key`, `X-Router-*`, `X-User-Id` tidak
+5. Tambah tool yang cocok (MCP dan tool bawaan); dengan tool, middleware menjalankan putaran panggil-tool sampai ada jawaban
+   akhir. Batasnya: `MCP_MAX_STEPS` (12 putaran), `MCP_MAX_TIME` (55 detik), dan `MCP_TOOL_TOTAL_MAX_TOKENS` (80.000 token hasil
+   tool); setelah itu model wajib menjawab dengan data yang ada. Hasil tool yang dipotong diberi tanda belum lengkap.
+6. Teruskan ke 9Router (stream SSE dialirkan apa adanya); `Authorization`, `X-API-Key`, `X-Router-*`, `X-User-Id` dan `X-AI-Source` tidak
    ikut diteruskan.
 7. Catat pemakaian token (`t_usage_logs`); bila pesan berisi kabar hasil, ekstrak catatan memori usulan di latar belakang.
+
+9Router gagal (limit, kuota, key ditolak, error server, model tidak tersedia; termasuk yang dijawab 400/404 oleh provider): akun AI
+user menjawab. Tool tetap ditawarkan sebagai teks, dengan hasil maksimal 4.000 token per tool. Request yang memang salah tidak
+dialihkan.
+
+Header opsional `X-AI-Source` membalik urutannya (dipakai Luma): `account-first` = akun AI user dulu, 9Router bila akunnya tidak
+ada, gagal, atau chat berisi gambar; `account-only` = hanya akun AI user. Respons dari akun AI user membawa `X-AI-Source: account`.
 
 **Gagal terbuka**: file skill hilang, Redis mati, embedding/pemilih cadangan gagal, pencarian catatan lambat → request
 tetap jalan tanpa sisipan itu.
@@ -57,6 +69,9 @@ tetap jalan tanpa sisipan itu.
 | 7 | Body bukan JSON | `body bukan JSON yang valid` | 400 |
 | 8 | 9Router tidak terjangkau | `9Router tidak dapat dihubungi: <detail>` | 502 |
 | 9 | 9Router terlalu lama menjawab | timeout | 504 |
+| 10 | `account-only`, belum ada akun AI | `belum ada akun AI yang terhubung` (`no_ai_account`) | 402 |
+| 11 | `account-only`, limit akun AI habis | `limit akun AI sedang habis, coba lagi nanti` (`ai_account_limit`) | 429 |
+| 12 | `account-only`, akun AI gagal menjawab | pesan dari akunnya (`ai_account_error`) | 502 |
 
 ## Data yang dicek
 

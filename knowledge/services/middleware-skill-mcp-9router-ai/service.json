@@ -5,7 +5,7 @@
   "environments": { "dev": { "branch": "main" }, "uat": { "tag": "v*" }, "prod": { "tag": "v*" } },
   "schemas": ["middleware_skill_ai"],
   "upstreams": ["middleware-skill-mcp-9router-ai"],
-  "source_commits": { "dev": "bc6aa7cca2d789a4a9645052440e66312aa74cec", "uat": "76937f857ba09291db3eb29dcf3543fc657e57bf", "prod": "76937f857ba09291db3eb29dcf3543fc657e57bf" },
+  "source_commits": { "dev": "bc6aa7cca2d789a4a9645052440e66312aa74cec", "uat": "bc6aa7cca2d789a4a9645052440e66312aa74cec", "prod": "bc6aa7cca2d789a4a9645052440e66312aa74cec" },
   "routes": {
     "source": "internal/middleware/auth.go: Auth (global) dan public()",
     "checks": ["auth"],

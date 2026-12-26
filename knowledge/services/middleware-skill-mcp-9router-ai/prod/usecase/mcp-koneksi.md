@@ -9,12 +9,18 @@ tool yang diminta model (putaran panggil-tool). Jenis server:
 | Jenis | Berlaku untuk | Disimpan di |
 |---|---|---|
 | Server bawaan (mis. Canva) | semua user, login masing-masing | `mcp.json` (`MCP_CONFIG_PATH`), butuh restart |
+| Server `luma` (luma-mcp) | hanya chat yang membawa `X-Luma-Context` (Chat AI di Luma) | `mcp.json`; mati bila `LUMA_MCP_API_KEY` kosong |
 | Server dari admin | semua user: login bersama admin (`shared_login: true`) atau login masing-masing | `m_mcp_servers` `global = true` |
 | Server tambahan user | hanya user itu | `m_mcp_servers` `global = false` |
 | Login/token | per (user, server) | `m_mcp_credentials`, terenkripsi `MCP_TOKEN_KEY` |
 
 Status server (`state`): `connected`, `needs_login` (server menolak 401/403: buka link login), `error`, `connecting`,
 `disabled`.
+
+Tool ditawarkan bila skornya cukup, atau pesannya menyebut kata kunci server (akhiran dan salah ketik satu huruf dikenali). Isian
+lain di `mcp.json`: `core_tools` (tool pokok yang selalu ikut), `result_max_tokens` (batas hasil satu tool, menggantikan
+`MCP_TOOL_RESULT_MAX_TOKENS`), `forward_headers` (header chat yang diteruskan ke server; tanpa header itu tool-nya tidak
+ditawarkan).
 
 ## Untuk user
 
@@ -68,5 +74,6 @@ Tool MCP | bagian dari | Server MCP
 Server MCP needs_login | lalu | Server MCP connected
 Server MCP | sama dengan | MCP
 Canva | bagian dari | Server MCP
+luma-mcp | bagian dari | Server MCP
 MCP dari GitHub | menghasilkan | Server MCP
 ```

@@ -133,3 +133,58 @@ cubes:
       - name: count
         title: Jumlah tanggapan
         type: count
+
+  - name: feedback_status_histories
+    title: Riwayat status laporan
+    description: >
+      Setiap perubahan status laporan Bantuan & Feedback, beserta catatan tim Luma.
+    sql: SELECT * FROM public.feedback_status_histories WHERE deleted_at IS NULL
+    meta:
+      service: luma-backend-projek
+      topics: perkembangan laporan
+
+    joins:
+      - name: feedbacks
+        relationship: many_to_one
+        sql: "{CUBE}.feedback_id = {feedbacks}.id"
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        sql: "{CUBE}.owner_id"
+        type: string
+      - name: status
+        title: Status
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.status = 'submitted'"
+              label: Diajukan
+            - sql: "{CUBE}.status = 'reviewing'"
+              label: Ditinjau
+            - sql: "{CUBE}.status = 'in_progress'"
+              label: Diproses
+            - sql: "{CUBE}.status = 'resolved'"
+              label: Selesai
+            - sql: "{CUBE}.status = 'rejected'"
+              label: Tidak Dilanjutkan
+          else:
+            label: Lainnya
+      - name: note
+        title: Catatan
+        sql: "{CUBE}.note"
+        type: string
+      - name: created_at
+        title: Waktu
+        sql: "{CUBE}.created_at"
+        type: time
+
+    measures:
+      - name: count
+        title: Jumlah perubahan
+        type: count

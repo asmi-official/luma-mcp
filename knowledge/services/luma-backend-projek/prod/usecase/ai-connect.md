@@ -11,8 +11,9 @@ di `ai_connector_credentials`:
 - **own**: Owner menempel secret key dari akun web Middleware AI miliknya, sehingga akun AI di Luma sama dengan di web
   middleware.
 
-Akun AI (mis. Google Gemini) dihubungkan dengan login di layar browser jarak jauh yang dijalankan middleware; Luma hanya
-meneruskan. Tidak ada salinan akun AI di database Luma: daftar akun selalu dibaca dari middleware.
+Google Gemini dihubungkan dengan login di layar browser jarak jauh yang dijalankan middleware; Luma hanya meneruskan.
+ChatGPT (API OpenAI) dan Claude (API Anthropic) dihubungkan dengan **API key** milik usaha: key dites dulu, lalu disimpan
+terenkripsi (AES-256-GCM) di database middleware dan tidak pernah dikirim balik. Tidak ada salinan akun AI di database Luma: daftar akun selalu dibaca dari middleware.
 
 ## Untuk user
 
@@ -24,6 +25,13 @@ terhubung**). Aksi akun: hubungkan (login di layar yang muncul), **Cek Sesi**, *
 **Kembali ke akun Luma** untuk berhenti memakainya.
 
 - Hanya **Owner** yang bisa membuka AI Connect.
+- **ChatGPT dan Claude**: klik **Hubungkan**, buat API key di situs penyedianya, tempel, lalu **Simpan Key**. Mengganti key:
+  **Ganti Key**. Status **Key ditolak** berarti key salah atau sudah dihapus. ChatGPT bisa teks dan gambar, Claude hanya
+  teks. Biayanya ditagih penyedianya, terpisah dari langganan ChatGPT Plus/Pro atau Claude Pro/Max.
+- Urutan pemakaian: Gemini dulu, lalu ChatGPT, lalu Claude. Bila satu layanan macet atau limit, layanan lain yang terhubung
+  mengambil alih.
+- Akun AI yang terhubung dipakai lebih dulu untuk **Chat AI** dan **Insight** Dashboard. Tanpa akun sendiri, AI bawaan Luma hanya
+  jatah coba: 20 jawaban Chat AI dan 20 insight per usaha. Memutus lalu menyambung lagi tidak mengisi ulang jatahnya.
 - "Luma AI belum disambungkan": server Luma belum diisi alamat middleware (`MIDDLEWARE_BASE_URL`). Hubungi admin Luma.
 - "Email sudah punya akun Middleware AI": email Owner sudah terdaftar di web Middleware AI, jadi akun otomatis tidak bisa
   dibuat. Buka web Middleware AI → Profil, buat secret key, tempel di AI Connect.
@@ -43,6 +51,7 @@ terhubung**). Aksi akun: hubungkan (login di layar yang muncul), **Cek Sesi**, *
 | Mulai login akun AI | `POST /api/ai-connector/login` | `POST /api/ai/login` |
 | Pantau login | `GET /api/ai-connector/login/{id}` | `GET /api/ai/login/{id}` |
 | Batalkan login | `DELETE /api/ai-connector/login/{id}` | `DELETE /api/ai/login/{id}` |
+| Simpan / ganti API key (ChatGPT, Claude) | `PUT /api/ai-connector/api-key` | `POST /api/ai/accounts` atau `PATCH /api/ai/accounts/{id}` |
 | Cek sesi akun | `POST /api/ai-connector/accounts/{id}/check` | `POST /api/ai/accounts/{id}/check` |
 | Aktif/nonaktif akun | `PATCH /api/ai-connector/accounts/{id}` | `PATCH /api/ai/accounts/{id}` |
 | Putuskan akun | `DELETE /api/ai-connector/accounts/{id}` | `DELETE /api/ai/accounts/{id}` |
@@ -84,8 +93,14 @@ Semua butuh login Owner. Luma memanggil middleware dengan header `X-API-Key: <se
 | 12 | Timeout | `Middleware AI tidak merespons, silakan coba lagi` | 504 | idem |
 | 13 | Tidak terjangkau | `Tidak dapat terhubung ke middleware AI, pastikan servernya berjalan` | 502 | idem |
 | 14 | `MIDDLEWARE_BASE_URL` kosong (fitur AI) | `Luma AI belum disambungkan ke middleware: isi MIDDLEWARE_BASE_URL di .env` | 500 | idem |
+| 15 | Simpan API key tanpa layanan | `Validasi gagal` + `Pilih layanan AI yang akan dihubungkan` (field `provider_id`) | 400 | `ai-connector/service.ts` |
+| 16 | API key kosong | `Validasi gagal` + `API key wajib diisi` | 400 | idem |
+| 17 | API key lebih dari 1000 karakter | `Validasi gagal` + `API key terlalu panjang, salin ulang dari halaman API keys` | 400 | idem |
+| 18 | API key ditolak penyedianya | `API key ditolak <layanan>: pastikan key disalin lengkap dan masih aktif` | 400 | middleware `aiaccount/service.go` |
 
 ## Aturan bisnis
+
+- Satu API key per layanan per usaha: key baru mengganti yang lama. Key yang ditolak tidak disimpan.
 
 - 401 dari middleware sengaja diubah menjadi 400, agar frontend Luma tidak mengira sesi login Luma habis.
 - Satu usaha satu credential (`own` atau `automatic`); key dan password akun otomatis terenkripsi.
@@ -94,7 +109,7 @@ Semua butuh login Owner. Luma memanggil middleware dengan header `X-API-Key: <se
 
 ## Data yang dicek
 
-`ai_connector_credentials` (`owner_id`, `source`, `key_prefix`, `is_connected`, `last_error`, `last_checked_at`,
+`ai_connector_credentials` (`owner_id`, `source`, `key_prefix`, `trial_chats`, `trial_insights`, `is_connected`, `last_error`, `last_checked_at`,
 `account_email`). Akun AI ada di database middleware (`m_ai_accounts`), bukan di Luma.
 
 ```relasi
