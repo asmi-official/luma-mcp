@@ -44,7 +44,8 @@ cabang...".
 5. **Ubah Cabang** (`/cabang/update/{id}`): kosongkan Password untuk mempertahankan password pengelola.
 6. **QR Code Menu** (menu titik tiga di daftar): gambar berisi nama cabang dan QR code untuk pelanggan. **Unduh Gambar** untuk
    dicetak, **Salin** untuk link-nya (`/menu/{id cabang}`, terbuka tanpa login). Kodenya tetap sama walaupun nama cabang diubah.
-   Halaman tujuannya masih bertuliskan "Menu online segera hadir": pelanggan belum bisa melihat menu atau memesan di sana.
+   Pelanggan melihat produk aktif cabang itu dengan harga promonya, bisa mencari dan memilih kategori. Belum bisa memesan di sana.
+   Detail: `luma-backend-projek/usecase/menu-pelanggan`.
 
 | Tombol | API |
 |---|---|
@@ -65,6 +66,7 @@ Cabang — tombol Tambah Cabang | memanggil | POST /api/cabangs
 Cabang — tombol Ubah Cabang | memanggil | PUT /api/cabangs/{id}
 Cabang — tombol Lihat Detail | membuka | /cabang/detail/{id}
 Cabang — QR Code Menu | membuka | /menu/{id}
+Cabang — QR Code Menu | memanggil | GET /api/customer-menus/{company_id}
 Karyawan | membuka | /karyawan/create
 Cabang | membuka | /cabang/create
 ```
