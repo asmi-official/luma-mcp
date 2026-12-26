@@ -28,12 +28,15 @@ Detail: `luma-backend-projek/usecase/chat-ai`.
 2. Claude dan ChatGPT membuka halaman izin `/hubungkan-ai`: pilih data yang boleh diubah, lalu klik **Izinkan**.
 3. Gemini CLI dan Claude Code memakai **Buat x-api-key**; key hanya tampil sekali.
 4. **AI yang Tersambung** menampilkan yang aktif dan izinnya. **Atur Izin** memilih **Baca** atau **Baca & ubah** per data; **Putuskan** ("Putuskan AI Ini?") langsung berlaku.
+5. **Buat Konten** (AI yang boleh mengubah Pemasaran): perintah chat `/agent-luma-konten`, dan **Fire URL** + **Token** supaya Luma
+   memanggil Claude otomatis (**Simpan** / **Matikan**).
 
 | Tombol | API |
 |---|---|
 | Buka halaman | `GET /api/mcp-connections` |
 | **Buat x-api-key** | `POST /api/mcp-connections` |
 | **Atur Izin** | `PUT /api/mcp-connections/{id}/access` |
+| **Buat Konten** | `PUT /api/mcp-connections/{id}/callback` |
 | **Putuskan** | `DELETE /api/mcp-connections/{id}` |
 | **Izinkan** / tolak | `POST /api/mcp-connections/authorization` |
 
@@ -80,6 +83,7 @@ AI Connect | memanggil | PUT /api/ai-connector/middleware-key
 Chat AI | memanggil | POST /api/ai-analyst/chat
 Luma MCP — tombol Buat x-api-key | memanggil | POST /api/mcp-connections
 Luma MCP — tombol Atur Izin | memanggil | PUT /api/mcp-connections/{id}/access
+Luma MCP — tombol Buat Konten | memanggil | PUT /api/mcp-connections/{id}/callback
 Luma MCP — tombol Putuskan | memanggil | DELETE /api/mcp-connections/{id}
 Luma AI belum disambungkan | ditangani oleh | Tim IT
 ```

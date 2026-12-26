@@ -41,6 +41,8 @@ diposting tanpa menunggu persetujuan.
 
 Pilihan untuk konten rutin di form jadwal:
 
+- **Dibuat Oleh**: AI Luma, AI yang tersambung lewat Luma MCP, atau **Manual** (lihat `pemasaran-konten-ai`). Selain AI Luma, kontennya
+  diminta sekitar 24 jam sebelum tayang, atau sejak Sabtu bila **Siapkan seminggu** nyala.
 - **Siapkan seminggu tiap Sabtu**: mulai hari Sabtu, AI membuat semua konten Senin sampai Minggu berikutnya sekaligus,
   jadi sempat dicek di menu **Konten** atau tab **Akan Tayang**. Jadwal yang baru dibuat langsung menyiapkan sisa minggu
   ini. Tidak ada untuk jadwal **Sekali**.
@@ -89,6 +91,7 @@ kecuali video.
 | `brief_id` | Ya | brief usaha, aktif, punya warna brand |
 | `category_id` / `category_name` | Ya | seperti di `pemasaran-konten-ai` |
 | `categories` | Tidak | daftar `{category_id}` / `{category_name}`, 1–7, bergantian tiap hari tayang; menggantikan `category_id` / `category_name` |
+| `mcp_connection_id`, `is_manual` | Tidak | pembuat kontennya, seperti di `pemasaran-konten-ai` |
 | `prepare_weekly` | Tidak | default false; diabaikan bila `once` |
 | `with_story` | Tidak | default false; diabaikan bila `media_type` `story` |
 | `facebook_single_image` | Tidak | default false; hanya untuk `carousel` |
@@ -107,7 +110,7 @@ kecuali video.
 ## Alur
 
 1. Validasi jadwal (lihat tabel). Simpan jadwal, akun, dan referensi. `next_publish_at` dihitung dari jadwal (WIB).
-2. Perencana tiap menit: untuk jam tayang yang sudah dekat (2 jam; 24 jam bila ada akun manual), buat satu konten AI per
+2. Perencana tiap menit: untuk jam tayang yang sudah dekat (2 jam; 24 jam bila ada akun manual atau pembuatnya bukan AI Luma), buat satu konten AI per
    platform dan satu tayang per akun; dijalankan berulang tanpa membuat dobel. `prepare_weekly`: sejak Sabtu, semua jam
    tayang sampai Minggu pekan berikutnya. `with_story`: tambah satu konten Story per platform 30 menit setelahnya.
    Konten dikerjakan urut jam tayang; stok yang tayangnya lebih dari 24 jam lagi dikerjakan paling akhir. Gambar dan Story

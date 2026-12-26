@@ -1,6 +1,6 @@
 {
  "source": {
-  "repo": "luma-backend-projek@068cd3618dd6",
+  "repo": "luma-backend-projek@c0b376dbbf11",
   "file": "routes declared in code (luma-routes)",
   "ref": "dev",
   "commit": ""
@@ -971,6 +971,14 @@
      ]
     },
     {
+     "method": "GET",
+     "path": "/api/marketing-contents/makers",
+     "target": "/api/marketing-contents/makers",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
      "method": "POST",
      "path": "/api/marketing-contents/upload",
      "target": "/api/marketing-contents/upload",
@@ -1011,6 +1019,14 @@
      ]
     },
     {
+     "method": "GET",
+     "path": "/api/marketing-contents/{id}/brief",
+     "target": "/api/marketing-contents/{id}/brief",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
      "method": "POST",
      "path": "/api/marketing-contents/{id}/regenerate",
      "target": "/api/marketing-contents/{id}/regenerate",
@@ -1022,6 +1038,14 @@
      "method": "POST",
      "path": "/api/marketing-contents/{id}/reject",
      "target": "/api/marketing-contents/{id}/reject",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/marketing-contents/{id}/result",
+     "target": "/api/marketing-contents/{id}/result",
      "scopes": [
       "login"
      ]
@@ -1292,6 +1316,14 @@
      "method": "PUT",
      "path": "/api/mcp-connections/{id}/access",
      "target": "/api/mcp-connections/{id}/access",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "PUT",
+     "path": "/api/mcp-connections/{id}/callback",
+     "target": "/api/mcp-connections/{id}/callback",
      "scopes": [
       "login"
      ]

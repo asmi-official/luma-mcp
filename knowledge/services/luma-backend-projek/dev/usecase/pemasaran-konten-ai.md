@@ -10,11 +10,14 @@ langsung **Disetujui** bila semua akun tujuannya posting otomatis; bila ada akun
 Gambar yang sudah jadi juga bisa **diunggah sendiri** tanpa AI (tombol **Unggah**): tanpa brief, kategori, dan kuota AI, dan
 langsung **Disetujui**.
 
+Pembuatnya dipilih di **Dibuat Oleh**: **AI Luma** (bawaan, akun di AI Connect), **AI yang tersambung lewat Luma MCP** (lihat
+`luma-mcp-sambungan`), atau **Manual**. Konten yang tidak dibuat AI Luma menunggu dengan status `queued`.
+
 Status konten (`status`, label layar):
 
 | Nilai | Label | Arti |
 |---|---|---|
-| `queued` | Antre | menunggu worker |
+| `queued` | Antre | menunggu worker, AI milik Owner ("Menunggu <nama AI>"), atau gambar dari pengguna ("Menunggu gambarmu") |
 | `generating` | Sedang Dibuat | AI sedang bekerja |
 | `draft` | Perlu Ditinjau | selesai, menunggu disetujui/ditolak |
 | `approved` | Disetujui | siap/akan ditayangkan |
@@ -28,6 +31,16 @@ Menu **Pemasaran → Konten** (`/pemasaran/konten`). Tab **Semua**, **Diproses**
 kategori baru), perintah untuk AI (contoh "Promo beli 2 gratis 1 sampai 31 Desember"; kosong = AI memilih ide), gambar
 **Referensi** dari Pustaka Aset (maks. 3, gaya editing yang ditiru), **Jenis Konten** (**Gambar**, **Slide**, **Story**, atau **Video**), dan **Waktu tayang** (kosong = segera setelah jadi; maks. 60 hari ke depan). "Satu konten per platform. Kartunya
 diperbarui sendiri saat gambar & caption siap."
+
+**Dibuat Oleh** (juga ada di form Jadwal Tayang; video selalu AI Luma):
+- **AI Luma**: Luma membuat gambar dan caption sendiri dengan akun di AI Connect.
+- **Luma MCP: <nama AI>**: AI milik Owner yang izin Pemasarannya **Baca & ubah**. Luma memanggilnya otomatis bila
+  panggilannya sudah diatur; kalau belum, buka chat AI itu dan ketik `/agent-luma-konten`.
+- **Manual, pakai AI mana saja**: untuk AI yang tidak bisa tersambung, termasuk yang gratis dan aplikasi Gemini. Buka kontennya,
+  **Salin** briefnya ke AI itu bersama gambar contohnya, unggah gambarnya, tempel captionnya, lalu **Simpan Hasil**.
+
+Kalau tidak dikerjakan menjelang jam tayang, AI Luma yang membuatnya. Konten manual **Segera setelah jadi** menunggu sampai
+gambarnya diunggah. Konten yang **Gagal** dibuat AI (gambar, slide, Story) bisa diselesaikan dengan cara manual lewat **Selesaikan sendiri**.
 
 **Slide** (carousel): 3, 4, atau 5 gambar yang digeser, ceritanya nyambung sampai ajakan di slide terakhir. Tiap slide memakai
 minimal 1 kuota gambar AI. Logo asli dari brief hanya tampil di slide terakhir. Bila berhenti di tengah, slide yang sudah jadi tetap tersimpan: klik **Lanjutkan**.
@@ -86,6 +99,9 @@ Detail konten menampilkan **Evaluasi AI**, **Gaya ditiru**, **Warna**, **Referen
 |---|---|---|
 | Buat konten (masuk antrean) | `POST /api/marketing-contents/generate` | `marketing-contents/service.ts` `generateContentService` |
 | Unggah gambar jadi (form-data) | `POST /api/marketing-contents/upload` | `marketing-contents/upload.ts` `uploadContentService` |
+| Pilihan pembuat selain AI Luma | `GET /api/marketing-contents/makers` | `getContentMakersService` |
+| Brief untuk dikerjakan manual (`prompt`, `attachments`) | `GET /api/marketing-contents/{id}/brief` | `marketing-contents/manual.ts` `getManualBriefService` |
+| Simpan hasil manual (form-data `images`, `caption`) | `POST /api/marketing-contents/{id}/result` | `submitManualContentService` |
 | Daftar (`company_id`, `status` dipisah koma, `platform_id`, `category_id`, `brief_id`, `schedule_id`) | `GET /api/marketing-contents` | `getAllContentsService` |
 | Detail | `GET /api/marketing-contents/{id}` | `getContentByIdService` |
 | Ubah caption | `PUT /api/marketing-contents/{id}` | `updateContentService` |
@@ -95,6 +111,7 @@ Detail konten menampilkan **Evaluasi AI**, **Gaya ditiru**, **Warna**, **Referen
 | Ubah adegan (`on_screen_text`, `dialog`, `music_level`) | `PUT /api/marketing-contents/{id}/scenes/{sceneId}` | `updateSceneService` |
 | Buat ulang satu adegan | `POST /api/marketing-contents/{id}/scenes/{sceneId}/regenerate` | `regenerateSceneService` |
 | Hapus | `DELETE /api/marketing-contents/{id}` | `deleteContentService` |
+| Panggil AI milik Owner dan ambil alih (otomatis) | worker `marketing-content-maker`, tiap 10 detik | `worker/marketing-contents/maker-worker.ts` |
 | Proses antrean (otomatis) | worker `marketing-content-generation`, tiap 5 detik | `worker/marketing-contents/worker.ts`, `marketing-contents/generator.ts` |
 
 ## Input (buat)
@@ -111,6 +128,8 @@ Detail konten menampilkan **Evaluasi AI**, **Gaya ditiru**, **Warna**, **Referen
 | `duration_sec` | Video | 30, 45, atau 60 |
 | `story_template` | Tidak (video) | `product_showcase` (bawaan) / `drama_dialog` |
 | `with_text_overlay`, `with_music` | Tidak (video) | bawaan `true` |
+| `mcp_connection_id` | Tidak | AI milik Owner dari `/marketing-contents/makers`; bukan untuk video |
+| `is_manual` | Tidak | `true` = gambarnya diunggah sendiri; bukan untuk video |
 | `publish_at` | Tidak | ISO; tidak lewat (toleransi 1 menit), maks. 60 hari |
 
 ## Input (unggah, form-data)
@@ -154,6 +173,11 @@ Detail konten menampilkan **Evaluasi AI**, **Gaya ditiru**, **Warna**, **Referen
    baru jadi.
 7. Unggah: gambar disesuaikan (JPEG, kanvas feed 4:5 sampai 1.91:1 atau Story 9:16, `marketing-contents/canvas.ts`), satu konten
    per platform (Story: per gambar, jam tayang berjarak 1 detik) dengan status `approved`, `brief_id` dan `category_id` kosong.
+8. Dibuat AI milik Owner: permintaan yang terkumpul disampaikan dalam satu panggilan. AI Luma mengambil alih bila panggilannya
+   gagal, 2 jam tanpa hasil, atau 45 menit tanpa hasil saat jam tayangnya kurang dari 3 jam lagi. AI yang hanya disuruh lewat
+   chat baru diambil alih saat jam tayangnya kurang dari 3 jam lagi.
+9. Manual: gambar disesuaikan ke ukuran formatnya, lalu alurnya sama dengan hasil AI (akun otomatis langsung `approved`, akun manual
+   `draft`). AI Luma mengambil alih sejam sebelum jam tayang.
 
 ## Validasi
 
@@ -181,6 +205,9 @@ Detail konten menampilkan **Evaluasi AI**, **Gaya ditiru**, **Warna**, **Referen
 | 20 | Slide/Story ke akun TikTok Otomatis | `Validasi gagal` + `Slide dan Story belum bisa diposting ke TikTok. Hapus centang akun <nama>` | 400 | `marketing-contents/targets.ts` |
 | 21 | Unggah: isian | `Validasi gagal` + `Pilih Postingan atau Story` / `Pilih minimal satu gambar` / `Gambar ke-<n> tidak bisa dibaca, pilih file lain` | 400 | `marketing-contents/upload.ts` |
 | 22 | Buat ulang / lanjutkan konten unggahan | `Validasi gagal` + `Konten ini diunggah sendiri. Untuk mengganti gambarnya, hapus lalu unggah lagi.` | 400 | `marketing-contents/service.ts` |
+| 23 | Pembuat | `Validasi gagal` + `Video hanya bisa dibuat AI Luma` / `AI ini belum boleh membuat konten. Pilih Baca & ubah untuk Pemasaran di menu Luma MCP.` | 400 | `mcp-connections/callback.ts` |
+| 24 | Hasil manual | `Validasi gagal` + `Pilih gambarnya dulu` / `Konten ini butuh <n> gambar, yang dikirim <n>` / `Caption wajib diisi` | 400 | `marketing-contents/manual.ts`, `result.ts` |
+| 25 | Hasil manual untuk konten yang tidak menunggu | `Konten ini tidak menunggu gambar` (field `status`: `Gambarnya sudah ada, atau sedang dibuat AI Luma`) | 409 | `marketing-contents/manual.ts` |
 
 Kegagalan saat diproses worker (disimpan di `error`, status `failed`): `Brief konten ini sudah dihapus`,
 `AI tidak berhasil mengusulkan ide konten, silakan buat ulang`, `AI tidak berhasil menyusun rancangan gambar, silakan
@@ -210,14 +237,14 @@ buat ulang`, `AI tidak berhasil menyusun rancangan slide, silakan buat ulang`,
 
 ## Respons
 
-`Konten masuk antrean AI` (201, daftar konten), `Konten berhasil diunggah` (201, daftar konten), `Berhasil mengambil data konten` (+ `count_by_status`),
+`Konten masuk antrean AI` (201, daftar konten), `Konten berhasil diunggah` (201, daftar konten), `Gambar konten berhasil diunggah`, `Berhasil mengambil brief konten`, `Berhasil mengambil pembuat konten`, `Berhasil mengambil data konten` (+ `count_by_status`),
 `Berhasil mengambil detail konten`, `Caption berhasil disimpan`, pesan setujui/tolak, `Konten masuk antrean AI lagi`,
 `Pembuatan konten dilanjutkan`, `Adegan diubah, video disusun ulang`, `Adegan dibuat ulang`,
 `Konten berhasil dihapus`.
 
 ## Data yang dicek
 
-`marketing_contents` (`brief_id` kosong = diunggah sendiri; `slide_count`, `slides`; `owner_id`, `company_id`, `brief_id`, `brief_version`, `platform_id`, `format_id`, `category_id`, `prompt`,
+`marketing_contents` (`brief_id` kosong = diunggah sendiri; `mcp_connection_id` = dibuat AI milik Owner, `mcp_called_at`; `is_manual`; `slide_count`, `slides`; `owner_id`, `company_id`, `brief_id`, `brief_version`, `platform_id`, `format_id`, `category_id`, `prompt`,
 `media_type`, `duration_sec`, `story_template`, `with_text_overlay`, `with_music`, `status`, `error`, `result_url`, `thumbnail_url`, `caption`, `scheduled_at`,
 `reviewed_by`), `marketing_content_scenes` (adegan video: `position`, `status`, `error`), `marketing_content_references`,
 `marketing_publications` (`content_id`, `social_account_id`).
@@ -227,6 +254,9 @@ Konten | membuka | /pemasaran/konten
 Konten | memanggil | POST /api/marketing-contents/generate
 Konten — tombol Unggah | memanggil | POST /api/marketing-contents/upload
 Konten pemasaran | berisi | Slide
+Konten — tombol Simpan Hasil | memanggil | POST /api/marketing-contents/{id}/result
+Konten manual | dibedakan dengan | Unggah konten
+Konten pemasaran | membutuhkan | Luma MCP
 Slide | sama dengan | Carousel
 Konten pemasaran | membutuhkan | Brief
 Konten pemasaran | membutuhkan | Kategori konten

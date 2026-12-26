@@ -113,6 +113,11 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Slide %d gagal dibuat: %s. Slide yang sudah jadi tetap tersimpan; klik Lanjutkan untuk membuat sisanya.` | 502 | `pemasaran-konten-ai` | Satu slide gagal, sering karena kuota gambar habis | Klik Lanjutkan nanti |
 | `AI tidak berhasil menyusun rancangan slide, silakan buat ulang` | 502 | `pemasaran-konten-ai` | AI gagal | Buat ulang |
 | `Slide dan Story belum bisa diposting ke TikTok. Hapus centang akun %s` | 400 | `pemasaran-konten-ai` | Akun TikTok Otomatis dipilih | Hapus centang akun TikTok |
+| `Konten ini tidak menunggu gambar` | 409 | `pemasaran-konten-ai` | Gambarnya sudah ada atau sedang dibuat AI Luma | Muat ulang; hapus atau buat ulang kontennya bila perlu |
+| `Konten ini butuh %d gambar, yang dikirim %d` | 400 | `pemasaran-konten-ai`, `luma-mcp-sambungan` | Jumlah gambar tidak sama dengan jumlah slide | Unggah sebanyak slidenya |
+| `Video hanya bisa dibuat AI Luma` | 400 | `pemasaran-konten-ai` | Video dengan pembuat lain | Pilih AI Luma |
+| `AI ini belum boleh membuat konten. Pilih Baca & ubah untuk Pemasaran di menu Luma MCP.` | 400 | `pemasaran-konten-ai`, `pemasaran-jadwal-dan-tayang` | Izin AI-nya hanya baca | **Atur Izin** di Luma MCP |
+| `Alamat panggilan tidak cocok. Salin "Fire URL" dari tugas terjadwal di Claude.` | 400 | `luma-mcp-sambungan` | Alamat bukan Fire URL Claude | Salin ulang Fire URL |
 | `Konten ini diunggah sendiri. Untuk mengganti gambarnya, hapus lalu unggah lagi.` | 400 | `pemasaran-konten-ai` | Buat ulang konten unggahan | Hapus lalu unggah lagi |
 | `Brief konten ini sudah dihapus` | 400 | `pemasaran-konten-ai` | Brief dihapus | Buat konten dengan brief lain |
 | `Jadwal tidak ditemukan` | 404 | `pemasaran-jadwal-dan-tayang` | Jadwal dihapus | Muat ulang |
