@@ -224,6 +224,16 @@ cubes:
         description: Kosong untuk sambungan lewat login
         sql: "{CUBE}.key_prefix"
         type: string
+      - name: is_called_automatically
+        title: Dipanggil otomatis untuk konten
+        description: Luma memanggil AI ini sendiri saat ada konten yang harus dibuat; kalau tidak, pemiliknya mengetik /agent-luma-konten di chat
+        sql: "{CUBE}.callback_id IS NOT NULL"
+        type: boolean
+      - name: callback_error
+        title: Sebab panggilan gagal
+        description: Kosong bila panggilan terakhir berhasil
+        sql: "{CUBE}.callback_error"
+        type: string
       - name: last_used_at
         title: Terakhir dipakai
         sql: "{CUBE}.last_used_at"

@@ -27,6 +27,15 @@ Story sendiri dan menjadwalkannya ke Instagram dan Facebook, tanpa memakai akun 
 atau limit. Konten itu langsung disetujui dan tayang sesuai jadwalnya, jadi minta AI menunjukkan gambarnya dulu. Hasilnya tampil di
 menu Konten.
 
+**Mengerjakan konten yang diminta Luma.** Pilih AI itu di **Dibuat Oleh** pada Buat Konten atau Jadwal Tayang. AI mengambil brief,
+topik yang sudah dipakai, momen, hasil postingan sebelumnya, dan gambar contoh gaya, lalu mengirim gambar dan captionnya. Ada dua cara
+menyuruhnya, dijelaskan juga di tombol **Buat Konten** pada AI yang tersambung:
+- **Dari chat**, untuk semua AI: ketik `/agent-luma-konten`.
+- **Dipanggil otomatis**, khusus Claude Pro ke atas: buat tugas terjadwal di Claude dengan pemicu API, lalu tempel **Fire URL** dan
+  **Token**-nya. **Matikan** menghentikannya. Bila panggilannya gagal, sebabnya tampil di AI itu dan AI Luma yang membuat kontennya.
+
+AI yang tidak bisa tersambung (misalnya aplikasi Gemini) memakai cara **Manual** di `pemasaran-konten-ai`.
+
 - Halaman bilang belum disiapkan: server Luma belum lengkap pengaturannya. Hubungi Tim IT.
 - Key hilang atau bocor: **Putuskan** key itu lalu buat yang baru.
 - "Permintaan ini sudah kedaluwarsa. Ulangi dari aplikasi AI-mu.": ulangi dari awal di aplikasi AI.
@@ -40,6 +49,7 @@ menu Konten.
 | Alamat dan daftar sambungan | `GET /api/mcp-connections` | `mcp-connections/service.ts` `getMcpConnectionsService` |
 | Buat x-api-key (`name`) | `POST /api/mcp-connections` | `createMcpKeyService` |
 | Atur Izin (`modules`: `read` / `write` per data) | `PUT /api/mcp-connections/{id}/access` | `updateMcpAccessService` |
+| Atur panggilan otomatis (`url`, `token`; `url` kosong = matikan) | `PUT /api/mcp-connections/{id}/callback` | `mcp-connections/callback.ts` `updateCallbackService` |
 | Putuskan | `DELETE /api/mcp-connections/{id}` | `deleteMcpConnectionService` |
 | Halaman izin: baca / putuskan | `GET` / `POST /api/mcp-connections/authorization` | `mcp-connections/oauth.ts` |
 | Pesan dari aplikasi AI | `POST /mcp` | `mcp-connections/public-controller.ts` |
@@ -49,7 +59,8 @@ menu Konten.
 
 1. Aplikasi AI mengirim pesan ke `/mcp` dengan `X-Api-Key` atau token login.
 2. Backend mencari sambungannya setiap kali dan memastikan akunnya masih Owner.
-3. Tool milik backend (`luma_api_endpoints`, `luma_api_read`, `luma_api_write`, `luma_preview_images`, `luma_post_images`) dijawab
+3. Tool milik backend (`luma_api_endpoints`, `luma_api_read`, `luma_api_write`, `luma_preview_images`, `luma_post_images`, `luma_content_requests`,
+   `luma_submit_content`) dan perintah `/agent-luma-konten` dijawab
    backend dengan memanggil API Luma sesuai izinnya; perubahannya tercatat sebagai `AI: <nama sambungan>`. Pesan lain diteruskan ke
    luma-mcp dengan konteks usaha yang ditandatangani backend.
 4. Login: aplikasi mendaftar sendiri, halaman `/hubungkan-ai` meminta izin Owner, lalu token diterbitkan. Access token berlaku
@@ -70,6 +81,8 @@ menu Konten.
 | 9 | Izin tidak valid | `Validasi gagal` + `Data "{data}" tidak dikenal` / `Izin {data} harus read atau write` / `{data} hanya bisa dibaca lewat API` | 400 | `api-keys/access.ts` |
 | 10 | AI mengubah data yang belum diizinkan | `Key ini hanya boleh membaca {data}` / `Owner belum memberi izin mengubah data ini. Izinnya diatur di Luma, menu Luma AI > Luma MCP.` | 403 / hasil tool | `api-keys/access.ts`, `mcp-connections/tools.ts` |
 | 11 | Gambar SVG dari AI | `Isi SVG tidak ditemukan` / `SVG maksimal 200000 karakter` / `Gambar {url} bukan file di Luma. Pakai file_url dari Pustaka Aset, brief, atau produk.` / `Waktu tayang wajib diisi` | hasil tool | `marketing-contents/svg.ts`, `mcp-connections/tools.ts` |
+| 12 | Panggilan otomatis | `Validasi gagal` + `Alamat panggilan tidak cocok. Salin "Fire URL" dari tugas terjadwal di Claude.` / `Token wajib diisi` / `Token tidak valid. Salin lagi dari Claude.` | 400 | `mcp-connections/callback.ts` |
+| 13 | AI mengirim hasil konten | `Permintaan konten tidak ditemukan, atau sudah tidak menunggu gambar` / `Konten ini sudah tidak menunggu gambar` / `Konten ini butuh <n> gambar, yang dikirim <n>` / `Caption wajib diisi` / `Tulis topik kontennya dalam 1-2 kalimat` | hasil tool | `marketing-contents/requests.ts`, `result.ts` |
 
 ## Respons
 
@@ -79,13 +92,15 @@ menu Konten.
 
 ## Data yang dicek
 
-`mcp_connections` (`name`, `type` = `key` / `login`, `key_prefix`, `access`, `last_used_at`, `expires_at`). Rahasianya disimpan sebagai
+`mcp_connections` (`name`, `type` = `key` / `login`, `key_prefix`, `access`, `last_used_at`, `expires_at`,
+`callback_id`, `callback_error`). Rahasianya disimpan sebagai
 hash, jadi tidak bisa ditampilkan ulang. Baris `type = api` di tabel yang sama milik `api-integrasi` dan tidak tampil di sini.
 
 ```relasi
 Luma MCP | membuka | /luma-ai/mcp
 Luma MCP — tombol Buat x-api-key | memanggil | POST /api/mcp-connections
 Luma MCP — tombol Atur Izin | memanggil | PUT /api/mcp-connections/{id}/access
+Luma MCP — tombol Buat Konten | memanggil | PUT /api/mcp-connections/{id}/callback
 Luma MCP — tombol Putuskan | memanggil | DELETE /api/mcp-connections/{id}
 Luma MCP | membuka | /hubungkan-ai
 Luma MCP belum disiapkan di server ini | ditangani oleh | Tim IT

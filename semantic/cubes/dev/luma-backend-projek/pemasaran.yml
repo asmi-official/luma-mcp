@@ -274,7 +274,7 @@ cubes:
     title: Konten pemasaran
     description: >
       Konten (gambar, slide, Story, atau video) yang dibuat AI dari brief, atau diunggah sendiri (source = Diunggah
-      sendiri, tanpa brief dan kategori). Status Antre dan Sedang Dibuat = AI sedang mengerjakan;
+      sendiri, tanpa brief dan kategori). Status Antre = menunggu pembuatnya (lihat maker), Sedang Dibuat = AI Luma sedang mengerjakan;
       Perlu Ditinjau = menunggu review; lalu Disetujui, Ditolak, atau Gagal (alasannya di error).
     sql: SELECT * FROM public.marketing_contents WHERE deleted_at IS NULL
     meta:
@@ -350,6 +350,11 @@ cubes:
               label: Diunggah sendiri
           else:
             label: Dibuat AI
+      - name: maker
+        title: Pembuat
+        description: AI Luma, nama AI milik Owner yang tersambung lewat Luma MCP, atau Manual (gambarnya diunggah pengguna). Kosong untuk konten dari tombol Unggah
+        sql: "CASE WHEN {CUBE}.brief_id IS NULL THEN NULL WHEN {CUBE}.is_manual THEN 'Manual' ELSE COALESCE((SELECT m.name FROM public.mcp_connections m WHERE m.id = {CUBE}.mcp_connection_id AND m.deleted_at IS NULL), 'AI Luma') END"
+        type: string
       - name: platform_name
         title: Platform
         sql: "(SELECT f.value_param FROM public.flex_params f WHERE f.id = {CUBE}.platform_id)"
@@ -609,6 +614,11 @@ cubes:
         title: Kategori bergantian
         description: Nama kategori yang bergantian tiap hari tayang, urut giliran; kosong = satu kategori saja
         sql: "(SELECT string_agg(k.value_param, ', ' ORDER BY c.position) FROM jsonb_array_elements_text({CUBE}.category_ids) WITH ORDINALITY AS c(id, position) JOIN public.flex_params k ON k.id = c.id::uuid)"
+        type: string
+      - name: maker
+        title: Pembuat
+        description: AI Luma, nama AI milik Owner yang tersambung lewat Luma MCP, atau Manual (gambarnya diunggah pengguna)
+        sql: "CASE WHEN {CUBE}.is_manual THEN 'Manual' ELSE COALESCE((SELECT m.name FROM public.mcp_connections m WHERE m.id = {CUBE}.mcp_connection_id AND m.deleted_at IS NULL), 'AI Luma') END"
         type: string
       - name: prepare_weekly
         title: Disiapkan seminggu tiap Sabtu

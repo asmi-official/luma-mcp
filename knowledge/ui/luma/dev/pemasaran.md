@@ -28,17 +28,20 @@ API: `/api/marketing-asset-folders`, `/api/marketing-assets`.
 Tab **Semua**, **Diproses**, **Perlu Ditinjau**, **Disetujui**, **Ditolak**, **Gagal**.
 1. Buat konten: pilih brief, akun **Tayang di**, kategori (atau ketik baru), perintah untuk AI (opsional), **Referensi**,
    jenis konten **Gambar**, **Slide** (3/4/5 gambar), **Story** (tanpa caption), atau **Video** (30/45/60 detik, **Drama singkat (dialog)** atau **Showcase produk**, teks di layar, backsound),
-   **Waktu tayang** (kosong = segera).
+   **Dibuat Oleh** (**AI Luma**, **Luma MCP: <nama AI>**, atau **Manual, pakai AI mana saja**), **Waktu tayang** (kosong = segera).
 2. Tunggu: kartu diperbarui sendiri saat gambar & caption siap (Antre → Sedang Dibuat → Perlu Ditinjau/Disetujui).
 3. Tinjau: **Edit** caption, setujui, tolak, buat ulang, **Hapus**.
 4. Punya gambar sendiri: tombol **Unggah** → **Postingan** (dua gambar atau lebih = slide) atau **Story** → pilih 1 sampai 10
    gambar dan urutannya → akun tujuan → caption → **Posting Sekarang** atau **Jadwalkan**. Tanpa AI dan tanpa brief.
 5. Slide: **Lanjutkan** bila berhenti di tengah. Slide dan Story untuk Instagram dan Facebook, bukan TikTok otomatis.
-6. Video: lihat tiap adegan, **Ubah** atau **Buat ulang adegan**, **Lanjutkan** bila berhenti di tengah, **Buat Ulang Semua**.
+6. Konten manual, atau yang gagal lewat **Selesaikan sendiri**: **Salin** brief ke AI mana saja, unggah gambarnya, tempel caption,
+   **Simpan Hasil**.
+7. Video: lihat tiap adegan, **Ubah** atau **Buat ulang adegan**, **Lanjutkan** bila berhenti di tengah, **Buat Ulang Semua**.
 
 API: `POST /api/marketing-contents/generate`, `POST /api/marketing-contents/upload`, `GET /api/marketing-contents`, `PUT /api/marketing-contents/{id}`,
 `POST /api/marketing-contents/{id}/approve|reject|regenerate|resume`, `PUT /api/marketing-contents/{id}/scenes/{sceneId}`,
-`POST /api/marketing-contents/{id}/scenes/{sceneId}/regenerate`, `DELETE /api/marketing-contents/{id}`.
+`POST /api/marketing-contents/{id}/scenes/{sceneId}/regenerate`, `DELETE /api/marketing-contents/{id}`,
+`GET /api/marketing-contents/makers`, `GET /api/marketing-contents/{id}/brief`, `POST /api/marketing-contents/{id}/result`.
 
 ## Kategori Konten (`/pemasaran/kategori-konten`)
 
@@ -49,7 +52,7 @@ arahan untuk AI. Kategori bawaan Luma tidak bisa diubah. API: `/api/marketing-co
 
 "AI membuat konten sebelum jam tayang, lalu Luma memostingnya ke akun yang kamu izinkan."
 1. Tab **Jadwal**: buat jadwal (nama, brief, kategori, tema, gambar/slide/Story/video, pengulangan sekali/harian/mingguan, hari,
-   jam tayang WIB, tanggal mulai/selesai, akun, referensi). Aksi **Edit**, **Hentikan** / **Aktifkan**, **Hapus**.
+   jam tayang WIB, tanggal mulai/selesai, akun, **Dibuat Oleh**, referensi). Aksi **Edit**, **Hentikan** / **Aktifkan**, **Hapus**.
 2. Tab **Akan Tayang (7 hari)** dan **Riwayat (60 hari)**: daftar tayang dengan status (Terjadwal, Sedang Diposting, Tayang, Gagal, Dilewati,
    Dibatalkan, Unggah Manual). Aksi: coba ulang, batalkan, salin caption, **Tandai Sudah Tayang** (link post opsional),
    **Hapus dari daftar**.
@@ -88,6 +91,7 @@ Brief & Aset | memanggil | POST /api/marketing-briefs
 Pustaka Aset | memanggil | POST /api/marketing-assets
 Konten | memanggil | POST /api/marketing-contents/generate
 Konten — tombol Unggah | memanggil | POST /api/marketing-contents/upload
+Konten — tombol Simpan Hasil | memanggil | POST /api/marketing-contents/{id}/result
 Konten | memanggil | POST /api/marketing-contents/{id}/approve
 Kategori Konten | memanggil | POST /api/marketing-content-categories
 Jadwal Tayang | memanggil | POST /api/marketing-schedules
