@@ -50,6 +50,7 @@ yang sama. Semua API di bawah `/api` (port bawaan 4000), file upload di `/files/
 | `usecase/produk-kelola` | `/api/products` | Produk, SKU, foto |
 | `usecase/produk-salin-cabang` | `/api/products/copy` | Menyalin produk ke cabang lain |
 | `usecase/menu-pelanggan` | `/api/customer-menus`, `/api/customer-orders` | Menu, pesanan, dan invoice pelanggan dari QR code, tanpa login |
+| `usecase/whatsapp-invoice` | `/api/whatsapp` | Menghubungkan WhatsApp Owner dan mengirim invoice otomatis |
 | `usecase/promo-kelola` | `/api/promos` + worker `promo-status` | Promo dan status otomatis |
 | `usecase/inventori-stok-masuk` | `/api/inventories/batches` | Stok masuk barang dan takaran produk |
 | `usecase/pengeluaran-pembelian` | `/api/purchases` | Pengeluaran/pembelian dan bukti |

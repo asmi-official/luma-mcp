@@ -28,8 +28,8 @@ dengan link bukti. **Tunai tidak ada di sini**: pelanggan menunjukkan daftar pes
 - Pesanan ada di **Riwayat Transaksi** dengan asal **Pesanan QR Menu**, nama, dan nomor WhatsApp pelanggan. Bisa dicari dengan
   ketiganya: nama, nomor WhatsApp, atau nomor pesanan.
 - Notifikasi **Pembayaran berhasil** muncul saat pesanannya lunas.
-- **Kirim ke WA** di detail transaksi membuka WhatsApp di perangkat itu dengan pesan siap kirim ke pelanggan. Luma tidak
-  mengirimnya otomatis: pengirimnya nomor WhatsApp yang dipakai di perangkat itu.
+- Kalau WhatsApp usaha sudah terhubung (lihat `whatsapp-invoice`), invoice terkirim otomatis ke pelanggan begitu lunas.
+- **Kirim ke WA** di detail transaksi untuk mengirim sendiri: membuka WhatsApp di perangkat itu dengan pesan siap kirim.
 
 ## Pemicu
 
@@ -57,7 +57,8 @@ Semuanya tanpa login: siapa pun yang punya link-nya bisa membuka.
 
 1. Isian diperiksa, lalu harga, promo, pajak, dan stok dihitung ulang dari server dengan aturan Kasir.
 2. Pembayaran diminta ke Midtrans, dan transaksinya disimpan **Menunggu** dengan asal `QR MENU`.
-3. Midtrans memberi tahu saat dibayar: statusnya **Lunas**, stok produk berkurang, dan notifikasi dikirim.
+3. Midtrans memberi tahu saat dibayar: statusnya **Lunas**, stok produk berkurang, dan notifikasi dikirim. Sesudah itu invoice
+   dikirim ke WhatsApp pelanggan kalau WhatsApp usaha terhubung.
 4. Kalau lewat batas waktu, statusnya **Dibatalkan** dan pelanggan memesan ulang dari menu.
 
 ## Validasi
