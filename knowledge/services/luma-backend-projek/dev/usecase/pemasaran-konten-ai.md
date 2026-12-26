@@ -44,6 +44,8 @@ gambarnya diunggah. Konten yang **Gagal** dibuat AI (gambar, slide, Story) bisa 
 
 **Slide** (carousel): 3, 4, atau 5 gambar yang digeser, ceritanya nyambung sampai ajakan di slide terakhir. Tiap slide memakai
 minimal 1 kuota gambar AI. Logo asli dari brief hanya tampil di slide terakhir. Bila berhenti di tengah, slide yang sudah jadi tetap tersimpan: klik **Lanjutkan**.
+Semua slide dalam satu postingan memakai satu warna latar. Mau lain? Tulis di **Catatan untuk AI** pada brief, contoh "warna latar berbeda tiap slide",
+atau "warna latar bergantian antar postingan": gilirannya dihitung Luma dari urutan Warna Brand, dan Story hari itu ikut warna yang sama.
 
 **Story**: satu gambar tegak 9:16 yang hilang setelah 24 jam, tanpa caption. Belum ada Story berupa video.
 
