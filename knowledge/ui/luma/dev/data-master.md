@@ -53,6 +53,7 @@ pencarian "Cari nama metode...".
 2. Klik **Tambah Metode**, pilih jenis metode, lalu nyalakan toggle-nya.
 3. Kartu bertanda **Dipakai** adalah mode yang berlaku. Ganti dengan **Pakai Mode Ini**, lalu **Ya, Pakai**.
 4. Tunai bisa langsung dinyalakan tanpa Midtrans.
+5. (Owner) **Struk WhatsApp Otomatis**: **Hubungkan**, lalu ketik kodenya di **Perangkat Tertaut** WhatsApp. **Putuskan** untuk berhenti.
 
 | Tombol | API |
 |---|---|
@@ -63,8 +64,12 @@ pencarian "Cari nama metode...".
 | **Pakai Mode Ini** | `PUT /api/payment-gateway/active` |
 | **Hubungkan** | `POST /api/payment-gateway` |
 | **Simpan Perubahan** credential | `PUT /api/payment-gateway` |
+| Status WhatsApp | `GET /api/whatsapp` |
+| **Hubungkan** WhatsApp, **Minta Kode Baru** | `POST /api/whatsapp/link` |
+| **Putuskan** WhatsApp | `DELETE /api/whatsapp` |
 
-Detail: `luma-backend-projek/usecase/metode-pembayaran`, `luma-backend-projek/usecase/midtrans-hubungkan`.
+Detail: `luma-backend-projek/usecase/metode-pembayaran`, `luma-backend-projek/usecase/midtrans-hubungkan`,
+`luma-backend-projek/usecase/whatsapp-invoice`.
 
 ## Event Promo (`/data-master/event-promo`)
 
