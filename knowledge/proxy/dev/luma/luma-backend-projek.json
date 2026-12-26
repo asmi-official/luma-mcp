@@ -1,6 +1,6 @@
 {
  "source": {
-  "repo": "luma-backend-projek@54af89fd6239",
+  "repo": "luma-backend-projek@068cd3618dd6",
   "file": "routes declared in code (luma-routes)",
   "ref": "dev",
   "commit": ""
@@ -1284,6 +1284,14 @@
      "method": "DELETE",
      "path": "/api/mcp-connections/{id}",
      "target": "/api/mcp-connections/{id}",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "PUT",
+     "path": "/api/mcp-connections/{id}/access",
+     "target": "/api/mcp-connections/{id}/access",
      "scopes": [
       "login"
      ]
