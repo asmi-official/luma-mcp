@@ -62,6 +62,9 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Sekali salin maksimal 1.000 produk. Kurangi produk atau cabangnya.` | 400 | `produk-salin-cabang` | Produk × cabang tujuan lebih dari 1.000 | Salin per beberapa cabang |
 | `Kategori tidak ditemukan` | 404 | `produk-kelola`, `pemasaran-kategori-konten` | Kategori dihapus | Pilih / buat kategori |
 | `Menu tidak ditemukan` | 404 | `menu-pelanggan` | Cabangnya sudah dihapus atau link QR code-nya salah | Cetak ulang QR code dari menu Cabang |
+| `Pesanan tidak ditemukan` | 404 | `menu-pelanggan` | Link pesanan salah | Periksa link, atau cari pesanannya di Riwayat Transaksi |
+| `Bayar tunai langsung di kasir` | 400 | `menu-pelanggan` | Tunai tidak ada di menu QR | Bayar di kasir, atau pilih metode lain |
+| `Terlalu banyak pesanan. Coba lagi dalam %s detik.` | 429 | `menu-pelanggan` | Lebih dari 5 pesanan per menit dari satu nomor | Tunggu sebentar |
 | `Produk tidak ditemukan` | 404 | `produk-kelola`, `inventori-stok-masuk` | Produk dihapus atau beda usaha | Muat ulang |
 | `Produk tidak ditemukan: %s` | 404 | `promo-kelola`, `pengeluaran-pembelian` | Sebagian produk sudah tidak ada | Hapus dari daftar, pilih ulang |
 | `Ada produk yang masih terikat promo lain yang sedang berjalan` | 409 | `promo-kelola` | Produk ikut promo lain Aktif/Terjadwal | Keluarkan dari promo itu atau tunggu selesai |

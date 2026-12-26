@@ -71,13 +71,23 @@ cubes:
         type: string
       - name: source_name
         title: Asal transaksi
-        description: Kanal penjualan, mis. LUMA (Kasir), Shopee, atau TikTok Shop
+        description: Kanal penjualan, mis. Kasir LUMA, Pesanan QR Menu, Shopee, atau TikTok Shop
         sql: "(SELECT COALESCE(f.description, f.value_param) FROM public.flex_params f WHERE f.id = {CUBE}.source_id)"
         type: string
       - name: cashier_name
         title: Kasir
-        description: Nama akun yang melayani
+        description: Nama akun yang melayani; untuk pesanan QR Menu berisi nama Owner karena pelanggan memesan sendiri
         sql: "(SELECT u.full_name FROM public.users u WHERE u.id = {CUBE}.user_id)"
+        type: string
+      - name: customer_name
+        title: Nama pelanggan
+        description: Hanya untuk pesanan dari menu QR; kosong untuk transaksi Kasir
+        sql: "{CUBE}.customer_name"
+        type: string
+      - name: customer_phone
+        title: Nomor WhatsApp pelanggan
+        description: Hanya untuk pesanan dari menu QR. Pakai ini, bukan nama, untuk mengenali pelanggan yang sama
+        sql: "{CUBE}.customer_phone"
         type: string
       - name: subtotal
         title: Subtotal

@@ -38,7 +38,8 @@ Tanda **Tes**: dibayar lewat Midtrans Sandbox, tidak dihitung di ringkasan.
 
 **Detail Transaksi**: item pesanan, total, dan **Bukti Pembayaran Midtrans** (ID transaksi, dibayar lewat, waktu lunas). Tombol
 **Cek Pembayaran** untuk yang masih Menunggu dan **Cetak Struk**. **Batalkan Transaksi** untuk yang Lunas,
-dengan alasan.
+dengan alasan. Pesanan dari menu QR juga menampilkan nama dan nomor WhatsApp pelanggan, **No. Pesanan**, **Kirim Invoice ke
+WhatsApp** (membuka WhatsApp dengan pesan siap kirim), dan **Lihat Invoice**.
 
 Tab **Tutup Kasir** (`/riwayat-transaksi/tutup-kasir`): laporan setiap kasir dengan Modal awal, Penjualan tunai, Uang
 dikembalikan, Seharusnya, Hasil hitung, dan selisihnya (**Pas**, **Kurang**, **Lebih**, **Masih buka**).

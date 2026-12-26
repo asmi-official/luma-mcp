@@ -1,59 +1,89 @@
-# Menu pelanggan dari QR code — luma-backend-projek
+# Menu dan pesanan pelanggan dari QR code — luma-backend-projek
 
 ## Ringkas
 
-Pelanggan memindai QR code cabang dan melihat menu cabang itu di HP, tanpa login. Pelanggan memilih produk dan
-jumlah porsinya, lalu menunjukkan daftarnya ke kasir untuk memesan dan membayar.
+Pelanggan memindai QR code cabang, melihat menunya di HP tanpa login, memilih produk dan porsinya, lalu memesan dan membayar
+dengan **QRIS**, **Virtual Account**, atau **E-Wallet**. Pesanannya masuk ke **Riwayat Transaksi**, dan pelanggan mendapat invoice
+dengan link bukti. **Tunai tidak ada di sini**: pelanggan menunjukkan daftar pesanannya ke kasir.
 
 ## Untuk user
 
+**Menyiapkan**
 - Ambil QR code-nya di **Cabang**: menu titik tiga, **QR Code Menu**, **Unduh Gambar**, lalu cetak.
-- Yang tampil: nama cabang, alamat, jam operasional, dan semua produk **Aktif** cabang itu per kategori, dengan foto, deskripsi, dan harga.
-  Pelanggan bisa mencari dan memilih kategori.
-- **Tambah** memasukkan produk ke pesanan, lalu tombol kurang dan tambah mengatur porsinya (paling banyak 99 per produk). Menekan
-  foto atau nama produk membuka **Detail Menu** dengan deskripsi lengkap.
-- **Lihat Pesanan** di bawah layar membuka **Pesanan Saya**: porsi per produk, subtotal, hemat dari promo, pajak, dan total.
-  Pesanannya belum masuk ke Luma: kasir tetap memasukkannya di menu **Kasir**.
-- Harga promo yang sedang berjalan langsung terpakai, sama dengan harga di Kasir. Harga belum termasuk pajak; kalau cabangnya memakai
-  pajak, persennya tertulis di bawah menu.
-- Produk yang stoknya 0 tetap tampil dengan tanda **Habis**. Supaya tidak tampil sama sekali, nonaktifkan produknya di menu **Produk**.
-- Perubahan produk, harga, dan promo langsung terlihat saat halamannya dibuka lagi. QR code tidak perlu dicetak ulang.
+- Metode bayar yang tampil adalah yang aktif di **Metode Pembayaran** dan lewat Midtrans. Kalau Midtrans belum terhubung atau semuanya
+  nonaktif, pelanggan hanya bisa melihat menu dan memesan di kasir.
+- Isi **nomor telepon cabang** dengan nomor WhatsApp usaha, supaya pelanggan bisa mengirim invoice-nya ke nomor itu.
+
+**Yang dilihat pelanggan**
+- Nama cabang, alamat, jam operasional, dan semua produk **Aktif** per kategori, dengan foto, deskripsi, dan harga promo yang berjalan.
+  Produk yang stoknya 0 bertanda **Habis**. Menekan foto membuka **Detail Menu**.
+- **Tambah** memasukkan produk ke pesanan (paling banyak 99 porsi per produk). **Lihat Pesanan** membuka **Pesanan Saya**: subtotal,
+  hemat dari promo, pajak, dan total.
+- **Lanjut Pesan**: isi **Nama**, **Nomor WhatsApp**, dan **Metode Pembayaran**, lalu **Pesan dan Bayar**.
+- Halaman pesanan (`/pesanan/{id}`) menampilkan **No. Pesanan** (4 huruf atau angka terakhir No. Invoice), QR, nomor VA, atau tombol
+  **Buka Aplikasi untuk Bayar**, lalu berubah sendiri menjadi **Pembayaran berhasil**. Link-nya menjadi bukti pesanan.
+- **Kirim Invoice ke WhatsApp** di halaman itu membuka chat ke nomor cabang dengan isi invoice dan link buktinya.
+
+**Yang dilihat usaha**
+- Pesanan ada di **Riwayat Transaksi** dengan asal **Pesanan QR Menu**, nama, dan nomor WhatsApp pelanggan. Bisa dicari dengan
+  ketiganya: nama, nomor WhatsApp, atau nomor pesanan.
+- Notifikasi **Pembayaran berhasil** muncul saat pesanannya lunas.
+- **Kirim Invoice ke WhatsApp** di detail transaksi membuka WhatsApp di perangkat itu dengan pesan siap kirim ke pelanggan. Luma tidak
+  mengirimnya otomatis: pengirimnya nomor WhatsApp yang dipakai di perangkat itu.
 
 ## Pemicu
 
 | Aksi | API | Sumber |
 |---|---|---|
 | Buka menu | `GET /api/customer-menus/{company_id}` | `customer-menu/service.ts` `getCustomerMenuService` |
+| Pesan dan Bayar | `POST /api/customer-orders` | `customer-orders/service.ts` `createCustomerOrderService` |
+| Buka pesanan atau invoice | `GET /api/customer-orders/{id}` | `getCustomerOrderService` |
 
-Tanpa login: siapa pun yang punya link-nya bisa membuka.
+Semuanya tanpa login: siapa pun yang punya link-nya bisa membuka.
 
-## Input
+## Input pesanan
 
-| Field | Wajib | Aturan | Keterangan |
-|---|---|---|---|
-| `company_id` | Ya | id cabang (uuid) di alamat | ada di dalam QR code |
+| Field | Wajib | Aturan |
+|---|---|---|
+| `company_id` | Ya | id cabang dari QR code |
+| `customer_name` | Ya | 1 sampai 100 karakter |
+| `customer_phone` | Ya | nomor HP Indonesia, disimpan sebagai 08xx |
+| `payment_method` | Ya | `QRIS`, `VA`, atau `E-WALLET` |
+| `bank` / `ewallet` | Untuk VA / E-Wallet | sama dengan `transaksi-kasir` |
+| `phone` | Tidak | nomor OVO kalau berbeda dari `customer_phone` |
+| `items[]`, `total` | Ya | produk dan jumlahnya, dan total yang dilihat pelanggan |
 
 ## Alur
 
-1. Cari cabangnya.
-2. Ambil produk aktif cabang itu, urut kategori lalu nama.
-3. Hitung harga promo yang sedang aktif dengan aturan Kasir.
+1. Isian diperiksa, lalu harga, promo, pajak, dan stok dihitung ulang dari server dengan aturan Kasir.
+2. Pembayaran diminta ke Midtrans, dan transaksinya disimpan **Menunggu** dengan asal `QR MENU`.
+3. Midtrans memberi tahu saat dibayar: statusnya **Lunas**, stok produk berkurang, dan notifikasi dikirim.
+4. Kalau lewat batas waktu, statusnya **Dibatalkan** dan pelanggan memesan ulang dari menu.
 
 ## Validasi
 
 | No | Kondisi | Pesan error persis | HTTP | Sumber |
 |---|---|---|---|---|
 | 1 | Cabang tidak ada, sudah dihapus, atau id salah | `Menu tidak ditemukan` | 404 | `customer-menu/service.ts` |
+| 2 | Nama kosong | `Nama wajib diisi` | 400 | `customer-orders/service.ts` |
+| 3 | Nomor WhatsApp salah | `Nomor WhatsApp wajib diisi, mis. 081234567890` | 400 | `transactions/validation.ts` |
+| 4 | Memilih tunai | `Bayar tunai langsung di kasir` | 400 | `customer-orders/service.ts` |
+| 5 | Lebih dari 5 pesanan per menit dari satu nomor, atau 60 per cabang | `Terlalu banyak pesanan. Coba lagi dalam %s detik.` | 429 | `customer-orders/service.ts` |
+| 6 | Link pesanan salah, atau transaksi Kasir | `Pesanan tidak ditemukan` | 404 | `customer-orders/service.ts` |
+
+Harga berubah, stok kurang, metode nonaktif, dan penolakan Midtrans memakai pesan yang sama dengan `transaksi-kasir`.
 
 ## Aturan bisnis
 
-- Yang dikirim hanya data untuk pelanggan. Jumlah stok, harga modal, dan SKU tidak ikut.
-- Pilihan pelanggan hanya tersimpan di tab browser-nya: tetap ada saat halaman dimuat ulang, hilang saat tab ditutup.
-- Tidak ada tabel sendiri: datanya dari cabang (`companies`), `products`, dan `promos`.
+- Yang dikirim ke pelanggan hanya data untuknya. Harga modal, SKU, dan data pemilik tidak ikut, dan nomor HP di invoice disamarkan.
+- Pilihan sebelum dipesan hanya tersimpan di tab browser pelanggan.
+- Tidak ada tabel sendiri: pesanan disimpan di `transactions` (`customer_name`, `customer_phone`).
+- Pembayaran lewat Midtrans Sandbox bertanda tes: tidak memotong stok dan tidak dihitung sebagai penjualan.
 
 ## Kasus
 
 - **QR code tidak dikenal**: layar menulis "Menu tidak ditemukan". Cetak ulang QR code dari menu **Cabang**.
-- **Produk habis sesudah dipilih**: saat menu dimuat ulang, produknya keluar dari pesanan.
 - **Belum ada produk aktif**: layar menulis "Menu belum diisi".
-- **Internet pelanggan putus**: layar menulis "Menu gagal dimuat" dengan tombol **Coba Lagi**.
+- **Internet pelanggan putus**: tombol **Coba Lagi**.
+- **Pelanggan komplain sudah bayar**: minta link atau No. Pesanan-nya, cari di **Riwayat Transaksi**, lalu lihat status dan bukti Midtrans.
+- **Stok habis saat pelanggan sedang membayar**: tetap Lunas, dan notifikasinya menyebut stok yang kurang.
