@@ -90,12 +90,12 @@ cubes:
         sql: "{CUBE}.customer_phone"
         type: string
       - name: invoice_sent_at
-        title: Invoice WhatsApp terkirim
-        description: Waktu invoice otomatis terkirim ke pelanggan; kosong kalau gagal, belum terhubung, atau transaksi Kasir
+        title: Struk WhatsApp terkirim
+        description: Waktu struk PDF otomatis terkirim ke pelanggan; kosong kalau gagal, belum terhubung, atau transaksi Kasir
         sql: "{CUBE}.invoice_sent_at"
         type: time
       - name: invoice_error
-        title: Alasan invoice WhatsApp gagal
+        title: Alasan struk WhatsApp gagal
         sql: "{CUBE}.invoice_error"
         type: string
       - name: subtotal

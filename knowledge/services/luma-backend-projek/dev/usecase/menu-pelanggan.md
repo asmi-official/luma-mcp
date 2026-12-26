@@ -12,7 +12,7 @@ dengan link bukti. **Tunai tidak ada di sini**: pelanggan menunjukkan daftar pes
 - Ambil QR code-nya di **Cabang**: menu titik tiga, **QR Code Menu**, **Unduh Gambar**, lalu cetak.
 - Metode bayar yang tampil adalah yang aktif di **Metode Pembayaran** dan lewat Midtrans. Kalau Midtrans belum terhubung atau semuanya
   nonaktif, pelanggan hanya bisa melihat menu dan memesan di kasir.
-- Isi **nomor telepon cabang** dengan nomor WhatsApp usaha, supaya pelanggan bisa mengirim invoice-nya ke nomor itu.
+- Hubungkan WhatsApp usaha di **Metode Pembayaran** (lihat `whatsapp-invoice`), supaya struk PDF terkirim otomatis ke pelanggan.
 
 **Yang dilihat pelanggan**
 - Nama cabang, alamat, jam operasional, dan semua produk **Aktif** per kategori, dengan foto, deskripsi, dan harga promo yang berjalan.
@@ -22,14 +22,13 @@ dengan link bukti. **Tunai tidak ada di sini**: pelanggan menunjukkan daftar pes
 - **Lanjut Pesan**: isi **Nama**, **Nomor WhatsApp**, dan **Metode Pembayaran**, lalu **Pesan dan Bayar**.
 - Halaman pesanan (`/pesanan/{id}`) menampilkan **No. Pesanan** (4 huruf atau angka terakhir No. Invoice), QR, nomor VA, atau tombol
   **Buka Aplikasi untuk Bayar**, lalu berubah sendiri menjadi **Pembayaran berhasil**. Link-nya menjadi bukti pesanan.
-- **Kirim Invoice ke WhatsApp** di halaman itu membuka chat ke nomor cabang dengan isi invoice dan link buktinya.
 
 **Yang dilihat usaha**
 - Pesanan ada di **Riwayat Transaksi** dengan asal **Pesanan QR Menu**, nama, dan nomor WhatsApp pelanggan. Bisa dicari dengan
   ketiganya: nama, nomor WhatsApp, atau nomor pesanan.
 - Notifikasi **Pembayaran berhasil** muncul saat pesanannya lunas.
-- Kalau WhatsApp usaha sudah terhubung (lihat `whatsapp-invoice`), invoice terkirim otomatis ke pelanggan begitu lunas.
-- **Kirim ke WA** di detail transaksi untuk mengirim sendiri: membuka WhatsApp di perangkat itu dengan pesan siap kirim.
+- Kalau WhatsApp usaha sudah terhubung (lihat `whatsapp-invoice`), struk PDF terkirim otomatis ke pelanggan begitu lunas.
+- **Kirim ke WA** di detail transaksi hanya muncul kalau pengiriman otomatisnya gagal: membuka WhatsApp di perangkat itu dengan pesan siap kirim.
 
 ## Pemicu
 

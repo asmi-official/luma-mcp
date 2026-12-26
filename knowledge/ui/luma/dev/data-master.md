@@ -53,7 +53,7 @@ pencarian "Cari nama metode...".
 2. Klik **Tambah Metode**, pilih jenis metode, lalu nyalakan toggle-nya.
 3. Kartu bertanda **Dipakai** adalah mode yang berlaku. Ganti dengan **Pakai Mode Ini**, lalu **Ya, Pakai**.
 4. Tunai bisa langsung dinyalakan tanpa Midtrans.
-5. (Owner) **Invoice WhatsApp Otomatis**: **Hubungkan**, lalu ketik kodenya di **Perangkat Tertaut** WhatsApp. **Putuskan** untuk berhenti.
+5. (Owner) **Struk WhatsApp Otomatis**: **Hubungkan**, lalu ketik kodenya di **Perangkat Tertaut** WhatsApp. **Putuskan** untuk berhenti.
 
 | Tombol | API |
 |---|---|

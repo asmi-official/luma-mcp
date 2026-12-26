@@ -1,14 +1,14 @@
-# Invoice WhatsApp otomatis — luma-backend-projek
+# Struk WhatsApp otomatis (invoice) — luma-backend-projek
 
 ## Ringkas
 
 Owner menghubungkan nomor WhatsApp-nya **satu kali** dengan kode, tanpa scan QR. Sesudah itu setiap pesanan dari menu QR yang
-lunas langsung dikirimi invoice dan link buktinya dari nomor itu. Transaksi di Kasir tidak dikirimi.
+lunas langsung dikirimi struk PDF dan link buktinya dari nomor itu. Transaksi di Kasir tidak dikirimi.
 
 ## Untuk user
 
 **Menghubungkan (hanya Owner)**
-1. Buka **Data Master → Metode Pembayaran**, bagian **Invoice WhatsApp Otomatis**, klik **Hubungkan**. Nomornya diambil dari **Profil**.
+1. Buka **Data Master → Metode Pembayaran**, bagian **Struk WhatsApp Otomatis**, klik **Hubungkan**. Nomornya diambil dari **Profil**.
 2. Di WhatsApp nomor itu buka **Perangkat Tertaut** (titik tiga di Android, Pengaturan di iPhone), **Tautkan Perangkat**, lalu pilih
    tautkan dengan nomor telepon.
 3. Ketik kode dari Luma. Layar berubah sendiri menjadi **WhatsApp sudah terhubung**.
@@ -17,7 +17,7 @@ lunas langsung dikirimi invoice dan link buktinya dari nomor itu. Transaksi di K
 
 **Hal yang perlu diketahui**
 - Pengirimannya memakai layanan tidak resmi, jadi WhatsApp bisa membatasi atau memblokir nomornya.
-- Chat nomor yang terhubung ikut tersinkron ke server Luma, tetapi hanya dipakai untuk mengirim invoice.
+- Chat nomor yang terhubung ikut tersinkron ke server Luma, tetapi hanya dipakai untuk mengirim struk.
 
 ## Pemicu
 
@@ -43,12 +43,13 @@ lunas langsung dikirimi invoice dan link buktinya dari nomor itu. Transaksi di K
 ## Aturan bisnis
 
 - Satu Owner satu nomor pengirim, dipakai semua cabangnya.
+- Struknya satu halaman PDF (`transactions/receipt.ts`): cabang, No. Pesanan, No. Invoice, waktu bayar, metode, item, promo, pajak, total.
 - Satu pesanan dikirimi satu kali. Pembayaran tes (Midtrans Sandbox) juga dikirimi.
 - Gagal mengirim tidak membatalkan pesanan. Hasilnya di `transactions.invoice_sent_at` dan `invoice_error`, dan terlihat di
   detail **Riwayat Transaksi**.
 
 ## Kasus
 
-- **Invoice otomatis gagal: WhatsApp usaha terputus. Hubungkan lagi nomornya**: Luma dikeluarkan dari Perangkat Tertaut. Hubungkan lagi,
-  lalu kirim invoice yang tertinggal dengan **Kirim ke WA**.
+- **Struk otomatis gagal terkirim: WhatsApp usaha terputus. Hubungkan lagi nomornya**: Luma dikeluarkan dari Perangkat Tertaut. Hubungkan lagi,
+  lalu kirim yang tertinggal dengan **Kirim ke WA**.
 - **Belum terhubung**: tidak ada yang dikirim dan tidak dianggap gagal.
