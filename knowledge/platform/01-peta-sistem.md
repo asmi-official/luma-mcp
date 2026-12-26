@@ -21,7 +21,7 @@ Luma terdiri dari dua aplikasi web dan dua backend:
 |---|---|---|
 | Web Luma CRM | `luma-frondend-projek` | Aplikasi usaha: produk, promo, kasir, inventori, pengeluaran, karyawan, cabang, Chat AI, pemasaran AI |
 | Backend Luma | `luma-backend-projek` | REST API Luma, worker promo/pemasaran, integrasi Midtrans dan sosial media |
-| luma-mcp | `luma-mcp` | Melayani AI: pengetahuan Luma dan data usaha (hanya baca) |
+| luma-mcp | `luma-mcp` | Melayani AI: pengetahuan Luma dan data usaha (hanya baca; AI milik Owner mengubah data lewat backend, sesuai izinnya) |
 | Middleware AI | `middleware-skill-mcp-9router-ai` | Proxy 9Router yang menambah skill, memori, MCP, gambar/video/musik |
 | Web Middleware AI | `middleware-skill-mcp-9router-ai-fe` | Chat dan pengelolaan middleware (skill, memori, MCP, akun AI, monitoring) |
 

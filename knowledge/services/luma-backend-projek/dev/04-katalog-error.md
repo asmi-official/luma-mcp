@@ -161,7 +161,7 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `x-api-key tidak berlaku` | 401 | `api-integrasi` | Key salah, kedaluwarsa, atau dicabut | Owner membuat key baru di Profil |
 | `Alamat ini tidak dibuka untuk API integrasi` | 403 | `api-integrasi` | Alamat di luar daftar | Lihat `/dokumentasi-api` |
 | `Key ini tidak punya izin membuka <data>` | 403 | `api-integrasi` | Data itu tidak dibuka untuk key ini | Buat key baru dengan izin data itu |
-| `Key ini hanya boleh membaca <data>` | 403 | `api-integrasi` | Izin key hanya baca | Buat key baru dengan izin **Baca & ubah** |
+| `Key ini hanya boleh membaca <data>` | 403 | `api-integrasi`, `luma-mcp-sambungan` | Izinnya hanya baca | API integrasi: buat key baru dengan izin **Baca & ubah**. Luma MCP: **Atur Izin** di AI yang tersambung |
 | `Maksimal 120 permintaan per menit. Coba lagi dalam <n> detik.` | 429 | `api-integrasi` | Aplikasi memanggil terlalu sering | Tunggu sesuai `Retry-After` |
 | `Data master ini dipakai semua usaha, jadi tidak dapat diubah lewat API` | 403 | `master-flex-params` | Satuan, menu, bank, dan master bawaan lain | Tidak bisa diubah; hubungi Tim IT |
 | `Lampiran wajib diunggah` | 400 | `bantuan-masukan` | Laporan tanpa lampiran | Unggah tangkapan layar atau PDF |
