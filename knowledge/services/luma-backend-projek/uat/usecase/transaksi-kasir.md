@@ -17,8 +17,8 @@ di **Metode Pembayaran** yang bisa dipilih. Harga promo dipakai otomatis selama 
   Penjualan (%)** di form Cabang. Perubahannya hanya berlaku untuk penjualan berikutnya; struk lama tetap.
 - **Uang Diterima** (Tunai): isi uang dari pelanggan, **Kembalian** langsung terlihat dan ikut di struk. Kosong = uang pas.
 
-**Riwayat Transaksi** (`/riwayat-transaksi`): cari nomor transaksi, produk, atau kasir; saring periode, status, metode,
-dan cabang; buka detail untuk mencetak struk, **Cek Pembayaran**, atau **Batalkan Transaksi**.
+**Riwayat Transaksi** (`/riwayat-transaksi`) juga memuat pesanan pelanggan dari menu QR (`menu-pelanggan`). Cari nomor transaksi, produk, kasir, atau pelanggan; saring periode, status, metode,
+dan cabang; buka detail untuk mencetak struk atau mengirimnya ke WhatsApp pembeli (lihat `whatsapp-invoice`), **Cek Pembayaran**, atau **Batalkan Transaksi**.
 
 **Batalkan Transaksi** (hanya yang Lunas): isi alasannya. Stok produk kembali, penjualannya tidak dihitung lagi, dan yang
 membatalkan tercatat. Uang dikembalikan sendiri ke pelanggan, juga untuk QRIS: Luma tidak menarik uang dari Midtrans.

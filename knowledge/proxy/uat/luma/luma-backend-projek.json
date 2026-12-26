@@ -1,6 +1,6 @@
 {
  "source": {
-  "repo": "luma-backend-projek@8bf786f1fb5e",
+  "repo": "luma-backend-projek@91560d0fbd92",
   "file": "routes declared in code (luma-routes)",
   "ref": "uat",
   "commit": ""
@@ -385,6 +385,40 @@
      "scopes": [
       "login"
      ]
+    }
+   ]
+  },
+  {
+   "group": "luma-backend-projek:customer-menus",
+   "upstreams": [
+    "luma-backend-projek"
+   ],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/api/customer-menus/{company_id}",
+     "target": "/api/customer-menus/{company_id}",
+     "scopes": []
+    }
+   ]
+  },
+  {
+   "group": "luma-backend-projek:customer-orders",
+   "upstreams": [
+    "luma-backend-projek"
+   ],
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/api/customer-orders",
+     "target": "/api/customer-orders",
+     "scopes": []
+    },
+    {
+     "method": "GET",
+     "path": "/api/customer-orders/{id}",
+     "target": "/api/customer-orders/{id}",
+     "scopes": []
     }
    ]
   },
@@ -1754,6 +1788,14 @@
     },
     {
      "method": "POST",
+     "path": "/api/transactions/{id}/receipt",
+     "target": "/api/transactions/{id}/receipt",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
      "path": "/api/transactions/{id}/refund",
      "target": "/api/transactions/{id}/refund",
      "scopes": [
@@ -1822,6 +1864,38 @@
      "method": "DELETE",
      "path": "/api/users/{id}",
      "target": "/api/users/{id}",
+     "scopes": [
+      "login"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "luma-backend-projek:whatsapp",
+   "upstreams": [
+    "luma-backend-projek"
+   ],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/api/whatsapp",
+     "target": "/api/whatsapp",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "DELETE",
+     "path": "/api/whatsapp",
+     "target": "/api/whatsapp",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/whatsapp/link",
+     "target": "/api/whatsapp/link",
      "scopes": [
       "login"
      ]
