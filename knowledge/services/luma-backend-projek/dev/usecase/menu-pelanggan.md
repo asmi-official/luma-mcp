@@ -28,7 +28,7 @@ dengan link bukti. **Tunai tidak ada di sini**: pelanggan menunjukkan daftar pes
 - Pesanan ada di **Riwayat Transaksi** dengan asal **Pesanan QR Menu**, nama, dan nomor WhatsApp pelanggan. Bisa dicari dengan
   ketiganya: nama, nomor WhatsApp, atau nomor pesanan.
 - Notifikasi **Pembayaran berhasil** muncul saat pesanannya lunas.
-- **Kirim Invoice ke WhatsApp** di detail transaksi membuka WhatsApp di perangkat itu dengan pesan siap kirim ke pelanggan. Luma tidak
+- **Kirim ke WA** di detail transaksi membuka WhatsApp di perangkat itu dengan pesan siap kirim ke pelanggan. Luma tidak
   mengirimnya otomatis: pengirimnya nomor WhatsApp yang dipakai di perangkat itu.
 
 ## Pemicu
