@@ -17,7 +17,8 @@
 4. QRIS: pelanggan memindai QR di layar **Bayar via QRIS**. Layar berubah sendiri saat uangnya masuk.
    Selama Midtrans Sandbox dipakai, Kasir menampilkan **Mode tes** dan judulnya **Bayar via QRIS (Tes)**: tekan **Salin**, **Buka
    Simulator**, tempel di QR Code Image Url, lalu Scan QR.
-5. **Pembayaran Berhasil**: **Cetak Struk** bila perlu.
+5. **Pembayaran Berhasil**: ketik nomor di **Kirim struk PDF ke WhatsApp pembeli** lalu **Kirim**, atau **Cetak Struk**. Detail transaksi Kasir
+   yang Lunas punya isian yang sama.
 
 | Tombol | API |
 |---|---|
