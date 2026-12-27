@@ -61,6 +61,15 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Salin kategori sebelumnya masih berjalan. Tunggu sampai selesai, lalu coba lagi.` | 409 | `kategori-salin-cabang` | Satu usaha menjalankan satu salin kategori | Tunggu notifikasinya, lalu salin lagi |
 | `Sekali salin maksimal 1.000 produk. Kurangi produk atau cabangnya.` | 400 | `produk-salin-cabang` | Produk × cabang tujuan lebih dari 1.000 | Salin per beberapa cabang |
 | `Kategori tidak ditemukan` | 404 | `produk-kelola`, `pemasaran-kategori-konten` | Kategori dihapus | Pilih / buat kategori |
+| `Menu tidak ditemukan` | 404 | `menu-pelanggan` | Cabangnya sudah dihapus atau link QR code-nya salah | Cetak ulang QR code dari menu Cabang |
+| `Pesanan tidak ditemukan` | 404 | `menu-pelanggan` | Link pesanan salah | Periksa link, atau cari pesanannya di Riwayat Transaksi |
+| `Bayar tunai langsung di kasir` | 400 | `menu-pelanggan` | Tunai tidak ada di menu QR | Bayar di kasir, atau pilih metode lain |
+| `Terlalu banyak pesanan. Coba lagi dalam %s detik.` | 429 | `menu-pelanggan` | Lebih dari 5 pesanan per menit dari satu nomor | Tunggu sebentar |
+| `WhatsApp usaha terputus. Hubungkan lagi nomornya` | - | `whatsapp-invoice` | Luma dikeluarkan dari Perangkat Tertaut, jadi struk otomatis gagal terkirim | Hubungkan lagi di Metode Pembayaran |
+| `Terlalu sering meminta kode. Coba lagi dalam %s detik.` | 429 | `whatsapp-invoice` | Lebih dari 3 kode per menit | Tunggu sebentar |
+| `WhatsApp usaha belum terhubung. Owner bisa menghubungkannya di Metode Pembayaran` | 409 | `whatsapp-invoice` | Kasir mengirim struk sebelum Owner menghubungkan WhatsApp | Minta Owner menghubungkannya |
+| `Struk hanya untuk transaksi lunas` | 409 | `whatsapp-invoice` | Transaksinya belum dibayar atau dibatalkan | Selesaikan pembayarannya dulu |
+| `Layanan WhatsApp Luma sedang tidak bisa dihubungi. Coba lagi nanti` | 503 | `whatsapp-invoice` | Layanan pengirim sedang mati | Coba lagi, atau lapor ke tim Luma |
 | `Produk tidak ditemukan` | 404 | `produk-kelola`, `inventori-stok-masuk` | Produk dihapus atau beda usaha | Muat ulang |
 | `Produk tidak ditemukan: %s` | 404 | `promo-kelola`, `pengeluaran-pembelian` | Sebagian produk sudah tidak ada | Hapus dari daftar, pilih ulang |
 | `Ada produk yang masih terikat promo lain yang sedang berjalan` | 409 | `promo-kelola` | Produk ikut promo lain Aktif/Terjadwal | Keluarkan dari promo itu atau tunggu selesai |

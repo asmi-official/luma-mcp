@@ -42,6 +42,11 @@ cabang...".
    berjalan, lima transaksi dan pengeluaran terbaru, produk yang stoknya menipis, aktivitas terbaru, dan karyawan cabang.
    **Lihat Semua** membuka halamannya dan memindahkan pilihan cabang di sidebar ke cabang itu.
 5. **Ubah Cabang** (`/cabang/update/{id}`): kosongkan Password untuk mempertahankan password pengelola.
+6. **QR Code Menu** (menu titik tiga di daftar): gambar berisi nama cabang dan QR code untuk pelanggan. **Unduh Gambar** untuk
+   dicetak, **Salin** untuk link-nya (`/menu/{id cabang}`, terbuka tanpa login). Kodenya tetap sama walaupun nama cabang diubah.
+   Pelanggan melihat produk aktif cabang itu dengan harga promonya, memilih porsi, lalu memesan
+   dan membayar dengan QRIS, VA, atau e-wallet. Tunai lewat kasir. Pesanannya masuk ke **Riwayat Transaksi**.
+   Detail: `luma-backend-projek/usecase/menu-pelanggan`.
 
 | Tombol | API |
 |---|---|
@@ -61,6 +66,8 @@ Karyawan | memanggil | PATCH /api/karyawan/{id}/reset-password
 Cabang — tombol Tambah Cabang | memanggil | POST /api/cabangs
 Cabang — tombol Ubah Cabang | memanggil | PUT /api/cabangs/{id}
 Cabang — tombol Lihat Detail | membuka | /cabang/detail/{id}
+Cabang — QR Code Menu | membuka | /menu/{id}
+Cabang — QR Code Menu | memanggil | GET /api/customer-menus/{company_id}
 Karyawan | membuka | /karyawan/create
 Cabang | membuka | /cabang/create
 ```

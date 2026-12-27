@@ -17,7 +17,8 @@
 4. QRIS: pelanggan memindai QR di layar **Bayar via QRIS**. Layar berubah sendiri saat uangnya masuk.
    Selama Midtrans Sandbox dipakai, Kasir menampilkan **Mode tes** dan judulnya **Bayar via QRIS (Tes)**: tekan **Salin**, **Buka
    Simulator**, tempel di QR Code Image Url, lalu Scan QR.
-5. **Pembayaran Berhasil**: **Cetak Struk** bila perlu.
+5. **Pembayaran Berhasil**: ketik nomor di **Kirim struk PDF ke WhatsApp pembeli** lalu **Kirim**, atau **Cetak Struk**. Detail transaksi Kasir
+   yang Lunas punya isian yang sama.
 
 | Tombol | API |
 |---|---|
@@ -38,7 +39,8 @@ Tanda **Tes**: dibayar lewat Midtrans Sandbox, tidak dihitung di ringkasan.
 
 **Detail Transaksi**: item pesanan, total, dan **Bukti Pembayaran Midtrans** (ID transaksi, dibayar lewat, waktu lunas). Tombol
 **Cek Pembayaran** untuk yang masih Menunggu dan **Cetak Struk**. **Batalkan Transaksi** untuk yang Lunas,
-dengan alasan.
+dengan alasan. Pesanan dari menu QR juga menampilkan nama dan nomor WhatsApp pelanggan, **No. Pesanan**, **Lihat Invoice**,
+dan apakah struk PDF-nya sudah **terkirim otomatis** atau gagal. **Kirim ke WA** (membuka WhatsApp dengan pesan siap kirim) hanya muncul kalau gagal.
 
 Tab **Tutup Kasir** (`/riwayat-transaksi/tutup-kasir`): laporan setiap kasir dengan Modal awal, Penjualan tunai, Uang
 dikembalikan, Seharusnya, Hasil hitung, dan selisihnya (**Pas**, **Kurang**, **Lebih**, **Masih buka**).
