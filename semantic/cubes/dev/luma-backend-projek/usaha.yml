@@ -140,7 +140,7 @@ cubes:
         type: number
       - name: jenis_usaha
         title: Jenis usaha
-        description: Dipilih Owner per cabang; UMKM (bawaan), Supply Chain, atau Keduanya
+        description: Dipilih Owner per cabang; Layanan & Penjualan (bawaan), Supply Chain, atau Keduanya
         sql: "(SELECT f.value_param FROM public.flex_params f WHERE f.id = {CUBE}.business_type_id)"
         type: string
       - name: created_at

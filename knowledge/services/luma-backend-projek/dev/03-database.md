@@ -59,7 +59,7 @@ dan `owner_id` (usaha).
 - `karyawans.branch_id` → `companies`; `karyawans.user_id` → `users`; `karyawans.flex_params_role_id` → `flex_params`.
 - `products.company_id`, `promos.company_id`, dan `company_id` di semua tabel `marketing_*` utama → `companies` (cabang pemilik).
 - `karyawan_branches.karyawan_id` → `karyawans`; `karyawan_branches.company_id` → `companies`.
-- `companies.business_type_id` → `flex_params` (`UMKM`, `Supply Chain`, `Keduanya`).
+- `companies.business_type_id` → `flex_params` (`Layanan & Penjualan`, `Supply Chain`, `Keduanya`).
 - `products.category_id` → `flex_params`; `products.promo_id` → `promos`; `products.source_product_id` → `products`. `flex_params.source_param_id` → `flex_params`.
 - `inventory_items.inventory_id` → `inventories`; `inventory_items.product_id` → `products`; `inventories.company_id` → `companies`.
 - `purchase_items.purchase_id` → `purchases`; `purchase_items.product_id` → `products`.
