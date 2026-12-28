@@ -9,7 +9,7 @@ dan `owner_id` (usaha).
 
 | Tabel | Isi | Kolom penting |
 |---|---|---|
-| `users` | Semua akun login | `email`, `username`, `phone` (unik global), `password` (bcrypt), `role`, `type_user` (`owner`/`pengelola_cabang`/`karyawan`), `company_id`, `header_id` (Owner), `photo_url`, `agree`, `password_changed_at` |
+| `users` | Semua akun login | `email`, `username`, `phone` (unik global), `password` (bcrypt), `role`, `type_user` (`owner`/`pengelola_cabang`/`karyawan`/`pembeli`), `company_id`, `header_id` (Owner), `photo_url`, `agree`, `password_changed_at` |
 | `password_resets` | Kode Lupa Password (tanpa soft delete) | `user_id`, `code_hash`, `attempts` (tebakan salah), `expires_at`, `created_at` |
 | `companies` | Pusat dan cabang | `company_name`, `company_code` (4 karakter, unik), `company_cabang` (true = cabang), `header_id` (pusat), `owner_id`, `user_id`, `address`, `phone`, `open_time`, `close_time`, `tax_rate` (pajak penjualan, persen), `business_type_id` (jenis usaha, `BUSINESS_TYPE`) |
 | `karyawans` | Data karyawan | `owner_id`, `branch_id` (company), `name`, `email`, `phone`, `employee_id` (unik per usaha), `role`, `flex_params_role_id`, `active` (akses login), `user_id` (akun), `last_login` |
@@ -27,6 +27,8 @@ dan `owner_id` (usaha).
 | `transactions` | Transaksi penjualan (tanpa soft delete) | `owner_id`, `company_id`, `transaction_no` (`TRX-...`), `source_id` (`TRANSACTION_SOURCE`), `payment_method_id` (`PAYMENT_METHODS`), `status` (`pending`/`paid`/`cancelled`/`refunded`), `status_note`, `subtotal`, `discount`, `tax_rate`, `tax`, `total`, `cash_received`, `refunded_at`, `refunded_by`, `shift_id`, `refund_shift_id`, `paid_at`, `payment_proof` (JSONB dari Midtrans), `is_test` (dibayar lewat Sandbox, tidak dihitung), `user_id` (kasir; Owner untuk pesanan QR), `customer_name` dan `customer_phone` (hanya pesanan dari menu QR), `invoice_sent_at` dan `invoice_error` (hasil invoice WhatsApp otomatis), `delivered_at` (pesanan QR sudah dikirim ke pelanggan; kosong = masih menunggu) |
 | `transaction_items` | Produk di transaksi | `transaction_id`, `product_id`, `product_name`, `quantity`, `normal_price`, `price`, `cost_price` (disalin saat dijual), `promo_id` |
 | `cashier_shifts` | Buka dan tutup kasir (tanpa soft delete) | `owner_id`, `company_id`, `user_id` (kasir), `opening_cash`, `closing_cash`, `note`, `opened_at`, `closed_at`, `closed_by` |
+| `sales_orders` | Pesanan partai dari toko online (tanpa soft delete) | `owner_id` (supplier), `company_id`, `so_no` (`SO/...`), `buyer_id`, `buyer_name`, `contact_name`, `contact_phone`, `address`, `customer_po_no`, `note`, `status` (`waiting`/`confirmed`/`rejected`), `total` (tanpa pajak), `confirmed_at`, `rejected_at`, `reject_reason` |
+| `sales_order_items` | Produk di Sales Order | `sales_order_id`, `product_id`, `product_name`, `unit`, `quantity`, `price`, `lead_time_days` (disalin saat dipesan) |
 | `payment_gateways` | Credential Midtrans | `owner_id`, `provider` (`MIDTRANS`), `environment` (`sandbox`/`production`), `is_active`, `merchant_id`, `client_key`, `server_key` (terenkripsi), `is_connected` |
 | `payment_methods` | Metode bayar usaha | `owner_id`, `key_payment_param_id` (`PAYMENT_METHODS`), `payment_gateway_id`, `active` |
 | `ai_connector_credentials` | Secret key Middleware AI usaha | `owner_id`, `api_key` (terenkripsi), `key_prefix`, `source` (`own`/`automatic`), `account_email`, `account_password` (terenkripsi), `is_connected`, `last_error`, `last_checked_at`, `trial_chats` dan `trial_insights` (jatah coba AI bawaan yang sudah terpakai) |
@@ -64,6 +66,8 @@ dan `owner_id` (usaha).
 - `inventory_items.inventory_id` → `inventories`; `inventory_items.product_id` → `products`; `inventories.company_id` → `companies`.
 - `purchase_items.purchase_id` → `purchases`; `purchase_items.product_id` → `products`.
 - `transaction_items.transaction_id` → `transactions`; `transaction_items.product_id` → `products`.
+- `sales_order_items.sales_order_id` → `sales_orders`; `sales_order_items.product_id` → `products`.
+- `sales_orders.company_id` → `companies` (cabang supplier); `sales_orders.buyer_id` → `users` (pembeli).
 - `transactions.company_id` → `companies`; `transactions.user_id` → `users`.
 - `transactions.shift_id` dan `refund_shift_id` → `cashier_shifts`; `cashier_shifts.company_id` → `companies`.
 - `payment_methods.payment_gateway_id` → `payment_gateways`.

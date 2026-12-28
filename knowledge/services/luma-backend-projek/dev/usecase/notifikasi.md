@@ -17,6 +17,7 @@ hanya untuk dibaca; yang bisa diklik adalah tombolnya:
 | Notifikasi | Kapan muncul | Yang dibuka Lihat Detail |
 |---|---|---|
 | Pembayaran berhasil | Pembayaran lewat Midtrans (sekarang QRIS di Kasir) lunas | Transaksinya |
+| Pesanan partai baru | Pembeli mengirim pesanan di toko online | Sales Order-nya |
 | Pembayaran masuk, stok kurang | Pembayaran lunas, tetapi stoknya keburu terjual | Transaksinya |
 | Transaksi dibatalkan | Transaksi Lunas dibatalkan, beserta siapa dan alasannya | Transaksinya |
 | Uang kasir kurang / Uang kasir lebih | Uang di laci tidak cocok saat Tutup Kasir | Laporan kasirnya di Riwayat Transaksi > Tutup Kasir |

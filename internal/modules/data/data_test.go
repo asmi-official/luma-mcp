@@ -221,7 +221,7 @@ func TestDeveloperPicksEnvAndSeesSQL(t *testing.T) {
 		t.Errorf("claims = %v", c)
 	}
 	text, isErr = call(t, cs, "data_model", map[string]any{"service": "middleware-skill-mcp-9router-ai"})
-	if isErr || !strings.Contains(text, "middleware_usage_logs") || !strings.Contains(text, `"env": "dev"`) {
+	if isErr || !strings.Contains(text, "middleware_usage_logs") || !strings.Contains(text, `"env":"dev"`) {
 		t.Errorf("developer middleware model = %s", text)
 	}
 

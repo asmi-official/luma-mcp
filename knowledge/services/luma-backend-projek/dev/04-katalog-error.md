@@ -182,6 +182,14 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Data master ini dipakai semua usaha, jadi tidak dapat diubah lewat API` | 403 | `master-flex-params` | Satuan, menu, bank, dan master bawaan lain | Tidak bisa diubah; hubungi Tim IT |
 | `Lampiran wajib diunggah` | 400 | `bantuan-masukan` | Laporan tanpa lampiran | Unggah tangkapan layar atau PDF |
 | `Laporan tidak ditemukan` | 404 | `bantuan-masukan` | Laporan usaha lain | Muat ulang |
+| `Toko tidak ditemukan` | 404 | `toko-online` | Link salah, atau usaha itu tidak punya cabang Supply Chain / Keduanya | Minta link baru; supplier memeriksa jenis usaha di Cabang |
+| `Pesanan tidak ditemukan` | 404 | `toko-online`, `sales-order`, `order-customer` | Pesanan akun, usaha, atau cabang lain | Masuk dengan akun yang benar |
+| `Jumlahnya kurang dari minimal order: <produk> minimal <n> <satuan>` | 409 | `toko-online` | Jumlah di bawah minimal | Tambah jumlahnya |
+| `Ada produk yang sudah tidak dijual. Muat ulang toko lalu periksa keranjangnya.` | 409 | `toko-online` | Produk dihapus, nonaktif, atau tanpa harga partai | Muat ulang, keluarkan produknya |
+| `Harga baru saja berubah. Muat ulang toko lalu periksa totalnya.` | 409 | `toko-online` | Supplier baru mengubah harga | Muat ulang, periksa total |
+| `Terlalu banyak pesanan. Coba lagi dalam <n> detik.` | 429 | `toko-online` | Lebih dari 5 pesanan per menit | Tunggu |
+| `Alasan penolakan wajib diisi` | 400 | `sales-order` | Menolak tanpa alasan | Isi alasannya |
+| `Pesanan ini sudah diterima` / `Pesanan ini sudah ditolak` | 409 | `sales-order` | Sudah dijawab karyawan lain | Muat ulang |
 | `Rentang tanggal terlalu panjang` | 400 | `transaksi-kasir`, `bantuan-masukan` | Periode lebih dari 90 hari | Pilih periode lebih pendek |
 | `Data baru saja diperbarui, coba lagi beberapa menit lagi` | 429 | `pemasaran-audiens` | Tombol Perbarui diklik lagi dalam 5 menit | Tunggu 5 menit |
 | `Data audiens platform ini belum bisa dibaca Luma` | 400 | `pemasaran-audiens` | Akun TikTok atau platform lain | Hanya Instagram dan Facebook |
