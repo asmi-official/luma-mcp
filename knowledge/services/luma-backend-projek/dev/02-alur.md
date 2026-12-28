@@ -93,6 +93,7 @@ Produk | lalu | Kasir
 Produk | lalu | Inventory
 Metode Pembayaran | lalu | Kasir
 Kasir | lalu | Riwayat Transaksi
+Order Customer | lalu | Riwayat Transaksi
 Midtrans | lalu | Metode Pembayaran
 AI Connect | lalu | Akun Sosial Media
 Akun Sosial Media | lalu | Brief & Aset

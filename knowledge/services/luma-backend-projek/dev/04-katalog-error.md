@@ -62,7 +62,8 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Sekali salin maksimal 1.000 produk. Kurangi produk atau cabangnya.` | 400 | `produk-salin-cabang` | Produk × cabang tujuan lebih dari 1.000 | Salin per beberapa cabang |
 | `Kategori tidak ditemukan` | 404 | `produk-kelola`, `pemasaran-kategori-konten` | Kategori dihapus | Pilih / buat kategori |
 | `Menu tidak ditemukan` | 404 | `menu-pelanggan` | Cabangnya sudah dihapus atau link QR code-nya salah | Cetak ulang QR code dari menu Cabang |
-| `Pesanan tidak ditemukan` | 404 | `menu-pelanggan` | Link pesanan salah | Periksa link, atau cari pesanannya di Riwayat Transaksi |
+| `Hanya pesanan lunas yang bisa ditandai` | 409 | `order-customer` | Pesanannya belum dibayar, dibatalkan, atau sudah refund | Muat ulang halaman Order Customer |
+| `Pesanan tidak ditemukan` | 404 | `menu-pelanggan`, `order-customer` | Link pesanan salah | Periksa link, atau cari pesanannya di Riwayat Transaksi |
 | `Bayar tunai langsung di kasir` | 400 | `menu-pelanggan` | Tunai tidak ada di menu QR | Bayar di kasir, atau pilih metode lain |
 | `Terlalu banyak pesanan. Coba lagi dalam %s detik.` | 429 | `menu-pelanggan` | Lebih dari 5 pesanan per menit dari satu nomor | Tunggu sebentar |
 | `WhatsApp usaha terputus. Hubungkan lagi nomornya` | - | `whatsapp-invoice` | Luma dikeluarkan dari Perangkat Tertaut, jadi struk otomatis gagal terkirim | Hubungkan lagi di Metode Pembayaran |
