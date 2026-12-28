@@ -647,7 +647,8 @@ cubes:
     title: Tayang konten
     description: >
       Satu waktu tayang di satu akun sosial media. Status Terjadwal, Sedang Diposting, Tayang, Gagal (alasannya di
-      error), Dilewati, Dibatalkan, atau Unggah Manual. Persetujuan konten dibaca dari status kontennya.
+      error), Dilewati, Dibatalkan, atau Unggah Manual. Tayang TikTok otomatis baru dikirim setelah pemiliknya mengatur
+      postingannya (tiktok_privacy bukan Belum diatur). Persetujuan konten dibaca dari status kontennya.
       Hasil postingan (jangkauan, tayangan, suka, komentar, dibagikan) diperbarui dari platform sampai 30 hari setelah tayang.
     sql: SELECT * FROM public.marketing_publications WHERE deleted_at IS NULL
     meta:
@@ -712,6 +713,21 @@ cubes:
         title: Link postingan
         sql: "{CUBE}.permalink"
         type: string
+      - name: tiktok_privacy
+        title: Yang bisa melihat di TikTok
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.tiktok_settings->>'privacy_level' = 'PUBLIC_TO_EVERYONE'"
+              label: Semua orang
+            - sql: "{CUBE}.tiktok_settings->>'privacy_level' = 'MUTUAL_FOLLOW_FRIENDS'"
+              label: Teman
+            - sql: "{CUBE}.tiktok_settings->>'privacy_level' = 'FOLLOWER_OF_CREATOR'"
+              label: Pengikut
+            - sql: "{CUBE}.tiktok_settings->>'privacy_level' = 'SELF_ONLY'"
+              label: Hanya saya
+          else:
+            label: Belum diatur
       - name: scheduled_at
         title: Jadwal tayang
         sql: "{CUBE}.scheduled_at"

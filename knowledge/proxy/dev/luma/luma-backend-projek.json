@@ -1,6 +1,6 @@
 {
  "source": {
-  "repo": "luma-backend-projek@e39369ce3631",
+  "repo": "luma-backend-projek@6bd31b3e1422",
   "file": "routes declared in code (luma-routes)",
   "ref": "dev",
   "commit": ""
@@ -1160,6 +1160,22 @@
      "method": "POST",
      "path": "/api/marketing-publications/{id}/retry",
      "target": "/api/marketing-publications/{id}/retry",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/marketing-publications/{id}/tiktok",
+     "target": "/api/marketing-publications/{id}/tiktok",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "PUT",
+     "path": "/api/marketing-publications/{id}/tiktok",
+     "target": "/api/marketing-publications/{id}/tiktok",
      "scopes": [
       "login"
      ]
