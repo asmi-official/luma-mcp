@@ -1,6 +1,6 @@
 {
  "source": {
-  "repo": "luma-backend-projek@e39369ce3631",
+  "repo": "luma-backend-projek@d5a65b835146",
   "file": "routes declared in code (luma-routes)",
   "ref": "dev",
   "commit": ""
@@ -1758,6 +1758,14 @@
     },
     {
      "method": "GET",
+     "path": "/api/transactions/customer-orders",
+     "target": "/api/transactions/customer-orders",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
      "path": "/api/transactions/{id}",
      "target": "/api/transactions/{id}",
      "scopes": [
@@ -1776,6 +1784,14 @@
      "method": "POST",
      "path": "/api/transactions/{id}/check-payment",
      "target": "/api/transactions/{id}/check-payment",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/transactions/{id}/delivery",
+     "target": "/api/transactions/{id}/delivery",
      "scopes": [
       "login"
      ]

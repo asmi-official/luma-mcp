@@ -12,7 +12,7 @@ cubes:
     sql: SELECT * FROM public.transactions WHERE NOT is_test
     meta:
       service: luma-backend-projek
-      topics: omzet, pendapatan, pemasukan, tren penjualan, jam ramai, metode bayar, kanal (Kasir, Shopee, TikTok), cabang terlaris
+      topics: omzet, pendapatan, pemasukan, tren penjualan, jam ramai, metode bayar, kanal (Kasir, Shopee, TikTok), cabang terlaris, pesanan QR belum dikirim, lama melayani pesanan
 
     joins:
       - name: companies
@@ -98,6 +98,11 @@ cubes:
         title: Alasan struk WhatsApp gagal
         sql: "{CUBE}.invoice_error"
         type: string
+      - name: delivered_at
+        title: Waktu dikirim ke pelanggan
+        description: Kapan pesanan menu QR ditandai Sudah Dikirim di Order Customer; kosong untuk yang belum, dan untuk transaksi Kasir
+        sql: "{CUBE}.delivered_at"
+        type: time
       - name: subtotal
         title: Subtotal
         description: Setelah promo, sebelum pajak
@@ -182,6 +187,19 @@ cubes:
         type: sum
         filters:
           - sql: "{CUBE}.status = 'refunded'"
+      - name: pesanan_belum_dikirim
+        title: Pesanan menu QR belum dikirim
+        description: Lunas dan masih di tab Belum Dikirim menu Order Customer. Tanpa filter waktu = antrean sekarang
+        type: count
+        filters:
+          - sql: "{CUBE}.status = 'paid' AND {CUBE}.customer_phone IS NOT NULL AND {CUBE}.delivered_at IS NULL"
+      - name: rata_menit_dikirim
+        title: Rata-rata menit sampai dikirim
+        description: Dari lunas sampai ditandai Sudah Dikirim, hanya pesanan menu QR
+        sql: "EXTRACT(EPOCH FROM ({CUBE}.delivered_at - {CUBE}.paid_at)) / 60"
+        type: avg
+        filters:
+          - sql: "{CUBE}.delivered_at > {CUBE}.paid_at"
       - name: total_potongan
         title: Total potongan promo
         sql: "{CUBE}.discount"
