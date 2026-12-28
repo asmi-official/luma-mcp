@@ -9,7 +9,7 @@ cubes:
     sql: SELECT * FROM public.products WHERE deleted_at IS NULL
     meta:
       service: luma-backend-projek
-      topics: stok habis atau menumpuk, harga jual, harga modal, margin, nilai stok
+      topics: stok habis atau menumpuk, harga jual, harga modal, margin, nilai stok, harga partai, minimal order, lama pengerjaan
 
     joins:
       - name: promos
@@ -62,7 +62,22 @@ cubes:
         type: number
       - name: sell_price
         title: Harga jual
+        description: 0 = hanya dijual partai ke usaha lain, tidak ada di Kasir
         sql: "{CUBE}.sell_price"
+        type: number
+      - name: bulk_price
+        title: Harga partai
+        description: Harga per satuan untuk pesanan usaha lain (supply chain); kosong = belum diisi
+        sql: "{CUBE}.bulk_price"
+        type: number
+      - name: min_order
+        title: Minimal order
+        description: Jumlah paling sedikit untuk pesanan usaha lain, dalam satuan produk
+        sql: "{CUBE}.min_order"
+        type: number
+      - name: lead_time_days
+        title: Lama pengerjaan (hari)
+        sql: "{CUBE}.lead_time_days"
         type: number
       - name: stock
         title: Stok
@@ -120,8 +135,8 @@ cubes:
         sql: "COALESCE({CUBE}.stock, 0) <= 0"
       - name: stok_menipis
         title: Stok menipis
-        description: Produk aktif dengan stok 10 atau kurang, termasuk yang habis; sama dengan Perlu Perhatian di Dashboard
-        sql: "{CUBE}.active AND COALESCE({CUBE}.stock, 0) <= 10"
+        description: Produk aktif yang punya harga jual, dengan stok 10 atau kurang, termasuk yang habis; sama dengan Perlu Perhatian di Dashboard
+        sql: "{CUBE}.active AND {CUBE}.sell_price > 0 AND COALESCE({CUBE}.stock, 0) <= 10"
       - name: sedang_promo
         title: Sedang ikut promo
         sql: "{CUBE}.promo_id IS NOT NULL"

@@ -84,7 +84,7 @@ Harga berubah, stok kurang, metode nonaktif, dan penolakan Midtrans memakai pesa
 ## Kasus
 
 - **QR code tidak dikenal**: layar menulis "Menu tidak ditemukan". Cetak ulang QR code dari menu **Cabang**.
-- **Belum ada produk aktif**: layar menulis "Menu belum diisi".
+- **Belum ada produk aktif**, atau **Jenis Usaha** cabangnya **Supply Chain**: layar menulis "Menu belum diisi".
 - **Internet pelanggan putus**: tombol **Coba Lagi**.
 - **Pelanggan komplain sudah bayar**: minta link atau No. Pesanan-nya, cari di **Riwayat Transaksi**, lalu lihat status dan bukti Midtrans.
 - **Stok habis saat pelanggan sedang membayar**: tetap Lunas, dan notifikasinya menyebut stok yang kurang.

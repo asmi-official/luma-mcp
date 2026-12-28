@@ -4,7 +4,8 @@
 
 Katalog produk per cabang: nama, kategori, satuan, harga beli (modal), harga jual, stok, foto, status aktif. SKU dibuat
 otomatis dari naming series (`PROD/<tahun>/<company_code>/<7 digit>`). Produk bisa terikat ke satu promo
-(`promo_id` + `promo_discount`), diatur dari menu **Event & Promo** (`promo-kelola`).
+(`promo_id` + `promo_discount`), diatur dari menu **Event & Promo** (`promo-kelola`). Cabang yang memasok usaha lain juga
+mengisi harga partai, minimal order, dan lama pengerjaan.
 
 ## Untuk user
 
@@ -14,11 +15,19 @@ Menu **Produk** (`/product`, "Kelola produk yang tersedia di bisnis Anda."): daf
 - **Informasi Dasar**: **Nama Produk** (contoh "Kopi Americano"), kategori (pilih dari menu **Kategori**),
   **Satuan** (pcs / porsi / gelas), **Deskripsi Produk**, **SKU** (dibuat otomatis oleh sistem).
 - **Harga & Stok**: **Harga Beli (Modal)**, **Harga Jual**, **Stok Awal** (tidak boleh negatif).
+- Isian harga mengikuti **Jenis Usaha** cabang (diatur Owner di menu **Cabang**):
+  - **Layanan & Penjualan**: **Harga & Stok** seperti di atas.
+  - **Supply Chain**: **Harga & Minimal Order**, berisi **Harga Beli (Modal)**, **Harga Partai** (harga per satuan untuk pesanan
+    usaha lain), **Minimal Order**, **Satuan**, dan **Lama Pengerjaan** (hari, dari pesanan masuk sampai siap dikirim). Semuanya wajib.
+  - **Keduanya**: **Harga & Stok** ditambah **Pesanan Supply Chain** (Harga Partai, Minimal Order, Lama Pengerjaan), yang boleh kosong.
 - **Foto Produk** dan **Status Produk** (Aktif / Nonaktif).
 
 - Setiap produk milik satu cabang. Pilih cabangnya di sidebar dulu; saat **Semua Cabang** dipilih, halaman meminta **Pilih
   Cabang** untuk menambah produk. Cabang produk tidak bisa diganti.
 - Menu yang sama dipakai banyak cabang? Pakai **Salin ke Cabang** (`produk-salin-cabang`), tidak perlu mengetik ulang.
+- Produk di cabang **Supply Chain** tidak tampil di **Kasir** dan menu QR. Daftar produknya menampilkan Harga Partai dan Minimal
+  Order, bukan harga jual dan stok. Isian yang sudah disimpan tidak hilang saat jenis usaha cabang diganti.
+- Pesanan dari usaha lain (SO) belum ada di Luma; isian ini baru disimpan di produknya.
 - "Nama produk sudah digunakan": nama itu sudah dipakai produk lain di cabang yang sama.
 - "Kategori tidak ditemukan": kategori yang dipilih sudah dihapus; pilih kategori lain atau buat di menu **Kategori**.
 - Stok berubah sendiri? Stok produk berkurang setiap kali terjual di **Kasir**. Barang di menu **Inventory** tidak mengubahnya.
@@ -47,8 +56,11 @@ Membaca: semua akun usaha (dipakai Kasir dan form lain). Mengubah dan membuka an
 | `category_id` | Ya | id `flex_params` yang ada | kategori `CATEGORY_OWNER` dari cabang yang sama |
 | `unit` | Ya | | satuan |
 | `cost_price` | Tidak | angka, default 0 | DECIMAL(12,2) |
-| `sell_price` | Tidak | angka, default 0 | DECIMAL(12,2) |
+| `sell_price` | Tidak | angka, default 0 | DECIMAL(12,2). 0 = hanya dijual partai: tidak ada di menu QR dan ditolak di Kasir |
 | `stock` | Tidak | bilangan bulat, default 0 | stok awal |
+| `bulk_price` | Tidak | lebih dari 0 | Harga Partai, DECIMAL(12,2). Ini dan dua isian berikut: dikosongkan = null, tidak dikirim = tidak berubah |
+| `min_order` | Tidak | bilangan bulat, minimal 1 | Minimal Order |
+| `lead_time_days` | Tidak | bilangan bulat, minimal 1 | Lama Pengerjaan (hari) |
 | `description` | Tidak | | |
 | `active` | Tidak | default true | |
 | `photo` | Tidak | file, maks. 10 MB | disimpan sebagai `files` `ref_type = FILE_PRODUCT` |
@@ -73,6 +85,9 @@ Membaca: semua akun usaha (dipakai Kasir dan form lain). Mengubah dan membuka an
 | 4 | Produk tidak ada / beda usaha | `Produk tidak ditemukan` | 404 | `products/service.ts` |
 | 5 | Diskon promo negatif | `Validasi gagal` + `Diskon promo tidak boleh negatif` | 400 | `products/model.ts` |
 | 6 | Ganti cabang | `Validasi gagal` + `Cabang tidak dapat diubah setelah dibuat` | 400 | `access/service.ts` |
+| 7 | Harga partai 0, negatif, atau bukan angka | `Validasi gagal` + `Harga partai harus lebih dari 0` | 400 | `products/supply.ts` |
+| 8 | Minimal order bukan bilangan bulat ≥ 1 | `Validasi gagal` + `Minimal order harus bilangan bulat, paling sedikit 1` | 400 | `products/supply.ts` |
+| 9 | Lama pengerjaan bukan bilangan bulat ≥ 1 | `Validasi gagal` + `Lama pengerjaan harus bilangan bulat, paling sedikit 1 hari` | 400 | `products/supply.ts` |
 
 ## Aturan bisnis
 
@@ -119,6 +134,9 @@ Produk | membuka | /product
 Produk — tombol Tambah Produk | memanggil | POST /api/products
 Produk | membutuhkan | Kategori produk
 Kategori produk | diatur di | Kategori
+Harga partai | bagian dari | Produk
+Minimal order | bagian dari | Produk
+Lama pengerjaan | bagian dari | Produk
 Nama produk sudah digunakan | ditolak bila | Aturan: nama produk unik per cabang
 SKU | bagian dari | Produk
 SKU | sama dengan | Kode produk

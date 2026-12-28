@@ -154,7 +154,8 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Jumlah tidak boleh kurang dari yang sudah terpakai (%s)` | 400 | `inventori-stok-masuk` | Jumlah baru terlalu kecil | Isi minimal sebesar yang terpakai |
 | `Stok masuk tidak ditemukan` | 404 | `inventori-stok-masuk` | Barang dihapus / cabang lain | Muat ulang |
 | `Harga, promo, atau pajak baru saja berubah. Periksa totalnya lalu coba lagi.` | 409 | `transaksi-kasir` | Harga di layar sudah lama | Periksa total, ulangi |
-| `Pembayaran dibatalkan: %s` | 409 | `transaksi-kasir` | Produk nonaktif atau stok kurang | Kurangi jumlah atau tambah stok produk |
+| `Pembayaran dibatalkan: %s` | 409 | `transaksi-kasir` | Produk nonaktif, stok kurang, atau belum punya harga jual | Kurangi jumlah, tambah stok, atau isi Harga Jual produk |
+| `Jenis usaha cabang ini Supply Chain, jadi tidak menerima penjualan lewat Kasir dan menu QR.` | 409 | `transaksi-kasir` | Jenis Usaha cabang hanya memasok usaha lain | Owner mengubah **Jenis Usaha** menjadi Keduanya di menu **Cabang** |
 | `%s sedang nonaktif. Aktifkan di menu Metode Pembayaran` | 400 | `transaksi-kasir`, `metode-pembayaran` | Metode dimatikan | Aktifkan metodenya |
 | `Server Key Midtrans ditolak. Minta Owner memeriksanya di menu Metode Pembayaran` | 400 | `transaksi-kasir` | Server Key salah | Owner memperbarui credential Midtrans |
 | `Tidak dapat terhubung ke Midtrans, silakan coba lagi` | 500 | `transaksi-kasir` | Gangguan jaringan / Midtrans | Coba lagi, atau pakai Tunai |
