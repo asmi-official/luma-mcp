@@ -1,4 +1,4 @@
-# Transaksi: Kasir, Order Customer, dan Riwayat Transaksi — Luma CRM
+# Transaksi: Kasir, Order Customer, Sales Order, dan Riwayat Transaksi — Luma CRM
 
 ## Kasir (`/kasir`)
 
@@ -47,6 +47,39 @@ nama, atau produk..." dan pilihan cabang.
 
 Detail aturan: `luma-backend-projek/usecase/order-customer`.
 
+## Sales Order (`/sales-order`)
+
+"Pesanan partai dari toko online. Terima atau tolak supaya pembeli tahu kelanjutannya." Pencarian "Cari nomor, pembeli, atau nomor
+PO..." dan pilihan cabang.
+
+- Tab **Menunggu** (dengan jumlahnya), **Diterima**, dan **Ditolak**. Kolom: No. Sales Order, Pembeli, Produk, Cabang, Dipesan, Total, Status.
+- Menekan nomornya membuka detail: produk, total, **Alamat kirim**, **Nomor PO pembeli**, **Catatan**, **Perkiraan siap**, dan **Chat WhatsApp Pembeli**.
+- **Tolak** meminta **Alasan**, yang dibaca pembeli.
+- **Link Toko**: alamat toko online usaha ini dengan tombol **Salin**. Kalau belum ada cabang Supply Chain atau Keduanya, isinya cara membuka toko.
+
+| Tombol | API |
+|---|---|
+| Ketiga tab | `GET /api/sales-orders` |
+| **Terima Pesanan** | `POST /api/sales-orders/{id}/confirm` |
+| **Ya, Tolak** | `POST /api/sales-orders/{id}/reject` |
+
+Detail aturan: `luma-backend-projek/usecase/sales-order`.
+
+## Toko online untuk pembeli (`/toko/{id}`)
+
+Dibuka dari link supplier atau QR code cabang, bukan dari sidebar. Pencarian, saringan cabang dan kategori, pilihan **Eceran** / **Partai** (cabang
+Keduanya), dan kartu produk berisi harga partai, **Min.** order, lama pengerjaan, dan cabangnya. Menu bawah: **Beranda**, **Keranjang**, **Pesanan**,
+**Akun**.
+
+| Tombol | API |
+|---|---|
+| Buka toko | `GET /api/shops/{id}` |
+| **Daftar dan Lanjut Pesan** | `POST /api/users/register` |
+| **Kirim Pesanan** | `POST /api/buyer-orders` |
+| **Pesanan** | `GET /api/buyer-orders` |
+
+Detail aturan: `luma-backend-projek/usecase/toko-online`.
+
 ## Riwayat Transaksi (`/riwayat-transaksi`)
 
 "Lihat semua transaksi penjualan dari kasir di setiap cabang, lengkap dengan item dan metode pembayarannya." Ringkasan **Total
@@ -77,6 +110,10 @@ Detail aturan: `luma-backend-projek/usecase/transaksi-kasir` dan `luma-backend-p
 Kasir | memanggil | POST /api/transactions
 Order Customer | memanggil | GET /api/transactions/customer-orders
 Order Customer — tombol Sudah Dikirim | memanggil | POST /api/transactions/{id}/delivery
+Sales Order | memanggil | GET /api/sales-orders
+Sales Order — tombol Terima Pesanan | memanggil | POST /api/sales-orders/{id}/confirm
+Sales Order — tombol Tolak | memanggil | POST /api/sales-orders/{id}/reject
+Toko online — tombol Kirim Pesanan | memanggil | POST /api/buyer-orders
 Riwayat Transaksi | memanggil | GET /api/transactions
 Kasir — tombol Tutup Kasir | memanggil | POST /api/cashier-shifts/{id}/close
 Riwayat Transaksi — tombol Batalkan Transaksi | memanggil | POST /api/transactions/{id}/refund

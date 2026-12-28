@@ -23,6 +23,9 @@ dengan link bukti. **Tunai tidak ada di sini**: pelanggan menunjukkan daftar pes
 - Halaman pesanan (`/pesanan/{id}`) menampilkan **No. Pesanan** (4 huruf atau angka terakhir No. Invoice), QR, nomor VA, atau tombol
   **Buka Aplikasi untuk Bayar**, lalu berubah sendiri menjadi **Pembayaran berhasil**. Link-nya menjadi bukti pesanan.
 
+- Cabang berjenis **Keduanya** menampilkan pilihan **Eceran** dan **Partai**; Partai membuka toko online (`toko-online`). QR code cabang
+  **Supply Chain** langsung membuka toko itu, karena cabangnya tidak menjual eceran.
+
 **Yang dilihat usaha**
 - Pesanan yang sudah lunas masuk antrean **Order Customer** (`order-customer`) sampai ditandai **Sudah Dikirim**.
 - Pesanan ada di **Riwayat Transaksi** dengan asal **Pesanan QR Menu**, nama, dan nomor WhatsApp pelanggan. Bisa dicari dengan

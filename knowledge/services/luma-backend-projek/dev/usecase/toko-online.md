@@ -1,0 +1,96 @@
+# Toko online partai: pembeli memesan ke supplier — luma-backend-projek
+
+## Ringkas
+
+Usaha dengan cabang berjenis **Supply Chain** atau **Keduanya** punya satu **toko online** berisi produk partai semua cabang itu.
+Siapa pun yang punya link-nya bisa melihat produk dan harganya. Untuk memesan, pembeli masuk dengan akun. Pesanannya menjadi
+**Sales Order (SO)** di supplier (`sales-order`).
+
+## Untuk user
+
+**Menyiapkan toko (supplier)**
+1. Di **Cabang**, pilih jenis usaha **Supply Chain** atau **Keduanya**.
+2. Di **Produk**, isi **Harga partai**, **Minimal order**, dan **Lama pengerjaan**. Produk tampil kalau statusnya **Aktif** dan harga partainya terisi.
+3. Di **Sales Order**, tekan **Link Toko** lalu **Salin**, dan kirim ke pelanggan. QR code dari menu **Cabang** juga bisa dipakai:
+   cabang **Supply Chain** langsung membuka toko, cabang **Keduanya** menampilkan pilihan **Eceran** dan **Partai**.
+
+**Memesan (pembeli)**
+1. Buka link toko, cari produk, lalu tekan **+**. Jumlahnya langsung sebesar minimal order dan bisa ditambah.
+2. **Lihat Keranjang**, lalu **Lanjut Pesan**. Yang belum punya akun mengisi nama, nomor WhatsApp, email, dan password. Akun Luma
+   yang sudah ada juga bisa dipakai. Isi keranjang tetap tersimpan.
+3. Isi **Nama Usaha**, **Nama Penerima**, **Nomor WhatsApp**, **Alamat Pengiriman**, dan bila perlu **Nomor PO** dan **Catatan**, lalu **Kirim
+   Pesanan**. Pesanan berikutnya sudah terisi dengan data terakhir.
+4. Pantau di **Pesanan**: **Menunggu**, **Diterima** (dengan perkiraan siap), atau **Ditolak** (dengan alasannya).
+
+**Hal lain**
+- Produk dari beberapa cabang menjadi beberapa SO, satu per cabang.
+- Belum ada pembayaran di sini. DP dan pelunasan diatur langsung dengan supplier. Total belum termasuk pajak.
+- **Beranda** pembeli berisi pesanan terbaru dan **Supplier langganan**, yaitu supplier yang pernah dipesan. Pencarian supplier baru belum ada.
+- Beli eceran lewat menu QR tetap tanpa akun (`menu-pelanggan`).
+
+## Pemicu
+
+| Aksi | API | Sumber |
+|---|---|---|
+| Buka toko | `GET /api/shops/{id}` (tanpa login) | `shops/service.ts` `getShopService` |
+| Daftar pembeli | `POST /api/users/register` dengan `role` `Pembeli` | `users/service.ts` |
+| Kirim Pesanan | `POST /api/buyer-orders` | `sales-orders/service.ts` `createSalesOrdersService` |
+| Pesanan | `GET /api/buyer-orders` | `getBuyerOrdersService` |
+| Detail Pesanan | `GET /api/buyer-orders/{id}` | `getBuyerOrderService` |
+| Supplier langganan | `GET /api/buyer-orders/suppliers` | `getBuyerSuppliersService` |
+
+## Input pesanan
+
+| Field | Wajib | Aturan |
+|---|---|---|
+| `shop_id` | Ya | id company Pusat supplier |
+| `buyer_name` | Ya | maks. 150 karakter |
+| `contact_name` | Ya | maks. 100 karakter |
+| `contact_phone` | Ya | nomor HP Indonesia, disimpan sebagai 08xx |
+| `address` | Ya | maks. 500 karakter |
+| `customer_po_no` | Tidak | maks. 100 karakter |
+| `note` | Tidak | maks. 500 karakter |
+| `items[]`, `total` | Ya | produk dan jumlahnya, dan total yang dilihat pembeli |
+
+## Alur
+
+1. Isian diperiksa, lalu harga partai, minimal order, dan produknya dibaca ulang dari server.
+2. Keranjang dipecah per cabang. Setiap SO mendapat nomor `SO/<tahun>/<kode usaha>/<urut>` dan status **Menunggu**.
+3. Nama produk, satuan, harga, dan lama pengerjaan disalin ke SO, jadi tidak berubah saat produknya diedit.
+4. Supplier mendapat notifikasi **Pesanan partai baru** untuk setiap SO.
+
+## Validasi
+
+| No | Kondisi | Pesan error persis | HTTP |
+|---|---|---|---|
+| 1 | Toko tidak ada, atau tidak ada cabang Supply Chain / Keduanya | `Toko tidak ditemukan` | 404 |
+| 2 | Isian wajib kosong | `Nama usaha wajib diisi`, `Nama penerima wajib diisi`, `Alamat pengiriman wajib diisi` | 400 |
+| 3 | Isian terlalu panjang | `<Isian> maksimal <n> karakter` | 400 |
+| 4 | Jumlah di bawah minimal | `Jumlahnya kurang dari minimal order: <produk> minimal <n> <satuan>` | 409 |
+| 5 | Produk dihapus, dinonaktifkan, atau harga partainya dikosongkan | `Ada produk yang sudah tidak dijual. Muat ulang toko lalu periksa keranjangnya.` | 409 |
+| 6 | Total berbeda dari server | `Harga baru saja berubah. Muat ulang toko lalu periksa totalnya.` | 409 |
+| 7 | Lebih dari 5 pesanan per menit | `Terlalu banyak pesanan. Coba lagi dalam <n> detik.` | 429 |
+| 8 | Total sangat besar | `Total pesanan terlalu besar` | 409 |
+| 9 | Pesanan tidak ada, atau milik akun lain | `Pesanan tidak ditemukan` | 404 |
+
+## Aturan bisnis
+
+- Akun pembeli ada di tabel `users` dengan `type_user` `pembeli`, tanpa usaha dan tanpa menu. Membuka Dashboard mengarahkannya ke **Beranda** toko.
+- Satu akun bisa memesan ke banyak supplier. Owner usaha lain memesan dengan akun Luma-nya sendiri.
+- Harga modal, jumlah stok, dan data pemilik tidak pernah dikirim ke toko.
+- Stok tidak dipotong saat memesan.
+
+## Kasus
+
+- **Toko tidak ditemukan**: periksa jenis usaha cabangnya di **Cabang**.
+- **Produk tidak muncul di toko**: isi **Harga partai** dan pastikan statusnya **Aktif**.
+- **Pembeli tidak melihat pesanannya**: masuk dengan akun yang dipakai memesan.
+
+```relasi
+Toko online | lalu | Sales Order
+Toko online | diatur di | Cabang
+Toko online | membutuhkan | Harga partai
+luma-backend-projek/usecase/toko-online | menghasilkan | Sales Order
+Jumlahnya kurang dari minimal order | muncul saat | Jumlah di bawah minimal order produk
+Toko tidak ditemukan | muncul saat | Tidak ada cabang Supply Chain atau Keduanya
+```

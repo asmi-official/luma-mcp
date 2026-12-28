@@ -144,7 +144,12 @@ func (m *Module) model(ctx context.Context, rc core.RequestContext, in modelIn) 
 				out["ready_queries"], out["ready_queries_note"] = ready, recipesNote
 			}
 		}
-		return tool.JSON(out)
+		// compact, without indentation: the list has to stay under a client's limit as cubes are added
+		list, err := json.Marshal(out)
+		if err != nil {
+			return nil, err
+		}
+		return tool.Text(string(list)), nil
 	}
 	// the rest of those services' cubes, so asking for one cube does not hide e.g. the lines of a document
 	others := []otherCube{}

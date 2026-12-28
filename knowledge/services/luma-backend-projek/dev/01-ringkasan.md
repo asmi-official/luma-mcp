@@ -20,11 +20,11 @@ yang sama. Semua API di bawah `/api` (port bawaan 4000), file upload di `/files/
   hanya cabangnya. Data cabang lain dijawab "tidak ditemukan" (404).
 - **Akses menu**: karyawan hanya bisa memakai menu di role-nya; dicek server di setiap permintaan (`requireMenu`).
 - **Role**: `Owner` (persis, huruf O besar) adalah role khusus. Role lain dibuat Owner di **Role Pengguna**. Asal user
-  (`type_user`): `owner` (register), `pengelola_cabang` (form Cabang), `karyawan` (menu Karyawan).
+  (`type_user`): `owner` (register), `pengelola_cabang` (form Cabang), `karyawan` (menu Karyawan), `pembeli` (daftar di toko online, tanpa usaha dan tanpa menu).
 - **Company pusat dan cabang**: satu tabel `companies`; pusat dibuat saat registrasi, cabang `company_cabang = true`
   menunjuk pusat lewat `header_id`. `company_code` 4 karakter acak dipakai di nomor dokumen.
 - **Nomor dokumen**: naming series per usaha + tahun + kode company: produk `PROD/2026/K7QD/0000001`, karyawan
-  `EMP/...`, pembelian `PBL/...`, laporan masukan `FB/...`. Transaksi memakai `TRX-...`.
+  `EMP/...`, pembelian `PBL/...`, laporan masukan `FB/...`. Sales Order `SO/...`. Transaksi memakai `TRX-...`.
 - **Master data serbaguna** `flex_params`: kategori produk, role, menu aplikasi, metode bayar, satuan, asal
   transaksi, bank VA, e-wallet, platform sosial media, kategori konten.
 - **Format respons**: sukses `{status:"success", message, data[, meta]}`; gagal `{status:"fail"|"error", message[, errors:[{field, message}]]}`.
@@ -51,6 +51,8 @@ yang sama. Semua API di bawah `/api` (port bawaan 4000), file upload di `/files/
 | `usecase/produk-salin-cabang` | `/api/products/copy` | Menyalin produk ke cabang lain |
 | `usecase/menu-pelanggan` | `/api/customer-menus`, `/api/customer-orders` | Menu, pesanan, dan invoice pelanggan dari QR code, tanpa login |
 | `usecase/order-customer` | `/api/transactions/customer-orders`, `/{id}/delivery` | Antrean pesanan menu QR yang belum dikirim, dan history-nya |
+| `usecase/toko-online` | `/api/shops`, `/api/buyer-orders` | Toko online partai, akun pembeli, dan pesanannya |
+| `usecase/sales-order` | `/api/sales-orders` | Supplier menerima atau menolak pesanan partai |
 | `usecase/whatsapp-invoice` | `/api/whatsapp` | Menghubungkan WhatsApp Owner dan mengirim struk PDF otomatis |
 | `usecase/promo-kelola` | `/api/promos` + worker `promo-status` | Promo dan status otomatis |
 | `usecase/inventori-stok-masuk` | `/api/inventories/batches` | Stok masuk barang dan takaran produk |
@@ -100,6 +102,8 @@ luma-backend-projek | berisi | luma-backend-projek/usecase/produk-salin-cabang
 luma-backend-projek | berisi | luma-backend-projek/usecase/kategori-salin-cabang
 luma-backend-projek | berisi | luma-backend-projek/usecase/promo-kelola
 luma-backend-projek | berisi | luma-backend-projek/usecase/transaksi-kasir
+luma-backend-projek | berisi | luma-backend-projek/usecase/toko-online
+luma-backend-projek | berisi | luma-backend-projek/usecase/sales-order
 luma-backend-projek | berisi | luma-backend-projek/usecase/notifikasi
 luma-backend-projek | berisi | luma-backend-projek/usecase/pemasaran-konten-ai
 luma-backend-projek | berisi | luma-backend-projek/usecase/pemasaran-audiens

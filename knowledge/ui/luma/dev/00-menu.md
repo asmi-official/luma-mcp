@@ -31,6 +31,7 @@ digulir.
 | `Transaksi` | - | - | - | - | Grup |
 | `Kasir` | `Transaksi` | `/kasir` | transaksi.md | menu Kasir di role | Menjual produk, bayar Tunai atau QRIS |
 | `Order Customer` | `Transaksi` | `/order-customer` | transaksi.md | menu di role | Pesanan menu QR yang belum dikirim dan history-nya |
+| `Sales Order` | `Transaksi` | `/sales-order` | transaksi.md | menu di role | Pesanan partai dari toko online: terima atau tolak |
 | `Riwayat Transaksi` | `Transaksi` | `/riwayat-transaksi` | transaksi.md | menu Kasir atau Riwayat Transaksi di role | Daftar transaksi, status bayar, cetak struk, export |
 | `Bisnis` | - | - | - | - | Grup |
 | `Produk` | `Bisnis` | `/product` | bisnis.md | menu di role | Katalog produk, SKU, harga, stok |
@@ -67,6 +68,9 @@ Menu `Evaluasi` dan `Iklan` sudah punya tempat di urutan menu tetapi belum ada h
 | URL | Halaman |
 |---|---|
 | `/login`, `/register` | Masuk dan daftar (area akun.md) |
+| `/toko/{id}` | Toko online partai satu supplier, tanpa login (area transaksi.md) |
+| `/toko/keranjang`, `/toko/masuk`, `/toko/daftar` | Keranjang, masuk, dan daftar pembeli |
+| `/toko`, `/toko/pesanan`, `/toko/pesanan/{id}`, `/toko/akun` | Beranda, pesanan, detail pesanan, dan akun pembeli |
 | `/profil` | Profil sendiri dan tombol **Keluar**, dibuka dari ikon profil di kanan atas, untuk semua role (area akun.md) |
 | `/product/create`, `/product/{id}/update` | Tambah/ubah produk |
 | `/karyawan/create`, `/karyawan/{id}/update` | Tambah/ubah karyawan |
@@ -89,5 +93,6 @@ Pengelolaan | berisi | Karyawan
 Pengelolaan | berisi | Cabang
 Transaksi | berisi | Kasir
 Transaksi | berisi | Order Customer
+Transaksi | berisi | Sales Order
 Transaksi | berisi | Riwayat Transaksi
 ```

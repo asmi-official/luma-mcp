@@ -1,0 +1,195 @@
+# Pesanan partai dari toko online (menu Sales Order), Luma CRM. Dua tabel ini tidak memakai soft delete.
+# Belum ada pembayaran atau pengiriman di SO, jadi nilainya BUKAN omzet; omzet hanya dari transactions.
+cubes:
+  - name: sales_orders
+    title: Sales Order (pesanan partai)
+    description: >
+      Satu baris = satu Sales Order untuk satu cabang supplier. Nilai pesanan, bukan uang masuk: jangan digabung
+      dengan omzet.
+    sql_table: public.sales_orders
+    meta:
+      service: luma-backend-projek
+      topics: pesanan partai, grosir, SO, pembeli langganan, nomor PO
+
+    joins:
+      - name: companies
+        relationship: many_to_one
+        sql: "{CUBE}.company_id = {companies}.id"
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        sql: "{CUBE}.owner_id"
+        type: string
+      - name: so_no
+        title: No. Sales Order
+        sql: "{CUBE}.so_no"
+        type: string
+      - name: dipesan
+        title: Waktu dipesan
+        sql: "{CUBE}.created_at"
+        type: time
+      - name: diterima
+        title: Waktu diterima
+        sql: "{CUBE}.confirmed_at"
+        type: time
+      - name: ditolak
+        title: Waktu ditolak
+        sql: "{CUBE}.rejected_at"
+        type: time
+      - name: status
+        title: Status
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.status = 'waiting'"
+              label: Menunggu
+            - sql: "{CUBE}.status = 'confirmed'"
+              label: Diterima
+            - sql: "{CUBE}.status = 'rejected'"
+              label: Ditolak
+          else:
+            label: Lainnya
+      - name: reject_reason
+        title: Alasan ditolak
+        sql: "{CUBE}.reject_reason"
+        type: string
+      - name: buyer_name
+        title: Pembeli
+        description: Nama usaha pembeli, diketik pembeli di setiap pesanan
+        sql: "{CUBE}.buyer_name"
+        type: string
+      - name: contact_name
+        title: Penerima
+        sql: "{CUBE}.contact_name"
+        type: string
+      - name: contact_phone
+        title: Nomor WhatsApp pembeli
+        description: Pakai ini, bukan nama, untuk mengenali pembeli yang sama
+        sql: "{CUBE}.contact_phone"
+        type: string
+      - name: address
+        title: Alamat kirim
+        sql: "{CUBE}.address"
+        type: string
+      - name: customer_po_no
+        title: Nomor PO pembeli
+        sql: "{CUBE}.customer_po_no"
+        type: string
+      - name: note
+        title: Catatan
+        sql: "{CUBE}.note"
+        type: string
+      - name: total
+        title: Total
+        description: Harga partai x jumlah, belum termasuk pajak
+        sql: "{CUBE}.total"
+        type: number
+
+    segments:
+      - name: belum_dijawab
+        title: Belum dijawab
+        description: Masih di tab Menunggu menu Sales Order
+        sql: "{CUBE}.status = 'waiting'"
+
+    measures:
+      - name: jumlah
+        title: Jumlah Sales Order
+        type: count
+      - name: jumlah_diterima
+        title: Jumlah diterima
+        type: count
+        filters:
+          - sql: "{CUBE}.status = 'confirmed'"
+      - name: nilai_diterima
+        title: Nilai pesanan diterima
+        description: Nilai SO yang diterima. Bukan uang masuk
+        sql: "{CUBE}.total"
+        type: sum
+        filters:
+          - sql: "{CUBE}.status = 'confirmed'"
+      - name: nilai_menunggu
+        title: Nilai pesanan menunggu
+        sql: "{CUBE}.total"
+        type: sum
+        filters:
+          - sql: "{CUBE}.status = 'waiting'"
+      - name: jumlah_pembeli
+        title: Jumlah pembeli
+        sql: "{CUBE}.buyer_id"
+        type: count_distinct
+
+  - name: sales_order_items
+    title: Produk di Sales Order
+    description: >
+      Produk di setiap SO, harga saat dipesan. Measure hanya menghitung SO yang Diterima.
+    sql_table: public.sales_order_items
+    meta:
+      service: luma-backend-projek
+      topics: produk partai terlaris, rencana produksi
+
+    joins:
+      - name: sales_orders
+        relationship: many_to_one
+        sql: "{CUBE}.sales_order_id = {sales_orders}.id"
+      - name: products
+        relationship: many_to_one
+        sql: "{CUBE}.product_id = {products}.id"
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        sql: "{CUBE}.owner_id"
+        type: string
+      - name: product_name
+        title: Produk
+        description: Nama saat dipesan
+        sql: "{CUBE}.product_name"
+        type: string
+      - name: unit
+        title: Satuan
+        sql: "{CUBE}.unit"
+        type: string
+      - name: quantity
+        title: Jumlah
+        sql: "{CUBE}.quantity"
+        type: number
+      - name: price
+        title: Harga partai
+        description: Harga satuan saat dipesan
+        sql: "{CUBE}.price"
+        type: number
+      - name: lead_time_days
+        title: Lama pengerjaan (hari)
+        sql: "{CUBE}.lead_time_days"
+        type: number
+      - name: is_confirmed
+        title: SO-nya diterima
+        sql: "(SELECT s.status = 'confirmed' FROM public.sales_orders s WHERE s.id = {CUBE}.sales_order_id)"
+        type: boolean
+        public: false
+
+    measures:
+      - name: jumlah_dipesan
+        title: Jumlah dipesan
+        sql: "{CUBE}.quantity"
+        type: sum
+        filters:
+          - sql: "{is_confirmed}"
+      - name: nilai
+        title: Nilai pesanan
+        description: Harga partai x jumlah, belum termasuk pajak. Bukan uang masuk
+        sql: "{CUBE}.price * {CUBE}.quantity"
+        type: sum
+        filters:
+          - sql: "{is_confirmed}"
