@@ -54,7 +54,8 @@ arahan untuk AI. Kategori bawaan Luma tidak bisa diubah. API: `/api/marketing-co
 1. Tab **Jadwal**: buat jadwal (nama, brief, kategori, tema, gambar/slide/Story/video, pengulangan sekali/harian/mingguan, hari,
    jam tayang WIB, tanggal mulai/selesai, akun, **Dibuat Oleh**, referensi). Aksi **Edit**, **Hentikan** / **Aktifkan**, **Hapus**.
 2. Tab **Akan Tayang (7 hari)** dan **Riwayat (60 hari)**: daftar tayang dengan status (Terjadwal, Sedang Diposting, Tayang, Gagal, Dilewati,
-   Dibatalkan, Unggah Manual). Aksi: coba ulang, batalkan, salin caption, **Tandai Sudah Tayang** (link post opsional),
+   Dibatalkan, Unggah Manual; **Perlu Diatur** untuk video TikTok yang belum diatur). Aksi: **Atur Posting TikTok** /
+   **Ubah Posting TikTok** (pilih siapa yang bisa melihat, komentar/duet/stitch, label promosi, label AI; wajib sebelum tayang), coba ulang, batalkan, salin caption, **Tandai Sudah Tayang** (link post opsional),
    **Hapus dari daftar**.
 
 API: `/api/marketing-schedules` (+ `PATCH /{id}/active`), `/api/marketing-publications` (`retry`, `cancel`,
@@ -95,6 +96,7 @@ Konten — tombol Simpan Hasil | memanggil | POST /api/marketing-contents/{id}/r
 Konten | memanggil | POST /api/marketing-contents/{id}/approve
 Kategori Konten | memanggil | POST /api/marketing-content-categories
 Jadwal Tayang | memanggil | POST /api/marketing-schedules
+Jadwal Tayang — tombol Atur Posting TikTok | memanggil | PUT /api/marketing-publications/{id}/tiktok
 Jadwal Tayang — tombol Tandai Sudah Tayang | memanggil | POST /api/marketing-publications/{id}/mark-published
 Audiens | memanggil | GET /api/marketing-audience
 Audiens — tombol Perbarui | memanggil | POST /api/marketing-audience/{id}/refresh

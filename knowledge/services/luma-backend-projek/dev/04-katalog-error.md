@@ -122,6 +122,13 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Slide %d gagal dibuat: %s. Slide yang sudah jadi tetap tersimpan; klik Lanjutkan untuk membuat sisanya.` | 502 | `pemasaran-konten-ai` | Satu slide gagal, sering karena kuota gambar habis | Klik Lanjutkan nanti |
 | `AI tidak berhasil menyusun rancangan slide, silakan buat ulang` | 502 | `pemasaran-konten-ai` | AI gagal | Buat ulang |
 | `Slide dan Story belum bisa diposting ke TikTok. Hapus centang akun %s` | 400 | `pemasaran-konten-ai` | Akun TikTok Otomatis dipilih | Hapus centang akun TikTok |
+| `Atur dulu posting TikTok ini di Jadwal Tayang, lalu kirim` | - | `pemasaran-jadwal-dan-tayang` | Alasan tayang Dilewati: posting TikTok belum diatur, atau kontennya diganti sesudah diatur | Klik **Atur Posting TikTok** di Jadwal Tayang |
+| `Selama Luma belum lolos audit TikTok, postingan hanya bisa "Hanya saya" dan akun TikTok-nya harus privat` | - | `pemasaran-jadwal-dan-tayang` | Alasan tayang Gagal: aturan TikTok untuk aplikasi yang belum diaudit | Pilih **Hanya saya** dan buat akun TikTok privat |
+| `Akun TikTok ini tidak lagi mengizinkan pilihan privasi itu. Atur ulang posting TikTok-nya, lalu kirim lagi` | - | `pemasaran-jadwal-dan-tayang` | Alasan tayang Gagal: pengaturan akun TikTok berubah | Atur ulang posting TikTok-nya |
+| `Pengaturan ini hanya untuk akun TikTok yang diposting otomatis` | 400 | `pemasaran-jadwal-dan-tayang` | Bukan akun TikTok otomatis | Hubungkan akun TikTok dulu |
+| `Kontennya belum jadi. Tunggu sampai selesai, lalu atur lagi` | 400 | `pemasaran-jadwal-dan-tayang` | Konten masih dibuat | Tunggu kontennya selesai |
+| `Tayang ini tidak bisa diatur` | 409 | `pemasaran-jadwal-dan-tayang` | Sudah tayang, sedang diposting, atau dibatalkan | Muat ulang |
+| `Pengaturan TikTok hanya bisa disetujui langsung di Luma` | 403 | `pemasaran-jadwal-dan-tayang` | Disimpan lewat x-api-key atau AI | Atur sendiri di Jadwal Tayang |
 | `Konten ini tidak menunggu gambar` | 409 | `pemasaran-konten-ai` | Gambarnya sudah ada atau sedang dibuat AI Luma | Muat ulang; hapus atau buat ulang kontennya bila perlu |
 | `Konten ini butuh %d gambar, yang dikirim %d` | 400 | `pemasaran-konten-ai`, `luma-mcp-sambungan` | Jumlah gambar tidak sama dengan jumlah slide | Unggah sebanyak slidenya |
 | `Video hanya bisa dibuat AI Luma` | 400 | `pemasaran-konten-ai` | Video dengan pembuat lain | Pilih AI Luma |

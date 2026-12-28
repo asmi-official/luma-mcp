@@ -16,7 +16,7 @@ Status tayang (`status`, label layar):
 | `publishing` | Sedang Diposting | sedang dikirim ke platform |
 | `published` | Tayang | sudah tayang (atau ditandai sudah diunggah) |
 | `failed` | Gagal | platform menolak / error; `error` berisi alasan |
-| `skipped` | Dilewati | konten tidak siap saat jam tayang, akun dihapus, atau server mati saat jam tayang |
+| `skipped` | Dilewati | konten tidak siap saat jam tayang, posting TikTok belum diatur, akun dihapus, atau server mati saat jam tayang |
 | `cancelled` | Dibatalkan | dibatalkan pengguna |
 | `manual` | Unggah Manual | akun manual: konten siap, pemilik mengunggah sendiri |
 
@@ -34,6 +34,15 @@ Filter tayang: **Terjadwal**, **Konten Sedang Dibuat**, **Menunggu Persetujuan**
 **Gagal / Error**, **Dilewati**, **Konten Ditolak**, **Konten Gagal Dibuat**. Aksi tayang: coba ulang ("Luma mencoba
 memosting lagi dalam beberapa saat."), batalkan, **Tandai Sudah Tayang** ("Untuk konten yang kamu unggah sendiri. Link
 post opsional."), salin caption, **Hapus dari daftar**.
+
+**Atur Posting TikTok**: TikTok mewajibkan pemilik memilih sendiri cara setiap video tayang, jadi postingan TikTok
+otomatis tidak dikirim sebelum diatur. Setelah kontennya jadi, tayang itu berlabel **Perlu Diatur** dan punya tombol
+**Atur Posting TikTok**. Formnya: pratinjau, akun tujuan, **Caption**, **Siapa yang bisa melihat** (wajib dipilih, tidak
+ada bawaan), izin **Komentar** / **Duet** / **Stitch**, tanda **Konten ini mempromosikan merek, produk, atau jasa**
+(**Usaha sendiri** dan/atau **Kerja sama berbayar dengan pihak lain**), dan **Dibuat dengan AI**. Tekan **Setujui
+Jadwal** (atau **Posting** bila jamnya sudah lewat). Tayang yang sudah Dilewati atau Gagal langsung dikirim lagi setelah
+diatur. Bila kontennya dibuat ulang, atur lagi. Video bisa perlu beberapa menit sampai muncul di profil TikTok.
+Selama Luma belum lolos audit TikTok, postingan hanya bisa **Hanya saya** dan akun TikTok-nya harus privat.
 
 Kapan konten dibuat: untuk akun otomatis sekitar **2 jam** sebelum jam tayang; bila ada akun manual (butuh persetujuan)
 sekitar **24 jam** sebelumnya. Konten akun manual harus disetujui di menu **Konten**; konten untuk akun otomatis
@@ -62,6 +71,7 @@ kecuali video.
 - "Setujui kontennya dulu di menu Konten, lalu coba ulang": tayang untuk akun manual menunggu persetujuan.
 - "Instagram hanya menerima gambar JPEG; buat ulang kontennya" / "Instagram mengambil file dari alamat publik HTTPS":
   masalah file/alamat server; buat ulang konten, bila berulang hubungi Tim IT.
+- "Atur dulu posting TikTok ini di Jadwal Tayang, lalu kirim": klik **Atur Posting TikTok** di tayang itu.
 - Slide dan Story hanya untuk Instagram dan Facebook (akun TikTok Otomatis ditolak).
 - Konten dari tombol **Unggah** di menu Konten juga muncul di sini. Untuk akun Manual, slide diunduh satu per satu.
 - Mengubah, menghentikan, atau menghapus jadwal membuang tayang yang belum terjadi; perencana membuatnya lagi sesuai isi
@@ -79,6 +89,8 @@ kecuali video.
 | Tayang: coba ulang | `POST /api/marketing-publications/{id}/retry` | `retryPublicationService` |
 | Tayang: batalkan | `POST /api/marketing-publications/{id}/cancel` | `cancelPublicationService` |
 | Tayang: tandai sudah tayang (`permalink` opsional) | `POST /api/marketing-publications/{id}/mark-published` | `markPublishedService` |
+| Tayang TikTok: info akun terbaru (nama, pilihan privasi, durasi maksimal) | `GET /api/marketing-publications/{id}/tiktok` | `marketing-publications/tiktok-settings.ts` |
+| Tayang TikTok: simpan pengaturan (`title`, `privacy_level`, `allow_comment`, `allow_duet`, `allow_stitch`, `own_brand`, `branded_content`, `ai_generated`) | `PUT /api/marketing-publications/{id}/tiktok` | `saveTikTokSettingsService` |
 | Tayang: hapus dari daftar (`ids`, maks. 200) | `POST /api/marketing-publications/delete`, `DELETE /api/marketing-publications/{id}` | `deletePublicationsService` |
 | Perencana (otomatis) | worker `marketing-schedule-planner`, tiap 1 menit | `marketing-schedules/planner.ts` |
 | Penerbit (otomatis) | worker `marketing-publisher`, tiap 30 detik | `marketing-publications/publisher.ts` |
@@ -119,6 +131,7 @@ kecuali video.
    - akun sudah dihapus → `skipped`;
    - konten belum siap (dihapus, ditolak, gagal, belum selesai; akun manual: belum disetujui) → `skipped` dengan alasan;
    - akun manual dan konten disetujui → `manual`;
+   - akun TikTok otomatis yang belum diatur, atau filenya sudah berganti sejak diatur → `skipped` "Atur dulu posting TikTok ini di Jadwal Tayang, lalu kirim";
    - terlalu lama terlewat (server mati) → `skipped` "Terlewat: server tidak berjalan saat jam tayang";
    - otomatis: token disiapkan (`pemasaran-akun-sosial-media`), file diposting (gambar: Facebook foto, Instagram foto,
      TikTok video pendek dari gambar; slide: postingan beberapa foto di Facebook, carousel di Instagram; Story: Story di
@@ -155,10 +168,16 @@ kecuali video.
 | 20 | Ganti ke brief cabang lain | `Validasi gagal` + `Brief ini milik cabang lain` | 400 | idem |
 | 21 | Story bertepatan dengan jam lain | `Validasi gagal` + `Story tayang 30 menit setelah postingan <jam>, bertepatan dengan jam tayang lain. Ubah salah satu jamnya` | 400 | `marketing-schedules/options.ts` |
 | 22 | Kategori bergantian | `Kategori wajib dipilih` / `Maksimal 7 kategori` | 400 | idem |
+| 23 | Pengaturan TikTok: isian | `Validasi gagal` + `Pilih siapa yang bisa melihat postingan ini` / `Konten kerja sama berbayar tidak bisa diposting sebagai privat` / `Maksimal 2200 karakter` | 400 | `marketing-publications/tiktok-settings.ts` |
+| 24 | Pengaturan TikTok: bukan akun TikTok otomatis / konten belum jadi | `Pengaturan ini hanya untuk akun TikTok yang diposting otomatis` / `Kontennya belum jadi. Tunggu sampai selesai, lalu atur lagi` | 400 | idem |
+| 25 | Pengaturan TikTok: status salah | `Tayang ini tidak bisa diatur` (`Hanya tayang yang belum terposting yang bisa diatur`) | 409 | idem |
+| 26 | Pengaturan TikTok lewat x-api-key atau AI | `Pengaturan TikTok hanya bisa disetujui langsung di Luma` | 403 | idem |
 
 Alasan yang disimpan penerbit di `error`: `Akun sosial media sudah dihapus`, `Konten tayang ini sudah dihapus`,
 `Konten ditolak dan belum dibuat ulang sampai jam tayang`, `Konten belum selesai dibuat AI sampai jam tayang`,
-`Terlewat: server tidak berjalan saat jam tayang`, `Konten dihapus sebelum jam tayang`, `Dibatalkan pengguna`,
+`Terlewat: server tidak berjalan saat jam tayang`, `Atur dulu posting TikTok ini di Jadwal Tayang, lalu kirim`,
+`Selama Luma belum lolos audit TikTok, postingan hanya bisa "Hanya saya" dan akun TikTok-nya harus privat`,
+`Akun TikTok ini tidak lagi mengizinkan pilihan privasi itu. Atur ulang posting TikTok-nya, lalu kirim lagi`, `Konten dihapus sebelum jam tayang`, `Dibatalkan pengguna`,
 `Instagram mengambil file dari alamat publik HTTPS:
 isi PUBLIC_BASE_URL di .env (atau jalankan tunnel)`, `Instagram hanya menerima gambar JPEG; buat ulang kontennya`,
 `File <video/gambar> konten tidak ditemukan di server`, `File slide <n> tidak ditemukan di server`, `ffmpeg belum terpasang di server, video TikTok tidak bisa dibuat`,
@@ -171,8 +190,8 @@ dan pesan platform.
 |---|---|---|---|
 | `marketing_publications` | `status` | `pending` → `publishing` → `published` / `failed` | Penerbit, akun otomatis |
 | `marketing_publications` | `status` | `pending` → `manual` → `published` | Akun manual, lalu Tandai Sudah Tayang |
-| `marketing_publications` | `status` | `pending` → `skipped` | Konten tidak siap, akun dihapus, terlewat |
-| `marketing_publications` | `status` | `failed`/`skipped` → `pending` | Coba ulang |
+| `marketing_publications` | `status` | `pending` → `skipped` | Konten tidak siap, posting TikTok belum diatur, akun dihapus, terlewat |
+| `marketing_publications` | `status` | `failed`/`skipped` → `pending` | Coba ulang, atau pengaturan TikTok disimpan |
 | `marketing_publications` | `status` | `pending`/`failed`/`manual` → `cancelled` | Batalkan |
 | `marketing_contents` | baris baru | — → `queued` | Perencana |
 | `marketing_contents` | `status` | `failed` → `queued` | Otomatis tiap jam, konten jadwal selain video yang tayangnya masih menunggu |
@@ -182,7 +201,7 @@ dan pesan platform.
 `marketing_schedules` (`repeat_type`, `days_of_week`, `publish_times`, `start_date`, `end_date`, `is_active`,
 `category_ids`, `prepare_weekly`, `with_story`, `facebook_single_image`),
 `marketing_schedule_accounts`, `marketing_schedule_references`, `marketing_publications` (`schedule_id`, `content_id`,
-`social_account_id`, `scheduled_at`, `status`, `error`, `permalink`, `published_at`).
+`social_account_id`, `scheduled_at`, `status`, `error`, `permalink`, `published_at`, `tiktok_settings`).
 
 ## Catatan / belum jelas
 
@@ -201,6 +220,9 @@ Tayang Sedang Diposting | lalu | Tayang
 Tayang Sedang Diposting | lalu | Tayang Gagal
 Tayang Terjadwal | lalu | Tayang Unggah Manual
 Tayang Unggah Manual | lalu | Tayang
+Jadwal Tayang — tombol Atur Posting TikTok | memanggil | PUT /api/marketing-publications/{id}/tiktok
+Atur dulu posting TikTok ini di Jadwal Tayang, lalu kirim | ditolak bila | Aturan: posting TikTok harus diatur pemilik
+Aturan: posting TikTok harus diatur pemilik | diatur di | Jadwal Tayang
 Tayang Terjadwal | lalu | Tayang Dilewati
 Tayang Gagal | lalu | Tayang Terjadwal
 Tayang konten | mengirim ke | Instagram
