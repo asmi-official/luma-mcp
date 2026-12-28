@@ -1,6 +1,6 @@
 {
  "source": {
-  "repo": "luma-backend-projek@d5a65b835146",
+  "repo": "luma-backend-projek@fbbfbfd9c019",
   "file": "routes declared in code (luma-routes)",
   "ref": "dev",
   "commit": ""
@@ -198,6 +198,46 @@
      "method": "DELETE",
      "path": "/api/api-keys/{id}",
      "target": "/api/api-keys/{id}",
+     "scopes": [
+      "login"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "luma-backend-projek:buyer-orders",
+   "upstreams": [
+    "luma-backend-projek"
+   ],
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/api/buyer-orders",
+     "target": "/api/buyer-orders",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/buyer-orders",
+     "target": "/api/buyer-orders",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/buyer-orders/suppliers",
+     "target": "/api/buyer-orders/suppliers",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/buyer-orders/{id}",
+     "target": "/api/buyer-orders/{id}",
      "scopes": [
       "login"
      ]
@@ -1731,6 +1771,60 @@
      "scopes": [
       "login"
      ]
+    }
+   ]
+  },
+  {
+   "group": "luma-backend-projek:sales-orders",
+   "upstreams": [
+    "luma-backend-projek"
+   ],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/api/sales-orders",
+     "target": "/api/sales-orders",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/sales-orders/{id}",
+     "target": "/api/sales-orders/{id}",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/sales-orders/{id}/confirm",
+     "target": "/api/sales-orders/{id}/confirm",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/sales-orders/{id}/reject",
+     "target": "/api/sales-orders/{id}/reject",
+     "scopes": [
+      "login"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "luma-backend-projek:shops",
+   "upstreams": [
+    "luma-backend-projek"
+   ],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/api/shops/{id}",
+     "target": "/api/shops/{id}",
+     "scopes": []
     }
    ]
   },
