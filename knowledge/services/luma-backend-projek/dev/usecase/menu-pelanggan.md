@@ -24,6 +24,7 @@ dengan link bukti. **Tunai tidak ada di sini**: pelanggan menunjukkan daftar pes
   **Buka Aplikasi untuk Bayar**, lalu berubah sendiri menjadi **Pembayaran berhasil**. Link-nya menjadi bukti pesanan.
 
 **Yang dilihat usaha**
+- Pesanan yang sudah lunas masuk antrean **Order Customer** (`order-customer`) sampai ditandai **Sudah Dikirim**.
 - Pesanan ada di **Riwayat Transaksi** dengan asal **Pesanan QR Menu**, nama, dan nomor WhatsApp pelanggan. Bisa dicari dengan
   ketiganya: nama, nomor WhatsApp, atau nomor pesanan.
 - Notifikasi **Pembayaran berhasil** muncul saat pesanannya lunas.

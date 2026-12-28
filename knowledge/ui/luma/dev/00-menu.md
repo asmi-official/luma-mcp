@@ -30,6 +30,7 @@ digulir.
 | `Dashboard` | - | `/dashboard` | bisnis.md | login | Halaman awal: ringkasan usaha dan insight AI |
 | `Transaksi` | - | - | - | - | Grup |
 | `Kasir` | `Transaksi` | `/kasir` | transaksi.md | menu Kasir di role | Menjual produk, bayar Tunai atau QRIS |
+| `Order Customer` | `Transaksi` | `/order-customer` | transaksi.md | menu di role | Pesanan menu QR yang belum dikirim dan history-nya |
 | `Riwayat Transaksi` | `Transaksi` | `/riwayat-transaksi` | transaksi.md | menu Kasir atau Riwayat Transaksi di role | Daftar transaksi, status bayar, cetak struk, export |
 | `Bisnis` | - | - | - | - | Grup |
 | `Produk` | `Bisnis` | `/product` | bisnis.md | menu di role | Katalog produk, SKU, harga, stok |
@@ -87,5 +88,6 @@ Pemasaran | berisi | Kategori Konten
 Pengelolaan | berisi | Karyawan
 Pengelolaan | berisi | Cabang
 Transaksi | berisi | Kasir
+Transaksi | berisi | Order Customer
 Transaksi | berisi | Riwayat Transaksi
 ```

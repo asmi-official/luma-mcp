@@ -1,4 +1,4 @@
-# Transaksi: Kasir dan Riwayat Transaksi — Luma CRM
+# Transaksi: Kasir, Order Customer, dan Riwayat Transaksi — Luma CRM
 
 ## Kasir (`/kasir`)
 
@@ -29,6 +29,24 @@
 | **Atur** pajak | `PUT /api/cabangs/{id}` |
 | Batalkan QRIS | `POST /api/transactions/{id}/cancel-payment` |
 
+## Order Customer (`/order-customer`)
+
+"Pesanan dari menu QR yang sudah dibayar. Tekan Sudah Dikirim setelah pesanannya sampai ke pelanggan." Pencarian "Cari nomor,
+nama, atau produk..." dan pilihan cabang.
+
+- Tab **Belum Dikirim** (dengan jumlahnya): satu kartu per pesanan, yang lunas paling dulu di atas, diperbarui tiap 10 detik. Berisi No.
+  Pesanan, nama, lama menunggu (merah mulai 15 menit), semua item, total, metode, tombol WhatsApp, dan **Sudah Dikirim**.
+- Tab **History**: **Dipesan**, **Dikirim**, total, dan status **Sudah Dikirim** atau **Refund**, terbaru di atas. Tombol panah
+  mengembalikan pesanan ke **Belum Dikirim**.
+- Menekan kartunya membuka **Detail Transaksi**, sama seperti di Riwayat Transaksi.
+
+| Tombol | API |
+|---|---|
+| Kedua tab | `GET /api/transactions/customer-orders` |
+| **Sudah Dikirim**, tombol panah | `POST /api/transactions/{id}/delivery` |
+
+Detail aturan: `luma-backend-projek/usecase/order-customer`.
+
 ## Riwayat Transaksi (`/riwayat-transaksi`)
 
 "Lihat semua transaksi penjualan dari kasir di setiap cabang, lengkap dengan item dan metode pembayarannya." Ringkasan **Total
@@ -57,6 +75,8 @@ Detail aturan: `luma-backend-projek/usecase/transaksi-kasir` dan `luma-backend-p
 
 ```relasi
 Kasir | memanggil | POST /api/transactions
+Order Customer | memanggil | GET /api/transactions/customer-orders
+Order Customer — tombol Sudah Dikirim | memanggil | POST /api/transactions/{id}/delivery
 Riwayat Transaksi | memanggil | GET /api/transactions
 Kasir — tombol Tutup Kasir | memanggil | POST /api/cashier-shifts/{id}/close
 Riwayat Transaksi — tombol Batalkan Transaksi | memanggil | POST /api/transactions/{id}/refund
