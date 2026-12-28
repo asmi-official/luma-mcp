@@ -12,7 +12,8 @@ Menu **Cabang** (`/cabang`): daftar cabang dengan pencarian "Cari nama atau kode
 membuka form dua bagian:
 
 - **Informasi Cabang**: **Nama Cabang**, **Kode Cabang** (dibuat otomatis oleh sistem), **Alamat**, **Nomor Telepon /
-  WhatsApp**, **Jam Operasional (Buka)** dan **Jam Operasional (Tutup)**, **Pajak Penjualan (%)** (boleh kosong = tanpa pajak).
+  WhatsApp**, **Jam Operasional (Buka)** dan **Jam Operasional (Tutup)**, **Jenis Usaha**
+  (**UMKM**, **Supply Chain**, atau **Keduanya**; bawaannya UMKM), **Pajak Penjualan (%)** (boleh kosong = tanpa pajak).
 - **Akses Cabang** ("Atur yang bertanggung jawab mengelola cabang ini."): nyalakan **Aktifkan akun pengelola**, lalu isi
   **Username**, **Nama Pengguna**, **Email**, **Nomor HP Pengelola**, **Password**, **Role**. Pengelola nanti login
   dengan email dan password ini.
@@ -51,6 +52,7 @@ detail, ringkasan, dan angka hari ini butuh menu **Cabang**.
 | `phone` | Ya | tidak kosong | |
 | `open_time`, `close_time` | Ya | `HH:mm` atau `HH:mm:ss`, disimpan `HH:mm:ss` | |
 | `tax_rate` | Tidak | 0 sampai 100, paling banyak 2 angka desimal | Pajak penjualan dalam persen, bawaan 0 |
+| `business_type_id` | Tidak | id flex_params `BUSINESS_TYPE` | Jenis Usaha, bawaan `UMKM` |
 | `manager` | Tidak | objek; bila dikirim semua field-nya wajib | Akun pengelola |
 | `manager.username`, `manager.full_name`, `manager.email`, `manager.password`, `manager.role`, `manager.phone` | Ya (dalam `manager`) | email/username/phone unik di `users` | `role` = nama role dari menu Role Pengguna |
 
@@ -86,6 +88,7 @@ Ubah: semua field opsional; `manager` berisi field yang mau diganti saja. Bila c
 | 12 | Data baru tanpa cabang yang bisa dipakai | `Validasi gagal` + `Cabang wajib dipilih` | 400 | `access/service.ts` |
 | 13 | Memindahkan data ke cabang lain | `Validasi gagal` + `Cabang tidak dapat diubah setelah dibuat` | 400 | `access/service.ts` |
 | 14 | Pajak salah | `Validasi gagal` + `Pajak harus angka 0 sampai 100, paling banyak 2 angka di belakang koma` | 400 | `company/tax.ts` |
+| 15 | Jenis usaha bukan pilihan yang ada | `Validasi gagal` + `Jenis usaha tidak valid` / `Jenis usaha tidak ditemukan` | 400 | `company/business-type.ts` |
 
 ## Aturan bisnis
 
@@ -97,6 +100,9 @@ Ubah: semua field opsional; `manager` berisi field yang mau diganti saja. Bila c
 - Produk, kategori, promo, stok masuk, dan data pemasaran masing-masing milik satu cabang dan tidak bisa dipindah. Tanpa pilihan
   cabang, data baru masuk ke Pusat.
 - Pajak berlaku untuk penjualan cabang itu setelah disimpan. Setiap cabang, termasuk Pusat, diatur sendiri; hanya Owner.
+- Jenis usaha diatur sendiri-sendiri untuk tiap cabang, termasuk Pusat, dan bisa diubah kapan saja lewat **Ubah Cabang**. UMKM =
+  melayani pembeli langsung lewat Kasir; Supply Chain = memasok pesanan jumlah besar ke usaha lain, misalnya maklon atau
+  distributor; Keduanya = dua-duanya. Untuk sekarang hanya penanda, belum mengubah menu atau fitur cabang itu.
 - Menghapus cabang tidak menghapus akun pengelolanya.
 - Angka di daftar dan **Lihat Detail** memakai WIB. Penjualan = transaksi Lunas menurut waktu lunasnya, termasuk pajak.
   Pengeluaran = yang berstatus Selesai menurut tanggalnya (Draft dan Void tidak dihitung). Arus bersih = penjualan dikurangi
@@ -145,7 +151,7 @@ Pesan lain: `Berhasil mengambil data cabang` (daftar, berpaginasi), `Berhasil me
 
 ## Data yang dicek
 
-`companies` (`company_cabang`, `header_id`, `owner_id`, `company_code`, `open_time`, `close_time`, `deleted_at`),
+`companies` (`company_cabang`, `header_id`, `owner_id`, `company_code`, `open_time`, `close_time`, `business_type_id`, `deleted_at`),
 `users` (`type_user = pengelola_cabang`, `company_id` = id cabang).
 
 ## Catatan / belum jelas
