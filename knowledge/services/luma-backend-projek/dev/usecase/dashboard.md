@@ -65,7 +65,7 @@ bila AI-nya yang bermasalah (`ai_limit`, `ai_timeout`, `ai_unavailable`, `ai_tri
 
 - Hanya transaksi Lunas menurut waktu lunasnya. **Penjualan** termasuk pajak; laba dan angka produk sebelum pajak.
 - `growth_percent` kosong bila tidak ada pembanding.
-- Stok menipis = produk aktif dengan stok 10 atau kurang.
+- Stok menipis = produk aktif yang punya harga jual, dengan stok 10 atau kurang.
 - Angka periode lebih dari 31 hari disimpan di memori server 5 menit, jadi transaksi terbaru bisa telat terlihat di sana. Periode
   yang lebih pendek, stok menipis, dan aktivitas selalu dihitung baru.
 - Insight disimpan di memori server: satu tulisan per cabang dan periode setiap hari, untuk periode Hari Ini tiap 3 jam. Server yang

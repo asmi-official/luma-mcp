@@ -33,6 +33,8 @@ Butuh menu **Riwayat Transaksi**, tidak cukup menu Kasir.
 
 - "Harga, promo, atau pajak baru saja berubah. Periksa totalnya lalu coba lagi.": harga di layar sudah lama; ulangi.
 - "Pembayaran dibatalkan: Stok ... tersisa ...": kurangi jumlahnya, atau tambah stok produknya.
+- "Cabang ini tidak berjualan di Kasir": **Jenis Usaha** cabangnya **Supply Chain**. Owner bisa mengubahnya menjadi **Keduanya** di menu
+  **Cabang**. Kasir yang masih terbuka tetap bisa ditutup.
 - Tanda **Tes**: dibayar lewat Midtrans Sandbox (`midtrans-hubungkan`). Tidak memotong stok dan tidak dihitung di ringkasan,
   Dashboard, Detail Cabang, analitik produk, maupun jawaban Chat AI.
 - Karyawan butuh menu **Kasir** di role-nya, dan hanya melihat cabang yang diberikan kepadanya.
@@ -92,7 +94,7 @@ Daftar: `search`, `payment_method`, `source`, `start_date` dan `end_date` (maks.
 | 3 | Jumlah bukan bilangan bulat positif | `Jumlah harus bilangan bulat lebih dari 0` | 400 | idem |
 | 4 | Metode tidak dikenal | `Metode pembayaran harus TUNAI, QRIS, VA, atau E-WALLET` | 400 | idem |
 | 5 | Produk tidak ada di cabang | `Ada produk yang tidak ditemukan di cabang ini` | 404 | `transactions/service.ts` |
-| 6 | Produk nonaktif atau stok kurang | `Pembayaran dibatalkan: ...` | 409 | idem |
+| 6 | Produk nonaktif, stok kurang, atau belum punya harga jual | `Pembayaran dibatalkan: ...` | 409 | idem |
 | 7 | Total berbeda dari hitungan server | `Harga, promo, atau pajak baru saja berubah. Periksa totalnya lalu coba lagi.` | 409 | idem |
 | 8 | Transaksi usaha atau cabang lain | `Transaksi tidak ditemukan` | 404 | idem |
 | 9 | Lebih dari 200 produk | `Maksimal 200 produk per transaksi` | 400 | `transactions/validation.ts` |

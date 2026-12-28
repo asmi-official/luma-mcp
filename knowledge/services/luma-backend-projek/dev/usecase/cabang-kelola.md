@@ -102,12 +102,13 @@ Ubah: semua field opsional; `manager` berisi field yang mau diganti saja. Bila c
 - Pajak berlaku untuk penjualan cabang itu setelah disimpan. Setiap cabang, termasuk Pusat, diatur sendiri; hanya Owner.
 - Jenis usaha diatur sendiri-sendiri untuk tiap cabang, termasuk Pusat, dan bisa diubah kapan saja lewat **Ubah Cabang**. Layanan & Penjualan =
   melayani pembeli langsung lewat Kasir; Supply Chain = memasok pesanan jumlah besar ke usaha lain, misalnya maklon atau
-  distributor; Keduanya = dua-duanya. Untuk sekarang hanya penanda, belum mengubah menu atau fitur cabang itu.
+  distributor; Keduanya = dua-duanya. Isian produk mengikutinya (`produk-kelola`). Cabang
+  Supply Chain tidak bisa berjualan di Kasir dan menu QR-nya kosong; data produknya tetap, jadi kembali seperti semula saat jenisnya diganti.
 - Menghapus cabang tidak menghapus akun pengelolanya.
 - Angka di daftar dan **Lihat Detail** memakai WIB. Penjualan = transaksi Lunas menurut waktu lunasnya, termasuk pajak.
   Pengeluaran = yang berstatus Selesai menurut tanggalnya (Draft dan Void tidak dihitung). Arus bersih = penjualan dikurangi
   pengeluaran sejak tanggal 1 bulan ini.
-- Stok menipis = produk aktif dengan stok 10 atau kurang; lima yang paling sedikit ditampilkan. Bahan baku tidak dihitung.
+- Stok menipis = produk aktif yang punya harga jual, dengan stok 10 atau kurang; lima yang paling sedikit ditampilkan. Bahan baku tidak dihitung.
 - Kartu Transaksi dan Pengeluaran di detail hanya tampil bila pengguna punya menu Riwayat Transaksi dan Pengeluaran.
 
 ## Perubahan status dan efek samping
