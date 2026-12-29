@@ -146,7 +146,7 @@ PO pindah ke **History** kalau barangnya lengkap dan sudah lunas, atau dibatalka
 - **Sisa ditutup sebelum dibayar**: yang ditagih hanya barang yang sudah datang.
 - **PDF tidak sampai ke supplier**: PO tetap terbit. Tekan **Kirim Ulang**, atau **Unduh PDF** lalu kirim sendiri.
 - **Dikonfirmasi otomatis padahal uangnya tidak sampai**: supplier menghubungi penjual, lalu penjual masih bisa menekan **Batalkan Pembayaran**.
-- **Bukti pembayaran tidak sampai ke supplier**: hitungan 3 hari baru mulai saat terkirim. Tekan **Kirim Ulang** sesudah WhatsApp usaha tersambung, atau salin link-nya.
+- **Bukti pembayaran tidak sampai ke supplier**: hitungan 3 hari baru mulai saat terkirim, dan selama itu PO-nya tetap dihitung **Lunas**. Tekan **Kirim Ulang** sesudah WhatsApp usaha tersambung, atau salin link-nya.
 - **Menu tidak terlihat**: jenis usaha cabangnya masih **Layanan & Penjualan** (ubah di menu **Cabang**), atau role karyawan belum dicentang untuk **Purchase Order**.
 
 ```relasi

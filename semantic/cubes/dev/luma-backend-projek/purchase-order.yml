@@ -73,7 +73,7 @@ cubes:
         type: string
       - name: pembayaran
         title: Pembayaran
-        description: Lunas = uangnya dipastikan supplier, atau dikonfirmasi otomatis sesudah 3 hari
+        description: Lunas = uangnya dipastikan supplier, dikonfirmasi otomatis sesudah 3 hari, atau buktinya tidak pernah terkirim
         type: string
         case:
           when:
@@ -81,7 +81,7 @@ cubes:
               label: Dibatalkan
             - sql: "EXISTS (SELECT 1 FROM public.purchase_payments p WHERE p.purchase_order_id = {CUBE}.id AND p.cancelled_at IS NULL AND p.received_at IS NULL AND p.denied_at IS NOT NULL)"
               label: Uang Belum Diterima
-            - sql: "EXISTS (SELECT 1 FROM public.purchase_payments p WHERE p.purchase_order_id = {CUBE}.id AND p.cancelled_at IS NULL AND p.received_at IS NULL)"
+            - sql: "EXISTS (SELECT 1 FROM public.purchase_payments p WHERE p.purchase_order_id = {CUBE}.id AND p.cancelled_at IS NULL AND p.received_at IS NULL AND (p.sent_at IS NOT NULL OR p.denied_at IS NOT NULL))"
               label: Dibayar, Menunggu Dicek
             - sql: "{CUBE}.paid_at IS NOT NULL"
               label: Lunas
@@ -147,7 +147,7 @@ cubes:
       - name: berjalan
         title: Berjalan
         description: Barangnya belum lengkap atau belum lunas
-        sql: "{CUBE}.status IN ('ordered', 'partial') OR ({CUBE}.status = 'received' AND ({CUBE}.paid_at IS NULL OR EXISTS (SELECT 1 FROM public.purchase_payments p WHERE p.purchase_order_id = {CUBE}.id AND p.cancelled_at IS NULL AND p.received_at IS NULL)))"
+        sql: "{CUBE}.status IN ('ordered', 'partial') OR ({CUBE}.status = 'received' AND ({CUBE}.paid_at IS NULL OR EXISTS (SELECT 1 FROM public.purchase_payments p WHERE p.purchase_order_id = {CUBE}.id AND p.cancelled_at IS NULL AND p.received_at IS NULL AND (p.sent_at IS NOT NULL OR p.denied_at IS NOT NULL))))"
       - name: menunggu_barang
         title: Menunggu barang
         sql: "{CUBE}.status IN ('ordered', 'partial')"
