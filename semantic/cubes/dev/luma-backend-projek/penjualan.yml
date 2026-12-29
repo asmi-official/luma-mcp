@@ -8,11 +8,11 @@ cubes:
       omzet_sebelum_ppn dengan time dimension waktu; keduanya hanya menghitung yang Lunas. Pembayaran tes (Midtrans
       Sandbox) tidak termasuk. Per produk atau laba kotor:
       transaction_items.
-    # pembayaran tes lewat Midtrans Sandbox bukan penjualan
-    sql: SELECT * FROM public.transactions WHERE NOT is_test
+    # pembayaran tes lewat Midtrans Sandbox bukan penjualan; partial = DP atau pelunasan SO, penjualannya satu transaksi saat SO lunas
+    sql: SELECT * FROM public.transactions WHERE NOT is_test AND status <> 'partial'
     meta:
       service: luma-backend-projek
-      topics: omzet, pendapatan, pemasukan, tren penjualan, jam ramai, metode bayar, kanal (Kasir, Shopee, TikTok), cabang terlaris, pesanan QR belum dikirim, lama melayani pesanan
+      topics: omzet, pendapatan, pemasukan, tren penjualan, jam ramai, metode bayar, kanal (Kasir, Shopee, TikTok), cabang terlaris, pesanan QR belum dikirim, lama melayani
 
     joins:
       - name: companies

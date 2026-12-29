@@ -1,6 +1,6 @@
-# Supply Chain: Produksi, Purchase Order, dan Supplier — Luma CRM
+# Supply Chain: Produksi, Purchase Order, Hutang Piutang, dan Supplier — Luma CRM
 
-Grup **Supply Chain** di sidebar berisi **Sales Order**, **Produksi**, **Purchase Order**, **Return**, dan **Supplier**. Tampil untuk cabang berjenis usaha
+Grup **Supply Chain** di sidebar berisi **Sales Order**, **Produksi**, **Purchase Order**, **Return**, **Hutang Piutang**, dan **Supplier**. Tampil untuk cabang berjenis usaha
 **Supply Chain** atau **Keduanya**; saat **Semua Cabang** dipilih, cukup satu cabang yang berjenis itu. Jenis usaha diatur di menu **Cabang**.
 Halaman **Sales Order** dan **Return** dijelaskan di area transaksi.md.
 
@@ -27,13 +27,13 @@ Detail aturan: `luma-backend-projek/usecase/produksi`.
 
 "Pesan bahan ke supplier sampai barangnya masuk stok." Tab **Berjalan** dan **History**; pencarian "Cari nomor PO, supplier, atau barang..."; saring
 status dan cabang. Kolom: No. PO, Supplier, Barang, Total, Dibutuhkan, Status Barang (**Menunggu Supplier**, **Supplier Minta Diubah**, **Resmi, Menunggu Barang**, **Datang Sebagian**, **Barang Lengkap**,
-**Selesai**, **Dibatalkan**), Pembayaran (**Belum Dibayar**, **Dibayar, Menunggu Dicek**, **Uang Belum Diterima**, **Lunas**).
+**Selesai**, **Dibatalkan**), Pembayaran (**Belum Dibayar**, **DP Belum Dibayar**, **Tempo**, **Sisa Rp...**, **Telat Rp...**, **Dibayar, Menunggu Dicek**, **Uang Belum Diterima**, **Lunas**).
 
 **Terima Barang**: **Jumlah datang** tiap barang, **Ada yang ditolak?** (jumlah, alasan, dan foto), pilihan **Dikembalikan** / **Bonus gratis** kalau datang
 lebih, **Foto surat jalan supplier**, dan **Diterima oleh**. PO yang sudah lengkap tidak punya tombol ini lagi.
 
-**Buat PO**: **Supplier**, **Dikirim ke**, **Tanggal Dibutuhkan**, **Barang** (pilih yang pernah dibeli, atau **Bahan Baru**), jumlah, harga, dan
-**Catatan** (boleh kosong), lalu **Terbitkan dan Kirim WA**.
+**Buat PO**: **Supplier**, **Dikirim ke**, **Tanggal Dibutuhkan**, **Barang** (pilih yang pernah dibeli, atau **Bahan Baru**), jumlah, harga,
+**Cara Bayar** (**Lunas**, **DP**, **Tempo**) dengan **Jadwal bayar**-nya, dan **Catatan** (boleh kosong), lalu **Terbitkan dan Kirim WA**.
 
 | Tombol | API |
 |---|---|
@@ -44,7 +44,7 @@ lebih, **Foto surat jalan supplier**, dan **Diterima oleh**. PO yang sudah lengk
 | **Kirim Ulang** | `POST /api/purchase-orders/{id}/note/send` |
 | Ikon salin link PO untuk supplier | tanpa API |
 | **Terima Barang** | `POST /api/purchase-orders/{id}/receipts` |
-| **Bayar**, lalu **Simpan Pembayaran** | `POST /api/purchase-orders/{id}/payment` |
+| **Bayar**, **Bayar DP**, atau **Bayar Sisa**, lalu simpan | `POST /api/purchase-orders/{id}/payment` |
 | **Unduh Dokumen** bukti pembayaran | `GET /api/purchase-orders/{id}/payments/{paymentId}/document` |
 | **Kirim Ulang** bukti, atau **Tindak Lanjuti** lalu **Kirim Bukti Lagi** | `POST /api/purchase-orders/{id}/payments/{paymentId}/send` |
 | **Tindak Lanjuti** lalu **Batalkan Pembayaran** (wajib alasan) | `POST /api/purchase-orders/{id}/payments/{paymentId}/cancel` |
@@ -61,6 +61,25 @@ disetujui, supplier mengunduh dokumen resminya di halaman yang sama.
 **Uang Sudah Diterima** atau **Belum Diterima**.
 
 Detail aturan: `luma-backend-projek/usecase/purchase-order`.
+
+## Hutang Piutang (`/hutang-piutang`)
+
+"Tagihan customer dan supplier yang belum lunas." Tab **Piutang** dan **Hutang**, masing-masing dengan total dan yang **Sudah telat**; pencarian nama atau nomor
+pesanan. Kolom: Customer atau Supplier, nomor pesanan, Cabang, Sisa, Jatuh Tempo, Status (**Belum Dihitung**, **... Hari Lagi**, **Hari Ini**, **Telat ... Hari**,
+**Bukti Perlu Dicek**, **Belum Dibayar**). Klik customer membuka batas hutang dan semua tagihannya; klik supplier membuka PO-nya.
+
+| Tombol | API |
+|---|---|
+| Tab **Piutang** | `GET /api/debts/receivables` |
+| Tab **Hutang** | `GET /api/debts/payables` |
+| Klik customer | `GET /api/debts/customers/{phone}` |
+| **Batas Hutang** | `GET /api/debts/customers` |
+| **Ubah Batas Hutang**, lalu **Simpan** (hanya Owner) | `PUT /api/debts/customers/{phone}/credit` |
+| **Ingatkan** | `POST /api/sales-orders/{id}/invoice` |
+| **Beri Waktu**, lalu **Simpan dan Kabari** (hanya Owner) | `PUT /api/sales-orders/{id}/due-date` |
+| **Tidak Bisa Ditagih** (hanya Owner, wajib alasan) | `POST /api/sales-orders/{id}/write-off` |
+
+Detail aturan: `luma-backend-projek/usecase/hutang-piutang`.
 
 ## Supplier (`/data-master/supplier`)
 
@@ -92,6 +111,10 @@ Purchase Order — tombol Terbitkan dan Kirim WA | memanggil | POST /api/purchas
 Halaman supplier — tombol Saya Setuju | memanggil | POST /api/supplier-orders/{id}/approve
 Purchase Order — tombol Terima Barang | memanggil | POST /api/purchase-orders/{id}/receipts
 Purchase Order — tombol Bayar | memanggil | POST /api/purchase-orders/{id}/payment
+Hutang Piutang | membuka | /hutang-piutang
+Hutang Piutang | memanggil | GET /api/debts/receivables
+Hutang Piutang — tombol Ubah Batas Hutang | memanggil | PUT /api/debts/customers/{phone}/credit
+Hutang Piutang — tombol Beri Waktu | memanggil | PUT /api/sales-orders/{id}/due-date
 Halaman bukti bayar — tombol Uang Sudah Diterima | memanggil | POST /api/supplier-payments/{id}/received
 Supplier — tombol Tambah Supplier | memanggil | POST /api/suppliers
 ```

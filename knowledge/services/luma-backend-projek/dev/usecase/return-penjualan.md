@@ -3,7 +3,7 @@
 ## Ringkas
 
 **Return** dibuat untuk dua hal: **Barang Rusak** dari Delivery Order (DO) yang sudah diterima customer (`delivery-order`), atau **Tidak Bisa Dipenuhi**,
-yaitu barang Sales Order lunas yang tidak bisa dikirim. Isinya baru **resmi** setelah customer setuju lewat link WhatsApp, dan kedua pihak
+yaitu barang Sales Order yang sudah dikerjakan tetapi tidak bisa dikirim. Isinya baru **resmi** setelah customer setuju lewat link WhatsApp, dan kedua pihak
 memegang PDF resmi yang sama. Penyelesaiannya **Barang Pengganti** atau **Uang Kembali**. Return ke supplier ada di `return-pembelian`.
 
 ## Untuk user
@@ -13,7 +13,7 @@ memegang PDF resmi yang sama. Penyelesaiannya **Barang Pengganti** atau **Uang K
 2. Isi **Jumlah yang rusak**, **Foto barang rusak**, **Alasan**, dan **Penyelesaian**. Untuk **Uang Kembali**, uangnya seharga barangnya, dan boleh diisi kurang dari itu kalau sepakat.
 3. Tekan **Kirim ke Customer**.
 
-**Pesanan lunas yang tidak bisa dipenuhi**
+**Pesanan yang tidak bisa dipenuhi** (lunas, atau DP dan Tempo yang sudah berjalan)
 1. Tekan **Buat Return**, pilih **Tidak Bisa Dipenuhi**, lalu pilih Sales Order-nya. Bisa juga dari detail Sales Order (**Tidak Bisa Dipenuhi, Kembalikan Uang**) atau detail transaksinya (**Kembalikan Uang lewat Return**).
 2. Isi jumlah per produk sesuai hasil bicara dengan customer, atau **Isi Semua**. Uangnya dihitung otomatis, jumlah x harga.
 3. Isi **Alasan**, lalu tekan **Kirim ke Customer**. Barang itu tidak bisa ikut DO selama return-nya berjalan.
@@ -24,6 +24,11 @@ memegang PDF resmi yang sama. Penyelesaiannya **Barang Pengganti** atau **Uang K
 - Customer setuju lewat chat, telepon, atau langsung: tekan **Customer setuju lewat chat? Catat di sini**, isi nama (dan rekening), dan unggah buktinya. Bukti wajib.
 - WhatsApp usaha belum terhubung: salin link-nya dan kirim sendiri, atau hubungkan lalu tekan **Kirim ke WhatsApp**.
 - Sebelum resmi, jangan kirim uang atau barang dulu.
+
+**Pesanan yang belum lunas (Potong Tagihan)**
+- Nilai return memotong sisa tagihan customer dulu, jadi tidak ada yang ditransfer dan rekening tidak diminta. Return langsung **Selesai** begitu customer setuju.
+- Kalau nilainya melebihi sisa tagihan, hanya selebihnya yang ditransfer ke customer.
+- Return yang sudah memotong tagihan tidak bisa dibatalkan.
 
 **Setelah resmi: uang kembali**
 1. Buka return-nya. Jumlah uang dan rekening tujuannya sudah terkunci sesuai persetujuan.
@@ -43,7 +48,7 @@ memegang PDF resmi yang sama. Penyelesaiannya **Barang Pengganti** atau **Uang K
 **Pengaruh ke data lain**
 - **Tidak Bisa Dipenuhi, semua barang dan belum ada yang dikirim**: Sales Order berhenti (**Menunggu Uang Kembali**). Setelah bukti transfer disimpan, Sales Order **Dibatalkan** dan transaksinya otomatis **Refund**.
 - **Tidak Bisa Dipenuhi, sebagian**: sisa pesanannya tetap dikirim. Transaksinya tetap **Lunas**, dan detailnya menampilkan uang yang dikembalikan serta **Nilai sekarang**.
-- Uang kembali mengurangi penjualan di **Dashboard**, **Cabang**, dan ringkasan **Riwayat Transaksi** pada tanggal uangnya dikembalikan, bukan tanggal penjualannya. Ini juga berlaku untuk transaksi yang batal otomatis.
+- Uang kembali mengurangi penjualan di **Dashboard**, **Cabang**, dan ringkasan **Riwayat Transaksi** pada tanggal uangnya dikembalikan, bukan tanggal penjualannya. Kalau pesanannya belum lunas saat itu, dikurangi di tanggal lunasnya. Ini juga berlaku untuk transaksi yang batal otomatis.
 - Barang rusak tidak ditambahkan ke stok. DO pengganti mengurangi stok seperti DO biasa, tidak ditagih, dan tidak dihitung di jumlah terkirim Sales Order.
 - Uang Sales Order hanya bisa kembali lewat Return, bukan **Batalkan Transaksi**. Pengecualiannya pembayaran ganda: yang kelebihan tetap dibatalkan di **Riwayat Transaksi**, dan Sales Order-nya tetap jalan.
 
@@ -92,7 +97,7 @@ unggah foto, batalkan) memakai API DO di `delivery-order`, yang boleh dipakai de
 | 1 | DO belum selesai | `Return hanya untuk DO yang sudah selesai` | 409 |
 | 2 | Barang rusak melebihi yang diterima dikurangi yang sudah di-return | `{produk} dari DO ini tinggal {jumlah} {satuan} yang bisa dikembalikan` | 409 |
 | 3 | Tidak bisa dipenuhi melebihi yang belum masuk DO | `{produk} tinggal {jumlah} {satuan} yang belum dikirim` | 409 |
-| 4 | SO belum lunas atau sudah selesai dikirim | `Hanya Sales Order yang sudah lunas dan belum selesai dikirim yang bisa dikembalikan uangnya` | 409 |
+| 4 | SO belum lunas atau sudah selesai dikirim | `Hanya Sales Order yang sudah berjalan dan belum selesai dikirim yang bisa dikembalikan uangnya` | 409 |
 | 5 | SO sudah dibatalkan | `Sales Order ini sudah dibatalkan dan uangnya sudah dikembalikan` | 409 |
 | 6 | Semua jumlah 0 | `Isi jumlah yang dikembalikan minimal untuk 1 produk` | 400 |
 | 7 | Alasan atau nama kosong | `Alasan wajib diisi`, `Nama yang menyetujui wajib diisi` | 400 |
@@ -110,6 +115,8 @@ unggah foto, batalkan) memakai API DO di `delivery-order`, yang boleh dipakai de
 | 19 | Langkah tidak sesuai kesepakatan | `Return ini diselesaikan dengan uang kembali`, `Return ini diselesaikan dengan barang pengganti` | 409 |
 | 20 | Return cabang atau usaha lain, atau link salah | `Return tidak ditemukan` | 404 |
 | 21 | Batalkan Transaksi untuk Sales Order | `Uang {no. SO} dikembalikan lewat menu Return, dengan persetujuan customer` | 409 |
+| 22 | Membatalkan return yang sudah memotong tagihan | `Return ini sudah memotong tagihan customer, jadi tidak bisa dibatalkan` | 409 |
+| 23 | Customer menyetujui selagi bukti transfernya belum dicek penjual | `Ada bukti transfer customer yang belum dicek penjual. Return ini bisa disetujui sesudah itu` | 409 |
 
 ## Status
 

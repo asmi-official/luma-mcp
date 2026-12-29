@@ -40,6 +40,7 @@ digulir.
 | `Produksi` | `Supply Chain` | `/produksi` | supply-chain.md | menu di role | Olah bahan Inventory menjadi stok produk |
 | `Purchase Order` | `Supply Chain` | `/purchase-order` | supply-chain.md | menu di role | Pesan bahan ke supplier, terima barang, dan bayar |
 | `Return` | `Supply Chain` | `/return` | transaksi.md | menu di role | Barang rusak, atau pesanan lunas yang tidak bisa dipenuhi, dengan persetujuan customer atau supplier |
+| `Hutang Piutang` | `Supply Chain` | `/hutang-piutang` | supply-chain.md | menu di role | Tagihan customer dan hutang ke supplier yang belum lunas, dan batas hutang |
 | `Supplier` | `Supply Chain` | `/data-master/supplier` | supply-chain.md | menu di role | Kontak dan rekening pemasok per cabang |
 | `Bisnis` | - | - | - | - | Grup |
 | `Produk` | `Bisnis` | `/product` | bisnis.md | menu di role | Katalog produk, SKU, harga, stok |
@@ -101,6 +102,7 @@ Menu aplikasi | diatur di | Role Pengguna
 Data Master | berisi | Event Promo
 Supply Chain | berisi | Supplier
 Supply Chain | berisi | Purchase Order
+Supply Chain | berisi | Hutang Piutang
 Pemasaran | berisi | Pustaka Aset
 Pemasaran | berisi | Kategori Konten
 Pengelolaan | berisi | Karyawan

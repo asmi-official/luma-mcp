@@ -11,6 +11,7 @@ Rentang Tanggal. Angka tampil untuk Owner dan karyawan yang punya menu **Cabang*
   menyembunyikannya di browser itu; langkahnya tetap ada di **Panduan**.
 - **Penjualan**, **Estimasi Laba**, **Transaksi**, **Rata-rata Transaksi**, masing-masing dibanding periode sebelumnya.
   Estimasi laba = harga jual dikurangi harga modal, belum dikurangi biaya lain.
+- **Barang keluar, belum dibayar**: tampil kalau ada Sales Order yang barangnya sudah dikirim tetapi belum lunas. **Lihat Piutang** membuka menu Hutang Piutang.
 - **Tren Penjualan** dan **Jam Tersibuk**.
 - **Insight dari Luma**: ditulis AI dari angka di atas, bisa makan waktu 1 sampai 2 menit. **Lihat Analisis Lengkap** membuka
   hasil lengkap dan rekomendasinya.

@@ -1,6 +1,6 @@
 {
  "source": {
-  "repo": "luma-backend-projek@39f849109e71",
+  "repo": "luma-backend-projek@ea6c350bd65e",
   "file": "routes declared in code (luma-routes)",
   "ref": "dev",
   "commit": ""
@@ -504,6 +504,62 @@
      "method": "GET",
      "path": "/api/dashboard/products/{id}",
      "target": "/api/dashboard/products/{id}",
+     "scopes": [
+      "login"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "luma-backend-projek:debts",
+   "upstreams": [
+    "luma-backend-projek"
+   ],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/api/debts/customers",
+     "target": "/api/debts/customers",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/debts/customers/{phone}",
+     "target": "/api/debts/customers/{phone}",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/debts/customers/{phone}/credit",
+     "target": "/api/debts/customers/{phone}/credit",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "PUT",
+     "path": "/api/debts/customers/{phone}/credit",
+     "target": "/api/debts/customers/{phone}/credit",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/debts/payables",
+     "target": "/api/debts/payables",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/debts/receivables",
+     "target": "/api/debts/receivables",
      "scopes": [
       "login"
      ]
@@ -2268,6 +2324,18 @@
     },
     {
      "method": "POST",
+     "path": "/api/sales-invoices/{id}/approve",
+     "target": "/api/sales-invoices/{id}/approve",
+     "scopes": []
+    },
+    {
+     "method": "POST",
+     "path": "/api/sales-invoices/{id}/change-request",
+     "target": "/api/sales-invoices/{id}/change-request",
+     "scopes": []
+    },
+    {
+     "method": "POST",
      "path": "/api/sales-invoices/{id}/pay",
      "target": "/api/sales-invoices/{id}/pay",
      "scopes": []
@@ -2312,6 +2380,14 @@
      "method": "GET",
      "path": "/api/sales-orders/{id}",
      "target": "/api/sales-orders/{id}",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/sales-orders/{id}/allow-shipping",
+     "target": "/api/sales-orders/{id}/allow-shipping",
      "scopes": [
       "login"
      ]
@@ -2397,9 +2473,9 @@
      ]
     },
     {
-     "method": "GET",
-     "path": "/api/sales-orders/{id}/invoice",
-     "target": "/api/sales-orders/{id}/invoice",
+     "method": "PUT",
+     "path": "/api/sales-orders/{id}/due-date",
+     "target": "/api/sales-orders/{id}/due-date",
      "scopes": [
       "login"
      ]
@@ -2408,6 +2484,22 @@
      "method": "POST",
      "path": "/api/sales-orders/{id}/invoice",
      "target": "/api/sales-orders/{id}/invoice",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/sales-orders/{id}/invoice",
+     "target": "/api/sales-orders/{id}/invoice",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "PUT",
+     "path": "/api/sales-orders/{id}/payment-terms",
+     "target": "/api/sales-orders/{id}/payment-terms",
      "scopes": [
       "login"
      ]
@@ -2440,6 +2532,14 @@
      "method": "POST",
      "path": "/api/sales-orders/{id}/transfer/reject",
      "target": "/api/sales-orders/{id}/transfer/reject",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/sales-orders/{id}/write-off",
+     "target": "/api/sales-orders/{id}/write-off",
      "scopes": [
       "login"
      ]

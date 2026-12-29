@@ -3,7 +3,7 @@
 ## Ringkas
 
 Kabar penting usaha di tombol lonceng, kanan atas setiap halaman. Semua jenis ada di satu tabel `notifications`, dibedakan lewat
-`type`. Notifikasi hanya tampil di dalam aplikasi Luma, belum dikirim ke HP, WhatsApp, atau email.
+`type`. Notifikasi hanya tampil di dalam aplikasi Luma, belum dikirim ke HP atau email. Yang juga lewat WhatsApp hanya **Hutang jatuh tempo**, untuk Owner.
 
 ## Untuk user
 
@@ -19,6 +19,10 @@ hanya untuk dibaca; yang bisa diklik adalah tombolnya:
 | Pembayaran berhasil | Pembayaran lewat Midtrans (sekarang QRIS di Kasir) lunas | Transaksinya |
 | Pesanan partai baru | Pembeli mengirim pesanan di toko online | Sales Order-nya |
 | Sales Order lunas | Pembayaran Midtrans untuk SO diterima | Sales Order-nya |
+| DP sudah masuk | DP Sales Order sudah pas, lewat transfer atau Midtrans | Sales Order-nya |
+| Syarat bayar disetujui customer | Customer menekan **Saya Setuju** untuk DP atau Tempo | Sales Order-nya |
+| Customer minta syarat diubah | Customer menekan **Minta Diubah**, beserta permintaannya | Sales Order-nya |
+| Hutang jatuh tempo | 3 hari sebelum dan di hari jatuh tempo hutang ke supplier. Owner juga dikabari lewat WhatsApp | Hutang Piutang |
 | Cek bukti transfer | Customer mengirim bukti transfer | Sales Order-nya |
 | Cek foto surat jalan | Customer mengunggah foto surat jalan DO jasa angkut | Sales Order-nya |
 | Pembayaran ganda | Customer membayar SO yang sudah lunas | Transaksinya |

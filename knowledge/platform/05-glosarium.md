@@ -32,6 +32,11 @@ memperlakukan semuanya sebagai satu hal. Kolom "Sama dengan" dipisah koma, hanya
 | Bantuan & Feedback | Bantuan & Masukan, feedback, laporan masalah | Laporan dan masukan ke tim Luma |
 | Pengeluaran | Pembelian, belanja, purchase | Catatan belanja barang & biaya operasional (`PBL/...`) |
 | Purchase Order | PO, pesanan pembelian, pesan bahan | Pesanan bahan sebuah cabang ke supplier (`PO/...`) |
+| DP | uang muka, down payment, panjar | Sebagian uang yang dibayar sebelum pesanan dikerjakan; sisanya dibayar sebelum dikirim atau setelah diterima |
+| Tempo | bayar tempo, TOP, term of payment, kredit | Barang diterima dulu, dibayar paling lambat di tanggal jatuh tempo |
+| Piutang | tagihan customer, bon customer | Uang Sales Order yang belum dibayar customer, di menu Hutang Piutang |
+| Hutang | utang, hutang supplier | Uang Purchase Order yang belum dibayar ke supplier, di menu Hutang Piutang |
+| Batas hutang | limit kredit, plafon, credit limit | Paling banyak seorang customer boleh berhutang, diatur Owner |
 | Metode Pembayaran | metode bayar, payment method | Tunai, QRIS, Virtual Account, E-Wallet yang diaktifkan usaha |
 | Midtrans Sandbox | mode tes, sandbox, pembayaran tes | Mode Midtrans untuk mencoba pembayaran tanpa uang asli; hasilnya tidak dihitung sebagai penjualan |
 | Midtrans | payment gateway | Penyedia pembayaran untuk QRIS dan Virtual Account |

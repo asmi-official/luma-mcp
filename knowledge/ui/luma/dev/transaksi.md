@@ -52,11 +52,12 @@ Detail aturan: `luma-backend-projek/usecase/order-customer`.
 "Pesanan partai, dari masuk sampai dikirim." Pencarian "Cari nomor, pembeli, atau nomor PO..." dan pilihan cabang.
 
 - Tab **Baru**, **Belum Dibayar**, **Dikerjakan**, dan **History**. Angka merah adalah yang perlu dikerjakan; di Belum Dibayar hanya bukti transfer yang perlu dicek.
-- Kolom: No. Sales Order, Pembeli, Produk, Cabang, Dipesan, Harus siap, Total, Status (**Menunggu**, **Belum Dibayar**, **Menunggu Dicek**, **Kurang Rp...**, **Lunas, Dikerjakan**, **Sudah Dikirim**, **Ditolak**, **Dibatalkan**). Tanda **Stok Kurang** = stok tidak cukup untuk semua pesanan lunas.
-- Detail: bukti transfer kalau perlu dicek, **Invoice dan link bayar**, yang menjadi **Dokumen resmi** setelah lunas (siapa yang sudah memegang, **Unduh Invoice**, **Kirim Ulang**, **Salin**), produk, total, data pembeli, dan **Chat WhatsApp Pembeli**.
-- **Cek transfer**: foto bukti, tagihan, dan **Uang yang masuk di rekening**. Tombolnya **Sudah Lunas**, atau **Tagih Sisanya** kalau kurang. Kalau lebih, muncul kartu **Kelebihan transfer** untuk mengunggah bukti pengembaliannya, dan tanda **Lebih Rp...** sampai diunggah.
+- Kolom: No. Sales Order, Pembeli, Produk, Cabang, Dipesan, Harus siap, Total, Status (**Menunggu**, **Belum Dibayar**, **Menunggu Dicek**, **Menunggu Disetujui**, **Customer Minta Diubah**, **Menunggu DP**, **Kurang Rp...**, **Lunas, Dikerjakan**, **DP Dibayar, Dikerjakan**, **Dikerjakan**, **Barang Diterima**, **Selesai**, **Ditolak**, **Dibatalkan**). Tanda tambahan: **Sisa Rp...**, **Telat Rp...**, **DO Ditahan**, **Lunas**, **Tidak Tertagih**. Tanda **Stok Kurang** = stok tidak cukup untuk semua pesanan lunas.
+- Detail: **Jadwal bayar** untuk DP dan Tempo, bukti transfer kalau perlu dicek, **Invoice dan link bayar**, yang menjadi **Dokumen resmi** setelah lunas (siapa yang sudah memegang, **Unduh Invoice**, **Kirim Ulang**, **Salin**), produk, total, data pembeli, dan **Chat WhatsApp Pembeli**.
+- **Cek transfer**: foto bukti, tagihan, dan **Uang yang masuk di rekening**. Tombolnya **Sudah Lunas** (untuk DP: **DP Sesuai**), atau **Tagih Sisanya** kalau kurang. Kalau lebih, muncul kartu **Kelebihan transfer** untuk mengunggah bukti pengembaliannya, dan tanda **Lebih Rp...** sampai diunggah.
 - **Tolak**, **Bukti Tidak Sah**, dan **Batalkan Pesanan** meminta alasan, yang dibaca customer.
-- **Buat SO**: Nama Customer, Nomor WhatsApp, cabang, produk dan jumlah (minimal sesuai **Minimal order**), Alamat Kirim, nomor PO, catatan. Tombolnya **Kirim Invoice**.
+- **Buat SO**: Nama Customer, Nomor WhatsApp, cabang, produk dan jumlah (minimal sesuai **Minimal order**), **Cara Bayar**, Alamat Kirim, nomor PO, catatan. Tombolnya **Kirim Invoice**.
+- **Cara Bayar**: **Lunas**, **DP** (persen atau nominal, **Sisanya dibayar**, **Kalau customer batal**), atau **Tempo** (**Jatuh tempo** dalam hari). Kalau barang dikirim sebelum lunas, tampil batas hutang customer dan sisanya.
 - **Link Toko**: alamat toko online usaha ini dengan tombol **Salin**. Kalau belum ada cabang Supply Chain atau Keduanya, isinya cara membuka toko.
 
 | Tombol | API |
@@ -64,6 +65,8 @@ Detail aturan: `luma-backend-projek/usecase/order-customer`.
 | Keempat tab | `GET /api/sales-orders` |
 | **Kirim Invoice** (Buat SO) | `POST /api/sales-orders` |
 | **Terima Pesanan** | `POST /api/sales-orders/{id}/confirm` |
+| **Ubah Cara Bayar**, lalu **Simpan dan Kirim Invoice** | `PUT /api/sales-orders/{id}/payment-terms` |
+| **Izinkan Kirim** (hanya Owner, wajib alasan) | `POST /api/sales-orders/{id}/allow-shipping` |
 | **Tolak** | `POST /api/sales-orders/{id}/reject` |
 | **Sudah Lunas** / **Tagih Sisanya** | `POST /api/sales-orders/{id}/transfer/accept` |
 | **Bukti Tidak Sah** | `POST /api/sales-orders/{id}/transfer/reject` |
@@ -109,14 +112,17 @@ Aturannya: `luma-backend-projek/usecase/cek-dokumen`.
 
 Dibuka dari link di invoice, tanpa login. Menampilkan status, **Pilih cara bayar**, dan **Rincian pesanan**.
 
+- DP dan Tempo: **Jadwal bayar**, lalu **Saya Setuju, Bayar DP** atau **Saya Setuju**, atau **Minta Diubah**. Sesudah itu tampil **DP diterima**, lalu **Sisa Rp...** dengan jatuh temponya.
 - **Virtual Account**, QRIS, atau E-Wallet: tombol **Bayar Rp...** membuat pembayarannya; halaman berubah sendiri setelah lunas. **Ganti cara bayar** untuk memilih ulang.
 - **Transfer Bank**: nomor rekening dan jumlah dengan tombol **Salin**, unggah foto atau PDF, lalu **Kirim Bukti**. Setelah itu "Bukti sedang dicek".
-- Transfer yang kurang tampil sebagai "Kurang Rp..." beserta tagihan, yang sudah diterima, dan sisanya. Sisanya hanya lewat transfer: **Kirim Bukti Transfer Sisa**.
+- Transfer yang kurang tampil sebagai "Kurang Rp..." beserta tagihan, yang sudah diterima, dan sisanya.
 - Bukti yang ditolak tampil sebagai "Bukti transfer belum sesuai" dengan alasannya, dan customer bisa mengirim lagi.
 
 | Tombol | API |
 |---|---|
 | Halaman | `GET /api/sales-invoices/{id}` |
+| **Saya Setuju** | `POST /api/sales-invoices/{id}/approve` |
+| **Minta Diubah**, lalu **Kirim Permintaan** | `POST /api/sales-invoices/{id}/change-request` |
 | **Bayar** | `POST /api/sales-invoices/{id}/pay` |
 | **Kirim Bukti** | `POST /api/sales-invoices/{id}/transfer-proof` |
 | **Unduh Invoice** | `GET /api/sales-invoices/{id}/pdf` |

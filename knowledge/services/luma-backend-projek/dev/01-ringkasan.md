@@ -62,6 +62,7 @@ yang sama. Semua API di bawah `/api` (port bawaan 4000), file upload di `/files/
 | `usecase/supplier-kelola` | `/api/suppliers` | Supplier: kontak, rekening, dan status aktif pemasok per cabang |
 | `usecase/produksi` | `/api/productions` | Olah bahan Inventory menjadi stok produk |
 | `usecase/purchase-order` | `/api/purchase-orders` | Pesan bahan ke supplier, barang datang, dan pembayarannya |
+| `usecase/hutang-piutang` | `/api/debts` + worker `payment-reminder` | Tagihan customer dan hutang ke supplier yang belum lunas, dan batas hutang |
 | `usecase/return-pembelian` | `/api/purchase-returns` | Barang rusak dari PO, dengan persetujuan supplier |
 | `usecase/pengeluaran-pembelian` | `/api/purchases` | Pengeluaran/pembelian dan bukti |
 | `usecase/transaksi-kasir` | `/api/transactions` + worker pengecek pembayaran | Kasir, QRIS, Riwayat Transaksi |
@@ -116,6 +117,7 @@ luma-backend-projek | berisi | luma-backend-projek/usecase/delivery-order
 luma-backend-projek | berisi | luma-backend-projek/usecase/cek-dokumen
 luma-backend-projek | berisi | luma-backend-projek/usecase/produksi
 luma-backend-projek | berisi | luma-backend-projek/usecase/purchase-order
+luma-backend-projek | berisi | luma-backend-projek/usecase/hutang-piutang
 luma-backend-projek | berisi | luma-backend-projek/usecase/return-pembelian
 luma-backend-projek | berisi | luma-backend-projek/usecase/return-penjualan
 luma-backend-projek | berisi | luma-backend-projek/usecase/notifikasi
