@@ -63,7 +63,7 @@ bila AI-nya yang bermasalah (`ai_limit`, `ai_timeout`, `ai_unavailable`, `ai_tri
 
 ## Aturan bisnis
 
-- Uang yang dikembalikan lewat **Return** mengurangi penjualan dan laba pada tanggal uangnya kembali; jumlah transaksi dan jumlah terjual tetap.
+- Uang yang dikembalikan lewat **Return** mengurangi penjualan dan laba pada tanggal uangnya kembali; jumlah transaksi dan jumlah terjual tetap. Transaksi yang batal otomatis lewat Return juga dihitung begitu.
 - Hanya transaksi Lunas menurut waktu lunasnya. **Penjualan** termasuk pajak; laba dan angka produk sebelum pajak.
 - `growth_percent` kosong bila tidak ada pembanding.
 - Stok menipis = produk aktif yang punya harga jual, dengan stok 10 atau kurang, tanpa produk **Dibuat saat dipesan**.

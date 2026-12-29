@@ -2,23 +2,25 @@
 
 ## Ringkas
 
-Barang rusak dari Purchase Order (`purchase-order`) dikembalikan ke supplier lewat menu **Return**, pilihan **Pembelian (PO)**. Penyelesaiannya
-sesuai kesepakatan: **Barang Pengganti** atau **Uang Kembali**. Return dari customer ada di `return-penjualan`.
+Barang rusak dari Purchase Order (`purchase-order`) dikembalikan ke supplier lewat menu **Return**, pilihan **Pembelian (PO)**. Return baru
+**resmi** setelah supplier setuju lewat link WhatsApp. Penyelesaiannya: **Barang Pengganti** atau **Uang Kembali**. Return dari customer ada di `return-penjualan`.
 
 ## Untuk user
 
 **Membuat return**
-1. Sepakati dulu dengan supplier, lalu buka PO-nya dan tekan **Buat Return**. Bisa juga dari **Return → Pembelian (PO) → Buat Return**.
-2. Isi **Jumlah yang rusak**, **Foto barang rusak**, **Alasan**, **Disetujui supplier (nama)**, dan **Penyelesaian**. Semuanya wajib.
-3. Tekan **Terbitkan Return**. Stok Inventory langsung berkurang, karena barangnya kembali ke supplier.
+1. Buka PO-nya dan tekan **Buat Return**. Bisa juga dari **Return → Pembelian (PO) → Buat Return**.
+2. Isi **Jumlah yang rusak**, **Foto barang rusak**, **Alasan**, dan **Penyelesaian**. Semuanya wajib. Untuk **Uang Kembali**, uangnya seharga barangnya dan boleh diisi kurang dari itu.
+3. Tekan **Kirim ke Supplier**. Supplier menerima PDF usulan dan link di WhatsApp, lalu menekan **Saya Setuju** atau **Minta Diubah**. Kalau minta diubah, tekan **Ubah Jumlah** dan kirim lagi.
+4. Supplier setuju lewat chat atau telepon: tekan **Supplier setuju lewat chat? Catat di sini** dan unggah buktinya.
+5. Setelah disetujui, return resmi, PDF Resmi terkirim ke supplier, dan stok Inventory baru berkurang.
 
 **Barang pengganti**: saat datang, tekan **Terima Pengganti**, isi jumlahnya, foto surat jalan, dan penerimanya. Stok bertambah lagi tanpa tagihan
 baru. Return **Selesai** setelah semuanya datang.
 
-**Uang kembali**: hanya untuk PO yang sudah dibayar. Isi **Uang yang diterima** (maksimal harga barangnya) dan **Bukti transfer dari supplier**, lalu
+**Uang kembali**: hanya untuk PO yang sudah dibayar. Jumlahnya sudah terkunci sesuai persetujuan. Unggah **Bukti transfer dari supplier**, lalu
 **Simpan, Return Selesai**. Total **Pengeluaran** berkurang sebesar uang itu pada tanggal hari itu.
 
-Return yang terbit tidak bisa diubah atau dihapus. **Batalkan Return** wajib alasan, hanya sebelum penggantinya datang, dan stoknya kembali seperti semula.
+Return yang resmi terkunci dan tidak bisa dihapus. **Batalkan Return** wajib alasan dan hanya bisa sebelum penggantinya datang. Kalau sudah resmi, stoknya kembali seperti semula. Supplier ikut dikabari.
 Penjualan dan laba di Dashboard tidak berubah.
 
 ## Pemicu
@@ -27,13 +29,18 @@ Penjualan dan laba di Dashboard tidak berubah.
 |---|---|---|
 | Daftar | `GET /api/purchase-returns` | `purchase-returns` |
 | **Buat Return** (pilih PO) | `GET /api/purchase-returns/orders` | `purchase-returns` |
-| **Terbitkan Return** | `POST /api/purchase-returns` | `purchase-returns` |
+| **Kirim ke Supplier** | `POST /api/purchase-returns` | `purchase-returns` |
+| **Ubah Jumlah** | `GET /api/purchase-returns/{id}/goods`, `PUT /api/purchase-returns/{id}` | `purchase-returns` |
+| **Jadikan Resmi** (dicatat pembeli) | `POST /api/purchase-returns/{id}/approval` | `purchase-returns` |
+| **Kirim Ulang** | `POST /api/purchase-returns/{id}/send` | `purchase-returns` |
+| **Unduh PDF** | `GET /api/purchase-returns/{id}/pdf` | `purchase-returns` |
+| Link persetujuan supplier, tanpa login | `GET /api/return-documents/{id}`, `POST .../approve`, `POST .../change-request` | `return-orders/public.ts` |
 | Detail | `GET /api/purchase-returns/{id}` | `purchase-returns` |
 | **Terima Pengganti** | `POST /api/purchase-returns/{id}/replacement` | `purchase-returns` |
 | **Simpan, Return Selesai** | `POST /api/purchase-returns/{id}/refund` | `purchase-returns` |
 | **Batalkan Return** | `POST /api/purchase-returns/{id}/cancel` | `purchase-returns` |
 
-Semuanya butuh menu `Return`, dan karyawan hanya melihat return cabangnya.
+Selain link persetujuan, semuanya butuh menu `Return`, dan karyawan hanya melihat return cabangnya.
 
 ## Validasi
 
@@ -45,18 +52,23 @@ Semuanya butuh menu `Return`, dan karyawan hanya melihat return cabangnya.
 | 4 | Pengganti melebihi yang rusak | `{barang} pengganti tinggal {jumlah} {satuan} yang belum datang` | 409 |
 | 5 | Langkah tidak sesuai kesepakatan | `Return ini diselesaikan dengan uang kembali`, `Return ini diselesaikan dengan barang pengganti` | 409 |
 | 6 | Batal padahal pengganti sudah datang | `Barang penggantinya sudah mulai datang, jadi return ini tidak bisa dibatalkan` | 409 |
-| 7 | Sudah selesai atau batal | `Return ini sudah selesai`, `Return ini sudah dibatalkan` | 409 |
+| 7 | Uang atau pengganti dicatat sebelum disetujui | `Return ini belum resmi, masih menunggu persetujuan supplier`, `Return ini belum resmi, supplier minta jumlahnya diubah` | 409 |
+| 8 | Supplier setuju, tetapi stoknya sudah terpakai | `Jumlahnya perlu diperbaiki {nama usaha} dulu. Mereka sudah dikabari` | 409 |
+| 9 | Sudah selesai atau batal | `Return ini sudah selesai`, `Return ini sudah dibatalkan` | 409 |
 
 ## Status
 
 | Nilai | Di layar | Berikutnya |
 |---|---|---|
-| `open` | **Menunggu Pengganti** atau **Menunggu Uang** | `done` atau `cancelled` |
+| `proposed` | Menunggu Persetujuan | `open`, `revising`, atau `cancelled` |
+| `revising` | Supplier Minta Diubah | `proposed` (Ubah Jumlah) atau `cancelled` |
+| `open` | **Resmi, Menunggu Pengganti**, **Datang Sebagian**, atau **Resmi, Menunggu Uang** | `done` atau `cancelled` |
 | `done` | Selesai | — |
 | `cancelled` | Dibatalkan | — |
 
 ```relasi
 Purchase Order | lalu | Return ke supplier
 Return ke supplier | membutuhkan | foto barang rusak
+Return ke supplier | membutuhkan | persetujuan supplier
 Return ke supplier | memanggil | POST /api/purchase-returns
 ```

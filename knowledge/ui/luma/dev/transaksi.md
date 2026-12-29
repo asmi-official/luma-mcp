@@ -83,6 +83,9 @@ Bagian **Pengiriman** di detail SO yang lunas menunjukkan jumlah terkirim per pr
 jumlah per produk, **Alamat Kirim**, **Nama Penerima**, dan **Dikirim oleh** (**Tim Sendiri**: **Nama Pengirim**; **Jasa Angkut**: Grab,
 Lalamove, atau Lainnya, **Nama Driver**, **HP Driver**, **Plat Nomor**, **Ongkir ditanggung**, **Ongkir**, semuanya wajib).
 
+Bagian **Return** menampilkan return pesanan itu, dan **Tidak Bisa Dipenuhi, Kembalikan Uang** membuat return untuk barang lunas yang belum dikirim (`return-penjualan`).
+Kalau semuanya dikembalikan, statusnya **Menunggu Uang Kembali** sampai bukti transfernya disimpan.
+
 Detail aturan: `luma-backend-projek/usecase/sales-order` dan `luma-backend-projek/usecase/delivery-order`.
 
 ## Surat jalan untuk customer (`/surat-jalan/{id}`)
@@ -95,7 +98,7 @@ dicek"; foto yang ditolak tampil sebagai "Foto belum sesuai" dengan alasannya, d
 
 ## Cek keaslian dokumen (`/cek/{jenis}/{kode}`)
 
-Terbuka dari QR di invoice dan surat jalan, tanpa login. Judulnya status dokumen: "Invoice ini tercatat lunas", "Invoice ini belum dibayar",
+Terbuka dari QR di invoice, surat jalan, dan return resmi, tanpa login. Judulnya status dokumen: "Invoice ini tercatat lunas", "Invoice ini belum dibayar",
 "Surat jalan ini tercatat diterima", atau "... sudah dibatalkan" dengan "Jangan dipakai lagi". Di bawahnya pihak-pihaknya, barang dan jumlahnya
 (invoice juga harga dan total), serta waktu terbit, dibayar, diterima, atau dibatalkan. Memanggil `GET /api/document-checks/{jenis}/{kode}`.
 Aturannya: `luma-backend-projek/usecase/cek-dokumen`.
@@ -132,35 +135,49 @@ Detail aturan: `luma-backend-projek/usecase/toko-online`.
 
 ## Return (`/return`)
 
-"Barang rusak yang diganti atau uangnya dikembalikan." Pilihan **Penjualan (SO)** dan **Pembelian (PO)**. Penjualan: pencarian "Cari nomor return, DO, SO, atau customer..."; saring status (**Belum Selesai**, **Selesai**, **Dibatalkan**)
-dan cabang. Kolom: No. Return, Customer dan nomor DO, Barang rusak, Penyelesaian, Tanggal dan cabang, Status (**Belum Diganti**,
-**Pengganti Dikirim**, **Belum Dibayar**, **Selesai**, **Dibatalkan**).
+"Barang rusak atau tidak bisa dikirim, disetujui kedua pihak." Pilihan **Penjualan (SO)** dan **Pembelian (PO)**. Penjualan: pencarian "Cari nomor
+return, DO, SO, atau customer..."; saring status dan cabang. Kolom: No. Return, Customer dan nomor DO atau SO, Barang, Penyelesaian, Tanggal dan cabang,
+Status (**Menunggu Persetujuan**, **Customer Minta Diubah**, **Resmi, Belum Diganti**, **Pengganti Dikirim**, **Resmi, Belum Dibayar**, **Selesai**,
+**Dibatalkan**).
 
-**Buat Return**: pilih DO, lalu **Jumlah yang rusak**, **Foto barang rusak**, **Alasan**, **Disetujui customer (nama)**, dan
-**Penyelesaian** (**Barang Pengganti** atau **Uang Kembali**). Semuanya wajib.
+**Buat Return**: **Kenapa dikembalikan?** **Barang Rusak** (pilih DO, lalu **Jumlah yang rusak**, **Foto barang rusak**, **Alasan**, **Penyelesaian**, dan
+**Uang yang dikembalikan** yang boleh kosong) atau **Tidak Bisa Dipenuhi** (pilih Sales Order, lalu **Jumlah yang tidak bisa dikirim** dengan **Isi Semua**,
+dan **Alasan**; uangnya dihitung otomatis).
+
+Detailnya: kotak **Belum resmi** selama menunggu persetujuan, lalu **Dokumen resmi** yang menampilkan siapa yang sudah memegang PDF-nya.
 
 | Tombol | API |
 |---|---|
 | Daftar | `GET /api/return-orders` |
-| **Buat Return** (pilih DO) | `GET /api/return-orders/deliveries` |
-| **Terbitkan Return** | `POST /api/return-orders` |
+| **Buat Return** (pilih DO atau SO) | `GET /api/return-orders/deliveries`, `GET /api/return-orders/orders` |
+| **Kirim ke Customer** | `POST /api/return-orders` |
 | Detail | `GET /api/return-orders/{id}` |
+| **Ubah Jumlah** | `PUT /api/return-orders/{id}` |
+| **Customer setuju lewat chat? Catat di sini**, lalu **Jadikan Resmi** | `POST /api/return-orders/{id}/approval` |
+| **Kirim ke WhatsApp** / **Kirim Ulang** | `POST /api/return-orders/{id}/send` |
+| **Unduh PDF Usulan** / **Unduh PDF Resmi** | `GET /api/return-orders/{id}/pdf` |
 | **Buat DO Pengganti** | `POST /api/return-orders/{id}/replacement` |
 | **Simpan, Return Selesai** | `POST /api/return-orders/{id}/refund` |
 | **Batalkan Return** (wajib alasan) | `POST /api/return-orders/{id}/cancel` |
 
-**Pembelian (PO)**: barang rusak yang dikembalikan ke supplier. Status **Menunggu Pengganti**, **Menunggu Uang**, **Selesai**, **Dibatalkan**.
+**Pembelian (PO)**: barang rusak yang dikembalikan ke supplier, dengan tombol yang sama di `/api/purchase-returns` dan **Kirim ke Supplier**. Status
+**Menunggu Persetujuan**, **Supplier Minta Diubah**, **Resmi, Menunggu Pengganti**, **Datang Sebagian**, **Resmi, Menunggu Uang**, **Selesai**, **Dibatalkan**.
+**Terima Pengganti** memanggil `POST /api/purchase-returns/{id}/replacement`.
+
+Detail aturan: `luma-backend-projek/usecase/return-penjualan` dan `luma-backend-projek/usecase/return-pembelian`.
+
+## Persetujuan return (`/persetujuan/{id}`)
+
+Dibuka customer atau supplier dari link di WhatsApp, tanpa login. "Setuju dengan return ini?" dengan barang, foto, dan uangnya. Isi **Nama Anda**
+(customer juga **Rekening untuk uang kembali**), lalu **Saya Setuju**, atau **Minta Diubah** dan isi **Maunya bagaimana?**. Setelah itu judulnya "Return ini
+sudah resmi", "Return ini selesai" (dengan bukti transfer), atau "Return ini dibatalkan". PDF-nya bisa diunduh kapan saja.
 
 | Tombol | API |
 |---|---|
-| Daftar | `GET /api/purchase-returns` |
-| **Buat Return** (pilih PO) | `GET /api/purchase-returns/orders` |
-| **Terbitkan Return** | `POST /api/purchase-returns` |
-| **Terima Pengganti** | `POST /api/purchase-returns/{id}/replacement` |
-| **Simpan, Return Selesai** | `POST /api/purchase-returns/{id}/refund` |
-| **Batalkan Return** (wajib alasan) | `POST /api/purchase-returns/{id}/cancel` |
-
-Detail aturan: `luma-backend-projek/usecase/return-penjualan` dan `luma-backend-projek/usecase/return-pembelian`.
+| Halaman | `GET /api/return-documents/{id}` |
+| **Saya Setuju** | `POST /api/return-documents/{id}/approve` |
+| **Kirim Permintaan** | `POST /api/return-documents/{id}/change-request` |
+| **Unduh PDF** | `GET /api/return-documents/{id}/pdf` |
 
 ## Riwayat Transaksi (`/riwayat-transaksi`)
 
@@ -175,7 +192,7 @@ Tanda **Tes**: dibayar lewat Midtrans Sandbox, tidak dihitung di ringkasan.
 
 **Detail Transaksi**: item pesanan, total, dan **Bukti Pembayaran Midtrans** (ID transaksi, dibayar lewat, waktu lunas). Tombol
 **Cek Pembayaran** untuk yang masih Menunggu dan **Cetak Struk**. **Batalkan Transaksi** untuk yang Lunas,
-dengan alasan. Pesanan dari menu QR juga menampilkan nama dan nomor WhatsApp pelanggan, **No. Pesanan**, **Lihat Invoice**,
+dengan alasan. Transaksi Sales Order memakai **Kembalikan Uang lewat Return** (kecuali pembayaran ganda), dan menampilkan **Uang dikembalikan** serta **Nilai sekarang**. Pesanan dari menu QR juga menampilkan nama dan nomor WhatsApp pelanggan, **No. Pesanan**, **Lihat Invoice**,
 dan apakah struk PDF-nya sudah **terkirim otomatis** atau gagal. **Kirim ke WA** (membuka WhatsApp dengan pesan siap kirim) hanya muncul kalau gagal.
 
 Tab **Tutup Kasir** (`/riwayat-transaksi/tutup-kasir`): laporan setiap kasir dengan Modal awal, Penjualan tunai, Uang
@@ -200,7 +217,10 @@ Sales Order — tombol Terima Pesanan | memanggil | POST /api/sales-orders/{id}/
 Sales Order — tombol Tolak | memanggil | POST /api/sales-orders/{id}/reject
 Sales Order — tombol Buat SO | memanggil | POST /api/sales-orders
 Sales Order — tombol Bukti Sesuai | memanggil | POST /api/sales-orders/{id}/transfer/accept
-Return — tombol Terbitkan Return | memanggil | POST /api/return-orders
+Return — tombol Kirim ke Customer | memanggil | POST /api/return-orders
+Return — tombol Ubah Jumlah | memanggil | PUT /api/return-orders/{id}
+Persetujuan return — tombol Saya Setuju | memanggil | POST /api/return-documents/{id}/approve
+Persetujuan return — tombol Minta Diubah | memanggil | POST /api/return-documents/{id}/change-request
 Return — tombol Buat DO Pengganti | memanggil | POST /api/return-orders/{id}/replacement
 Return — tombol Simpan, Return Selesai | memanggil | POST /api/return-orders/{id}/refund
 Sales Order — tombol Buat DO | memanggil | POST /api/sales-orders/{id}/deliveries

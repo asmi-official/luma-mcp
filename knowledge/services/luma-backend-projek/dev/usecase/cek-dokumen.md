@@ -2,7 +2,7 @@
 
 ## Ringkas
 
-Invoice Sales Order dan surat jalan punya bentuk yang sama: status, kedua pihak, dan **QR**. Penjual dan customer memegang dokumen yang sama,
+Invoice Sales Order, surat jalan, dan return punya bentuk yang sama: status, kedua pihak, dan **QR**. Penjual dan customer memegang dokumen yang sama,
 dan siapa pun yang memindai QR-nya melihat isi asli yang tersimpan di Luma. PDF yang isinya diubah jadi ketahuan.
 
 ## Untuk user
@@ -20,7 +20,7 @@ dan siapa pun yang memindai QR-nya melihat isi asli yang tersimpan di Luma. PDF 
 
 **Hal lain**
 - Status di halaman cek bisa lebih baru daripada PDF. Contohnya, PDF **BELUM DIBAYAR** yang dikirim kemarin terlihat lunas setelah dibayar.
-- Halaman cek tidak menampilkan nomor WhatsApp dan alamat. Surat jalan tidak menampilkan harga.
+- Halaman cek tidak menampilkan nomor WhatsApp dan alamat. Surat jalan tidak menampilkan harga. Return menampilkan nomor rekening yang disamarkan.
 - Invoice tidak mencantumkan nomor rekening, hanya link tagihan resminya, supaya nomor rekening tidak bisa diganti orang di PDF.
 - Dokumen yang dikirim sebelum fitur ini ada tidak punya QR. Unduh atau kirim ulang untuk mendapat yang baru.
 - Struk Kasir dan PDF Purchase Order belum memakai QR.
@@ -34,7 +34,7 @@ dan siapa pun yang memindai QR-nya melihat isi asli yang tersimpan di Luma. PDF 
 | **Unduh Invoice** (customer, tanpa login) | `GET /api/sales-invoices/{id}/pdf` | `sales-orders/public-invoice.ts` |
 | **Unduh Surat Jalan** (customer, tanpa login) | `GET /api/delivery-notes/{id}/pdf` | `delivery-orders/public-note.ts` |
 
-`kind`: `so` (invoice) atau `do` (surat jalan). `code` hanya untuk mengecek, berbeda dari id di link tagihan dan surat jalan.
+`kind`: `so` (invoice), `do` (surat jalan), atau `rt` (return, hanya yang sudah pernah disetujui). `code` hanya untuk mengecek, berbeda dari id di link tagihan dan surat jalan.
 
 ## Validasi
 

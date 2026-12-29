@@ -85,7 +85,8 @@ Daftar: `search`, `payment_method`, `source`, `start_date` dan `end_date` (maks.
 5. Dibuat lewat Midtrans Sandbox: `is_test = true`; saat Lunas stok tidak berubah dan tidak ada notifikasi. Tunai selalu asli.
 6. Status Lunas selalu dibaca dari Midtrans, dengan credential mode asalnya. Bila stok ternyata kurang saat uangnya masuk, transaksi tetap Lunas dan
    kekurangannya ditulis di keterangan.
-7. Refund: status menjadi `refunded`, alasan di `status_note`, `refunded_by` dan `refunded_at` terisi, stok kembali, notifikasi
+7. Transaksi Sales Order tidak bisa di-refund di sini kecuali pembayaran ganda; uangnya kembali lewat Return (`return-penjualan`). Kalau seluruh pesanannya dikembalikan, transaksinya otomatis menjadi `refunded`.
+8. Refund: status menjadi `refunded`, alasan di `status_note`, `refunded_by` dan `refunded_at` terisi, stok kembali, notifikasi
    "Transaksi dibatalkan" dikirim. Transaksi tes tidak mengubah stok dan tidak dikabarkan.
 
 ## Validasi
