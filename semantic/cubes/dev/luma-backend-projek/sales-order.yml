@@ -9,7 +9,7 @@ cubes:
     sql_table: public.sales_orders
     meta:
       service: luma-backend-projek
-      topics: grosir, SO, pembeli langganan, nomor PO, belum dibayar, jatuh tempo kirim
+      topics: grosir, SO, pembeli langganan, nomor PO, jatuh tempo kirim
 
     joins:
       - name: companies
@@ -286,7 +286,7 @@ cubes:
     sql_table: public.delivery_orders
     meta:
       service: luma-backend-projek
-      topics: DO, bukti terima, kirim bertahap, jasa angkut, Grab, ongkir, driver
+      topics: DO, kirim bertahap, jasa angkut, Grab, ongkir, driver
 
     joins:
       - name: sales_orders
