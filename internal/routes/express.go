@@ -23,7 +23,7 @@ func Express(dir string) ([]Route, error) {
 
 var (
 	importLine  = regexp.MustCompile(`import\s+(\w+)(?:\s*,\s*\{[^}]*\})?\s+from\s+['"]([^'"]+)['"]`)
-	routerDecl  = regexp.MustCompile(`(?:const|let)\s+(\w+)\s*=\s*(?:express\.)?Router\(\)`)
+	routerDecl  = regexp.MustCompile(`(?:const|let)\s+(\w+)\s*=\s*(?:express\.)?Router\([^)]*\)`)
 	appDecl     = regexp.MustCompile(`(?:const|let)\s+(\w+)\s*=\s*express\(\)`)
 	stringToken = regexp.MustCompile("^\\s*['\"`]([^'\"`]*)['\"`]\\s*$")
 )

@@ -1,6 +1,6 @@
 {
  "source": {
-  "repo": "luma-backend-projek@f41f0644adf8",
+  "repo": "luma-backend-projek@883d72efadc1",
   "file": "routes declared in code (luma-routes)",
   "ref": "dev",
   "commit": ""
@@ -1848,6 +1848,38 @@
     },
     {
      "method": "POST",
+     "path": "/api/sales-orders/{id}/deliveries",
+     "target": "/api/sales-orders/{id}/deliveries",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/sales-orders/{id}/deliveries/{deliveryId}/cancel",
+     "target": "/api/sales-orders/{id}/deliveries/{deliveryId}/cancel",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/sales-orders/{id}/deliveries/{deliveryId}/note",
+     "target": "/api/sales-orders/{id}/deliveries/{deliveryId}/note",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/sales-orders/{id}/deliveries/{deliveryId}/receipt",
+     "target": "/api/sales-orders/{id}/deliveries/{deliveryId}/receipt",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
      "path": "/api/sales-orders/{id}/invoice",
      "target": "/api/sales-orders/{id}/invoice",
      "scopes": [
@@ -1858,14 +1890,6 @@
      "method": "POST",
      "path": "/api/sales-orders/{id}/reject",
      "target": "/api/sales-orders/{id}/reject",
-     "scopes": [
-      "login"
-     ]
-    },
-    {
-     "method": "POST",
-     "path": "/api/sales-orders/{id}/send",
-     "target": "/api/sales-orders/{id}/send",
      "scopes": [
       "login"
      ]

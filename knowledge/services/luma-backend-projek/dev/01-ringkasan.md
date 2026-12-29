@@ -24,7 +24,7 @@ yang sama. Semua API di bawah `/api` (port bawaan 4000), file upload di `/files/
 - **Company pusat dan cabang**: satu tabel `companies`; pusat dibuat saat registrasi, cabang `company_cabang = true`
   menunjuk pusat lewat `header_id`. `company_code` 4 karakter acak dipakai di nomor dokumen.
 - **Nomor dokumen**: naming series per usaha + tahun + kode company: produk `PROD/2026/K7QD/0000001`, karyawan
-  `EMP/...`, pembelian `PBL/...`, laporan masukan `FB/...`. Sales Order `SO/...`. Transaksi memakai `TRX-...`.
+  `EMP/...`, pembelian `PBL/...`, laporan masukan `FB/...`. Sales Order `SO/...`, Delivery Order `DO/...`. Transaksi memakai `TRX-...`.
 - **Master data serbaguna** `flex_params`: kategori produk, role, menu aplikasi, metode bayar, satuan, asal
   transaksi, bank VA, e-wallet, platform sosial media, kategori konten.
 - **Format respons**: sukses `{status:"success", message, data[, meta]}`; gagal `{status:"fail"|"error", message[, errors:[{field, message}]]}`.
@@ -52,7 +52,8 @@ yang sama. Semua API di bawah `/api` (port bawaan 4000), file upload di `/files/
 | `usecase/menu-pelanggan` | `/api/customer-menus`, `/api/customer-orders` | Menu, pesanan, dan invoice pelanggan dari QR code, tanpa login |
 | `usecase/order-customer` | `/api/transactions/customer-orders`, `/{id}/delivery` | Antrean pesanan menu QR yang belum dikirim, dan history-nya |
 | `usecase/toko-online` | `/api/shops`, `/api/buyer-orders` | Toko online partai, akun pembeli, dan pesanannya |
-| `usecase/sales-order` | `/api/sales-orders`, `/api/sales-invoices` | Pesanan partai: terima, buat sendiri, tagihan, bukti transfer, dan kirim |
+| `usecase/sales-order` | `/api/sales-orders`, `/api/sales-invoices` | Pesanan partai: terima, buat sendiri, tagihan, dan bukti transfer |
+| `usecase/delivery-order` | `/api/sales-orders/{id}/deliveries` | Kirim pesanan partai: surat jalan bertahap dan foto tanda tangan |
 | `usecase/whatsapp-invoice` | `/api/whatsapp` | Menghubungkan WhatsApp Owner dan mengirim struk PDF otomatis |
 | `usecase/promo-kelola` | `/api/promos` + worker `promo-status` | Promo dan status otomatis |
 | `usecase/inventori-stok-masuk` | `/api/inventories/batches` | Stok masuk barang dan takaran produk |
@@ -104,6 +105,7 @@ luma-backend-projek | berisi | luma-backend-projek/usecase/promo-kelola
 luma-backend-projek | berisi | luma-backend-projek/usecase/transaksi-kasir
 luma-backend-projek | berisi | luma-backend-projek/usecase/toko-online
 luma-backend-projek | berisi | luma-backend-projek/usecase/sales-order
+luma-backend-projek | berisi | luma-backend-projek/usecase/delivery-order
 luma-backend-projek | berisi | luma-backend-projek/usecase/notifikasi
 luma-backend-projek | berisi | luma-backend-projek/usecase/pemasaran-konten-ai
 luma-backend-projek | berisi | luma-backend-projek/usecase/pemasaran-audiens
