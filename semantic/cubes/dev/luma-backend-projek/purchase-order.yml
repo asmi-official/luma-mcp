@@ -2,13 +2,13 @@
 # Uang yang benar-benar keluar dibaca di purchases (pembelian.yml): pembayaran PO dan uang kembali dari supplier sudah di sana.
 cubes:
   - name: purchase_orders
-    title: Purchase Order (pesanan bahan ke supplier)
+    title: Purchase Order ke supplier
     description: >
       Satu baris = satu PO. Uang yang sudah keluar ada di purchases.total_selesai, termasuk PO yang dibayar; jangan dijumlahkan.
     sql_table: public.purchase_orders
     meta:
       service: luma-backend-projek
-      topics: PO, pesan bahan, barang belum datang, utang ke supplier
+      topics: PO, pesan bahan, utang ke supplier
 
     joins:
       - name: companies
@@ -210,21 +210,15 @@ cubes:
         type: sum
         filters:
           - sql: "{is_counted}"
-      - name: nilai
-        title: Nilai dipesan
-        sql: "ROUND({CUBE}.quantity * {CUBE}.price)"
-        type: sum
-        filters:
-          - sql: "{is_counted}"
 
   - name: purchase_returns
-    title: Return ke supplier (barang rusak dari PO)
+    title: Return ke supplier
     description: >
       Satu baris = satu return ke supplier. Uang kembalinya sudah mengurangi purchases.total_selesai. Dari customer: return_orders.
     sql: SELECT * FROM public.return_orders WHERE type = 'purchase'
     meta:
       service: luma-backend-projek
-      topics: return pembelian, bahan rusak
+      topics: bahan rusak
 
     joins:
       - name: companies
@@ -320,12 +314,11 @@ cubes:
           - sql: "{CUBE}.status = 'done'"
 
   - name: purchase_return_items
-    title: Barang yang di-return ke supplier
+    title: Barang return ke supplier
     description: Jumlah rusak per barang, tanpa return yang dibatalkan.
     sql: SELECT * FROM public.return_order_items WHERE purchase_order_item_id IS NOT NULL
     meta:
       service: luma-backend-projek
-      topics: kualitas supplier
 
     joins:
       - name: purchase_returns
