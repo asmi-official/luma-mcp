@@ -1,6 +1,6 @@
 {
  "source": {
-  "repo": "luma-backend-projek@883d72efadc1",
+  "repo": "luma-backend-projek@d8815dd813da",
   "file": "routes declared in code (luma-routes)",
   "ref": "dev",
   "commit": ""
@@ -1923,6 +1923,54 @@
      "path": "/api/shops/{id}",
      "target": "/api/shops/{id}",
      "scopes": []
+    }
+   ]
+  },
+  {
+   "group": "luma-backend-projek:suppliers",
+   "upstreams": [
+    "luma-backend-projek"
+   ],
+   "endpoints": [
+    {
+     "method": "POST",
+     "path": "/api/suppliers",
+     "target": "/api/suppliers",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/suppliers",
+     "target": "/api/suppliers",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/suppliers/{id}",
+     "target": "/api/suppliers/{id}",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "PUT",
+     "path": "/api/suppliers/{id}",
+     "target": "/api/suppliers/{id}",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "DELETE",
+     "path": "/api/suppliers/{id}",
+     "target": "/api/suppliers/{id}",
+     "scopes": [
+      "login"
+     ]
     }
    ]
   },

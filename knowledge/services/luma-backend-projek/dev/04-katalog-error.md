@@ -40,6 +40,8 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Gagal membuat kode perusahaan, silakan coba lagi` | 500 | `akun-register`, `cabang-kelola` | Kode unik gagal dibuat | Coba lagi |
 | `Hanya Owner yang dapat mengelola cabang` | 403 | `cabang-kelola` | Bukan Owner | Minta Owner |
 | `Company pusat belum ada, buat company terlebih dahulu` | 404 | `cabang-kelola` | Akun Owner tanpa pusat | Hubungi Tim IT |
+| `Supplier tidak ditemukan` | 404 | `supplier-kelola` | Supplier dihapus, atau milik cabang lain | Muat ulang halaman Supplier |
+| `Supplier dengan nama ini sudah ada di cabang ini` | 400 | `supplier-kelola` | Namanya sudah dipakai | Ubah supplier yang ada, atau pakai nama lain |
 | `Cabang tidak ditemukan` | 404 | `cabang-kelola`, `dashboard`, `karyawan-kelola`, `inventori-stok-masuk`, `pengeluaran-pembelian` | Cabang dihapus atau bukan milik usaha | Pilih cabang lain / muat ulang |
 | `Pusat tidak memiliki akun pengelola cabang` | 400 | `cabang-kelola` | Pusat dikelola Owner langsung | Jangan isi akses pengelola untuk pusat |
 | `Format jam harus HH:mm atau HH:mm:ss` | 400 | `cabang-kelola`, `promo-kelola` | Jam salah tulis | Isi seperti 08:00 |

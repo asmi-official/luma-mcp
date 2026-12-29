@@ -11,7 +11,7 @@ dan `owner_id` (usaha).
 |---|---|---|
 | `users` | Semua akun login | `email`, `username`, `phone` (unik global), `password` (bcrypt), `role`, `type_user` (`owner`/`pengelola_cabang`/`karyawan`/`pembeli`), `company_id`, `header_id` (Owner), `photo_url`, `agree`, `password_changed_at` |
 | `password_resets` | Kode Lupa Password (tanpa soft delete) | `user_id`, `code_hash`, `attempts` (tebakan salah), `expires_at`, `created_at` |
-| `companies` | Pusat dan cabang | `company_name`, `company_code` (4 karakter, unik), `company_cabang` (true = cabang), `header_id` (pusat), `owner_id`, `user_id`, `address`, `phone`, `open_time`, `close_time`, `tax_rate` (pajak penjualan, persen), `business_type_id` (jenis usaha, `BUSINESS_TYPE`), `bank_name`, `bank_account_no`, `bank_account_name` (rekening untuk transfer Sales Order) |
+| `companies` | Pusat, cabang, dan supplier | `company_type` (`branch` = pusat atau cabang, `supplier` = pemasok), `company_name`, `company_code` (4 karakter, unik), `company_cabang` (true = cabang), `header_id` (pusat; untuk supplier: cabang yang membeli), `owner_id`, `user_id`, `address`, `phone`, `contact_name` (penanggung jawab), `email`, dan `active` (ketiganya baru dipakai supplier; `active` = false berarti tidak dipakai lagi), `open_time`, `close_time`, `tax_rate` (pajak penjualan, persen), `business_type_id` (jenis usaha, `BUSINESS_TYPE`), `bank_name`, `bank_account_no`, `bank_account_name` (rekening untuk transfer Sales Order, atau rekening supplier) |
 | `karyawans` | Data karyawan | `owner_id`, `branch_id` (company), `name`, `email`, `phone`, `employee_id` (unik per usaha), `role`, `flex_params_role_id`, `active` (akses login), `user_id` (akun), `last_login` |
 | `karyawan_branches` | Cabang yang boleh dikelola karyawan | `karyawan_id`, `company_id` (unik per pasangan) |
 | `flex_params` | Master serbaguna | `type_param` (`CATEGORY_OWNER`, `ROLE_OWNER`, `MENU_APP_LUMA`, `PAYMENT_METHODS`, `UNIT`, `TRANSACTION_SOURCE`, `VA_BANK`, `EWALLET`, `BUSINESS_TYPE`, `SOCIAL_PLATFORMS`, `CONTENT_CATEGORIES`, `CONTENT_FORMATS`), `value_param`, `description`, `owner_id` (null = global/bawaan), `company_id` (cabang, untuk kategori), `source_param_id` (kategori hasil salin: kategori paling awal), `conversion` (untuk satuan), `header_id`, `level`, `icon`, `color_icon`, `color_bg_icon`, `active`, `photo_url` |
@@ -59,7 +59,7 @@ dan `owner_id` (usaha).
 ## Relasi utama
 
 - `users.header_id` → Owner; `users.company_id` → `companies` (tempat pengelola cabang / karyawan).
-- `companies.header_id` → company pusat; `companies.owner_id` → Owner.
+- `companies.header_id` → company pusat (supplier: cabang yang membeli); `companies.owner_id` → Owner.
 - `karyawans.branch_id` → `companies`; `karyawans.user_id` → `users`; `karyawans.flex_params_role_id` → `flex_params`.
 - `products.company_id`, `promos.company_id`, dan `company_id` di semua tabel `marketing_*` utama → `companies` (cabang pemilik).
 - `karyawan_branches.karyawan_id` → `karyawans`; `karyawan_branches.company_id` → `companies`.
@@ -84,6 +84,7 @@ dan `owner_id` (usaha).
 - Credential (Midtrans, token sosial media, secret key middleware) terenkripsi; tidak bisa dibaca langsung dari tabel.
 - `inventories` dan `products.stock` terpisah: transaksi lunas mengurangi `products.stock`, belum mengurangi `remaining_stock`.
 - Cabang tidak punya tabel sendiri: cari `companies` dengan `company_cabang = true`.
+- Supplier juga ada di `companies`: saring `company_type = 'branch'` untuk pusat dan cabang, `'supplier'` untuk supplier.
 
 ```relasi
 luma-backend-projek | menyimpan data di | luma

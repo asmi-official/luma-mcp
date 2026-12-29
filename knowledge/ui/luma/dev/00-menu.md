@@ -12,7 +12,7 @@ yang butuh login dijaga `ProtectedRoute`; yang sudah login tidak bisa membuka lo
 Susunannya dari master `flex_params` `MENU_APP_LUMA` yang aktif; bila kosong, memakai susunan bawaan di bawah.
 
 **Pilihan cabang:** kotak **Bisnis** di sidebar memilih cabang yang sedang dibuka ("Cari cabang...") atau **Semua Cabang**. Produk,
-Kategori, Event Promo, Kasir, dan halaman Pemasaran memakai satu cabang, jadi meminta **Pilih Cabang** saat **Semua Cabang**
+Kategori, Supplier, Event Promo, Kasir, dan halaman Pemasaran memakai satu cabang, jadi meminta **Pilih Cabang** saat **Semua Cabang**
 dipilih. Karyawan hanya melihat cabang yang diberikan kepadanya.
 
 **Notifikasi:** tombol lonceng di kanan atas menampilkan angka yang belum dibaca. Klik untuk melihat kabar pembayaran, stok, promo,
@@ -39,6 +39,7 @@ digulir.
 | `Pengeluaran` | `Bisnis` | `/pengeluaran` | bisnis.md | menu di role | Belanja barang & biaya operasional |
 | `Data Master` | `Bisnis` | - | data-master.md | membuka semua submenu | Submenu master |
 | `Kategori` | `Data Master` | `/data-master/kategori` | data-master.md | menu di role | Kategori produk |
+| `Supplier` | `Data Master` | `/data-master/supplier` | data-master.md | menu di role | Kontak dan rekening pemasok per cabang |
 | `Role Pengguna` | `Data Master` | `/data-master/role-pengguna` | data-master.md | lihat: menu di role; ubah: Owner | Role dan akses menu |
 | `Metode Pembayaran` | `Data Master` | `/data-master/metode-pembayaran` | data-master.md | menu di role; Midtrans hanya Owner | Tunai/QRIS/VA/E-Wallet dan koneksi Midtrans |
 | `Event Promo` | `Data Master` | `/data-master/event-promo` | data-master.md | menu di role | Promo dan diskon produk |
@@ -88,6 +89,7 @@ Luma AI | berisi | Chat AI
 Luma AI | berisi | Luma MCP
 Menu aplikasi | diatur di | Role Pengguna
 Data Master | berisi | Event Promo
+Data Master | berisi | Supplier
 Pemasaran | berisi | Pustaka Aset
 Pemasaran | berisi | Kategori Konten
 Pengelolaan | berisi | Karyawan
