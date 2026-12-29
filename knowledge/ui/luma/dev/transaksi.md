@@ -70,13 +70,25 @@ Detail aturan: `luma-backend-projek/usecase/order-customer`.
 | **Buat dan Unduh PDF** (Buat DO) | `POST /api/sales-orders/{id}/deliveries` |
 | **Unduh Surat Jalan** | `GET /api/sales-orders/{id}/deliveries/{deliveryId}/note` |
 | **Unggah Foto Tanda Tangan** | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/receipt` |
-| **Batalkan DO** | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/cancel` |
+| **Batalkan DO** (wajib alasan) | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/cancel` |
+| **Kirim Ulang ke WhatsApp** (link surat jalan) | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/note/send` |
+| **Foto Sesuai** | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/receipt/accept` |
+| **Tidak Sesuai** | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/receipt/reject` |
+| **Tandai Sudah Kembali** (dokumen asli) | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/original` |
 | **Kirim Ulang** | `POST /api/sales-orders/{id}/invoice` |
 
 Bagian **Pengiriman** di detail SO yang lunas menunjukkan jumlah terkirim per produk, lalu kartu setiap DO (**Dalam Pengiriman**,
-**Selesai**, **Dibatalkan**). Form **Buat DO**: jumlah per produk, **Alamat Kirim**, **Nama Penerima**, **Nama Pengirim**.
+**Menunggu Dicek**, **Selesai**, **Dibatalkan**) beserta siapa yang menerbitkan, menyelesaikan, atau membatalkannya. Form **Buat DO**:
+jumlah per produk, **Alamat Kirim**, **Nama Penerima**, dan **Dikirim oleh** (**Tim Sendiri**: **Nama Pengirim**; **Jasa Angkut**: Grab,
+Lalamove, atau Lainnya, **Nama Driver**, **HP Driver**, **Plat Nomor**, **Ongkir ditanggung**, **Ongkir**, semuanya wajib).
 
 Detail aturan: `luma-backend-projek/usecase/sales-order` dan `luma-backend-projek/usecase/delivery-order`.
+
+## Surat jalan untuk customer (`/surat-jalan/{id}`)
+
+Dibuka dari link di WhatsApp, tanpa login, untuk DO lewat jasa angkut. Menampilkan status, produk yang dikirim, driver, dan langkah
+tanda tangan. Tombol **Unggah Foto Surat Jalan** lalu **Kirim Foto** (`POST /api/delivery-notes/{id}/receipt`). Setelah itu "Foto sedang
+dicek"; foto yang ditolak tampil sebagai "Foto belum sesuai" dengan alasannya, dan customer bisa mengunggah lagi.
 
 ## Tagihan Sales Order untuk customer (`/tagihan/{id}`)
 

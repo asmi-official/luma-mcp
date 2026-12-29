@@ -20,6 +20,7 @@ hanya untuk dibaca; yang bisa diklik adalah tombolnya:
 | Pesanan partai baru | Pembeli mengirim pesanan di toko online | Sales Order-nya |
 | Sales Order lunas | Pembayaran Midtrans untuk SO diterima | Sales Order-nya |
 | Cek bukti transfer | Customer mengirim bukti transfer | Sales Order-nya |
+| Cek foto surat jalan | Customer mengunggah foto surat jalan DO jasa angkut | Sales Order-nya |
 | Pembayaran ganda | Customer membayar SO yang sudah lunas | Transaksinya |
 | Pembayaran masuk, stok kurang | Pembayaran lunas, tetapi stoknya keburu terjual | Transaksinya |
 | Transaksi dibatalkan | Transaksi Lunas dibatalkan, beserta siapa dan alasannya | Transaksinya |

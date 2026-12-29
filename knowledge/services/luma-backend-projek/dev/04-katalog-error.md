@@ -205,6 +205,14 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Foto surat jalan harus berupa JPG, PNG, WEBP, atau PDF` | 400 | `delivery-order` | Jenis file salah | Unggah foto |
 | `Ukuran foto maksimal 10 MB` | 400 | `delivery-order` | Fotonya terlalu besar | Pakai foto yang lebih kecil |
 | `DO ini sudah selesai` (atau `sudah dibatalkan`) | 409 | `delivery-order` | Sudah dikerjakan orang lain | Muat ulang |
+| `Pilih siapa yang menanggung ongkir` | 400 | `delivery-order` | Penanggung ongkir belum dipilih | Pilih Penjual atau Customer |
+| `Ongkir wajib diisi dalam rupiah` | 400 | `delivery-order` | Ditanggung penjual, jumlahnya kosong | Isi ongkirnya |
+| `Nama driver wajib diisi`, `HP driver wajib diisi, mis. 081234567890`, `Plat nomor wajib diisi` | 400 | `delivery-order` | Data jasa angkut belum lengkap | Lengkapi sebelum DO terbit |
+| `Foto surat jalannya masih menunggu dicek` | 409 | `delivery-order` | Foto dari customer belum dijawab | Tekan Foto Sesuai atau Tidak Sesuai |
+| `Belum ada foto surat jalan yang perlu dicek` | 409 | `delivery-order` | Customer belum mengunggah, atau sudah dijawab orang lain | Muat ulang |
+| `Foto surat jalan untuk DO ini diunggah oleh penjual` | 409 | `delivery-order` | DO dibawa tim penjual | Serahkan ke tim penjual |
+| `Surat jalan tidak ditemukan` | 404 | `delivery-order` | Link surat jalan salah | Minta link baru ke penjual |
+| `WhatsApp usaha belum terhubung. Owner bisa menghubungkannya di Metode Pembayaran` | 409 | `delivery-order` | Kirim ulang surat jalan tanpa WhatsApp usaha | Salin link-nya dan kirim sendiri |
 | `DO tidak ditemukan` | 404 | `delivery-order` | DO bukan milik SO itu | Muat ulang |
 | `Nomor rekening harus 5 sampai 30 digit angka` | 400 | `cabang-kelola` | Nomor rekening salah ketik | Isi angkanya saja |
 | `QRIS maksimal Rp10.000.000. Pilih bank atau metode lain` | 400 | `transaksi-kasir`, `menu-pelanggan`, `sales-order` | Total di atas batas metode Midtrans itu | Pilih metode lain |
