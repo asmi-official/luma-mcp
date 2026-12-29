@@ -243,7 +243,20 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Data supplier belum lengkap. Lengkapi dulu di menu Supplier` | 400 | `purchase-order` | Kontak, alamat, atau rekening supplier kosong | Lengkapi di menu Supplier |
 | `Alamat cabang ini belum diisi. Lengkapi dulu di menu Cabang` | 400 | `purchase-order` | Alamat kirim belum ada | Isi alamat cabang |
 | `Supplier ini sudah nonaktif` | 400 | `purchase-order` | Supplier dimatikan | Aktifkan, atau pilih supplier lain |
-| `{barang} tinggal {jumlah} {satuan} yang belum datang` | 409 | `purchase-order` | Jumlah datang melebihi sisa pesanan | Kurangi jumlahnya |
+| `{barang} tinggal {jumlah} {satuan} yang belum datang. Pilih kelebihannya dikembalikan atau bonus dari supplier` | 409 | `purchase-order` | Barang datang lebih dari pesanan | Pilih Dikembalikan atau Bonus gratis |
+| `Barang PO ini sudah selesai diterima. Untuk membeli lagi, buat PO baru` | 409 | `purchase-order` | PO sudah lengkap | Buat PO baru |
+| `Yang ditolak tidak boleh lebih dari yang datang` | 400 | `purchase-order` | Jumlah ditolak salah | Perbaiki jumlahnya |
+| `Uang yang masuk wajib diisi dalam rupiah` | 400 | `sales-order` | Jumlah transfer kosong atau tidak bulat | Isi uang yang masuk di rekening |
+| `Pesanan ini sudah dibayar sebagian dengan transfer. Kirim sisanya dengan transfer juga.` | 409 | `sales-order` | Sisa tagihan tidak bisa lewat Midtrans | Transfer sisanya |
+| `Ada bukti transfer yang belum dicek. Cek dulu uangnya, lalu batalkan` | 409 | `sales-order` | SO dibatalkan sebelum buktinya dijawab | Jawab bukti transfernya |
+| `Kelebihan transfernya sudah dikembalikan` | 409 | `sales-order` | Sudah dicatat orang lain | Muat ulang |
+| `Yang diterima tidak boleh lebih dari yang dikirim` | 400 | `delivery-order` | Jumlah diterima salah | Perbaiki jumlahnya |
+| `Kalau tidak ada barang yang diterima, batalkan DO ini` | 400 | `delivery-order` | Semua produk diterima 0 | Batalkan DO |
+| `Stok masuk ini berasal dari {nomor PO}, jadi ...` | 409 | `inventori-stok-masuk` | Barang dari PO terkunci | Barang rusak lewat Return |
+| `Produk ini masih punya stok {jumlah} {satuan}. Cara menyiapkan bisa diganti sesudah stoknya habis.` | 409 | `produk-kelola` | Cara Menyiapkan diganti selagi stoknya ada | Habiskan stoknya dulu |
+| `Produk ini masih ada di {nomor SO} yang belum selesai. Nonaktifkan saja produknya.` | 409 | `produk-kelola` | Produk dihapus selagi dipesan | Nonaktifkan |
+| `Jenis usaha belum bisa diganti karena {nomor} masih berjalan. Selesaikan atau batalkan dulu` | 400 | `cabang-kelola` | Menu Supply Chain akan hilang | Selesaikan dokumennya |
+| `Pengeluaran ini ongkir dari Delivery Order, jadi tidak bisa dihapus` | 409 | `pengeluaran-pembelian` | Ongkir tercatat dari DO | Biarkan tercatat |
 | `Barang PO ini sudah datang, jadi tidak bisa dibatalkan` | 409 | `purchase-order` | Sebagian barang sudah diterima | Pakai Sisanya Tidak Dikirim |
 | `PO ini sudah dibayar` | 409 | `purchase-order` | Sudah dibayar orang lain | Muat ulang |
 | `Supplier ini sudah punya Purchase Order. Nonaktifkan saja supaya tidak bisa dipesan lagi` | 409 | `supplier-kelola` | Supplier dihapus padahal punya PO | Nonaktifkan |

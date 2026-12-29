@@ -52,9 +52,10 @@ Detail aturan: `luma-backend-projek/usecase/order-customer`.
 "Pesanan partai, dari masuk sampai dikirim." Pencarian "Cari nomor, pembeli, atau nomor PO..." dan pilihan cabang.
 
 - Tab **Baru**, **Belum Dibayar**, **Dikerjakan**, dan **History**. Angka merah adalah yang perlu dikerjakan; di Belum Dibayar hanya bukti transfer yang perlu dicek.
-- Kolom: No. Sales Order, Pembeli, Produk, Cabang, Dipesan, Harus siap, Total, Status (**Menunggu**, **Belum Dibayar**, **Menunggu Dicek**, **Lunas, Dikerjakan**, **Sudah Dikirim**, **Ditolak**, **Dibatalkan**). Tanda **Stok Kurang** = stok tidak cukup untuk semua pesanan lunas.
+- Kolom: No. Sales Order, Pembeli, Produk, Cabang, Dipesan, Harus siap, Total, Status (**Menunggu**, **Belum Dibayar**, **Menunggu Dicek**, **Kurang Rp...**, **Lunas, Dikerjakan**, **Sudah Dikirim**, **Ditolak**, **Dibatalkan**). Tanda **Stok Kurang** = stok tidak cukup untuk semua pesanan lunas.
 - Detail: bukti transfer kalau perlu dicek, **Invoice dan link bayar**, yang menjadi **Dokumen resmi** setelah lunas (siapa yang sudah memegang, **Unduh Invoice**, **Kirim Ulang**, **Salin**), produk, total, data pembeli, dan **Chat WhatsApp Pembeli**.
-- **Tolak**, **Tidak Sesuai**, dan **Batalkan Pesanan** meminta alasan, yang dibaca customer.
+- **Cek transfer**: foto bukti, tagihan, dan **Uang yang masuk di rekening**. Tombolnya **Sudah Lunas**, atau **Tagih Sisanya** kalau kurang. Kalau lebih, muncul kartu **Kelebihan transfer** untuk mengunggah bukti pengembaliannya, dan tanda **Lebih Rp...** sampai diunggah.
+- **Tolak**, **Bukti Tidak Sah**, dan **Batalkan Pesanan** meminta alasan, yang dibaca customer.
 - **Buat SO**: Nama Customer, Nomor WhatsApp, cabang, produk dan jumlah (minimal sesuai **Minimal order**), Alamat Kirim, nomor PO, catatan. Tombolnya **Kirim Invoice**.
 - **Link Toko**: alamat toko online usaha ini dengan tombol **Salin**. Kalau belum ada cabang Supply Chain atau Keduanya, isinya cara membuka toko.
 
@@ -64,22 +65,23 @@ Detail aturan: `luma-backend-projek/usecase/order-customer`.
 | **Kirim Invoice** (Buat SO) | `POST /api/sales-orders` |
 | **Terima Pesanan** | `POST /api/sales-orders/{id}/confirm` |
 | **Tolak** | `POST /api/sales-orders/{id}/reject` |
-| **Bukti Sesuai** | `POST /api/sales-orders/{id}/transfer/accept` |
-| **Tidak Sesuai** | `POST /api/sales-orders/{id}/transfer/reject` |
+| **Sudah Lunas** / **Tagih Sisanya** | `POST /api/sales-orders/{id}/transfer/accept` |
+| **Bukti Tidak Sah** | `POST /api/sales-orders/{id}/transfer/reject` |
+| **Simpan, Sudah Dikembalikan** | `POST /api/sales-orders/{id}/transfer/refund` |
 | **Batalkan Pesanan** | `POST /api/sales-orders/{id}/cancel` |
 | **Buat dan Unduh PDF** (Buat DO) | `POST /api/sales-orders/{id}/deliveries` |
 | **Unduh Surat Jalan** | `GET /api/sales-orders/{id}/deliveries/{deliveryId}/note` |
 | **Unggah Foto Tanda Tangan** | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/receipt` |
 | **Batalkan DO** (wajib alasan) | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/cancel` |
 | **Kirim Ulang ke WhatsApp**, atau **Kirim Ulang ke Customer** di DO yang selesai | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/note/send` |
-| **Foto Sesuai** | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/receipt/accept` |
+| **DO Selesai** (foto dari customer) | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/receipt/accept` |
 | **Tidak Sesuai** | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/receipt/reject` |
 | **Tandai Sudah Kembali** (dokumen asli) | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/original` |
 | **Unduh Invoice** | `GET /api/sales-orders/{id}/invoice` |
 | **Kirim Ulang** | `POST /api/sales-orders/{id}/invoice` |
 
 Bagian **Pengiriman** di detail SO yang lunas menunjukkan jumlah terkirim per produk, stoknya (**Siap Kirim** atau **Kurang** berapa), dan tombol **Buat Produksi**, lalu kartu setiap DO (**Dalam Pengiriman**,
-**Menunggu Dicek**, **Selesai**, **Dibatalkan**) beserta siapa yang menerbitkan, menyelesaikan, atau membatalkannya. Form **Buat DO**:
+**Menunggu Dicek**, **Selesai**, **Diterima Kurang**, **Dibatalkan**) beserta siapa yang menerbitkan, menyelesaikan, atau membatalkannya. **Cek Penerimaan** menanyakan **Semua barang diterima?**, dan **Batalkan DO** menanyakan **Barangnya kembali ke gudang?** Form **Buat DO**:
 jumlah per produk, **Alamat Kirim**, **Nama Penerima**, dan **Dikirim oleh** (**Tim Sendiri**: **Nama Pengirim**; **Jasa Angkut**: Grab,
 Lalamove, atau Lainnya, **Nama Driver**, **HP Driver**, **Plat Nomor**, **Ongkir ditanggung**, **Ongkir**, semuanya wajib).
 
@@ -109,6 +111,7 @@ Dibuka dari link di invoice, tanpa login. Menampilkan status, **Pilih cara bayar
 
 - **Virtual Account**, QRIS, atau E-Wallet: tombol **Bayar Rp...** membuat pembayarannya; halaman berubah sendiri setelah lunas. **Ganti cara bayar** untuk memilih ulang.
 - **Transfer Bank**: nomor rekening dan jumlah dengan tombol **Salin**, unggah foto atau PDF, lalu **Kirim Bukti**. Setelah itu "Bukti sedang dicek".
+- Transfer yang kurang tampil sebagai "Kurang Rp..." beserta tagihan, yang sudah diterima, dan sisanya. Sisanya hanya lewat transfer: **Kirim Bukti Transfer Sisa**.
 - Bukti yang ditolak tampil sebagai "Bukti transfer belum sesuai" dengan alasannya, dan customer bisa mengirim lagi.
 
 | Tombol | API |
@@ -192,7 +195,7 @@ Tanda **Tes**: dibayar lewat Midtrans Sandbox, tidak dihitung di ringkasan.
 
 **Detail Transaksi**: item pesanan, total, dan **Bukti Pembayaran Midtrans** (ID transaksi, dibayar lewat, waktu lunas). Tombol
 **Cek Pembayaran** untuk yang masih Menunggu dan **Cetak Struk**. **Batalkan Transaksi** untuk yang Lunas,
-dengan alasan. Transaksi Sales Order memakai **Kembalikan Uang lewat Return** (kecuali pembayaran ganda), dan menampilkan **Uang dikembalikan** serta **Nilai sekarang**. Pesanan dari menu QR juga menampilkan nama dan nomor WhatsApp pelanggan, **No. Pesanan**, **Lihat Invoice**,
+dengan alasan dan jawaban **Masih bisa dijual** atau **Tidak bisa dijual lagi**. Transaksi Sales Order memakai **Kembalikan Uang lewat Return** (kecuali pembayaran ganda), dan menampilkan **Uang dikembalikan** serta **Nilai sekarang**. Pesanan dari menu QR juga menampilkan nama dan nomor WhatsApp pelanggan, **No. Pesanan**, **Lihat Invoice**,
 dan apakah struk PDF-nya sudah **terkirim otomatis** atau gagal. **Kirim ke WA** (membuka WhatsApp dengan pesan siap kirim) hanya muncul kalau gagal.
 
 Tab **Tutup Kasir** (`/riwayat-transaksi/tutup-kasir`): laporan setiap kasir dengan Modal awal, Penjualan tunai, Uang
@@ -216,7 +219,7 @@ Sales Order | memanggil | GET /api/sales-orders
 Sales Order — tombol Terima Pesanan | memanggil | POST /api/sales-orders/{id}/confirm
 Sales Order — tombol Tolak | memanggil | POST /api/sales-orders/{id}/reject
 Sales Order — tombol Buat SO | memanggil | POST /api/sales-orders
-Sales Order — tombol Bukti Sesuai | memanggil | POST /api/sales-orders/{id}/transfer/accept
+Sales Order — tombol Sudah Lunas | memanggil | POST /api/sales-orders/{id}/transfer/accept
 Return — tombol Kirim ke Customer | memanggil | POST /api/return-orders
 Return — tombol Ubah Jumlah | memanggil | PUT /api/return-orders/{id}
 Persetujuan return — tombol Saya Setuju | memanggil | POST /api/return-documents/{id}/approve

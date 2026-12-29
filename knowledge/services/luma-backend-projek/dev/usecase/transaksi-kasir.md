@@ -20,7 +20,7 @@ di **Metode Pembayaran** yang bisa dipilih. Harga promo dipakai otomatis selama 
 **Riwayat Transaksi** (`/riwayat-transaksi`) juga memuat pesanan pelanggan dari menu QR (`menu-pelanggan`). Cari nomor transaksi, produk, kasir, atau pelanggan; saring periode, status, metode,
 dan cabang; buka detail untuk mencetak struk atau mengirimnya ke WhatsApp pembeli (lihat `whatsapp-invoice`), **Cek Pembayaran**, atau **Batalkan Transaksi**.
 
-**Batalkan Transaksi** (hanya yang Lunas): isi alasannya. Kalau ada produk **Dibuat saat dipesan**, pilih juga **Belum dibuat** (bahannya kembali) atau **Sudah dibuat** (bahannya tetap terpakai). Stok produk lain kembali, penjualannya tidak dihitung lagi, dan yang
+**Batalkan Transaksi** (hanya yang Lunas): isi alasannya. Kalau ada produk **Dibuat saat dipesan**, pilih juga **Belum dibuat** (bahannya kembali) atau **Sudah dibuat** (bahannya tetap terpakai). Untuk produk lain dari Kasir dan menu QR, pilih **Masih bisa dijual** (stoknya kembali) atau **Tidak bisa dijual lagi** (rusak atau sudah dipakai, tidak masuk stok). Penjualannya tidak dihitung lagi, dan yang
 membatalkan tercatat. Uang dikembalikan sendiri ke pelanggan, juga untuk QRIS: Luma tidak menarik uang dari Midtrans.
 Butuh menu **Riwayat Transaksi**, tidak cukup menu Kasir.
 
@@ -29,7 +29,7 @@ Butuh menu **Riwayat Transaksi**, tidak cukup menu Kasir.
 | Lunas | Uang sudah diterima, stok sudah berkurang |
 | Menunggu | QRIS sudah dibuat, belum dibayar |
 | Dibatalkan | Tidak jadi dibayar, atau lewat batas waktunya |
-| Refund | Sudah Lunas lalu dibatalkan; stok kembali dan uangnya dikembalikan ke pelanggan |
+| Refund | Sudah Lunas lalu dibatalkan; stok kembali kalau barangnya masih bisa dijual, dan uangnya dikembalikan ke pelanggan |
 
 - "Harga, promo, atau pajak baru saja berubah. Periksa totalnya lalu coba lagi.": harga di layar sudah lama; ulangi.
 - "Pembayaran dibatalkan: Stok ... tersisa ...": kurangi jumlahnya, atau tambah stok produknya.
@@ -70,7 +70,7 @@ Bayar butuh menu **Kasir**; membatalkan yang Lunas butuh **Riwayat Transaksi**; 
 | `bank` | Khusus VA | `bca`, `bni`, `bri`, `mandiri`, `permata`, `cimb` |
 | `ewallet`, `phone` | Khusus E-WALLET | `gopay`, `shopeepay`, `ovo`; `phone` wajib untuk OVO |
 
-Refund: `reason` wajib, maksimal 200 karakter; `is_made` wajib kalau ada produk Dibuat saat dipesan (`false` = bahannya kembali).
+Refund: `reason` wajib, maksimal 200 karakter; `is_made` wajib kalau ada produk Dibuat saat dipesan (`false` = bahannya kembali); `is_sellable` boleh `false` supaya stoknya tidak kembali (bawaan `true`).
 
 Daftar: `search`, `payment_method`, `source`, `start_date` dan `end_date` (maks. 90 hari), `filter`, `sort`, paginasi.
 
@@ -114,6 +114,7 @@ Daftar: `search`, `payment_method`, `source`, `start_date` dan `end_date` (maks.
 | 19 | Refund tanpa alasan / terlalu panjang | `Alasan pembatalan wajib diisi` / `Alasan maksimal 200 karakter` | 400 | `transactions/validation.ts` |
 | 20 | Refund yang belum atau tidak lunas | `Hanya transaksi lunas yang bisa dibatalkan` | 409 | `transactions/service.ts` |
 | 21 | Shift bukan milik kasir ini / sudah ditutup | `Kasir yang dibuka tidak ditemukan` (404) / `Kasir sudah ditutup. Buka kasir lagi sebelum menjual` (409) | 404 / 409 | `cashier-shifts/service.ts` |
+| 23 | `is_sellable` bukan benar atau salah | `Pilih barangnya masih bisa dijual atau tidak` | 400 | `transactions/validation.ts` |
 | 22 | Refund tanpa menjawab sudah dibuat atau belum | `Pilih dulu pesanannya sudah dibuat atau belum` | 400 | `material-uses/service.ts` |
 
 ## Respons

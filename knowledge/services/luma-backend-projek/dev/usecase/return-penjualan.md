@@ -31,12 +31,12 @@ memegang PDF resmi yang sama. Penyelesaiannya **Barang Pengganti** atau **Uang K
 3. Unggah **Bukti transfer**, lalu tekan **Simpan, Return Selesai**. Customer dikabari di WhatsApp dan bisa melihat buktinya di link.
 
 **Setelah resmi: barang pengganti**
-1. Tekan **Buat DO Pengganti**. Jumlahnya selalu sama dengan yang rusak; alamat dan penerimanya terisi dari DO asal dan bisa diganti.
-2. Kirim seperti DO biasa. Return menjadi **Selesai** sendiri setelah DO penggantinya diterima.
+1. Tekan **Buat DO Pengganti**. Jumlahnya sebanyak yang belum diterima customer; alamat dan penerimanya terisi dari DO asal dan bisa diganti.
+2. Kirim seperti DO biasa. Return menjadi **Selesai** sendiri setelah semua penggantinya diterima. Kalau ada yang diterima kurang, buat DO pengganti lagi untuk sisanya.
 
 **Aturan dokumen**
 - Return yang resmi terkunci, dan return tidak pernah bisa dihapus. Kalau salah, tekan **Batalkan Return** dan tulis alasannya, lalu buat yang baru. Customer ikut dikabari.
-- Return yang DO penggantinya sudah dibuat baru bisa dibatalkan setelah DO itu dibatalkan. Return yang **Selesai** tidak bisa dibatalkan.
+- Return yang DO penggantinya sudah dibuat baru bisa dibatalkan setelah DO itu dibatalkan. Kalau sebagian penggantinya sudah diterima customer, return-nya tidak bisa dibatalkan lagi: kirim sisanya. Return yang **Selesai** tidak bisa dibatalkan.
 - PDF Resmi punya QR untuk mengecek keasliannya (`cek-dokumen`). PDF usulan tidak punya QR dan belum berlaku.
 - Di detailnya tertulis siapa yang membuat, menyetujui (lewat link atau dicatat siapa), menyelesaikan, atau membatalkan, beserta waktunya.
 
@@ -105,10 +105,11 @@ unggah foto, batalkan) memakai API DO di `delivery-order`, yang boleh dipakai de
 | 14 | Kirim Ulang saat WhatsApp belum terhubung | `WhatsApp usaha belum terhubung. Owner bisa menghubungkannya di Metode Pembayaran` | 409 |
 | 15 | DO pengganti sudah ada | `Barang penggantinya sudah dikirim dengan {no. DO}` | 409 |
 | 16 | Batal padahal DO pengganti masih ada | `Batalkan DO penggantinya dulu: {no. DO}` | 409 |
-| 17 | Return sudah selesai atau dibatalkan | `Return ini sudah selesai`, `Return ini sudah dibatalkan` | 409 |
-| 18 | Langkah tidak sesuai kesepakatan | `Return ini diselesaikan dengan uang kembali`, `Return ini diselesaikan dengan barang pengganti` | 409 |
-| 19 | Return cabang atau usaha lain, atau link salah | `Return tidak ditemukan` | 404 |
-| 20 | Batalkan Transaksi untuk Sales Order | `Uang {no. SO} dikembalikan lewat menu Return, dengan persetujuan customer` | 409 |
+| 17 | Batal padahal sebagian penggantinya sudah diterima | `Sebagian barang penggantinya sudah diterima customer lewat {no. DO}. Kirim sisanya` | 409 |
+| 18 | Return sudah selesai atau dibatalkan | `Return ini sudah selesai`, `Return ini sudah dibatalkan` | 409 |
+| 19 | Langkah tidak sesuai kesepakatan | `Return ini diselesaikan dengan uang kembali`, `Return ini diselesaikan dengan barang pengganti` | 409 |
+| 20 | Return cabang atau usaha lain, atau link salah | `Return tidak ditemukan` | 404 |
+| 21 | Batalkan Transaksi untuk Sales Order | `Uang {no. SO} dikembalikan lewat menu Return, dengan persetujuan customer` | 409 |
 
 ## Status
 
@@ -124,6 +125,7 @@ unggah foto, batalkan) memakai API DO di `delivery-order`, yang boleh dipakai de
 
 - **DO tidak muncul di pilihan**: DO-nya belum selesai (foto tanda tangan belum ada), atau semua barangnya sudah di-return.
 - **Sales Order tidak muncul di pilihan**: belum lunas, atau semua barangnya sudah masuk DO atau return lain. Barang yang ada di DO yang belum selesai: batalkan DO-nya dulu.
+- **DO diterima kurang**: kekurangannya kembali menjadi belum dikirim. Kirim lagi dengan DO berikutnya, atau kembalikan uangnya lewat **Tidak Bisa Dipenuhi**. Barang rusak dari DO itu paling banyak sejumlah yang benar-benar diterima.
 - **Barang pengganti rusak juga**: buat return lagi dari DO penggantinya.
 - **DO pengganti salah**: batalkan DO itu, lalu tekan **Buat DO Pengganti** lagi.
 - **Customer hanya mau sebagian**: customer menekan **Minta Diubah** dan menulis maunya, lalu sales mengubah jumlahnya.

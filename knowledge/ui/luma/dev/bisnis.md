@@ -40,7 +40,7 @@ aktif/nonaktif, menu aksi **Ubah Produk**, **Lihat Detail**, **Analitik Penjuala
 2. **Informasi Dasar**: Nama Produk, kategori (dari menu **Kategori**), Satuan, Deskripsi Produk. SKU dibuat otomatis.
    Isian harga mengikuti **Jenis Usaha** cabang: di **Supply Chain** bagiannya **Harga & Minimal Order** (Harga Beli, Harga Partai, Minimal Order,
    Satuan, Lama Pengerjaan), dan di **Keduanya** ada tambahan **Pesanan Supply Chain** yang boleh kosong.
-3. **Harga & Stok**: Harga Beli (Modal), Harga Jual, dan **Cara Menyiapkan**: **Diproduksi dulu** (isi Stok Awal) atau **Dibuat saat dipesan** (tanpa stok; bahannya dari menu **Inventory**).
+3. **Harga & Stok**: Harga Beli (Modal), Harga Jual, dan **Cara Menyiapkan**: **Diproduksi dulu** (isi Stok Awal) atau **Dibuat saat dipesan** (tanpa stok; bahannya dari menu **Inventory**). Mengubah stok produk yang punya bahan meminta **Alasan Koreksi Stok**.
 4. **Foto Produk** (opsional) dan **Status Produk** (Aktif/Nonaktif). Simpan.
 
 **Cara menyalin produk ke cabang lain** (tombol ini muncul kalau cabangnya lebih dari satu)
@@ -77,7 +77,7 @@ Detail aturan: `luma-backend-projek/usecase/produk-kelola` dan `luma-backend-pro
 2. Isi **Nama Barang**, **Satuan**, **Jumlah**.
 3. Pilih produk yang memakainya dan **Takaran** per satu produk; **Tambah Produk** untuk produk lain. Simpan.
 4. Belanja barang yang sama lagi: menu aksi **Belanja Lagi**. Stok yang masuk duluan dipakai duluan, oleh **Produksi** atau produk **Dibuat saat dipesan** yang terjual.
-5. **Lihat Detail** menampilkan semua produk pemakai, jumlah masuk, dan urutan pakai.
+5. **Lihat Detail** menampilkan semua produk pemakai, jumlah masuk, dan urutan pakai. Barang dari PO menampilkan nomor PO-nya, dan nama serta jumlahnya terkunci.
 
 | Tombol | API |
 |---|---|
@@ -101,7 +101,7 @@ Terakhir, Semua periode), status (Draft, Selesai, Void), pencarian "Cari nomor p
 4. Hanya pengeluaran **Draft** yang bisa diubah (**Edit Pengeluaran**).
 5. **Export** mengunduh daftar sesuai filter.
 
-Tanda **Pembelian Bahan**: tercatat otomatis dari **Purchase Order** dan tidak bisa diubah. Klik nomor PO di detailnya untuk membuka PO-nya. Total
+Tanda **Pembelian Bahan**: tercatat otomatis dari **Purchase Order** dan tidak bisa diubah. Klik nomor PO di detailnya untuk membuka PO-nya. Nama barang yang mirip isi PO memunculkan **Mungkin sudah tercatat di Purchase Order**, juga di **Tambah Stok Masuk**. Total
 bernilai minus adalah uang yang dikembalikan supplier.
 
 | Tombol | API |
