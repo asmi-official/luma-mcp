@@ -33,7 +33,7 @@ Penyelesaiannya tergantung kesepakatan dengan customer: **Barang Pengganti** (DO
 - DO pengganti tidak ditagih dan tidak dihitung di jumlah terkirim Sales Order. Di surat jalannya tertulis "Barang pengganti untuk return RT/...".
 - Uang kembali mengurangi penjualan di **Dashboard**, **Cabang**, dan ringkasan **Riwayat Transaksi** pada tanggal uangnya dikembalikan, bukan tanggal penjualannya. Estimasi laba berkurang sebesar uangnya. Jumlah transaksi dan jumlah terjual tidak berubah.
 - Uang satu pesanan tidak bisa kembali dua kali: transaksi SO yang uangnya sudah dikembalikan lewat return, atau return-nya belum selesai, tidak bisa dibatalkan lewat **Riwayat Transaksi**.
-- Stok produk tidak berubah.
+- Barang rusak tidak ditambahkan ke stok. DO pengganti mengurangi stok seperti DO biasa, dan ditolak kalau stoknya kurang.
 
 ## Pemicu
 

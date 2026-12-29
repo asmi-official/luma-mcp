@@ -8,7 +8,7 @@ cubes:
     sql: SELECT * FROM public.notifications WHERE user_id IS NULL OR user_id = owner_id
     meta:
       service: luma-backend-projek
-      topics: notifikasi, kabar terbaru, lonceng, peringatan, belum dibaca
+      topics: kabar terbaru, lonceng, belum dibaca
 
     dimensions:
       - name: id

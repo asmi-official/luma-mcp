@@ -1,8 +1,27 @@
-# Supply Chain: Purchase Order dan Supplier — Luma CRM
+# Supply Chain: Produksi, Purchase Order, dan Supplier — Luma CRM
 
-Grup **Supply Chain** di sidebar berisi **Sales Order**, **Purchase Order**, **Return**, dan **Supplier**. Tampil untuk cabang berjenis usaha
+Grup **Supply Chain** di sidebar berisi **Sales Order**, **Produksi**, **Purchase Order**, **Return**, dan **Supplier**. Tampil untuk cabang berjenis usaha
 **Supply Chain** atau **Keduanya**; saat **Semua Cabang** dipilih, cukup satu cabang yang berjenis itu. Jenis usaha diatur di menu **Cabang**.
 Halaman **Sales Order** dan **Return** dijelaskan di area transaksi.md.
+
+## Produksi (`/produksi`)
+
+"Olah bahan jadi produk siap kirim." Pencarian "Cari nomor, produk, atau nama..."; saring status. Kolom: No. Produksi, Produk, Rencana, Hasil Jadi,
+Dikerjakan Oleh, Status (**Dikerjakan**, **Selesai**, **Dibatalkan**).
+
+**Buat Produksi**: **Produk**, **Jumlah yang dibuat**, **Dikerjakan oleh**, dan **Bahan yang dipakai** yang dihitung sendiri, lalu **Mulai Produksi**.
+Kalau bahannya kurang, tombolnya menjadi **Buat PO untuk yang kurang**, yang membuka form PO dengan barang dan jumlahnya sudah terisi.
+
+| Tombol | API |
+|---|---|
+| Daftar | `GET /api/productions` |
+| (otomatis menghitung bahan) | `GET /api/productions/materials` |
+| **Mulai Produksi** | `POST /api/productions` |
+| Detail (klik nomor produksi) | `GET /api/productions/{id}` |
+| **Produksi Selesai**, lalu **Simpan, Selesai** | `POST /api/productions/{id}/finish` |
+| **Batalkan Produksi** (wajib alasan) | `POST /api/productions/{id}/cancel` |
+
+Detail aturan: `luma-backend-projek/usecase/produksi`.
 
 ## Purchase Order (`/purchase-order`)
 
@@ -48,6 +67,10 @@ supplier sudah tidak dipakai; datanya tetap tersimpan.
 Detail: `luma-backend-projek/usecase/supplier-kelola`.
 
 ```relasi
+Produksi | membuka | /produksi
+Produksi | memanggil | GET /api/productions
+Produksi — tombol Mulai Produksi | memanggil | POST /api/productions
+Produksi — tombol Simpan, Selesai | memanggil | POST /api/productions/{id}/finish
 Purchase Order | membuka | /purchase-order
 Purchase Order | memanggil | GET /api/purchase-orders
 Purchase Order — tombol Terbitkan dan Kirim WA | memanggil | POST /api/purchase-orders

@@ -141,7 +141,6 @@ cubes:
     sql: SELECT * FROM public.feedback_status_histories WHERE deleted_at IS NULL
     meta:
       service: luma-backend-projek
-      topics: perkembangan laporan
 
     joins:
       - name: feedbacks

@@ -25,6 +25,7 @@
 | `delivery_orders` | `status` | `shipping`, `checking`, `received`, `cancelled` | `shipping` → `checking` (foto dari customer, hanya jasa angkut) / `received` (foto dari penjual) / `cancelled` (Batalkan DO, wajib alasan); `checking` → `received` (Foto Sesuai) / `shipping` (Tidak Sesuai) |
 | `return_orders` | `status` | `open`, `done`, `cancelled` | `open` → `done` (DO pengganti `received`, atau uang kembali beserta bukti transfernya disimpan; ke supplier: semua pengganti datang) / `cancelled` (Batalkan Return, wajib alasan) |
 | `purchase_orders` | `status` | `ordered`, `partial`, `received`, `cancelled` | `ordered` → `partial`/`received` (Terima Barang) / `cancelled` (Batalkan PO, sebelum ada yang datang); `partial` → `received` (semua datang, atau Sisanya Tidak Dikirim). Pembayaran terpisah: `paid_at` |
+| `productions` | `status` | `running`, `done`, `cancelled` | `running` → `done` (Produksi Selesai, hasilnya masuk stok produk) / `cancelled` (Batalkan Produksi, wajib alasan, bahannya kembali) |
 | `feedbacks` | `status` | `submitted`, `reviewing`, `in_progress`, `resolved`, `rejected` | diubah tim Luma langsung |
 | `purchases` | `status` | `Draft`, `Selesai`, `Void` | `Draft`→`Selesai`/`Void`; hanya `Draft` yang bisa diubah |
 | `karyawans` | `active` | true/false | akses login; dicek saat login |
@@ -37,6 +38,21 @@
 | `marketing_content_scenes` | `status` | `pending`, `generating`, `done`, `failed` | adegan video; yang gagal dibuat lagi lewat Lanjutkan |
 | `marketing_publications` | `status` | `pending`, `publishing`, `published`, `failed`, `skipped`, `cancelled`, `manual` | lihat `pemasaran-jadwal-dan-tayang` |
 | `marketing_schedules` | `is_active` | true/false | aktif harus punya jam tayang yang akan datang |
+
+## Alur stok
+
+| Kejadian | Stok produk (Diproduksi dulu) | Bahan di Inventory |
+|---|---|---|
+| Transaksi Kasir atau menu QR lunas | berkurang | berkurang untuk produk **Dibuat saat dipesan** |
+| Transaksi itu dibatalkan | kembali | kembali kalau pesanannya **Belum dibuat** |
+| Sales Order dipesan atau lunas | tidak berubah | tidak berubah |
+| Delivery Order terbit, juga barang pengganti return | berkurang | berkurang untuk produk **Dibuat saat dipesan** |
+| Delivery Order dibatalkan | kembali | kembali kalau barangnya **Belum dibuat** |
+| Produksi dimulai / dibatalkan / selesai | tetap / tetap / bertambah sebanyak hasil yang jadi | berkurang / kembali / tetap terpakai |
+| Barang dari Purchase Order diterima | tidak berubah | bertambah |
+| Return barang rusak dari customer | tidak berubah, barang rusak tidak masuk stok | tidak berubah |
+
+Produk **Dibuat saat dipesan** tidak punya stok sendiri; yang bisa dijual dihitung dari bahannya. Sales Order yang lunas tidak menahan stok.
 
 ## Alur pemasaran AI
 

@@ -9,7 +9,7 @@ cubes:
     sql_table: public.sales_orders
     meta:
       service: luma-backend-projek
-      topics: pesanan partai, grosir, SO, pembeli langganan, nomor PO, belum dibayar, jatuh tempo kirim
+      topics: grosir, SO, pembeli langganan, nomor PO, belum dibayar, jatuh tempo kirim
 
     joins:
       - name: companies
@@ -247,7 +247,7 @@ cubes:
     sql_table: public.delivery_orders
     meta:
       service: luma-backend-projek
-      topics: DO, surat jalan, pengiriman pesanan partai, bukti terima, kirim bertahap, jasa angkut, Grab, Lalamove, ongkir, driver
+      topics: DO, pengiriman pesanan partai, bukti terima, kirim bertahap, jasa angkut, Grab, Lalamove, ongkir, driver
 
     joins:
       - name: sales_orders
@@ -409,6 +409,11 @@ cubes:
       - name: quantity
         title: Jumlah
         sql: "{CUBE}.quantity"
+        type: number
+      - name: stock_before
+        title: Stok sebelum dipotong
+        description: Kosong untuk produk yang dibuat saat dipesan (bahannya yang berkurang, lihat material_uses) dan DO lama yang belum memotong stok
+        sql: "{CUBE}.stock_before"
         type: number
       - name: delivery_status
         sql: "(SELECT d.status FROM public.delivery_orders d WHERE d.id = {CUBE}.delivery_order_id)"

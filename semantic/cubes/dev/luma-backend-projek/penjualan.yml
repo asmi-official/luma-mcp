@@ -347,7 +347,7 @@ cubes:
       JOIN public.products pb ON pb.id = b.product_id AND pb.active AND pb.deleted_at IS NULL
     meta:
       service: luma-backend-projek
-      topics: bundling, paket, combo, sering dibeli bersama, peluang bisnis
+      topics: bundling, paket, combo, peluang bisnis
 
     joins:
       - name: companies

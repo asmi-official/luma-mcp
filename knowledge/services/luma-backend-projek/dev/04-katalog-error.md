@@ -156,7 +156,7 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Jumlah tidak boleh kurang dari yang sudah terpakai (%s)` | 400 | `inventori-stok-masuk` | Jumlah baru terlalu kecil | Isi minimal sebesar yang terpakai |
 | `Stok masuk tidak ditemukan` | 404 | `inventori-stok-masuk` | Barang dihapus / cabang lain | Muat ulang |
 | `Harga, promo, atau pajak baru saja berubah. Periksa totalnya lalu coba lagi.` | 409 | `transaksi-kasir` | Harga di layar sudah lama | Periksa total, ulangi |
-| `Pembayaran dibatalkan: %s` | 409 | `transaksi-kasir` | Produk nonaktif, stok kurang, atau belum punya harga jual | Kurangi jumlah, tambah stok, atau isi Harga Jual produk |
+| `Pembayaran dibatalkan: %s` | 409 | `transaksi-kasir` | Produk nonaktif, stok kurang, bahannya habis atau belum diisi, atau belum punya harga jual | Kurangi jumlah, tambah stok atau bahannya, atau isi Harga Jual produk |
 | `Jenis usaha cabang ini Supply Chain, jadi tidak menerima penjualan lewat Kasir dan menu QR.` | 409 | `transaksi-kasir` | Jenis Usaha cabang hanya memasok usaha lain | Owner mengubah **Jenis Usaha** menjadi Keduanya di menu **Cabang** |
 | `%s sedang nonaktif. Aktifkan di menu Metode Pembayaran` | 400 | `transaksi-kasir`, `metode-pembayaran` | Metode dimatikan | Aktifkan metodenya |
 | `Server Key Midtrans ditolak. Minta Owner memeriksanya di menu Metode Pembayaran` | 400 | `transaksi-kasir` | Server Key salah | Owner memperbarui credential Midtrans |
@@ -225,6 +225,12 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Return tidak ditemukan` | 404 | `return-penjualan` | Return usaha atau cabang lain | Masuk dengan akun yang benar |
 | `{no. return} belum selesai. Selesaikan atau batalkan dulu di menu Return` | 409 | `return-penjualan` | Batalkan Transaksi untuk SO yang return-nya masih berjalan | Selesaikan atau batalkan return-nya |
 | `Uang Sales Order ini sudah pernah dikembalikan lewat {no. return}. Untuk barang lainnya, buat return lagi di menu Return` | 409 | `return-penjualan` | Batalkan Transaksi untuk SO yang uangnya sudah kembali lewat return | Buat return lagi untuk barang lainnya |
+| `Stok kurang: {produk} tinggal {jumlah} {satuan}` | 409 | `delivery-order`, `return-penjualan` | Jumlah di DO melebihi stok | Kurangi jumlahnya, atau buat Produksi dulu |
+| `Stok kurang: bahan {produk} cukup untuk {jumlah} {satuan}` | 409 | `delivery-order`, `return-penjualan` | Bahan produk yang dibuat saat dipesan tidak cukup | Kurangi jumlahnya, atau isi bahannya di Inventory |
+| `Pilih dulu pesanannya sudah dibuat atau belum` | 400 | `transaksi-kasir`, `delivery-order` | Membatalkan produk yang dibuat saat dipesan | Pilih Belum dibuat atau Sudah dibuat |
+| `Produk ini masih diproduksi. Selesaikan atau batalkan produksinya dulu.` | 409 | `produk-kelola` | Cara Menyiapkan diganti selagi produksinya berjalan | Selesaikan atau batalkan produksinya |
+| `Bahan belum cukup: {bahan} kurang {jumlah} {satuan}. Paling banyak bisa dibuat {jumlah} {satuan produk}` | 409 | `produksi` | Bahan di Inventory kurang | Kurangi jumlahnya, atau buat PO |
+| `{produk} belum punya bahan. Sambungkan bahannya di Inventory dulu` | 409 | `produksi` | Takaran produk belum diisi | Isi di menu Inventory |
 | `Data supplier belum lengkap. Lengkapi dulu di menu Supplier` | 400 | `purchase-order` | Kontak, alamat, atau rekening supplier kosong | Lengkapi di menu Supplier |
 | `Alamat cabang ini belum diisi. Lengkapi dulu di menu Cabang` | 400 | `purchase-order` | Alamat kirim belum ada | Isi alamat cabang |
 | `Supplier ini sudah nonaktif` | 400 | `purchase-order` | Supplier dimatikan | Aktifkan, atau pilih supplier lain |
