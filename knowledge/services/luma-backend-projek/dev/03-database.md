@@ -31,6 +31,8 @@ dan `owner_id` (usaha).
 | `sales_order_items` | Produk di Sales Order | `sales_order_id`, `product_id`, `product_name`, `unit`, `quantity`, `price`, `lead_time_days` (disalin saat dipesan) |
 | `delivery_orders` | Pengiriman satu Sales Order (tanpa soft delete) | `owner_id`, `company_id`, `sales_order_id`, `do_no` (`DO/...`), `status` (`shipping`/`checking`/`received`/`cancelled`), `recipient_name`, `sender_name` (driver kalau jasa angkut), `address`, `courier` (kosong = tim sendiri), `driver_phone`, `vehicle_no`, `shipping_paid_by` (`company`/`customer`), `shipping_cost`, `receipt_uploaded_at`, `receipt_reject_reason`, `original_returned_at`, `issued_by`/`received_by`/`cancelled_by` (nama saat itu), `cancel_reason`, `receipt_url` (foto surat jalan), `received_at`, `cancelled_at` |
 | `delivery_order_items` | Jumlah per produk di satu DO | `delivery_order_id`, `sales_order_item_id`, `quantity` |
+| `return_orders` | Return barang rusak dari satu DO (tanpa soft delete) | `owner_id`, `company_id`, `return_no` (`RT/...`), `type` (`sales`), `status` (`open`/`done`/`cancelled`), `resolution` (`replacement`/`refund`), `sales_order_id`, `delivery_order_id`, `reason`, `photo_url`, `approved_by`, `refund_amount`, `refund_proof_url`, `is_test`, `issued_by`, `finished_at`, `finished_by`, `cancelled_at`, `cancelled_by`, `cancel_reason` |
+| `return_order_items` | Jumlah rusak per produk di satu return | `return_order_id`, `sales_order_item_id`, `quantity`, `refund_amount` (bagiannya dari uang kembali) |
 | `payment_gateways` | Credential Midtrans | `owner_id`, `provider` (`MIDTRANS`), `environment` (`sandbox`/`production`), `is_active`, `merchant_id`, `client_key`, `server_key` (terenkripsi), `is_connected` |
 | `payment_methods` | Metode bayar usaha | `owner_id`, `key_payment_param_id` (`PAYMENT_METHODS`), `payment_gateway_id`, `active` |
 | `ai_connector_credentials` | Secret key Middleware AI usaha | `owner_id`, `api_key` (terenkripsi), `key_prefix`, `source` (`own`/`automatic`), `account_email`, `account_password` (terenkripsi), `is_connected`, `last_error`, `last_checked_at`, `trial_chats` dan `trial_insights` (jatah coba AI bawaan yang sudah terpakai) |
@@ -70,6 +72,7 @@ dan `owner_id` (usaha).
 - `transaction_items.transaction_id` → `transactions`; `transaction_items.product_id` → `products`.
 - `sales_order_items.sales_order_id` → `sales_orders`; `sales_order_items.product_id` → `products`.
 - `delivery_orders.sales_order_id` → `sales_orders`; `delivery_order_items.delivery_order_id` → `delivery_orders`; `delivery_order_items.sales_order_item_id` → `sales_order_items`.
+- `return_orders.delivery_order_id` → `delivery_orders` (DO asal); `delivery_orders.return_order_id` → `return_orders` (hanya DO pengganti); `return_order_items.return_order_id` → `return_orders`; `return_order_items.sales_order_item_id` → `sales_order_items`.
 - `sales_orders.company_id` → `companies` (cabang supplier); `sales_orders.buyer_id` → `users` (pembeli).
 - `transactions.sales_order_id` → `sales_orders`.
 - `transactions.company_id` → `companies`; `transactions.user_id` → `users`.

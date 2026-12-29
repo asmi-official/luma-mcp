@@ -1,4 +1,4 @@
-# Transaksi: Kasir, Order Customer, Sales Order, dan Riwayat Transaksi — Luma CRM
+# Transaksi: Kasir, Order Customer, Sales Order, Return, dan Riwayat Transaksi — Luma CRM
 
 ## Kasir (`/kasir`)
 
@@ -119,11 +119,36 @@ Keduanya), dan kartu produk berisi harga partai, **Min.** order, lama pengerjaan
 
 Detail aturan: `luma-backend-projek/usecase/toko-online`.
 
+## Return (`/return`)
+
+"Barang rusak yang diganti atau uangnya dikembalikan." Pilihan **Penjualan (SO)** dan **Pembelian (PO)**; yang kedua belum
+tersedia. Pencarian "Cari nomor return, DO, SO, atau customer..."; saring status (**Belum Selesai**, **Selesai**, **Dibatalkan**)
+dan cabang. Kolom: No. Return, Customer dan nomor DO, Barang rusak, Penyelesaian, Tanggal dan cabang, Status (**Belum Diganti**,
+**Pengganti Dikirim**, **Belum Dibayar**, **Selesai**, **Dibatalkan**).
+
+**Buat Return**: pilih DO, lalu **Jumlah yang rusak**, **Foto barang rusak**, **Alasan**, **Disetujui customer (nama)**, dan
+**Penyelesaian** (**Barang Pengganti** atau **Uang Kembali**). Semuanya wajib.
+
+| Tombol | API |
+|---|---|
+| Daftar | `GET /api/return-orders` |
+| **Buat Return** (pilih DO) | `GET /api/return-orders/deliveries` |
+| **Terbitkan Return** | `POST /api/return-orders` |
+| Detail | `GET /api/return-orders/{id}` |
+| **Buat DO Pengganti** | `POST /api/return-orders/{id}/replacement` |
+| **Simpan, Return Selesai** | `POST /api/return-orders/{id}/refund` |
+| **Batalkan Return** (wajib alasan) | `POST /api/return-orders/{id}/cancel` |
+
+Detail aturan: `luma-backend-projek/usecase/return-penjualan`.
+
 ## Riwayat Transaksi (`/riwayat-transaksi`)
 
 "Lihat semua transaksi penjualan dari kasir di setiap cabang, lengkap dengan item dan metode pembayarannya." Ringkasan **Total
 Penjualan**, **Transaksi Tercatat**, **Rata-rata Transaksi**. Pencarian "Cari nomor transaksi, produk, atau kasir..."; saring
 periode (Hari Ini, 7 Hari Terakhir, Bulan Ini, Bulan Lalu, 90 Hari Terakhir, Semua periode), status, metode, dan cabang.
+
+**Total Penjualan** dan rata-ratanya sudah dikurangi uang yang dikembalikan lewat **Return** ("setelah return Rp420rb"), kecuali saat
+daftarnya dicari atau disaring menurut metode.
 
 Tanda **Tes**: dibayar lewat Midtrans Sandbox, tidak dihitung di ringkasan.
 
@@ -154,6 +179,9 @@ Sales Order — tombol Terima Pesanan | memanggil | POST /api/sales-orders/{id}/
 Sales Order — tombol Tolak | memanggil | POST /api/sales-orders/{id}/reject
 Sales Order — tombol Buat SO | memanggil | POST /api/sales-orders
 Sales Order — tombol Bukti Sesuai | memanggil | POST /api/sales-orders/{id}/transfer/accept
+Return — tombol Terbitkan Return | memanggil | POST /api/return-orders
+Return — tombol Buat DO Pengganti | memanggil | POST /api/return-orders/{id}/replacement
+Return — tombol Simpan, Return Selesai | memanggil | POST /api/return-orders/{id}/refund
 Sales Order — tombol Buat DO | memanggil | POST /api/sales-orders/{id}/deliveries
 Sales Order — tombol Unggah Foto Tanda Tangan | memanggil | POST /api/sales-orders/{id}/deliveries/{deliveryId}/receipt
 Tagihan Sales Order — tombol Kirim Bukti | memanggil | POST /api/sales-invoices/{id}/transfer-proof
