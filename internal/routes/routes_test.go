@@ -41,6 +41,7 @@ router.use("/users", userRoute);
 export default router;
 `)
 	write(t, dir, "src/services/users/route.ts", `import { Router } from 'express';
+import photos from '../photos/router';
 const router = Router();
 router.post('/login', login);
 router.get(
@@ -50,13 +51,19 @@ router.get(
 );
 router.use(authenticate);
 router.put('/:id', upload.single('photo'), update);
+router.use('/:id/photos', photos);
+export default router;
+`)
+	// a nested router that reads the parent's params
+	write(t, dir, "src/services/photos/router.ts", `const router = Router({ mergeParams: true });
+router.post('/', create);
 export default router;
 `)
 	rs, kind, err := Extract(dir)
 	if err != nil || kind != "express" {
 		t.Fatal(kind, err)
 	}
-	want := "users POST /api/users/login []\nusers GET /api/users/profile [login]\nusers PUT /api/users/{id} [login]"
+	want := "users POST /api/users/login []\nusers GET /api/users/profile [login]\nusers PUT /api/users/{id} [login]\nusers POST /api/users/{id}/photos [login]"
 	if got := summary(rs); got != want {
 		t.Errorf("got\n%s\nwant\n%s", got, want)
 	}
