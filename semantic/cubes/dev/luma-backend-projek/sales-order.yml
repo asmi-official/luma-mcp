@@ -1,4 +1,4 @@
-# Pesanan partai dari toko online atau dibuat admin (menu Sales Order), Luma CRM. Dua tabel ini tidak memakai soft delete.
+# Pesanan partai dari toko online atau dibuat admin (menu Sales Order), Luma CRM. Tabel di sini tidak memakai soft delete.
 # Uangnya tercatat di transactions (asal Sales Order), jadi omzet tetap hanya dari transactions.
 cubes:
   - name: sales_orders
@@ -47,7 +47,8 @@ cubes:
         sql: "{CUBE}.paid_at"
         type: time
       - name: dikirim
-        title: Waktu dikirim
+        title: Waktu selesai dikirim
+        description: Semua barangnya sudah diterima customer
         sql: "{CUBE}.sent_at"
         type: time
       - name: dibatalkan
@@ -147,7 +148,7 @@ cubes:
           - sql: "{CUBE}.status = 'confirmed'"
       - name: jumlah_dikerjakan
         title: Jumlah sedang dikerjakan
-        description: Sudah lunas dan belum dikirim
+        description: Sudah lunas dan belum semua barangnya diterima
         type: count
         filters:
           - sql: "{CUBE}.status = 'paid'"
@@ -239,3 +240,134 @@ cubes:
         type: sum
         filters:
           - sql: "{is_confirmed}"
+
+  - name: delivery_orders
+    title: Delivery Order (surat jalan)
+    description: Satu baris = satu pengiriman dari satu Sales Order. Satu SO bisa dikirim bertahap dengan beberapa DO.
+    sql_table: public.delivery_orders
+    meta:
+      service: luma-backend-projek
+      topics: DO, surat jalan, pengiriman pesanan partai, bukti terima, kirim bertahap
+
+    joins:
+      - name: sales_orders
+        relationship: many_to_one
+        sql: "{CUBE}.sales_order_id = {sales_orders}.id"
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        sql: "{CUBE}.owner_id"
+        type: string
+      - name: do_no
+        title: No. DO
+        sql: "{CUBE}.do_no"
+        type: string
+      - name: status
+        title: Status
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.status = 'shipping'"
+              label: Dalam Pengiriman
+            - sql: "{CUBE}.status = 'received'"
+              label: Selesai
+            - sql: "{CUBE}.status = 'cancelled'"
+              label: Dibatalkan
+          else:
+            label: Lainnya
+      - name: recipient_name
+        title: Penerima
+        sql: "{CUBE}.recipient_name"
+        type: string
+      - name: sender_name
+        title: Pengirim
+        sql: "{CUBE}.sender_name"
+        type: string
+      - name: address
+        title: Alamat kirim
+        sql: "{CUBE}.address"
+        type: string
+      - name: dibuat
+        title: Waktu dibuat
+        sql: "{CUBE}.created_at"
+        type: time
+      - name: diterima
+        title: Waktu diterima
+        description: Saat foto surat jalan yang ditandatangani diunggah
+        sql: "{CUBE}.received_at"
+        type: time
+
+    measures:
+      - name: jumlah
+        title: Jumlah DO
+        description: Tanpa yang dibatalkan
+        type: count
+        filters:
+          - sql: "{CUBE}.status <> 'cancelled'"
+      - name: jumlah_dalam_pengiriman
+        title: Jumlah dalam pengiriman
+        description: Belum ada foto surat jalan yang ditandatangani
+        type: count
+        filters:
+          - sql: "{CUBE}.status = 'shipping'"
+
+  - name: delivery_order_items
+    title: Produk di Delivery Order
+    description: Jumlah per produk di setiap DO. Measure tidak menghitung DO yang dibatalkan.
+    sql_table: public.delivery_order_items
+    meta:
+      service: luma-backend-projek
+      topics: barang terkirim, sisa kirim
+
+    joins:
+      - name: delivery_orders
+        relationship: many_to_one
+        sql: "{CUBE}.delivery_order_id = {delivery_orders}.id"
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        sql: "{CUBE}.owner_id"
+        type: string
+      - name: product_name
+        title: Produk
+        sql: "(SELECT i.product_name FROM public.sales_order_items i WHERE i.id = {CUBE}.sales_order_item_id)"
+        type: string
+      - name: unit
+        title: Satuan
+        sql: "(SELECT i.unit FROM public.sales_order_items i WHERE i.id = {CUBE}.sales_order_item_id)"
+        type: string
+      - name: quantity
+        title: Jumlah
+        sql: "{CUBE}.quantity"
+        type: number
+      - name: delivery_status
+        sql: "(SELECT d.status FROM public.delivery_orders d WHERE d.id = {CUBE}.delivery_order_id)"
+        type: string
+        public: false
+
+    measures:
+      - name: jumlah_dikirim
+        title: Jumlah dikirim
+        description: Dalam pengiriman dan yang sudah diterima
+        sql: "{CUBE}.quantity"
+        type: sum
+        filters:
+          - sql: "{delivery_status} <> 'cancelled'"
+      - name: jumlah_diterima
+        title: Jumlah diterima customer
+        sql: "{CUBE}.quantity"
+        type: sum
+        filters:
+          - sql: "{delivery_status} = 'received'"

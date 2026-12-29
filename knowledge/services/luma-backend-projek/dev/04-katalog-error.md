@@ -199,6 +199,13 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Bukti transfer Anda masih dicek penjual` | 409 | `sales-order` | Bukti sebelumnya belum dijawab | Tunggu jawaban penjual |
 | `Bukti transfer harus berupa JPG, PNG, WEBP, atau PDF` | 400 | `sales-order` | Jenis file salah | Kirim foto atau PDF |
 | `Penjual ini tidak menerima transfer bank. Pilih cara bayar lain.` | 409 | `sales-order` | Rekening cabang belum diisi | Pilih cara bayar lain |
+| `DO hanya bisa dibuat untuk Sales Order yang sudah lunas dan belum selesai dikirim` | 409 | `delivery-order` | SO belum lunas, sudah selesai, atau batal | Tunggu pembayaran, atau muat ulang |
+| `{produk} tinggal {jumlah} {satuan} yang belum dikirim` | 409 | `delivery-order` | Jumlahnya melebihi sisa SO | Kurangi jumlahnya |
+| `Isi jumlah yang dikirim minimal untuk 1 produk` | 400 | `delivery-order` | Semua jumlah 0 | Isi jumlahnya |
+| `Foto surat jalan harus berupa JPG, PNG, WEBP, atau PDF` | 400 | `delivery-order` | Jenis file salah | Unggah foto |
+| `Ukuran foto maksimal 10 MB` | 400 | `delivery-order` | Fotonya terlalu besar | Pakai foto yang lebih kecil |
+| `DO ini sudah selesai` (atau `sudah dibatalkan`) | 409 | `delivery-order` | Sudah dikerjakan orang lain | Muat ulang |
+| `DO tidak ditemukan` | 404 | `delivery-order` | DO bukan milik SO itu | Muat ulang |
 | `Nomor rekening harus 5 sampai 30 digit angka` | 400 | `cabang-kelola` | Nomor rekening salah ketik | Isi angkanya saja |
 | `QRIS maksimal Rp10.000.000. Pilih bank atau metode lain` | 400 | `transaksi-kasir`, `menu-pelanggan`, `sales-order` | Total di atas batas metode Midtrans itu | Pilih metode lain |
 | `Rentang tanggal terlalu panjang` | 400 | `transaksi-kasir`, `bantuan-masukan` | Periode lebih dari 90 hari | Pilih periode lebih pendek |

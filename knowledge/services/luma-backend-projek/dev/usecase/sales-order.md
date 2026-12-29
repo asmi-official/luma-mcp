@@ -11,8 +11,8 @@ setelah pesanannya diterima, lalu barangnya dikerjakan dan dikirim. SO terpisah 
 |---|---|---|
 | **Baru** | Pesanan toko online yang belum dijawab | **Terima Pesanan** atau **Tolak** dengan alasan |
 | **Belum Dibayar** | Sudah diterima, menunggu pembayaran penuh | Menunggu, atau mengecek bukti transfer. Angka merah = bukti yang perlu dicek |
-| **Dikerjakan** | Sudah lunas; yang harus siap duluan di atas | **Sudah Dikirim** setelah barangnya dikirim |
-| **History** | Sudah dikirim, ditolak, atau dibatalkan | |
+| **Dikerjakan** | Sudah lunas; yang harus siap duluan di atas | **Buat DO** untuk mengirim barangnya (`delivery-order`) |
+| **History** | Semua barangnya sudah diterima, ditolak, atau dibatalkan | |
 
 **Membayar (customer)**
 - Setelah diterima, invoice PDF berisi link bayar dikirim ke WhatsApp customer. Link-nya bisa dibuka tanpa akun.
@@ -38,7 +38,7 @@ Tidak ada tombol untuk menandai lunas tanpa bukti.
 - Rekening diisi di **Cabang** (`cabang-kelola`), khusus cabang **Supply Chain** atau **Keduanya**.
 - Invoice baru terkirim kalau WhatsApp usaha terhubung (`whatsapp-invoice`). Kalau belum, salin link bayarnya dari detail pesanan.
 - Karyawan melihat menu ini setelah Owner menyalakannya di **Role Pengguna**, dan hanya SO cabang yang boleh ia kelola.
-- Belum ada: DP dan tempo, surat jalan (DO), pengiriman bertahap, dan pemotongan stok dari SO.
+- Belum ada: DP dan tempo, retur barang, dan pemotongan stok dari SO.
 
 ## Pemicu
 
@@ -51,7 +51,7 @@ Tidak ada tombol untuk menandai lunas tanpa bukti.
 | **Bukti Sesuai** | `POST /api/sales-orders/{id}/transfer/accept` | `sales-orders/transfer.ts` |
 | **Tidak Sesuai** | `POST /api/sales-orders/{id}/transfer/reject` | `sales-orders/transfer.ts` |
 | **Batalkan Pesanan** | `POST /api/sales-orders/{id}/cancel` | `sales-orders/service.ts` |
-| **Sudah Dikirim** | `POST /api/sales-orders/{id}/send` | `sales-orders/service.ts` |
+| **Buat DO** dan bukti terima | `/api/sales-orders/{id}/deliveries` | `delivery-order` |
 | **Kirim Ulang** invoice | `POST /api/sales-orders/{id}/invoice` | `sales-orders/service.ts` |
 | Tagihan customer, tanpa login | `GET /api/sales-invoices/{id}` | `sales-orders/public-invoice.ts` |
 | Bayar lewat Midtrans, tanpa login | `POST /api/sales-invoices/{id}/pay` | `sales-orders/public-invoice.ts` |
@@ -92,7 +92,7 @@ Tidak ada tombol untuk menandai lunas tanpa bukti.
 |---|---|---|
 | `waiting` | Menunggu | `confirmed` atau `rejected` |
 | `confirmed` | Belum Dibayar, atau Menunggu Dicek kalau bukti transfernya belum dijawab | `paid` atau `cancelled` |
-| `paid` | Lunas, Dikerjakan | `sent`, atau `cancelled` lewat Batalkan Transaksi |
+| `paid` | Lunas, Dikerjakan | `sent` sendiri setelah semua barangnya ada di DO yang selesai, atau `cancelled` lewat Batalkan Transaksi |
 | `sent` | Sudah Dikirim | `cancelled` lewat Batalkan Transaksi |
 | `rejected` | Ditolak | — |
 | `cancelled` | Dibatalkan | — |
@@ -104,6 +104,7 @@ Tidak ada tombol untuk menandai lunas tanpa bukti.
 - **Transfer Bank tidak muncul di tagihan**: rekening cabangnya belum diisi di menu **Cabang**.
 - **Customer mengganti cara bayar**: pembayaran Midtrans sebelumnya ditutup. Kalau ternyata sudah dibayar, pesanannya tetap lunas.
 - **Notifikasi Pembayaran ganda**: customer membayar SO yang sudah lunas. Kembalikan uangnya lewat **Riwayat Transaksi**.
+- **Tidak ada tombol Sudah Dikirim**: SO selesai lewat DO, setelah foto surat jalan yang ditandatangani diunggah.
 - **Telanjur menolak**: buat SO baru untuk customer itu, atau minta ia memesan lagi.
 
 ```relasi

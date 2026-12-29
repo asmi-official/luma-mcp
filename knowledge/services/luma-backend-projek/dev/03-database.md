@@ -29,6 +29,8 @@ dan `owner_id` (usaha).
 | `cashier_shifts` | Buka dan tutup kasir (tanpa soft delete) | `owner_id`, `company_id`, `user_id` (kasir), `opening_cash`, `closing_cash`, `note`, `opened_at`, `closed_at`, `closed_by` |
 | `sales_orders` | Pesanan partai dari toko online atau dibuat admin (tanpa soft delete) | `owner_id` (supplier), `company_id`, `so_no` (`SO/...`), `buyer_id` (kosong kalau dibuat admin), `buyer_name`, `contact_name`, `contact_phone`, `address`, `customer_po_no`, `note`, `status` (`waiting`/`confirmed`/`paid`/`sent`/`rejected`/`cancelled`), `total` (tanpa pajak), `confirmed_at`, `paid_at`, `sent_at`, `rejected_at`, `cancelled_at`, `reject_reason` (alasan ditolak atau dibatalkan), `transfer_proof_url`, `transfer_proof_at`, `transfer_reject_reason` (bukti transfer dan alasan ditolaknya), `invoice_sent_at`, `invoice_error` |
 | `sales_order_items` | Produk di Sales Order | `sales_order_id`, `product_id`, `product_name`, `unit`, `quantity`, `price`, `lead_time_days` (disalin saat dipesan) |
+| `delivery_orders` | Pengiriman satu Sales Order (tanpa soft delete) | `owner_id`, `company_id`, `sales_order_id`, `do_no` (`DO/...`), `status` (`shipping`/`received`/`cancelled`), `recipient_name`, `sender_name`, `address`, `receipt_url` (foto surat jalan), `received_at`, `cancelled_at` |
+| `delivery_order_items` | Jumlah per produk di satu DO | `delivery_order_id`, `sales_order_item_id`, `quantity` |
 | `payment_gateways` | Credential Midtrans | `owner_id`, `provider` (`MIDTRANS`), `environment` (`sandbox`/`production`), `is_active`, `merchant_id`, `client_key`, `server_key` (terenkripsi), `is_connected` |
 | `payment_methods` | Metode bayar usaha | `owner_id`, `key_payment_param_id` (`PAYMENT_METHODS`), `payment_gateway_id`, `active` |
 | `ai_connector_credentials` | Secret key Middleware AI usaha | `owner_id`, `api_key` (terenkripsi), `key_prefix`, `source` (`own`/`automatic`), `account_email`, `account_password` (terenkripsi), `is_connected`, `last_error`, `last_checked_at`, `trial_chats` dan `trial_insights` (jatah coba AI bawaan yang sudah terpakai) |
@@ -67,6 +69,7 @@ dan `owner_id` (usaha).
 - `purchase_items.purchase_id` → `purchases`; `purchase_items.product_id` → `products`.
 - `transaction_items.transaction_id` → `transactions`; `transaction_items.product_id` → `products`.
 - `sales_order_items.sales_order_id` → `sales_orders`; `sales_order_items.product_id` → `products`.
+- `delivery_orders.sales_order_id` → `sales_orders`; `delivery_order_items.delivery_order_id` → `delivery_orders`; `delivery_order_items.sales_order_item_id` → `sales_order_items`.
 - `sales_orders.company_id` → `companies` (cabang supplier); `sales_orders.buyer_id` → `users` (pembeli).
 - `transactions.sales_order_id` → `sales_orders`.
 - `transactions.company_id` → `companies`; `transactions.user_id` → `users`.
