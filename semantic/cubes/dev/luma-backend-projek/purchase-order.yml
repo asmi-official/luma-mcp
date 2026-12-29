@@ -189,8 +189,22 @@ cubes:
         type: number
       - name: datang
         title: Jumlah datang
-        description: Tanpa barang pengganti dari return
+        description: Yang diterima baik, tanpa bonus dan barang pengganti dari return
         sql: "(SELECT COALESCE(SUM(ri.quantity), 0) FROM public.purchase_receipt_items ri JOIN public.purchase_receipts r ON r.id = ri.purchase_receipt_id AND r.return_order_id IS NULL WHERE ri.purchase_order_item_id = {CUBE}.id)"
+        type: number
+      - name: ditolak
+        title: Jumlah ditolak
+        description: Dibawa pulang supplier, tidak masuk stok
+        sql: "(SELECT COALESCE(SUM(ri.rejected_quantity), 0) FROM public.purchase_receipt_items ri WHERE ri.purchase_order_item_id = {CUBE}.id)"
+        type: number
+      - name: alasan_ditolak
+        title: Alasan ditolak
+        sql: "(SELECT STRING_AGG(DISTINCT ri.reject_reason, ', ') FROM public.purchase_receipt_items ri WHERE ri.purchase_order_item_id = {CUBE}.id)"
+        type: string
+      - name: bonus
+        title: Bonus dari supplier
+        description: Masuk stok tanpa tagihan
+        sql: "(SELECT COALESCE(SUM(ri.bonus_quantity), 0) FROM public.purchase_receipt_items ri WHERE ri.purchase_order_item_id = {CUBE}.id)"
         type: number
       - name: is_counted
         sql: "(SELECT o.status <> 'cancelled' FROM public.purchase_orders o WHERE o.id = {CUBE}.purchase_order_id)"
@@ -207,6 +221,12 @@ cubes:
       - name: jumlah_datang
         title: Jumlah datang
         sql: "{datang}"
+        type: sum
+        filters:
+          - sql: "{is_counted}"
+      - name: jumlah_ditolak
+        title: Jumlah ditolak
+        sql: "{ditolak}"
         type: sum
         filters:
           - sql: "{is_counted}"

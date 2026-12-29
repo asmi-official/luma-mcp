@@ -64,6 +64,8 @@ cubes:
               label: Menunggu
             - sql: "{CUBE}.status = 'confirmed' AND {CUBE}.transfer_proof_url IS NOT NULL AND {CUBE}.transfer_reject_reason IS NULL"
               label: Menunggu Dicek
+            - sql: "{CUBE}.status = 'confirmed' AND EXISTS (SELECT 1 FROM public.sales_order_transfers t WHERE t.sales_order_id = {CUBE}.id)"
+              label: Baru Dibayar Sebagian
             - sql: "{CUBE}.status = 'confirmed'"
               label: Belum Dibayar
             - sql: "{CUBE}.status = 'paid'"
@@ -116,6 +118,26 @@ cubes:
         description: Terakhir terkirim ke WhatsApp customer; kosong = belum pernah
         sql: "{CUBE}.invoice_sent_at"
         type: time
+      - name: tes
+        title: Pesanan tes
+        description: Dibayar lewat Midtrans Sandbox, jadi bukan uang asli
+        sql: "{CUBE}.is_test"
+        type: boolean
+      - name: sudah_ditransfer
+        title: Sudah ditransfer
+        description: Uang transfer yang sudah dicocokkan, termasuk kelebihannya. 0 untuk pembayaran Midtrans
+        sql: "(SELECT COALESCE(SUM(t.amount), 0) FROM public.sales_order_transfers t WHERE t.sales_order_id = {CUBE}.id)"
+        type: number
+      - name: uang_harus_kembali
+        title: Uang customer yang harus dikembalikan
+        description: Kelebihan transfer, atau transfer SO yang batal. Bukan penjualan; kosong = tidak ada
+        sql: "{CUBE}.refund_due"
+        type: number
+      - name: uang_dikembalikan
+        title: Waktu uangnya dikembalikan
+        description: Kosong = belum dikembalikan
+        sql: "{CUBE}.refunded_at"
+        type: time
       - name: total
         title: Total
         description: Harga partai x jumlah, belum termasuk pajak
@@ -152,10 +174,17 @@ cubes:
           - sql: "{CUBE}.status = 'confirmed'"
       - name: nilai_belum_dibayar
         title: Nilai belum dibayar
-        sql: "{CUBE}.total"
+        description: Sudah dikurangi yang ditransfer sebagian
+        sql: "{CUBE}.total - {sudah_ditransfer}"
         type: sum
         filters:
           - sql: "{CUBE}.status = 'confirmed'"
+      - name: uang_belum_kembali
+        title: Uang customer yang belum dikembalikan
+        sql: "{CUBE}.refund_due"
+        type: sum
+        filters:
+          - sql: "{CUBE}.refunded_at IS NULL"
       - name: jumlah_dikerjakan
         title: Jumlah sedang dikerjakan
         description: Sudah lunas dan belum semua barangnya diterima
@@ -257,7 +286,7 @@ cubes:
     sql_table: public.delivery_orders
     meta:
       service: luma-backend-projek
-      topics: DO, pengiriman pesanan partai, bukti terima, kirim bertahap, jasa angkut, Grab, Lalamove, ongkir, driver
+      topics: DO, bukti terima, kirim bertahap, jasa angkut, Grab, ongkir, driver
 
     joins:
       - name: sales_orders
@@ -339,6 +368,11 @@ cubes:
       - name: dibatalkan_oleh
         title: Dibatalkan oleh
         sql: "{CUBE}.cancelled_by"
+        type: string
+      - name: alasan_kurang
+        title: Alasan diterima kurang
+        description: Kosong = semua yang dikirim diterima
+        sql: "{CUBE}.shortage_reason"
         type: string
       - name: alasan_batal
         title: Alasan batal
@@ -425,6 +459,16 @@ cubes:
         title: Jumlah
         sql: "{CUBE}.quantity"
         type: number
+      - name: diterima
+        title: Diterima customer
+        description: Kosong selama DO belum selesai
+        sql: "CASE WHEN {delivery_status} = 'received' THEN COALESCE({CUBE}.received_quantity, {CUBE}.quantity) END"
+        type: number
+      - name: kembali
+        title: Kembali ke gudang, masih bagus
+        description: Dari DO yang diterima kurang atau dibatalkan; sudah masuk stok lagi
+        sql: "{CUBE}.returned_quantity"
+        type: number
       - name: stock_before
         title: Stok sebelum dipotong
         description: Kosong untuk produk yang dibuat saat dipesan (bahannya yang berkurang, lihat material_uses) dan DO lama yang belum memotong stok
@@ -445,7 +489,12 @@ cubes:
           - sql: "{delivery_status} <> 'cancelled'"
       - name: jumlah_diterima
         title: Jumlah diterima customer
-        sql: "{CUBE}.quantity"
+        sql: "{diterima}"
+        type: sum
+      - name: jumlah_hilang
+        title: Jumlah hilang atau rusak di jalan
+        description: Tidak diterima customer dan tidak kembali ke gudang, juga dari DO yang dibatalkan
+        sql: "{CUBE}.quantity - COALESCE({CUBE}.received_quantity, {CUBE}.quantity) - COALESCE({CUBE}.returned_quantity, 0)"
         type: sum
         filters:
-          - sql: "{delivery_status} = 'received'"
+          - sql: "{delivery_status} IN ('received', 'cancelled') AND {CUBE}.received_quantity IS NOT NULL"

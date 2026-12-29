@@ -4,7 +4,7 @@
 
 **Purchase Order** (PO) adalah pesanan bahan sebuah cabang ke satu supplier (`supplier-kelola`). PDF-nya dikirim ke WhatsApp supplier saat
 terbit, barang yang datang langsung menambah stok **Inventory**, dan pembayarannya tercatat sendiri di **Pengeluaran**.
-PO boleh tidak dipakai: belanja tanpa PO tetap bisa dicatat di **Inventory** dan **Pengeluaran**. PO tidak terhubung dengan Sales Order.
+PO boleh tidak dipakai: belanja tanpa PO tetap bisa dicatat di **Inventory** dan **Pengeluaran**, dan form-nya memberi tahu kalau barangnya mirip isi PO. PO tidak terhubung dengan Sales Order.
 
 ## Untuk user
 
@@ -19,8 +19,11 @@ Menu **Purchase Order** ada di grup **Supply Chain**, yang tampil untuk cabang b
 **Barang datang**
 1. Buka PO-nya, tekan **Terima Barang**.
 2. Isi **Jumlah datang** tiap barang, **Foto surat jalan supplier**, dan **Diterima oleh**, lalu **Simpan**. Stok Inventory langsung bertambah.
+   - **Ada yang ditolak?** Isi jumlah **Ditolak**, alasannya, dan foto barangnya. Yang ditolak dibawa pulang supplier, tidak masuk stok, dan tetap ditunggu.
+   - Datang lebih dari pesanan: pilih **Dikembalikan** atau **Bonus gratis** (masuk stok tanpa tagihan). Mau dibeli: pilih Dikembalikan lalu buat PO baru.
 3. Barang boleh datang beberapa kali. PO menjadi **Datang Sebagian** sampai semuanya datang.
-4. Kalau supplier tidak bisa mengirim sisanya, tekan **Sisanya Tidak Dikirim** dan tulis alasannya.
+4. PO yang barangnya sudah lengkap terkunci dan tidak bisa diterima lagi. Belanja lagi, juga dengan barang yang sama, harus lewat PO baru dengan nomor beda.
+5. Kalau supplier tidak bisa mengirim sisanya, tekan **Sisanya Tidak Dikirim** dan tulis alasannya.
 
 **Membayar**
 1. Transfer sendiri ke rekening supplier yang tertulis di **Bayar**. Luma tidak mengirim uang.
@@ -60,6 +63,8 @@ Semuanya butuh menu `Purchase Order`, dan karyawan hanya melihat PO cabangnya.
 | `items[]` | Ya | `name`, `quantity` (maks. 2 angka di belakang koma), `price` (rupiah per satuan); barang yang sama sekali saja |
 | `items[].unit_id`, `items[].products` | Untuk bahan baru | satuan, dan produk pemakai beserta takarannya |
 | `note` | Tidak | |
+| `items[].quantity`, `rejected`, `reject_reason`, `extra` | Saat barang datang | jumlah yang datang termasuk yang ditolak; alasan wajib kalau ada yang ditolak; `extra` `bonus` atau `return` wajib kalau lebih dari sisa pesanan |
+| `reject_photo` | Kalau ada yang ditolak | foto barangnya, maks. 10 MB |
 | `received_by`, `photo` | Ya, saat barang datang | nama penerima; foto surat jalan JPG, PNG, WEBP, atau PDF maks. 10 MB |
 | `paid_date`, `proof` | Ya, saat membayar | tidak lebih dari hari ini; bukti transfer maks. 5 MB |
 | `reason` | Ya, saat menutup atau membatalkan | `proof` juga wajib kalau PO sudah dibayar |
@@ -75,13 +80,14 @@ Semuanya butuh menu `Purchase Order`, dan karyawan hanya melihat PO cabangnya.
 | 5 | Tanggal lewat | `Tanggal dibutuhkan tidak boleh sudah lewat` | 400 |
 | 6 | Barang kosong atau dobel | `Barang wajib diisi minimal 1`, `Barang yang sama tidak boleh dua kali` | 400 |
 | 7 | Bahan dikenal dengan satuan lain | `{bahan} sudah ada dengan satuan {satuan}. Pilih dari daftar barang` | 400 |
-| 8 | Datang melebihi sisa pesanan | `{barang} tinggal {jumlah} {satuan} yang belum datang` | 409 |
-| 9 | Barang sudah lengkap atau PO batal | `Barang PO ini sudah selesai diterima`, `PO ini sudah dibatalkan` | 409 |
+| 8 | Datang melebihi sisa pesanan tanpa memilih kelebihannya | `{barang} tinggal {jumlah} {satuan} yang belum datang. Pilih kelebihannya dikembalikan atau bonus dari supplier` | 409 |
+| 9 | Barang sudah lengkap atau PO batal | `Barang PO ini sudah selesai diterima. Untuk membeli lagi, buat PO baru`, `PO ini sudah dibatalkan` | 409 |
 | 10 | Bayar dua kali | `PO ini sudah dibayar` | 409 |
 | 11 | Tanggal bayar besok atau lebih | `Tanggal bayar tidak boleh lebih dari hari ini` | 400 |
 | 12 | Batal padahal barang sudah datang | `Barang PO ini sudah datang, jadi tidak bisa dibatalkan` | 409 |
 | 13 | Tutup sisa padahal belum ada yang datang | `Belum ada barang yang datang. Batalkan PO-nya kalau tidak jadi` | 409 |
 | 14 | WhatsApp usaha belum tersambung saat Kirim Ulang | `WhatsApp usaha belum terhubung. Owner bisa menghubungkannya di Metode Pembayaran` | 409 |
+| 15 | Ditolak melebihi yang datang | `Yang ditolak tidak boleh lebih dari yang datang` | 400 |
 
 ## Status
 

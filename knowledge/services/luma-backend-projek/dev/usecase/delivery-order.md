@@ -18,26 +18,28 @@ menjadi **Sudah Dikirim** sendiri setelah semua barangnya diterima.
 
 **Menyelesaikan DO**
 1. Minta penerima menandatangani surat jalan, lalu foto.
-2. Di kartu DO-nya, tekan **Unggah Foto Tanda Tangan**, periksa fotonya, lalu **Ya, DO Selesai**.
+2. Di kartu DO-nya, tekan **Unggah Foto Tanda Tangan**, periksa fotonya.
+3. **Semua barang diterima?** Kalau **Ya, semua**, tekan **DO Selesai**.
+4. Kalau **Ada yang kurang**, isi **Diterima customer** dan **Kembali ke gudang, masih bagus** tiap produk serta alasannya. Yang kembali masuk stok lagi; yang rusak atau hilang tidak. Kekurangannya menjadi sisa kirim: tekan **Buat DO untuk Sisanya**, tanpa tagihan baru.
 
 **Lewat jasa angkut**
 1. Pesan dulu drivernya di aplikasi jasa angkut, dan sepakati dengan customer siapa yang menanggung ongkir.
 2. Di **Buat DO** pilih **Jasa Angkut**, lalu isi jasa angkut, **Nama Driver**, **HP Driver**, **Plat Nomor**, dan **Ongkir ditanggung** (**Penjual** atau **Customer**). Semuanya wajib. Kalau Penjual, isi juga **Ongkir**.
 3. Cetak surat jalan 2 lembar untuk dibawa driver: 1 untuk customer, 1 milik penjual. PDF dan link-nya dikirim ke WhatsApp customer kalau WhatsApp usaha terhubung; kalau tidak, tekan **Salin** dan kirim sendiri.
 4. Customer menandatangani, lalu mengunggah fotonya lewat link itu. DO menjadi **Menunggu Dicek** dan penjual mendapat notifikasi.
-5. Penjual menekan **Foto Sesuai** (DO selesai) atau **Tidak Sesuai** dengan alasan (customer diminta mengunggah foto baru).
+5. Penjual mengisi jumlah yang diterima seperti di atas lalu menekan **DO Selesai**, atau menolak fotonya dengan alasan (customer diminta mengunggah foto baru).
 6. Kalau customer mengirim fotonya lewat chat, penjual mengunggahnya sendiri lewat **Unggah Foto dari Customer**; DO langsung selesai.
 7. Kertas aslinya boleh menyusul. Tekan **Tandai Sudah Kembali** kalau sudah diterima; DO tetap selesai tanpanya.
 
 **Aturan dokumen**
 - DO yang sudah terbit tidak bisa diubah atau dihapus. Kalau ada yang salah atau drivernya ganti, batalkan dengan alasan lalu buat DO baru. DO yang batal tetap tersimpan.
 - Di kartu DO tertulis siapa yang menerbitkan, menyelesaikan, atau membatalkan, beserta waktunya. Nama penerbit juga tercetak di surat jalan.
-- Begitu DO selesai, customer otomatis mendapat surat jalan berstatus **DITERIMA** di WhatsApp, juga untuk DO tim sendiri. Kartu DO menampilkan **Dokumen resmi**: siapa yang sudah memegangnya. QR-nya untuk cek keaslian (`cek-dokumen`).
-- Ongkir yang ditanggung penjual masuk **Pengeluaran** satu kali saat DO selesai. Yang ditanggung customer dibayar langsung ke driver dan tidak dicatat sebagai pengeluaran.
+- Begitu DO selesai, customer otomatis mendapat surat jalan berstatus **DITERIMA** di WhatsApp, juga untuk DO tim sendiri. Kartu DO menampilkan **Dokumen resmi**: siapa yang sudah memegangnya. QR-nya untuk cek keaslian (`cek-dokumen`). Kalau diterima kurang, surat jalannya menulis jumlah yang benar-benar diterima, yang dikirim, dan alasannya.
+- Ongkir yang ditanggung penjual masuk **Pengeluaran** satu kali saat DO selesai. Yang ditanggung customer dibayar langsung ke driver dan tidak dicatat sebagai pengeluaran. Pengeluaran ongkir itu tidak bisa dihapus.
 
 **Hal lain**
 - Surat jalan tidak memuat harga. Isinya nomor DO, nomor SO, nomor PO customer, alamat, produk dan jumlah, catatan penerima, dan kolom tanda tangan.
-- Salah isi atau tidak jadi dikirim: **Batalkan DO** sebelum fotonya diunggah, dan tulis alasannya. Jumlahnya kembali menjadi sisa SO, dan stoknya kembali. Untuk produk **Dibuat saat dipesan** pilih dulu **Belum dibuat** (bahannya kembali) atau **Sudah dibuat** (bahannya tetap terpakai).
+- Salah isi atau tidak jadi dikirim: **Batalkan DO** sebelum fotonya diunggah, dan tulis alasannya. Jumlahnya kembali menjadi sisa SO. **Barangnya kembali ke gudang?** Kalau **Semua kembali**, stoknya kembali penuh; kalau **Ada yang tidak** (hilang, pecah), isi yang kembali dan hanya itu yang masuk stok. Untuk produk **Dibuat saat dipesan** pilih dulu **Belum dibuat** (bahannya kembali) atau **Sudah dibuat** (bahannya tetap terpakai).
 - DO yang sudah selesai tidak bisa dibatalkan, dan fotonya tidak bisa diganti.
 - Customer melihat nomor DO, produk, jumlah, dan statusnya di link invoice dan di toko online. Nama, alamat, dan fotonya tidak ditampilkan di sana.
 - Stok produk berkurang begitu DO terbit, dan kartunya menampilkan **Stok berkurang** dari berapa menjadi berapa. Produk **Dibuat saat dipesan** mengurangi bahannya di Inventory. DO yang terbit sebelum aturan ini ada tidak pernah mengurangi stok, jadi pembatalannya juga tidak menambah stok.
@@ -53,7 +55,7 @@ menjadi **Sudah Dikirim** sendiri setelah semua barangnya diterima.
 | **Unggah Foto Tanda Tangan** | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/receipt` | `delivery-orders/receipt.ts` `receiveDeliveryOrderService` |
 | **Batalkan DO** | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/cancel` | `delivery-orders/service.ts` `cancelDeliveryOrderService` |
 | **Kirim Ulang ke WhatsApp**, atau **Kirim Ulang ke Customer** kalau sudah selesai | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/note/send` | `delivery-orders/courier.ts` |
-| **Foto Sesuai** | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/receipt/accept` | `delivery-orders/receipt.ts` `acceptReceiptService` |
+| **DO Selesai** untuk foto dari customer | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/receipt/accept` | `delivery-orders/receipt.ts` `acceptReceiptService` |
 | **Tidak Sesuai** | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/receipt/reject` | `delivery-orders/receipt.ts` `rejectReceiptService` |
 | **Tandai Sudah Kembali** | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/original` | `delivery-orders/courier.ts` |
 | Customer membuka link | `GET /api/delivery-notes/{id}` (tanpa login) | `delivery-orders/public-note.ts` |
@@ -75,6 +77,8 @@ Selain yang tanpa login, semuanya butuh menu `Sales Order`. Untuk DO yang sudah 
 | `shipping_paid_by` | Kalau ada `courier` | `company` (penjual) atau `customer` |
 | `shipping_cost` | Kalau ditanggung penjual | rupiah, bilangan bulat lebih dari 0 |
 | `reason` | Ya, untuk Batalkan DO dan Tidak Sesuai | maks. 200 karakter |
+| `items` saat menyelesaikan | Tidak | `item_id`, `received`, `returned`; kosong = semua diterima. `reason` wajib kalau ada yang kurang |
+| `items` saat membatalkan | Tidak | `item_id`, `returned`; kosong = semua kembali ke gudang |
 | `is_made` | Ya, untuk Batalkan DO yang berisi produk Dibuat saat dipesan | `true` = sudah dibuat, `false` = bahannya kembali |
 | `photo` | Ya, untuk menyelesaikan | JPG, PNG, WEBP, atau PDF; maks. 10 MB |
 
@@ -99,20 +103,24 @@ Selain yang tanpa login, semuanya butuh menu `Sales Order`. Untuk DO yang sudah 
 | 15 | Kirim ulang tanpa WhatsApp usaha | `WhatsApp usaha belum terhubung. Owner bisa menghubungkannya di Metode Pembayaran` | 409 |
 | 16 | Melebihi stok | `Stok kurang: {produk} tinggal {jumlah} {satuan}`, atau `Stok kurang: bahan {produk} cukup untuk {jumlah} {satuan}` | 409 |
 | 17 | Membatalkan tanpa menjawab sudah dibuat atau belum | `Pilih dulu pesanannya sudah dibuat atau belum` | 400 |
+| 18 | Jumlah diterima atau kembali terlalu besar | `Yang diterima tidak boleh lebih dari yang dikirim`, `Yang kembali tidak boleh lebih dari yang tidak diterima`, `Yang kembali tidak boleh lebih dari yang dikirim` | 400 |
+| 19 | Tidak ada satu pun yang diterima | `Kalau tidak ada barang yang diterima, batalkan DO ini` | 400 |
 
 ## Status
 
 | Nilai | Di layar | Berikutnya |
 |---|---|---|
 | `shipping` | Dalam Pengiriman | `checking` (foto dari customer), `received` (foto dari penjual), atau `cancelled` |
-| `checking` | Menunggu Dicek | `received` (Foto Sesuai) atau `shipping` (Tidak Sesuai) |
-| `received` | Selesai | — |
+| `checking` | Menunggu Dicek | `received` (fotonya cocok) atau `shipping` (fotonya ditolak) |
+| `received` | Selesai, atau **Diterima Kurang** | — |
 | `cancelled` | Dibatalkan | — |
 
 ## Kasus
 
 - **Dikirim bertahap**: 300 dari 500 dikirim dulu, sisanya 200 dengan DO berikutnya. SO tetap di **Dikerjakan** sampai semuanya diterima.
 - **Semua sudah dibuatkan DO tetapi SO masih Dikerjakan**: masih ada DO yang belum punya foto tanda tangan, atau fotonya belum dicek.
+- **Diterima 55 dari 60**: 5 sisanya dikirim dengan DO berikutnya. Yang boleh di-return hanya 55 yang diterima.
+- **DO hilang atau truknya kecelakaan**: **Batalkan DO**, isi yang masih kembali, lalu buat DO baru.
 - **Customer tidak menerima WhatsApp**: salin link di kartu DO dan kirim sendiri.
 - **Dua orang membuat DO untuk sisa yang sama**: hanya yang pertama berhasil.
 
