@@ -4,13 +4,13 @@
 
 **Return** mencatat barang rusak dari satu Delivery Order (DO) yang sudah diterima customer (`delivery-order`).
 Penyelesaiannya tergantung kesepakatan dengan customer: **Barang Pengganti** (DO baru tanpa tagihan) atau **Uang Kembali**
-(jumlah dan bukti transfer dicatat, lalu penjualan di laporan berkurang). Return pembelian ke supplier belum ada.
+(jumlah dan bukti transfer dicatat, lalu penjualan di laporan berkurang). Return ke supplier dari Purchase Order ada di `return-pembelian`.
 
 ## Untuk user
 
 **Membuat return**
 1. Sepakati dulu dengan customer: barangnya diganti, atau uangnya dikembalikan.
-2. Buka **Return**, tekan **Buat Return**, lalu pilih DO yang barangnya rusak. Hanya DO yang sudah **Selesai** yang muncul.
+2. Buka **Return**, pilih **Penjualan (SO)**, tekan **Buat Return**, lalu pilih DO yang barangnya rusak. Hanya DO yang sudah **Selesai** yang muncul.
 3. Isi **Jumlah yang rusak**, **Foto barang rusak**, **Alasan**, **Disetujui customer (nama)**, dan **Penyelesaian**. Semuanya wajib.
 4. Tekan **Terbitkan Return**.
 

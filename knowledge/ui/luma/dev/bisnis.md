@@ -101,6 +101,9 @@ Terakhir, Semua periode), status (Draft, Selesai, Void), pencarian "Cari nomor p
 4. Hanya pengeluaran **Draft** yang bisa diubah (**Edit Pengeluaran**).
 5. **Export** mengunduh daftar sesuai filter.
 
+Tanda **Pembelian Bahan**: tercatat otomatis dari **Purchase Order** dan tidak bisa diubah. Klik nomor PO di detailnya untuk membuka PO-nya. Total
+bernilai minus adalah uang yang dikembalikan supplier.
+
 | Tombol | API |
 |---|---|
 | Daftar | `GET /api/purchases` |

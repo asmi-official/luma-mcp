@@ -1,0 +1,111 @@
+# Purchase Order: pesan bahan ke supplier sampai masuk stok — luma-backend-projek
+
+## Ringkas
+
+**Purchase Order** (PO) adalah pesanan bahan sebuah cabang ke satu supplier (`supplier-kelola`). PDF-nya dikirim ke WhatsApp supplier saat
+terbit, barang yang datang langsung menambah stok **Inventory**, dan pembayarannya tercatat sendiri di **Pengeluaran**.
+PO boleh tidak dipakai: belanja tanpa PO tetap bisa dicatat di **Inventory** dan **Pengeluaran**. PO tidak terhubung dengan Sales Order.
+
+## Untuk user
+
+Menu **Purchase Order** ada di grup **Supply Chain**, yang tampil untuk cabang berjenis usaha **Supply Chain** atau **Keduanya**.
+
+**Membuat PO**
+1. Pastikan supplier-nya sudah ada di menu **Supplier** dan alamat cabang sudah diisi di menu **Cabang**.
+2. Tekan **Buat PO**, pilih **Supplier** dan **Tanggal Dibutuhkan**.
+3. Pilih **Barang** dari bahan yang pernah dibeli, atau tekan **Bahan Baru** lalu isi nama, satuan, dan produk yang memakainya (cukup sekali).
+4. Isi **Jumlah** dan **Harga** tiap barang, lalu tekan **Terbitkan dan Kirim WA**.
+
+**Barang datang**
+1. Buka PO-nya, tekan **Terima Barang**.
+2. Isi **Jumlah datang** tiap barang, **Foto surat jalan supplier**, dan **Diterima oleh**, lalu **Simpan**. Stok Inventory langsung bertambah.
+3. Barang boleh datang beberapa kali. PO menjadi **Datang Sebagian** sampai semuanya datang.
+4. Kalau supplier tidak bisa mengirim sisanya, tekan **Sisanya Tidak Dikirim** dan tulis alasannya.
+
+**Membayar**
+1. Transfer sendiri ke rekening supplier yang tertulis di **Bayar**. Luma tidak mengirim uang.
+2. Isi **Tanggal Bayar** dan unggah **Bukti transfer**, lalu **Simpan, Lunas**. PO dibayar penuh sekali, boleh sebelum atau sesudah barang datang. Belum ada DP atau cicilan.
+3. Pengeluaran **Pembelian Bahan** tercatat otomatis, jangan dicatat lagi di menu **Pengeluaran**.
+
+**Aturan dokumen**
+- PO yang sudah terbit tidak bisa diubah atau dihapus. Kalau salah, tekan **Batalkan PO** dan tulis alasannya, lalu buat yang baru. Hanya bisa sebelum ada barang yang datang. Yang batal tetap tersimpan.
+- PO yang sudah dibayar baru bisa dibatalkan atau ditutup sisanya setelah **Bukti uang kembali dari supplier** diunggah. Pengeluaran berkurang sebesar uang itu.
+- Di detailnya tertulis siapa yang menerbitkan, menerima, membayar, menutup, atau membatalkan, beserta waktunya.
+- Barang rusak dikembalikan lewat **Buat Return** (`return-pembelian`).
+
+## Pemicu
+
+| Aksi | API | Sumber |
+|---|---|---|
+| Daftar (**Berjalan**, **History**) | `GET /api/purchase-orders` | `purchase-orders/service.ts` |
+| Pilihan bahan | `GET /api/purchase-orders/materials` | `purchase-orders` |
+| **Terbitkan dan Kirim WA** | `POST /api/purchase-orders` | `purchase-orders` |
+| Detail | `GET /api/purchase-orders/{id}` | `purchase-orders` |
+| **Unduh PDF** | `GET /api/purchase-orders/{id}/note` | `purchase-orders` |
+| **Kirim Ulang** | `POST /api/purchase-orders/{id}/note/send` | `purchase-orders` |
+| **Terima Barang** | `POST /api/purchase-orders/{id}/receipts` | `purchase-receipts` |
+| **Bayar** | `POST /api/purchase-orders/{id}/payment` | `purchase-orders` |
+| **Sisanya Tidak Dikirim** | `POST /api/purchase-orders/{id}/close` | `purchase-orders` |
+| **Batalkan PO** | `POST /api/purchase-orders/{id}/cancel` | `purchase-orders` |
+
+Semuanya butuh menu `Purchase Order`, dan karyawan hanya melihat PO cabangnya.
+
+## Input
+
+| Field | Wajib | Aturan |
+|---|---|---|
+| `company_id` | Ya | cabang yang memesan; alamatnya menjadi alamat kirim |
+| `supplier_id` | Ya | supplier aktif milik cabang itu, datanya lengkap |
+| `needed_date` | Ya | tidak boleh sudah lewat |
+| `items[]` | Ya | `name`, `quantity` (maks. 2 angka di belakang koma), `price` (rupiah per satuan); barang yang sama sekali saja |
+| `items[].unit_id`, `items[].products` | Untuk bahan baru | satuan, dan produk pemakai beserta takarannya |
+| `note` | Tidak | |
+| `received_by`, `photo` | Ya, saat barang datang | nama penerima; foto surat jalan JPG, PNG, WEBP, atau PDF maks. 10 MB |
+| `paid_date`, `proof` | Ya, saat membayar | tidak lebih dari hari ini; bukti transfer maks. 5 MB |
+| `reason` | Ya, saat menutup atau membatalkan | `proof` juga wajib kalau PO sudah dibayar |
+
+## Validasi
+
+| No | Kondisi | Pesan error persis | HTTP |
+|---|---|---|---|
+| 1 | Supplier milik cabang lain atau dihapus | `Supplier tidak ditemukan di cabang ini` | 400 |
+| 2 | Supplier nonaktif | `Supplier ini sudah nonaktif` | 400 |
+| 3 | Data supplier kurang | `Data supplier belum lengkap. Lengkapi dulu di menu Supplier` | 400 |
+| 4 | Alamat cabang kosong | `Alamat cabang ini belum diisi. Lengkapi dulu di menu Cabang` | 400 |
+| 5 | Tanggal lewat | `Tanggal dibutuhkan tidak boleh sudah lewat` | 400 |
+| 6 | Barang kosong atau dobel | `Barang wajib diisi minimal 1`, `Barang yang sama tidak boleh dua kali` | 400 |
+| 7 | Bahan dikenal dengan satuan lain | `{bahan} sudah ada dengan satuan {satuan}. Pilih dari daftar barang` | 400 |
+| 8 | Datang melebihi sisa pesanan | `{barang} tinggal {jumlah} {satuan} yang belum datang` | 409 |
+| 9 | Barang sudah lengkap atau PO batal | `Barang PO ini sudah selesai diterima`, `PO ini sudah dibatalkan` | 409 |
+| 10 | Bayar dua kali | `PO ini sudah dibayar` | 409 |
+| 11 | Tanggal bayar besok atau lebih | `Tanggal bayar tidak boleh lebih dari hari ini` | 400 |
+| 12 | Batal padahal barang sudah datang | `Barang PO ini sudah datang, jadi tidak bisa dibatalkan` | 409 |
+| 13 | Tutup sisa padahal belum ada yang datang | `Belum ada barang yang datang. Batalkan PO-nya kalau tidak jadi` | 409 |
+| 14 | WhatsApp usaha belum tersambung saat Kirim Ulang | `WhatsApp usaha belum terhubung. Owner bisa menghubungkannya di Metode Pembayaran` | 409 |
+
+## Status
+
+| Nilai | Di layar | Berikutnya |
+|---|---|---|
+| `ordered` | Dipesan | `partial`, `received`, atau `cancelled` |
+| `partial` | Datang Sebagian | `received` (semua datang, atau sisanya ditutup) |
+| `received` | **Barang Lengkap**, atau **Selesai** kalau sudah lunas | — |
+| `cancelled` | Dibatalkan | — |
+
+Pembayaran terpisah: **Belum Dibayar** atau **Lunas**. PO pindah ke **History** kalau barangnya lengkap dan sudah lunas, atau dibatalkan.
+
+## Kasus
+
+- **Harga supplier naik**: batalkan PO lalu buat yang baru, supaya dokumen yang dipegang supplier sama dengan catatan.
+- **Sisa ditutup sebelum dibayar**: yang ditagih hanya barang yang sudah datang.
+- **PDF tidak sampai ke supplier**: PO tetap terbit. Tekan **Kirim Ulang**, atau **Unduh PDF** lalu kirim sendiri.
+- **Menu tidak terlihat**: jenis usaha cabangnya masih **Layanan & Penjualan** (ubah di menu **Cabang**), atau role karyawan belum dicentang untuk **Purchase Order**.
+
+```relasi
+Supplier | lalu | Purchase Order
+Purchase Order | membutuhkan | Supplier
+Purchase Order | menghasilkan | Stok masuk
+Purchase Order | menghasilkan | Pengeluaran
+Purchase Order | lalu | Return ke supplier
+Purchase Order | memanggil | POST /api/purchase-orders
+```

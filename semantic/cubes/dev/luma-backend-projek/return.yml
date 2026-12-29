@@ -1,4 +1,4 @@
-# Return barang rusak dari Delivery Order (menu Return), Luma CRM. Tabel di sini tidak memakai soft delete.
+# Return barang rusak dari customer (menu Return, Penjualan), Luma CRM. Return ke supplier ada di purchase-order.yml. Tabel di sini tidak memakai soft delete.
 # Omzet di transactions tidak berkurang oleh return: penjualan di Dashboard = omzet dikurangi uang_kembali di sini.
 cubes:
   - name: return_orders
@@ -7,7 +7,7 @@ cubes:
       Satu baris = satu return dari satu Delivery Order yang sudah diterima customer, diselesaikan dengan barang pengganti
       atau uang kembali. Penjualan bersih = transactions.omzet dikurangi uang_kembali pada rentang waktu yang sama
       (time dimension diselesaikan); angka Dashboard sudah bersih.
-    sql_table: public.return_orders
+    sql: SELECT * FROM public.return_orders WHERE type = 'sales'
     meta:
       service: luma-backend-projek
       topics: retur, return, barang rusak, komplain customer, barang pengganti, uang kembali, refund pesanan partai, penjualan bersih
@@ -138,7 +138,7 @@ cubes:
   - name: return_order_items
     title: Produk yang di-return
     description: Jumlah rusak per produk di setiap return. Measure tidak menghitung return yang dibatalkan.
-    sql_table: public.return_order_items
+    sql: SELECT * FROM public.return_order_items WHERE sales_order_item_id IS NOT NULL
     meta:
       service: luma-backend-projek
       topics: produk paling sering rusak, kualitas produk

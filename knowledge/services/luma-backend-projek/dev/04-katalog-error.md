@@ -225,6 +225,16 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Return tidak ditemukan` | 404 | `return-penjualan` | Return usaha atau cabang lain | Masuk dengan akun yang benar |
 | `{no. return} belum selesai. Selesaikan atau batalkan dulu di menu Return` | 409 | `return-penjualan` | Batalkan Transaksi untuk SO yang return-nya masih berjalan | Selesaikan atau batalkan return-nya |
 | `Uang Sales Order ini sudah pernah dikembalikan lewat {no. return}. Untuk barang lainnya, buat return lagi di menu Return` | 409 | `return-penjualan` | Batalkan Transaksi untuk SO yang uangnya sudah kembali lewat return | Buat return lagi untuk barang lainnya |
+| `Data supplier belum lengkap. Lengkapi dulu di menu Supplier` | 400 | `purchase-order` | Kontak, alamat, atau rekening supplier kosong | Lengkapi di menu Supplier |
+| `Alamat cabang ini belum diisi. Lengkapi dulu di menu Cabang` | 400 | `purchase-order` | Alamat kirim belum ada | Isi alamat cabang |
+| `Supplier ini sudah nonaktif` | 400 | `purchase-order` | Supplier dimatikan | Aktifkan, atau pilih supplier lain |
+| `{barang} tinggal {jumlah} {satuan} yang belum datang` | 409 | `purchase-order` | Jumlah datang melebihi sisa pesanan | Kurangi jumlahnya |
+| `Barang PO ini sudah datang, jadi tidak bisa dibatalkan` | 409 | `purchase-order` | Sebagian barang sudah diterima | Pakai Sisanya Tidak Dikirim |
+| `PO ini sudah dibayar` | 409 | `purchase-order` | Sudah dibayar orang lain | Muat ulang |
+| `Supplier ini sudah punya Purchase Order. Nonaktifkan saja supaya tidak bisa dipesan lagi` | 409 | `supplier-kelola` | Supplier dihapus padahal punya PO | Nonaktifkan |
+| `Pengeluaran ini tercatat dari Purchase Order, jadi tidak bisa dihapus` | 409 | `pengeluaran-pembelian` | Dicatat otomatis dari PO | Urus lewat PO-nya |
+| `Stok {barang} dari PO ini di Inventory tinggal {jumlah} {satuan}` | 409 | `return-pembelian` | Sebagian barangnya sudah terpakai | Kurangi jumlah yang dikembalikan |
+| `PO ini belum dibayar, jadi belum ada uang yang bisa kembali. Pilih barang pengganti` | 409 | `return-pembelian` | Uang Kembali dipilih untuk PO yang belum dibayar | Pilih Barang Pengganti |
 | `Nomor rekening harus 5 sampai 30 digit angka` | 400 | `cabang-kelola` | Nomor rekening salah ketik | Isi angkanya saja |
 | `QRIS maksimal Rp10.000.000. Pilih bank atau metode lain` | 400 | `transaksi-kasir`, `menu-pelanggan`, `sales-order` | Total di atas batas metode Midtrans itu | Pilih metode lain |
 | `Rentang tanggal terlalu panjang` | 400 | `transaksi-kasir`, `bantuan-masukan` | Periode lebih dari 90 hari | Pilih periode lebih pendek |
