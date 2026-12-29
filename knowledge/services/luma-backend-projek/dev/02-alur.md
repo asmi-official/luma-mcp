@@ -21,8 +21,8 @@
 | `inventories` | (dihitung) | Baru, Dipakai, Habis | dari `stock` dan `remaining_stock`; urutan pakai dari yang masuk lebih dulu |
 | `transactions` | `status` | `pending`, `paid`, `cancelled`, `refunded` | Tunai langsung `paid`; QRIS/VA/E-Wallet `pending` → `paid` / `cancelled` menurut Midtrans; `paid` → `refunded` lewat Batalkan Transaksi |
 | `cashier_shifts` | `closed_at` | kosong = buka, terisi = ditutup | Buka Kasir → Tutup Kasir (`tutup-kasir`) |
-| `sales_orders` | `status` | `waiting`, `confirmed`, `paid`, `sent`, `rejected`, `cancelled` | `waiting` → `confirmed` (Terima, atau langsung saat dibuat admin) / `rejected`; `confirmed` → `paid` (Midtrans, atau bukti transfer yang disetujui) / `cancelled`; `paid` → `sent` (semua barangnya di DO yang `received`); refund transaksinya → `cancelled` |
-| `delivery_orders` | `status` | `shipping`, `checking`, `received`, `cancelled` | `shipping` → `checking` (foto dari customer, hanya jasa angkut) / `received` (foto dari penjual) / `cancelled` (Batalkan DO, wajib alasan); `checking` → `received` (Foto Sesuai) / `shipping` (Tidak Sesuai) |
+| `sales_orders` | `status` | `waiting`, `confirmed`, `paid`, `sent`, `rejected`, `cancelled` | `waiting` → `confirmed` (Terima, atau langsung saat dibuat admin) / `rejected`; `confirmed` → `paid` (Midtrans, atau transfer yang jumlahnya sudah cukup) / `cancelled`; `paid` → `sent` (semua barangnya di DO yang `received`); refund transaksinya → `cancelled` |
+| `delivery_orders` | `status` | `shipping`, `checking`, `received`, `cancelled` | `shipping` → `checking` (foto dari customer, hanya jasa angkut) / `received` (foto dari penjual) / `cancelled` (Batalkan DO, wajib alasan); `checking` → `received` / `shipping` (fotonya ditolak). Diterima kurang tetap `received`; sisanya dikirim dengan DO baru |
 | `return_orders` | `status` | `open`, `done`, `cancelled` | `open` → `done` (DO pengganti `received`, atau uang kembali beserta bukti transfernya disimpan; ke supplier: semua pengganti datang) / `cancelled` (Batalkan Return, wajib alasan) |
 | `purchase_orders` | `status` | `ordered`, `partial`, `received`, `cancelled` | `ordered` → `partial`/`received` (Terima Barang) / `cancelled` (Batalkan PO, sebelum ada yang datang); `partial` → `received` (semua datang, atau Sisanya Tidak Dikirim). Pembayaran terpisah: `paid_at`; persetujuan supplier terpisah: `approved_at`, tidak menahan barang datang |
 | `productions` | `status` | `running`, `done`, `cancelled` | `running` → `done` (Produksi Selesai, hasilnya masuk stok produk) / `cancelled` (Batalkan Produksi, wajib alasan, bahannya kembali) |
@@ -44,12 +44,13 @@
 | Kejadian | Stok produk (Diproduksi dulu) | Bahan di Inventory |
 |---|---|---|
 | Transaksi Kasir atau menu QR lunas | berkurang | berkurang untuk produk **Dibuat saat dipesan** |
-| Transaksi itu dibatalkan | kembali | kembali kalau pesanannya **Belum dibuat** |
+| Transaksi itu dibatalkan | kembali kalau masih bisa dijual | kembali kalau pesanannya **Belum dibuat** |
 | Sales Order dipesan atau lunas | tidak berubah | tidak berubah |
 | Delivery Order terbit, juga barang pengganti return | berkurang | berkurang untuk produk **Dibuat saat dipesan** |
-| Delivery Order dibatalkan | kembali | kembali kalau barangnya **Belum dibuat** |
+| Delivery Order diterima kurang | yang kembali dan masih bagus kembali | tidak berubah |
+| Delivery Order dibatalkan | kembali sebanyak yang kembali ke gudang | kembali kalau barangnya **Belum dibuat** |
 | Produksi dimulai / dibatalkan / selesai | tetap / tetap / bertambah sebanyak hasil yang jadi | berkurang / kembali / tetap terpakai |
-| Barang dari Purchase Order diterima | tidak berubah | bertambah |
+| Barang dari Purchase Order diterima | tidak berubah | bertambah, tanpa yang ditolak |
 | Return barang rusak dari customer | tidak berubah, barang rusak tidak masuk stok | tidak berubah |
 
 Produk **Dibuat saat dipesan** tidak punya stok sendiri; yang bisa dijual dihitung dari bahannya. Sales Order yang lunas tidak menahan stok.

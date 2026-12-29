@@ -24,6 +24,7 @@ dan siapa pun yang memindai QR-nya melihat isi asli yang tersimpan di Luma. PDF 
 - Halaman cek tidak menampilkan nomor WhatsApp dan alamat. Surat jalan tidak menampilkan harga, dan rekening supplier di PO hanya terlihat 4 angka terakhirnya.
 - Invoice tidak mencantumkan nomor rekening, hanya link tagihan resminya, supaya nomor rekening tidak bisa diganti orang di PDF.
 - Dokumen yang dikirim sebelum fitur ini ada tidak punya QR. Unduh atau kirim ulang untuk mendapat yang baru.
+- Surat jalan yang diterima kurang menampilkan jumlah yang benar-benar diterima beserta alasannya. Invoice yang baru ditransfer sebagian berstatus **DIBAYAR SEBAGIAN** dengan sisa tagihannya.
 - Struk Kasir tidak memakai QR.
 
 ## Pemicu

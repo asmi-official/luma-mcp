@@ -89,6 +89,7 @@ Ubah: semua field opsional; `manager` berisi field yang mau diganti saja. Bila c
 | 12 | Data baru tanpa cabang yang bisa dipakai | `Validasi gagal` + `Cabang wajib dipilih` | 400 | `access/service.ts` |
 | 13 | Memindahkan data ke cabang lain | `Validasi gagal` + `Cabang tidak dapat diubah setelah dibuat` | 400 | `access/service.ts` |
 | 14 | Pajak salah | `Validasi gagal` + `Pajak harus angka 0 sampai 100, paling banyak 2 angka di belakang koma` | 400 | `company/tax.ts` |
+| 16 | Jenis usaha diganti ke Layanan & Penjualan selagi ada dokumen berjalan | `Validasi gagal` + `Jenis usaha belum bisa diganti karena {nomor} masih berjalan. Selesaikan atau batalkan dulu` | 400 | `company/running-supply.ts` |
 | 15 | Jenis usaha bukan pilihan yang ada | `Validasi gagal` + `Jenis usaha tidak valid` / `Jenis usaha tidak ditemukan` | 400 | `company/business-type.ts` |
 
 ## Aturan bisnis
@@ -101,7 +102,7 @@ Ubah: semua field opsional; `manager` berisi field yang mau diganti saja. Bila c
 - Produk, kategori, promo, stok masuk, dan data pemasaran masing-masing milik satu cabang dan tidak bisa dipindah. Tanpa pilihan
   cabang, data baru masuk ke Pusat.
 - Pajak berlaku untuk penjualan cabang itu setelah disimpan. Setiap cabang, termasuk Pusat, diatur sendiri; hanya Owner.
-- Jenis usaha diatur sendiri-sendiri untuk tiap cabang, termasuk Pusat, dan bisa diubah kapan saja lewat **Ubah Cabang**. Layanan & Penjualan =
+- Jenis usaha diatur sendiri-sendiri untuk tiap cabang, termasuk Pusat, dan bisa diubah lewat **Ubah Cabang**. Mengganti ke Layanan & Penjualan ditolak selama masih ada SO, PO, atau return yang berjalan, karena menunya akan hilang. Layanan & Penjualan =
   melayani pembeli langsung lewat Kasir; Supply Chain = memasok pesanan jumlah besar ke usaha lain, misalnya maklon atau
   distributor; Keduanya = dua-duanya. Isian produk mengikutinya (`produk-kelola`). Cabang
   Supply Chain tidak bisa berjualan di Kasir dan menu QR-nya kosong; data produknya tetap, jadi kembali seperti semula saat jenisnya diganti.

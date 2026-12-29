@@ -20,6 +20,8 @@ barang (nama barang, jumlah, satuan, harga), dan **Invoice** (unggah, **Lihat in
 - "Barang yang dibeli wajib diisi minimal 1": tambahkan minimal satu baris barang.
 - Pengeluaran tidak menambah stok produk maupun barang di **Inventory**; catat barangnya terpisah di menu **Inventory**.
 - Tanda **Pembelian Bahan**: tercatat otomatis dari Purchase Order (`purchase-order`), tidak bisa diubah atau dihapus. Nomor PO di detailnya bisa diklik.
+- Ongkir dari Delivery Order juga tercatat otomatis dan tidak bisa dihapus.
+- Kotak **Mungkin sudah tercatat di Purchase Order** muncul saat nama barangnya mirip isi PO. Pembayaran PO masuk ke sini sendiri lewat tombol **Bayar** di PO-nya.
 - Total bernilai minus: uang yang dikembalikan supplier, mengurangi total belanja.
 - **Export** mengunduh daftar sesuai filter.
 
@@ -77,6 +79,7 @@ Ubah: `items` tidak dikirim = rincian tetap; dikirim = rincian lama diganti selu
 | 6 | Produk rincian tidak ada | `Produk tidak ditemukan: <id>` | 404 | idem |
 | 7 | Dokumen tidak ada | `Pembelian tidak ditemukan` | 404 | idem |
 | 8 | Ubah selain Draft | `Pembelian dengan status <Selesai/Void> tidak dapat diubah` (field `status`: `Hanya pembelian berstatus Draft yang dapat diubah`) | 400 | idem |
+| 10 | Hapus ongkir dari DO | `Pengeluaran ini ongkir dari Delivery Order, jadi tidak bisa dihapus` | 409 | idem |
 | 9 | Hapus yang tercatat dari PO | `Pengeluaran ini tercatat dari Purchase Order, jadi tidak bisa dihapus` | 409 | idem |
 | 10 | Status tidak dikenal | `Status harus salah satu dari: Draft, Selesai, Void` | 400 | `purchases/model.ts` |
 
