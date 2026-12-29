@@ -31,6 +31,12 @@ cubes:
               label: "Pembayaran masuk, stok kurang"
             - sql: "{CUBE}.type = 'SALES_ORDER_NEW'"
               label: Pesanan partai baru
+            - sql: "{CUBE}.type = 'SALES_ORDER_PAID'"
+              label: Sales Order lunas
+            - sql: "{CUBE}.type = 'SALES_ORDER_TRANSFER'"
+              label: Cek bukti transfer
+            - sql: "{CUBE}.type = 'SALES_ORDER_DOUBLE_PAID'"
+              label: Pembayaran ganda
             - sql: "{CUBE}.type = 'TRANSACTION_REFUNDED'"
               label: Transaksi dibatalkan
             - sql: "{CUBE}.type = 'SHIFT_DIFFERENCE'"

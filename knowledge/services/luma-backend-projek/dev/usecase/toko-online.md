@@ -20,11 +20,13 @@ Siapa pun yang punya link-nya bisa melihat produk dan harganya. Untuk memesan, p
    yang sudah ada juga bisa dipakai. Isi keranjang tetap tersimpan.
 3. Isi **Nama Usaha**, **Nama Penerima**, **Nomor WhatsApp**, **Alamat Pengiriman**, dan bila perlu **Nomor PO** dan **Catatan**, lalu **Kirim
    Pesanan**. Pesanan berikutnya sudah terisi dengan data terakhir.
-4. Pantau di **Pesanan**: **Menunggu**, **Diterima** (dengan perkiraan siap), atau **Ditolak** (dengan alasannya).
+4. Setelah diterima supplier, invoice berisi link bayar masuk ke WhatsApp. Bayar penuh dari link itu atau dari tombol di detail pesanan.
+5. Pantau di **Pesanan**: **Menunggu**, **Belum Dibayar**, **Menunggu Dicek** (bukti transfer), **Lunas, Dikerjakan** (dengan perkiraan siap),
+   **Sudah Dikirim**, **Ditolak**, atau **Dibatalkan** (dengan alasannya).
 
 **Hal lain**
 - Produk dari beberapa cabang menjadi beberapa SO, satu per cabang.
-- Belum ada pembayaran di sini. DP dan pelunasan diatur langsung dengan supplier. Total belum termasuk pajak.
+- Pembayarannya penuh, tanpa DP dan tempo (`sales-order`). Total belum termasuk pajak.
 - **Beranda** pembeli berisi pesanan terbaru dan **Supplier langganan**, yaitu supplier yang pernah dipesan. Pencarian supplier baru belum ada.
 - Beli eceran lewat menu QR tetap tanpa akun (`menu-pelanggan`).
 

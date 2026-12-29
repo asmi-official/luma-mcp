@@ -1,15 +1,15 @@
-# Pesanan partai dari toko online (menu Sales Order), Luma CRM. Dua tabel ini tidak memakai soft delete.
-# Belum ada pembayaran atau pengiriman di SO, jadi nilainya BUKAN omzet; omzet hanya dari transactions.
+# Pesanan partai dari toko online atau dibuat admin (menu Sales Order), Luma CRM. Dua tabel ini tidak memakai soft delete.
+# Uangnya tercatat di transactions (asal Sales Order), jadi omzet tetap hanya dari transactions.
 cubes:
   - name: sales_orders
     title: Sales Order (pesanan partai)
     description: >
-      Satu baris = satu Sales Order untuk satu cabang supplier. Nilai pesanan, bukan uang masuk: jangan digabung
-      dengan omzet.
+      Satu baris = satu Sales Order untuk satu cabang supplier. Yang lunas sudah ikut di transactions
+      (asal Sales Order): jangan dijumlahkan dengan omzet.
     sql_table: public.sales_orders
     meta:
       service: luma-backend-projek
-      topics: pesanan partai, grosir, SO, pembeli langganan, nomor PO
+      topics: pesanan partai, grosir, SO, pembeli langganan, nomor PO, belum dibayar, jatuh tempo kirim
 
     joins:
       - name: companies
@@ -42,6 +42,18 @@ cubes:
         title: Waktu ditolak
         sql: "{CUBE}.rejected_at"
         type: time
+      - name: lunas
+        title: Waktu lunas
+        sql: "{CUBE}.paid_at"
+        type: time
+      - name: dikirim
+        title: Waktu dikirim
+        sql: "{CUBE}.sent_at"
+        type: time
+      - name: dibatalkan
+        title: Waktu dibatalkan
+        sql: "{CUBE}.cancelled_at"
+        type: time
       - name: status
         title: Status
         type: string
@@ -49,14 +61,22 @@ cubes:
           when:
             - sql: "{CUBE}.status = 'waiting'"
               label: Menunggu
+            - sql: "{CUBE}.status = 'confirmed' AND {CUBE}.transfer_proof_url IS NOT NULL AND {CUBE}.transfer_reject_reason IS NULL"
+              label: Menunggu Dicek
             - sql: "{CUBE}.status = 'confirmed'"
-              label: Diterima
+              label: Belum Dibayar
+            - sql: "{CUBE}.status = 'paid'"
+              label: Lunas, Dikerjakan
+            - sql: "{CUBE}.status = 'sent'"
+              label: Sudah Dikirim
             - sql: "{CUBE}.status = 'rejected'"
               label: Ditolak
+            - sql: "{CUBE}.status = 'cancelled'"
+              label: Dibatalkan
           else:
             label: Lainnya
       - name: reject_reason
-        title: Alasan ditolak
+        title: Alasan ditolak atau dibatalkan
         sql: "{CUBE}.reject_reason"
         type: string
       - name: buyer_name
@@ -94,7 +114,7 @@ cubes:
     segments:
       - name: belum_dijawab
         title: Belum dijawab
-        description: Masih di tab Menunggu menu Sales Order
+        description: Masih di tab Baru menu Sales Order
         sql: "{CUBE}.status = 'waiting'"
 
     measures:
@@ -103,16 +123,41 @@ cubes:
         type: count
       - name: jumlah_diterima
         title: Jumlah diterima
+        description: Belum dibayar, dikerjakan, atau sudah dikirim
+        type: count
+        filters:
+          - sql: "{CUBE}.status IN ('confirmed', 'paid', 'sent')"
+      - name: nilai_diterima
+        title: Nilai pesanan diterima
+        description: Termasuk yang belum dibayar
+        sql: "{CUBE}.total"
+        type: sum
+        filters:
+          - sql: "{CUBE}.status IN ('confirmed', 'paid', 'sent')"
+      - name: jumlah_belum_dibayar
+        title: Jumlah belum dibayar
         type: count
         filters:
           - sql: "{CUBE}.status = 'confirmed'"
-      - name: nilai_diterima
-        title: Nilai pesanan diterima
-        description: Nilai SO yang diterima. Bukan uang masuk
+      - name: nilai_belum_dibayar
+        title: Nilai belum dibayar
         sql: "{CUBE}.total"
         type: sum
         filters:
           - sql: "{CUBE}.status = 'confirmed'"
+      - name: jumlah_dikerjakan
+        title: Jumlah sedang dikerjakan
+        description: Sudah lunas dan belum dikirim
+        type: count
+        filters:
+          - sql: "{CUBE}.status = 'paid'"
+      - name: nilai_lunas
+        title: Nilai pesanan lunas
+        description: Sudah termasuk di omzet transactions
+        sql: "{CUBE}.total"
+        type: sum
+        filters:
+          - sql: "{CUBE}.status IN ('paid', 'sent')"
       - name: nilai_menunggu
         title: Nilai pesanan menunggu
         sql: "{CUBE}.total"
@@ -121,13 +166,14 @@ cubes:
           - sql: "{CUBE}.status = 'waiting'"
       - name: jumlah_pembeli
         title: Jumlah pembeli
-        sql: "{CUBE}.buyer_id"
+        description: Dihitung dari nomor WhatsApp, karena SO buatan admin tidak punya akun pembeli
+        sql: "{CUBE}.contact_phone"
         type: count_distinct
 
   - name: sales_order_items
     title: Produk di Sales Order
     description: >
-      Produk di setiap SO, harga saat dipesan. Measure hanya menghitung SO yang Diterima.
+      Produk di setiap SO, harga saat dipesan. Measure hanya menghitung SO yang diterima (belum dibayar, dikerjakan, atau dikirim).
     sql_table: public.sales_order_items
     meta:
       service: luma-backend-projek
@@ -175,7 +221,7 @@ cubes:
         type: number
       - name: is_confirmed
         title: SO-nya diterima
-        sql: "(SELECT s.status = 'confirmed' FROM public.sales_orders s WHERE s.id = {CUBE}.sales_order_id)"
+        sql: "(SELECT s.status IN ('confirmed', 'paid', 'sent') FROM public.sales_orders s WHERE s.id = {CUBE}.sales_order_id)"
         type: boolean
         public: false
 
@@ -188,7 +234,7 @@ cubes:
           - sql: "{is_confirmed}"
       - name: nilai
         title: Nilai pesanan
-        description: Harga partai x jumlah, belum termasuk pajak. Bukan uang masuk
+        description: Harga partai x jumlah, belum termasuk pajak
         sql: "{CUBE}.price * {CUBE}.quantity"
         type: sum
         filters:

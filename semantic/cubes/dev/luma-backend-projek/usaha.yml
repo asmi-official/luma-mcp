@@ -121,6 +121,11 @@ cubes:
         title: Alamat
         sql: "{CUBE}.address"
         type: string
+      - name: bank_name
+        title: Bank untuk transfer Sales Order
+        description: Kosong berarti cabang tidak menerima transfer bank
+        sql: "{CUBE}.bank_name"
+        type: string
       - name: phone
         title: Telepon
         sql: "{CUBE}.phone"

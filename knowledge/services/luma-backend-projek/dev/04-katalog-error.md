@@ -189,7 +189,16 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Harga baru saja berubah. Muat ulang toko lalu periksa totalnya.` | 409 | `toko-online` | Supplier baru mengubah harga | Muat ulang, periksa total |
 | `Terlalu banyak pesanan. Coba lagi dalam <n> detik.` | 429 | `toko-online` | Lebih dari 5 pesanan per menit | Tunggu |
 | `Alasan penolakan wajib diisi` | 400 | `sales-order` | Menolak tanpa alasan | Isi alasannya |
-| `Pesanan ini sudah diterima` / `Pesanan ini sudah ditolak` | 409 | `sales-order` | Sudah dijawab karyawan lain | Muat ulang |
+| `Pesanan ini sudah lunas` (atau `sudah dikirim`, `sudah ditolak`, `sudah dibatalkan`, `sudah diterima dan menunggu pembayaran`) | 409 | `sales-order` | Langkah itu sudah lewat, mungkin oleh karyawan lain | Muat ulang |
+| `Tidak ada bukti transfer yang perlu dicek` | 409 | `sales-order` | Bukti belum dikirim atau sudah dijawab | Muat ulang; tunggu customer mengirim bukti |
+| `Cabang ini belum menerima Sales Order. Ubah Jenis Usaha-nya di menu Cabang.` | 409 | `sales-order` | Buat SO untuk cabang Layanan & Penjualan | Ubah **Jenis Usaha** cabangnya |
+| `Tagihan tidak ditemukan` | 404 | `sales-order` | Link tagihan salah | Minta link baru ke penjual |
+| `Pesanan ini tidak menunggu pembayaran. Muat ulang halamannya.` | 409 | `sales-order` | Sudah lunas atau dibatalkan | Muat ulang |
+| `Bukti transfer Anda masih dicek penjual` | 409 | `sales-order` | Bukti sebelumnya belum dijawab | Tunggu jawaban penjual |
+| `Bukti transfer harus berupa JPG, PNG, WEBP, atau PDF` | 400 | `sales-order` | Jenis file salah | Kirim foto atau PDF |
+| `Penjual ini tidak menerima transfer bank. Pilih cara bayar lain.` | 409 | `sales-order` | Rekening cabang belum diisi | Pilih cara bayar lain |
+| `Nomor rekening harus 5 sampai 30 digit angka` | 400 | `cabang-kelola` | Nomor rekening salah ketik | Isi angkanya saja |
+| `QRIS maksimal Rp10.000.000. Pilih bank atau metode lain` | 400 | `transaksi-kasir`, `menu-pelanggan`, `sales-order` | Total di atas batas metode Midtrans itu | Pilih metode lain |
 | `Rentang tanggal terlalu panjang` | 400 | `transaksi-kasir`, `bantuan-masukan` | Periode lebih dari 90 hari | Pilih periode lebih pendek |
 | `Data baru saja diperbarui, coba lagi beberapa menit lagi` | 429 | `pemasaran-audiens` | Tombol Perbarui diklik lagi dalam 5 menit | Tunggu 5 menit |
 | `Data audiens platform ini belum bisa dibaca Luma` | 400 | `pemasaran-audiens` | Akun TikTok atau platform lain | Hanya Instagram dan Facebook |

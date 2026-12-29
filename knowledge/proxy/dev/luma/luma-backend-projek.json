@@ -1,6 +1,6 @@
 {
  "source": {
-  "repo": "luma-backend-projek@fbbfbfd9c019",
+  "repo": "luma-backend-projek@f41f0644adf8",
   "file": "routes declared in code (luma-routes)",
   "ref": "dev",
   "commit": ""
@@ -1775,6 +1775,32 @@
    ]
   },
   {
+   "group": "luma-backend-projek:sales-invoices",
+   "upstreams": [
+    "luma-backend-projek"
+   ],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/api/sales-invoices/{id}",
+     "target": "/api/sales-invoices/{id}",
+     "scopes": []
+    },
+    {
+     "method": "POST",
+     "path": "/api/sales-invoices/{id}/pay",
+     "target": "/api/sales-invoices/{id}/pay",
+     "scopes": []
+    },
+    {
+     "method": "POST",
+     "path": "/api/sales-invoices/{id}/transfer-proof",
+     "target": "/api/sales-invoices/{id}/transfer-proof",
+     "scopes": []
+    }
+   ]
+  },
+  {
    "group": "luma-backend-projek:sales-orders",
    "upstreams": [
     "luma-backend-projek"
@@ -1782,6 +1808,14 @@
    "endpoints": [
     {
      "method": "GET",
+     "path": "/api/sales-orders",
+     "target": "/api/sales-orders",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
      "path": "/api/sales-orders",
      "target": "/api/sales-orders",
      "scopes": [
@@ -1798,6 +1832,14 @@
     },
     {
      "method": "POST",
+     "path": "/api/sales-orders/{id}/cancel",
+     "target": "/api/sales-orders/{id}/cancel",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
      "path": "/api/sales-orders/{id}/confirm",
      "target": "/api/sales-orders/{id}/confirm",
      "scopes": [
@@ -1806,8 +1848,40 @@
     },
     {
      "method": "POST",
+     "path": "/api/sales-orders/{id}/invoice",
+     "target": "/api/sales-orders/{id}/invoice",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
      "path": "/api/sales-orders/{id}/reject",
      "target": "/api/sales-orders/{id}/reject",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/sales-orders/{id}/send",
+     "target": "/api/sales-orders/{id}/send",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/sales-orders/{id}/transfer/accept",
+     "target": "/api/sales-orders/{id}/transfer/accept",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/sales-orders/{id}/transfer/reject",
+     "target": "/api/sales-orders/{id}/transfer/reject",
      "scopes": [
       "login"
      ]

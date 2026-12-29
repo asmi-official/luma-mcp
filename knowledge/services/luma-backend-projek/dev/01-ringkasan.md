@@ -52,7 +52,7 @@ yang sama. Semua API di bawah `/api` (port bawaan 4000), file upload di `/files/
 | `usecase/menu-pelanggan` | `/api/customer-menus`, `/api/customer-orders` | Menu, pesanan, dan invoice pelanggan dari QR code, tanpa login |
 | `usecase/order-customer` | `/api/transactions/customer-orders`, `/{id}/delivery` | Antrean pesanan menu QR yang belum dikirim, dan history-nya |
 | `usecase/toko-online` | `/api/shops`, `/api/buyer-orders` | Toko online partai, akun pembeli, dan pesanannya |
-| `usecase/sales-order` | `/api/sales-orders` | Supplier menerima atau menolak pesanan partai |
+| `usecase/sales-order` | `/api/sales-orders`, `/api/sales-invoices` | Pesanan partai: terima, buat sendiri, tagihan, bukti transfer, dan kirim |
 | `usecase/whatsapp-invoice` | `/api/whatsapp` | Menghubungkan WhatsApp Owner dan mengirim struk PDF otomatis |
 | `usecase/promo-kelola` | `/api/promos` + worker `promo-status` | Promo dan status otomatis |
 | `usecase/inventori-stok-masuk` | `/api/inventories/batches` | Stok masuk barang dan takaran produk |
