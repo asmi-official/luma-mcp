@@ -1,6 +1,6 @@
 {
  "source": {
-  "repo": "luma-backend-projek@f852d08b582c",
+  "repo": "luma-backend-projek@f12a06ab64ab",
   "file": "routes declared in code (luma-routes)",
   "ref": "dev",
   "commit": ""
@@ -1692,6 +1692,158 @@
      "method": "PATCH",
      "path": "/api/promos/{id}/toggle-active",
      "target": "/api/promos/{id}/toggle-active",
+     "scopes": [
+      "login"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "luma-backend-projek:purchase-orders",
+   "upstreams": [
+    "luma-backend-projek"
+   ],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/api/purchase-orders",
+     "target": "/api/purchase-orders",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/purchase-orders",
+     "target": "/api/purchase-orders",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/purchase-orders/materials",
+     "target": "/api/purchase-orders/materials",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/purchase-orders/{id}",
+     "target": "/api/purchase-orders/{id}",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/purchase-orders/{id}/cancel",
+     "target": "/api/purchase-orders/{id}/cancel",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/purchase-orders/{id}/close",
+     "target": "/api/purchase-orders/{id}/close",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/purchase-orders/{id}/note",
+     "target": "/api/purchase-orders/{id}/note",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/purchase-orders/{id}/note/send",
+     "target": "/api/purchase-orders/{id}/note/send",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/purchase-orders/{id}/payment",
+     "target": "/api/purchase-orders/{id}/payment",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/purchase-orders/{id}/receipts",
+     "target": "/api/purchase-orders/{id}/receipts",
+     "scopes": [
+      "login"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "luma-backend-projek:purchase-returns",
+   "upstreams": [
+    "luma-backend-projek"
+   ],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/api/purchase-returns",
+     "target": "/api/purchase-returns",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/purchase-returns",
+     "target": "/api/purchase-returns",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/purchase-returns/orders",
+     "target": "/api/purchase-returns/orders",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/purchase-returns/{id}",
+     "target": "/api/purchase-returns/{id}",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/purchase-returns/{id}/cancel",
+     "target": "/api/purchase-returns/{id}/cancel",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/purchase-returns/{id}/refund",
+     "target": "/api/purchase-returns/{id}/refund",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/purchase-returns/{id}/replacement",
+     "target": "/api/purchase-returns/{id}/replacement",
      "scopes": [
       "login"
      ]

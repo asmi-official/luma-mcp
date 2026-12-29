@@ -21,6 +21,7 @@ barang...". Status barang: **Baru** (belum dipakai), **Dipakai**, **Habis**.
 Menu aksi: **Lihat Detail** (semua produk pemakai, **Jumlah Masuk**, **Urutan Pakai**: "Dipakai lebih dulu", "Antrean ke-2",
 "Sudah habis"), **Belanja Lagi** (mengisi form dari barang yang sama), **Ubah**, **Hapus**.
 
+- Barang dari **Purchase Order** masuk sendiri ke sini saat **Terima Barang** disimpan; jangan dicatat lagi.
 - Sisa barang belum berkurang otomatis saat produk terjual di Kasir. Yang berkurang saat terjual adalah stok **Produk**.
 - "Satuan harus sejenis dengan ...": barang dalam kg hanya bisa ditakar dengan satuan berat (gram, ons, kg).
 - "Produk sudah ada di daftar": satu produk cukup sekali per belanja; ubah takarannya saja.

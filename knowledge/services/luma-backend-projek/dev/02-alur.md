@@ -23,7 +23,8 @@
 | `cashier_shifts` | `closed_at` | kosong = buka, terisi = ditutup | Buka Kasir → Tutup Kasir (`tutup-kasir`) |
 | `sales_orders` | `status` | `waiting`, `confirmed`, `paid`, `sent`, `rejected`, `cancelled` | `waiting` → `confirmed` (Terima, atau langsung saat dibuat admin) / `rejected`; `confirmed` → `paid` (Midtrans, atau bukti transfer yang disetujui) / `cancelled`; `paid` → `sent` (semua barangnya di DO yang `received`); refund transaksinya → `cancelled` |
 | `delivery_orders` | `status` | `shipping`, `checking`, `received`, `cancelled` | `shipping` → `checking` (foto dari customer, hanya jasa angkut) / `received` (foto dari penjual) / `cancelled` (Batalkan DO, wajib alasan); `checking` → `received` (Foto Sesuai) / `shipping` (Tidak Sesuai) |
-| `return_orders` | `status` | `open`, `done`, `cancelled` | `open` → `done` (DO pengganti `received`, atau uang kembali beserta bukti transfernya disimpan) / `cancelled` (Batalkan Return, wajib alasan) |
+| `return_orders` | `status` | `open`, `done`, `cancelled` | `open` → `done` (DO pengganti `received`, atau uang kembali beserta bukti transfernya disimpan; ke supplier: semua pengganti datang) / `cancelled` (Batalkan Return, wajib alasan) |
+| `purchase_orders` | `status` | `ordered`, `partial`, `received`, `cancelled` | `ordered` → `partial`/`received` (Terima Barang) / `cancelled` (Batalkan PO, sebelum ada yang datang); `partial` → `received` (semua datang, atau Sisanya Tidak Dikirim). Pembayaran terpisah: `paid_at` |
 | `feedbacks` | `status` | `submitted`, `reviewing`, `in_progress`, `resolved`, `rejected` | diubah tim Luma langsung |
 | `purchases` | `status` | `Draft`, `Selesai`, `Void` | `Draft`→`Selesai`/`Void`; hanya `Draft` yang bisa diubah |
 | `karyawans` | `active` | true/false | akses login; dicek saat login |

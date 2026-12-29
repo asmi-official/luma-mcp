@@ -169,8 +169,8 @@ cubes:
   - name: suppliers
     title: Supplier
     description: >
-      Pemasok bahan yang disimpan di menu Supplier, per cabang. companies = cabang yang membeli darinya. Belum terhubung ke
-      pengeluaran: nama di purchases.supplier_name diketik sendiri dan bisa berbeda.
+      Pemasok bahan yang disimpan di menu Supplier, per cabang. companies = cabang yang membeli darinya. Pesanannya
+      ada di purchase_orders. Di pengeluaran yang dicatat sendiri, purchases.supplier_name diketik dan bisa berbeda.
     sql: SELECT * FROM public.companies WHERE deleted_at IS NULL AND company_type = 'supplier'
     meta:
       service: luma-backend-projek

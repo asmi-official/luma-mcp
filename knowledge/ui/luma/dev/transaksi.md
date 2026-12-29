@@ -121,8 +121,7 @@ Detail aturan: `luma-backend-projek/usecase/toko-online`.
 
 ## Return (`/return`)
 
-"Barang rusak yang diganti atau uangnya dikembalikan." Pilihan **Penjualan (SO)** dan **Pembelian (PO)**; yang kedua belum
-tersedia. Pencarian "Cari nomor return, DO, SO, atau customer..."; saring status (**Belum Selesai**, **Selesai**, **Dibatalkan**)
+"Barang rusak yang diganti atau uangnya dikembalikan." Pilihan **Penjualan (SO)** dan **Pembelian (PO)**. Penjualan: pencarian "Cari nomor return, DO, SO, atau customer..."; saring status (**Belum Selesai**, **Selesai**, **Dibatalkan**)
 dan cabang. Kolom: No. Return, Customer dan nomor DO, Barang rusak, Penyelesaian, Tanggal dan cabang, Status (**Belum Diganti**,
 **Pengganti Dikirim**, **Belum Dibayar**, **Selesai**, **Dibatalkan**).
 
@@ -139,7 +138,18 @@ dan cabang. Kolom: No. Return, Customer dan nomor DO, Barang rusak, Penyelesaian
 | **Simpan, Return Selesai** | `POST /api/return-orders/{id}/refund` |
 | **Batalkan Return** (wajib alasan) | `POST /api/return-orders/{id}/cancel` |
 
-Detail aturan: `luma-backend-projek/usecase/return-penjualan`.
+**Pembelian (PO)**: barang rusak yang dikembalikan ke supplier. Status **Menunggu Pengganti**, **Menunggu Uang**, **Selesai**, **Dibatalkan**.
+
+| Tombol | API |
+|---|---|
+| Daftar | `GET /api/purchase-returns` |
+| **Buat Return** (pilih PO) | `GET /api/purchase-returns/orders` |
+| **Terbitkan Return** | `POST /api/purchase-returns` |
+| **Terima Pengganti** | `POST /api/purchase-returns/{id}/replacement` |
+| **Simpan, Return Selesai** | `POST /api/purchase-returns/{id}/refund` |
+| **Batalkan Return** (wajib alasan) | `POST /api/purchase-returns/{id}/cancel` |
+
+Detail aturan: `luma-backend-projek/usecase/return-penjualan` dan `luma-backend-projek/usecase/return-pembelian`.
 
 ## Riwayat Transaksi (`/riwayat-transaksi`)
 

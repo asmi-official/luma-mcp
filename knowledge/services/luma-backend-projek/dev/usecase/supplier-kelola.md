@@ -2,13 +2,13 @@
 
 ## Ringkas
 
-Menu **Supplier** (di **Data Master**) menyimpan tempat sebuah cabang membeli bahan: nama, penanggung jawab, nomor WhatsApp, email,
+Menu **Supplier** (di grup **Supply Chain**, tampil untuk cabang berjenis usaha **Supply Chain** atau **Keduanya**) menyimpan tempat sebuah cabang membeli bahan: nama, penanggung jawab, nomor WhatsApp, email,
 alamat, rekening bank, dan status aktif.
 Supplier disimpan di tabel `companies` bersama cabang, dibedakan oleh `company_type` = `supplier`.
 
 ## Untuk user
 
-1. Buka **Data Master → Supplier**. Kalau kotak **Bisnis** berisi **Semua Cabang**, pilih cabangnya dulu.
+1. Buka **Supplier** di grup **Supply Chain**. Kalau kotak **Bisnis** berisi **Semua Cabang**, pilih cabangnya dulu.
 2. Klik **Tambah Supplier**. Isi **Nama Supplier**, **Nama Penanggung Jawab** (orang yang dihubungi untuk PO), **Nomor WhatsApp**,
    **Email (opsional)**, dan **Alamat**. Semuanya wajib kecuali email.
 3. Isi **Rekening Bank**: **Nama Bank**, **Nomor Rekening**, dan **Atas Nama**. Ketiganya wajib.
@@ -16,14 +16,15 @@ Supplier disimpan di tabel `companies` bersama cabang, dibedakan oleh `company_t
 
 **Tidak dipakai lagi**: klik titik tiga, lalu **Nonaktifkan** (atau matikan **Supplier Aktif** di form **Ubah**). Datanya tetap ada dan bisa
 diaktifkan lagi lewat **Aktifkan**. **Hapus** membuangnya dari daftar.
+Supplier nonaktif tidak bisa dipilih di Purchase Order, dan supplier yang sudah punya Purchase Order hanya bisa dinonaktifkan.
 
 **Hal lain**
 - Menu titik tiga berisi **Chat WhatsApp** (ke penanggung jawab), **Ubah**, **Nonaktifkan** / **Aktifkan**, dan **Hapus**.
 - Daftar bisa disaring dengan **Semua Status**, **Aktif**, atau **Nonaktif**.
 - Setiap cabang punya daftar supplier sendiri. Cabangnya tidak bisa diganti setelah dibuat.
 - Karyawan melihat menu ini setelah Owner menyalakannya di **Role Pengguna**, dan hanya supplier cabang yang boleh ia kelola.
-- Isian **Supplier** di **Pengeluaran** masih diketik sendiri, belum memilih dari daftar ini.
-- Belum ada: Purchase Order (PO) ke supplier.
+- Isian **Supplier** di **Pengeluaran** yang dicatat sendiri masih diketik, tidak memilih dari daftar ini.
+- Pesan bahan ke supplier lewat **Purchase Order** (`purchase-order`).
 
 ## Pemicu
 
@@ -65,6 +66,7 @@ email, alamat), `active` (`true`/`false`), `page`, dan `limit`.
 | 6 | Email salah | `Format email tidak valid` | 400 |
 | 7 | `active` bukan true/false | `Status supplier harus aktif atau nonaktif` | 400 |
 | 8 | Supplier tidak ada, atau milik usaha atau cabang lain | `Supplier tidak ditemukan` | 404 |
+| 9 | Hapus supplier yang sudah punya PO | `Supplier ini sudah punya Purchase Order. Nonaktifkan saja supaya tidak bisa dipesan lagi` | 409 |
 
 ## Data yang dicek
 
@@ -72,7 +74,7 @@ email, alamat), `active` (`true`/`false`), `page`, dan `limit`.
 Daftar cabang, laporan, toko online, dan akses karyawan hanya membaca `company_type` = `branch`.
 
 ```relasi
-Data Master | berisi | Supplier
+Supply Chain | berisi | Supplier
 Supplier | membuka | /data-master/supplier
 Supplier | memanggil | POST /api/suppliers
 Supplier | membutuhkan | Cabang

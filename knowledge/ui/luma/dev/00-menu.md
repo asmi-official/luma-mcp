@@ -11,6 +11,9 @@ yang butuh login dijaga `ProtectedRoute`; yang sudah login tidak bisa membuka lo
 **Dashboard**, **Panduan**, dan **Bantuan & Feedback** selalu tampil. Membuka halaman lain menampilkan "Anda tidak punya akses ke menu ini".
 Susunannya dari master `flex_params` `MENU_APP_LUMA` yang aktif; bila kosong, memakai susunan bawaan di bawah.
 
+**Grup Supply Chain** hanya tampil untuk cabang berjenis usaha **Supply Chain** atau **Keduanya** (diatur di menu **Cabang**); saat **Semua Cabang**
+dipilih, cukup satu cabang yang berjenis itu.
+
 **Pilihan cabang:** kotak **Bisnis** di sidebar memilih cabang yang sedang dibuka ("Cari cabang...") atau **Semua Cabang**. Produk,
 Kategori, Supplier, Event Promo, Kasir, dan halaman Pemasaran memakai satu cabang, jadi meminta **Pilih Cabang** saat **Semua Cabang**
 dipilih. Karyawan hanya melihat cabang yang diberikan kepadanya.
@@ -31,16 +34,18 @@ digulir.
 | `Transaksi` | - | - | - | - | Grup |
 | `Kasir` | `Transaksi` | `/kasir` | transaksi.md | menu Kasir di role | Menjual produk, bayar Tunai atau QRIS |
 | `Order Customer` | `Transaksi` | `/order-customer` | transaksi.md | menu di role | Pesanan menu QR yang belum dikirim dan history-nya |
-| `Sales Order` | `Transaksi` | `/sales-order` | transaksi.md | menu di role | Pesanan partai: terima, buat sendiri, cek bukti transfer, kirim dengan surat jalan (DO) |
-| `Return` | `Transaksi` | `/return` | transaksi.md | menu di role | Barang rusak dari DO: barang pengganti atau uang kembali |
 | `Riwayat Transaksi` | `Transaksi` | `/riwayat-transaksi` | transaksi.md | menu Kasir atau Riwayat Transaksi di role | Daftar transaksi, status bayar, cetak struk, export |
+| `Supply Chain` | - | - | supply-chain.md | - | Grup, hanya untuk cabang berjenis usaha Supply Chain atau Keduanya |
+| `Sales Order` | `Supply Chain` | `/sales-order` | transaksi.md | menu di role | Pesanan partai: terima, buat sendiri, cek bukti transfer, kirim dengan surat jalan (DO) |
+| `Purchase Order` | `Supply Chain` | `/purchase-order` | supply-chain.md | menu di role | Pesan bahan ke supplier, terima barang, dan bayar |
+| `Return` | `Supply Chain` | `/return` | transaksi.md | menu di role | Barang rusak dari DO customer atau PO supplier: barang pengganti atau uang kembali |
+| `Supplier` | `Supply Chain` | `/data-master/supplier` | supply-chain.md | menu di role | Kontak dan rekening pemasok per cabang |
 | `Bisnis` | - | - | - | - | Grup |
 | `Produk` | `Bisnis` | `/product` | bisnis.md | menu di role | Katalog produk, SKU, harga, stok |
 | `Inventory` | `Bisnis` | `/inventory` | bisnis.md | menu di role | Stok masuk barang dan takaran produk per cabang |
 | `Pengeluaran` | `Bisnis` | `/pengeluaran` | bisnis.md | menu di role | Belanja barang & biaya operasional |
 | `Data Master` | `Bisnis` | - | data-master.md | membuka semua submenu | Submenu master |
 | `Kategori` | `Data Master` | `/data-master/kategori` | data-master.md | menu di role | Kategori produk |
-| `Supplier` | `Data Master` | `/data-master/supplier` | data-master.md | menu di role | Kontak dan rekening pemasok per cabang |
 | `Role Pengguna` | `Data Master` | `/data-master/role-pengguna` | data-master.md | lihat: menu di role; ubah: Owner | Role dan akses menu |
 | `Metode Pembayaran` | `Data Master` | `/data-master/metode-pembayaran` | data-master.md | menu di role; Midtrans hanya Owner | Tunai/QRIS/VA/E-Wallet dan koneksi Midtrans |
 | `Event Promo` | `Data Master` | `/data-master/event-promo` | data-master.md | menu di role | Promo dan diskon produk |
@@ -91,14 +96,15 @@ Luma AI | berisi | Chat AI
 Luma AI | berisi | Luma MCP
 Menu aplikasi | diatur di | Role Pengguna
 Data Master | berisi | Event Promo
-Data Master | berisi | Supplier
+Supply Chain | berisi | Supplier
+Supply Chain | berisi | Purchase Order
 Pemasaran | berisi | Pustaka Aset
 Pemasaran | berisi | Kategori Konten
 Pengelolaan | berisi | Karyawan
 Pengelolaan | berisi | Cabang
 Transaksi | berisi | Kasir
 Transaksi | berisi | Order Customer
-Transaksi | berisi | Sales Order
-Transaksi | berisi | Return
+Supply Chain | berisi | Sales Order
+Supply Chain | berisi | Return
 Transaksi | berisi | Riwayat Transaksi
 ```

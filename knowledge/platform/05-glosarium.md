@@ -29,6 +29,7 @@ memperlakukan semuanya sebagai satu hal. Kolom "Sama dengan" dipisah koma, hanya
 | Key uji coba | sandbox, usaha contoh, `luma_test_` | Key API integrasi yang hanya membuka salinan sebagian usaha Owner, untuk developer mencoba |
 | Bantuan & Feedback | Bantuan & Masukan, feedback, laporan masalah | Laporan dan masukan ke tim Luma |
 | Pengeluaran | Pembelian, belanja, purchase | Catatan belanja barang & biaya operasional (`PBL/...`) |
+| Purchase Order | PO, pesanan pembelian, pesan bahan | Pesanan bahan sebuah cabang ke supplier (`PO/...`) |
 | Metode Pembayaran | metode bayar, payment method | Tunai, QRIS, Virtual Account, E-Wallet yang diaktifkan usaha |
 | Midtrans Sandbox | mode tes, sandbox, pembayaran tes | Mode Midtrans untuk mencoba pembayaran tanpa uang asli; hasilnya tidak dihitung sebagai penjualan |
 | Midtrans | payment gateway | Penyedia pembayaran untuk QRIS dan Virtual Account |
