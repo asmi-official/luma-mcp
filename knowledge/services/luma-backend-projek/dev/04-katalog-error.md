@@ -238,6 +238,7 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Supplier ini sudah nonaktif` | 400 | `purchase-order` | Supplier dimatikan | Aktifkan, atau pilih supplier lain |
 | `{barang} tinggal {jumlah} {satuan} yang belum datang` | 409 | `purchase-order` | Jumlah datang melebihi sisa pesanan | Kurangi jumlahnya |
 | `Barang PO ini sudah datang, jadi tidak bisa dibatalkan` | 409 | `purchase-order` | Sebagian barang sudah diterima | Pakai Sisanya Tidak Dikirim |
+| `PO ini sudah disetujui` | 409 | `purchase-order` | Supplier menekan Saya Setuju dua kali | Tidak perlu apa-apa, dokumen resminya bisa diunduh |
 | `PO ini sudah dibayar` | 409 | `purchase-order` | Sudah dibayar orang lain | Muat ulang |
 | `Supplier ini sudah punya Purchase Order. Nonaktifkan saja supaya tidak bisa dipesan lagi` | 409 | `supplier-kelola` | Supplier dihapus padahal punya PO | Nonaktifkan |
 | `Pengeluaran ini tercatat dari Purchase Order, jadi tidak bisa dihapus` | 409 | `pengeluaran-pembelian` | Dicatat otomatis dari PO | Urus lewat PO-nya |

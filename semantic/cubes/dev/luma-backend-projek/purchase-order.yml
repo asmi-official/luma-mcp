@@ -45,6 +45,32 @@ cubes:
               label: Dibatalkan
           else:
             label: Lainnya
+      - name: persetujuan
+        title: Persetujuan supplier
+        description: Tidak menahan barang datang atau pembayaran
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.approved_at IS NOT NULL"
+              label: Resmi
+            - sql: "{CUBE}.change_requested_at IS NOT NULL"
+              label: Supplier Minta Diubah
+            - sql: "{CUBE}.approved_at IS NULL"
+              label: Menunggu Supplier
+          else:
+            label: Lainnya
+      - name: disetujui
+        title: Waktu disetujui supplier
+        sql: "{CUBE}.approved_at"
+        type: time
+      - name: disetujui_oleh
+        title: Disetujui oleh (supplier)
+        sql: "{CUBE}.approved_by"
+        type: string
+      - name: permintaan_ubah
+        title: Yang diminta supplier untuk diubah
+        sql: "{CUBE}.change_request"
+        type: string
       - name: pembayaran
         title: Pembayaran
         type: string

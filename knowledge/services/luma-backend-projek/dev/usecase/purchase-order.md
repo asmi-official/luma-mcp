@@ -4,6 +4,7 @@
 
 **Purchase Order** (PO) adalah pesanan bahan sebuah cabang ke satu supplier (`supplier-kelola`). PDF-nya dikirim ke WhatsApp supplier saat
 terbit, barang yang datang langsung menambah stok **Inventory**, dan pembayarannya tercatat sendiri di **Pengeluaran**.
+Supplier menyetujui PO dari link di WhatsApp, lalu kedua pihak memegang dokumen **RESMI** yang sama (`cek-dokumen`).
 PO boleh tidak dipakai: belanja tanpa PO tetap bisa dicatat di **Inventory** dan **Pengeluaran**. PO tidak terhubung dengan Sales Order.
 
 ## Untuk user
@@ -15,6 +16,12 @@ Menu **Purchase Order** ada di grup **Supply Chain**, yang tampil untuk cabang b
 2. Tekan **Buat PO**, pilih **Supplier** dan **Tanggal Dibutuhkan**.
 3. Pilih **Barang** dari bahan yang pernah dibeli, atau tekan **Bahan Baru** lalu isi nama, satuan, dan produk yang memakainya (cukup sekali).
 4. Isi **Jumlah** dan **Harga** tiap barang, lalu tekan **Terbitkan dan Kirim WA**.
+
+**Persetujuan supplier**
+1. Pesan WhatsApp ke supplier berisi PDF dan link. Supplier mengecek barang, jumlah, harga, dan rekeningnya, tanpa perlu akun Luma.
+2. Kalau cocok, supplier mengisi **Nama Anda** lalu menekan **Saya Setuju**. PO menjadi resmi, dan PDF **RESMI** terkirim ke WhatsApp supplier.
+3. Kalau ada yang salah, supplier menekan **Minta Diubah** dan menulis perubahannya. Penjual mendapat notifikasi. Kalau setuju, batalkan PO itu lalu buat yang baru.
+4. Supplier yang lupa menekan tidak menahan apa pun: **Terima Barang** dan **Bayar** tetap bisa dipakai. Link-nya bisa disalin dari **Dokumen resmi** di detail PO.
 
 **Barang datang**
 1. Buka PO-nya, tekan **Terima Barang**.
@@ -43,12 +50,16 @@ Menu **Purchase Order** ada di grup **Supply Chain**, yang tampil untuk cabang b
 | Detail | `GET /api/purchase-orders/{id}` | `purchase-orders` |
 | **Unduh PDF** | `GET /api/purchase-orders/{id}/note` | `purchase-orders` |
 | **Kirim Ulang** | `POST /api/purchase-orders/{id}/note/send` | `purchase-orders` |
+| Supplier membuka link (tanpa login) | `GET /api/supplier-orders/{id}` | `purchase-orders/approval.ts` |
+| Supplier mengunduh PDF (tanpa login) | `GET /api/supplier-orders/{id}/pdf` | `purchase-orders/approval.ts` |
+| **Saya Setuju** (tanpa login) | `POST /api/supplier-orders/{id}/approve` | `purchase-orders/approval.ts` |
+| **Minta Diubah** (tanpa login) | `POST /api/supplier-orders/{id}/change-request` | `purchase-orders/approval.ts` |
 | **Terima Barang** | `POST /api/purchase-orders/{id}/receipts` | `purchase-receipts` |
 | **Bayar** | `POST /api/purchase-orders/{id}/payment` | `purchase-orders` |
 | **Sisanya Tidak Dikirim** | `POST /api/purchase-orders/{id}/close` | `purchase-orders` |
 | **Batalkan PO** | `POST /api/purchase-orders/{id}/cancel` | `purchase-orders` |
 
-Semuanya butuh menu `Purchase Order`, dan karyawan hanya melihat PO cabangnya.
+Selain yang tanpa login, semuanya butuh menu `Purchase Order`, dan karyawan hanya melihat PO cabangnya.
 
 ## Input
 
@@ -63,6 +74,7 @@ Semuanya butuh menu `Purchase Order`, dan karyawan hanya melihat PO cabangnya.
 | `received_by`, `photo` | Ya, saat barang datang | nama penerima; foto surat jalan JPG, PNG, WEBP, atau PDF maks. 10 MB |
 | `paid_date`, `proof` | Ya, saat membayar | tidak lebih dari hari ini; bukti transfer maks. 5 MB |
 | `reason` | Ya, saat menutup atau membatalkan | `proof` juga wajib kalau PO sudah dibayar |
+| `name`, `change` | Ya, dari supplier | nama yang menjawab maks. 100 huruf; `change` hanya untuk **Minta Diubah**, maks. 500 huruf |
 
 ## Validasi
 
@@ -82,6 +94,7 @@ Semuanya butuh menu `Purchase Order`, dan karyawan hanya melihat PO cabangnya.
 | 12 | Batal padahal barang sudah datang | `Barang PO ini sudah datang, jadi tidak bisa dibatalkan` | 409 |
 | 13 | Tutup sisa padahal belum ada yang datang | `Belum ada barang yang datang. Batalkan PO-nya kalau tidak jadi` | 409 |
 | 14 | WhatsApp usaha belum tersambung saat Kirim Ulang | `WhatsApp usaha belum terhubung. Owner bisa menghubungkannya di Metode Pembayaran` | 409 |
+| 15 | Supplier menjawab PO yang sudah disetujui, dibatalkan, atau lengkap | `PO ini sudah disetujui`, `PO ini sudah dibatalkan`, `Barang PO ini sudah selesai diterima` | 409 |
 
 ## Status
 
@@ -92,11 +105,13 @@ Semuanya butuh menu `Purchase Order`, dan karyawan hanya melihat PO cabangnya.
 | `received` | **Barang Lengkap**, atau **Selesai** kalau sudah lunas | — |
 | `cancelled` | Dibatalkan | — |
 
+Persetujuan supplier terpisah dari status barang dan terlihat di layar: **Menunggu Supplier**, **Supplier Minta Diubah**, atau **Resmi, Menunggu Barang**.
 Pembayaran terpisah: **Belum Dibayar** atau **Lunas**. PO pindah ke **History** kalau barangnya lengkap dan sudah lunas, atau dibatalkan.
 
 ## Kasus
 
 - **Harga supplier naik**: batalkan PO lalu buat yang baru, supaya dokumen yang dipegang supplier sama dengan catatan.
+- **Supplier belum menekan Saya Setuju**: tekan **Kirim Ulang** atau kirim link-nya. Barang yang sudah datang tetap bisa diterima.
 - **Sisa ditutup sebelum dibayar**: yang ditagih hanya barang yang sudah datang.
 - **PDF tidak sampai ke supplier**: PO tetap terbit. Tekan **Kirim Ulang**, atau **Unduh PDF** lalu kirim sendiri.
 - **Menu tidak terlihat**: jenis usaha cabangnya masih **Layanan & Penjualan** (ubah di menu **Cabang**), atau role karyawan belum dicentang untuk **Purchase Order**.
@@ -106,6 +121,7 @@ Supplier | lalu | Purchase Order
 Purchase Order | membutuhkan | Supplier
 Purchase Order | menghasilkan | Stok masuk
 Purchase Order | menghasilkan | Pengeluaran
+Purchase Order | lalu | Cek keaslian dokumen
 Purchase Order | lalu | Return ke supplier
 Purchase Order | memanggil | POST /api/purchase-orders
 ```
