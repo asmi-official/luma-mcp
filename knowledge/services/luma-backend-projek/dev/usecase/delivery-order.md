@@ -12,7 +12,7 @@ menjadi **Sudah Dikirim** sendiri setelah semua barangnya diterima.
 **Membuat DO**
 1. Buka **Sales Order**, tab **Dikerjakan**, lalu buka pesanannya.
 2. Tekan **Buat DO** (atau **Buat DO untuk Sisanya** kalau sebagian sudah dikirim).
-3. Jumlahnya sudah terisi semua sisanya. Kurangi kalau dikirim bertahap; 0 berarti produk itu belum ikut.
+3. Jumlahnya terisi sebanyak sisa yang stoknya ada, dan tidak bisa melebihi stok. Kurangi kalau dikirim bertahap; 0 berarti produk itu belum ikut.
 4. Periksa **Alamat Kirim** dan **Nama Penerima** (terisi dari SO, bisa diganti). **Dikirim oleh**: **Tim Sendiri** (**Nama Pengirim** boleh kosong) atau **Jasa Angkut**.
 5. Tekan **Buat dan Unduh PDF**. Cetak surat jalannya dan bawa bersama barangnya. PDF-nya bisa diunduh lagi lewat **Unduh Surat Jalan**.
 
@@ -36,10 +36,11 @@ menjadi **Sudah Dikirim** sendiri setelah semua barangnya diterima.
 
 **Hal lain**
 - Surat jalan tidak memuat harga. Isinya nomor DO, nomor SO, nomor PO customer, alamat, produk dan jumlah, catatan penerima, dan kolom tanda tangan.
-- Salah isi atau tidak jadi dikirim: **Batalkan DO** sebelum fotonya diunggah, dan tulis alasannya. Jumlahnya kembali menjadi sisa SO.
+- Salah isi atau tidak jadi dikirim: **Batalkan DO** sebelum fotonya diunggah, dan tulis alasannya. Jumlahnya kembali menjadi sisa SO, dan stoknya kembali. Untuk produk **Dibuat saat dipesan** pilih dulu **Belum dibuat** (bahannya kembali) atau **Sudah dibuat** (bahannya tetap terpakai).
 - DO yang sudah selesai tidak bisa dibatalkan, dan fotonya tidak bisa diganti.
 - Customer melihat nomor DO, produk, jumlah, dan statusnya di link invoice dan di toko online. Nama, alamat, dan fotonya tidak ditampilkan di sana.
-- Stok produk tidak berubah karena DO.
+- Stok produk berkurang begitu DO terbit, dan kartunya menampilkan **Stok berkurang** dari berapa menjadi berapa. Produk **Dibuat saat dipesan** mengurangi bahannya di Inventory. DO yang terbit sebelum aturan ini ada tidak pernah mengurangi stok, jadi pembatalannya juga tidak menambah stok.
+- Stok kurang: buat dulu lewat **Produksi** (`produksi`), atau kirim bertahap sebanyak yang ada.
 - Barang rusak setelah DO selesai: buat return di menu **Return** (`return-penjualan`). DO penggantinya bertanda **Barang pengganti return, tanpa tagihan** dan tidak dihitung di jumlah terkirim SO.
 
 ## Pemicu
@@ -73,6 +74,7 @@ Selain yang tanpa login, semuanya butuh menu `Sales Order`. Untuk DO yang sudah 
 | `shipping_paid_by` | Kalau ada `courier` | `company` (penjual) atau `customer` |
 | `shipping_cost` | Kalau ditanggung penjual | rupiah, bilangan bulat lebih dari 0 |
 | `reason` | Ya, untuk Batalkan DO dan Tidak Sesuai | maks. 200 karakter |
+| `is_made` | Ya, untuk Batalkan DO yang berisi produk Dibuat saat dipesan | `true` = sudah dibuat, `false` = bahannya kembali |
 | `photo` | Ya, untuk menyelesaikan | JPG, PNG, WEBP, atau PDF; maks. 10 MB |
 
 ## Validasi
@@ -94,6 +96,8 @@ Selain yang tanpa login, semuanya butuh menu `Sales Order`. Untuk DO yang sudah 
 | 13 | Customer mengunggah untuk DO tim sendiri | `Foto surat jalan untuk DO ini diunggah oleh penjual` | 409 |
 | 14 | Link surat jalan salah | `Surat jalan tidak ditemukan` | 404 |
 | 15 | Kirim ulang tanpa WhatsApp usaha | `WhatsApp usaha belum terhubung. Owner bisa menghubungkannya di Metode Pembayaran` | 409 |
+| 16 | Melebihi stok | `Stok kurang: {produk} tinggal {jumlah} {satuan}`, atau `Stok kurang: bahan {produk} cukup untuk {jumlah} {satuan}` | 409 |
+| 17 | Membatalkan tanpa menjawab sudah dibuat atau belum | `Pilih dulu pesanannya sudah dibuat atau belum` | 400 |
 
 ## Status
 
@@ -113,6 +117,7 @@ Selain yang tanpa login, semuanya butuh menu `Sales Order`. Untuk DO yang sudah 
 
 ```relasi
 Sales Order | lalu | Delivery Order
+Delivery Order | membutuhkan | Stok produk
 Delivery Order | membutuhkan | foto surat jalan yang ditandatangani
 Delivery Order | sama dengan | surat jalan
 Delivery Order | lalu | Pengeluaran

@@ -10,7 +10,7 @@ cubes:
     sql: SELECT * FROM public.purchases WHERE deleted_at IS NULL
     meta:
       service: luma-backend-projek
-      topics: pengeluaran, belanja, uang keluar, biaya, supplier
+      topics: belanja, uang keluar, biaya
 
     joins:
       - name: companies

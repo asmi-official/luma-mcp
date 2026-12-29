@@ -16,7 +16,7 @@ dengan link bukti. **Tunai tidak ada di sini**: pelanggan menunjukkan daftar pes
 
 **Yang dilihat pelanggan**
 - Nama cabang, alamat, jam operasional, dan semua produk **Aktif** per kategori, dengan foto, deskripsi, dan harga promo yang berjalan.
-  Produk yang stoknya 0 bertanda **Habis**. Menekan foto membuka **Detail Menu**.
+  Produk yang stoknya 0, atau yang bahannya habis, bertanda **Habis**. Produk nonaktif tidak tampil. Menekan foto membuka **Detail Menu**.
 - **Tambah** memasukkan produk ke pesanan (paling banyak 99 porsi per produk). **Lihat Pesanan** membuka **Pesanan Saya**: subtotal,
   hemat dari promo, pajak, dan total.
 - **Lanjut Pesan**: isi **Nama**, **Nomor WhatsApp**, dan **Metode Pembayaran**, lalu **Pesan dan Bayar**.
@@ -60,7 +60,7 @@ Semuanya tanpa login: siapa pun yang punya link-nya bisa membuka.
 
 1. Isian diperiksa, lalu harga, promo, pajak, dan stok dihitung ulang dari server dengan aturan Kasir.
 2. Pembayaran diminta ke Midtrans, dan transaksinya disimpan **Menunggu** dengan asal `QR MENU`.
-3. Midtrans memberi tahu saat dibayar: statusnya **Lunas**, stok produk berkurang, dan notifikasi dikirim. Sesudah itu invoice
+3. Midtrans memberi tahu saat dibayar: statusnya **Lunas**, stok produk (atau bahannya, untuk produk Dibuat saat dipesan) berkurang, dan notifikasi dikirim. Sesudah itu invoice
    dikirim ke WhatsApp pelanggan kalau WhatsApp usaha terhubung.
 4. Kalau lewat batas waktu, statusnya **Dibatalkan** dan pelanggan memesan ulang dari menu.
 

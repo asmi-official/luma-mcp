@@ -22,7 +22,8 @@ Menu aksi: **Lihat Detail** (semua produk pemakai, **Jumlah Masuk**, **Urutan Pa
 "Sudah habis"), **Belanja Lagi** (mengisi form dari barang yang sama), **Ubah**, **Hapus**.
 
 - Barang dari **Purchase Order** masuk sendiri ke sini saat **Terima Barang** disimpan; jangan dicatat lagi.
-- Sisa barang belum berkurang otomatis saat produk terjual di Kasir. Yang berkurang saat terjual adalah stok **Produk**.
+- Sisa barang berkurang saat **Produksi** dimulai (`produksi`), atau saat produk **Dibuat saat dipesan** terjual di Kasir dan menu QR atau dikirim lewat DO. Untuk produk **Diproduksi dulu** yang berkurang saat terjual adalah stok **Produk**.
+- Stok masuk yang dipakai produksi berjalan tidak bisa dihapus.
 - "Satuan harus sejenis dengan ...": barang dalam kg hanya bisa ditakar dengan satuan berat (gram, ons, kg).
 - "Produk sudah ada di daftar": satu produk cukup sekali per belanja; ubah takarannya saja.
 - "Pilih minimal 1 produk yang memakai barang ini": buat produknya dulu di menu **Produk** pada cabang yang sama.
@@ -105,5 +106,6 @@ Stok masuk | membutuhkan | Cabang
 Stok masuk | berisi | Takaran produk
 Pilih minimal 1 produk yang memakai barang ini | ditolak bila | Aturan: stok masuk harus dipakai minimal satu produk
 Aturan: stok masuk harus dipakai minimal satu produk | membutuhkan | Produk
+Stok masuk | lalu | Produksi
 Stok masuk | dibedakan dengan | Stok produk
 ```

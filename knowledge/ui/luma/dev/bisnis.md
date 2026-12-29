@@ -40,7 +40,7 @@ aktif/nonaktif, menu aksi **Ubah Produk**, **Lihat Detail**, **Analitik Penjuala
 2. **Informasi Dasar**: Nama Produk, kategori (dari menu **Kategori**), Satuan, Deskripsi Produk. SKU dibuat otomatis.
    Isian harga mengikuti **Jenis Usaha** cabang: di **Supply Chain** bagiannya **Harga & Minimal Order** (Harga Beli, Harga Partai, Minimal Order,
    Satuan, Lama Pengerjaan), dan di **Keduanya** ada tambahan **Pesanan Supply Chain** yang boleh kosong.
-3. **Harga & Stok**: Harga Beli (Modal), Harga Jual, Stok Awal.
+3. **Harga & Stok**: Harga Beli (Modal), Harga Jual, dan **Cara Menyiapkan**: **Diproduksi dulu** (isi Stok Awal) atau **Dibuat saat dipesan** (tanpa stok; bahannya dari menu **Inventory**).
 4. **Foto Produk** (opsional) dan **Status Produk** (Aktif/Nonaktif). Simpan.
 
 **Cara menyalin produk ke cabang lain** (tombol ini muncul kalau cabangnya lebih dari satu)
@@ -76,7 +76,7 @@ Detail aturan: `luma-backend-projek/usecase/produk-kelola` dan `luma-backend-pro
 1. Klik **Tambah Stok Masuk**, pilih **Cabang**.
 2. Isi **Nama Barang**, **Satuan**, **Jumlah**.
 3. Pilih produk yang memakainya dan **Takaran** per satu produk; **Tambah Produk** untuk produk lain. Simpan.
-4. Belanja barang yang sama lagi: menu aksi **Belanja Lagi**. Stok yang masuk duluan dipakai duluan.
+4. Belanja barang yang sama lagi: menu aksi **Belanja Lagi**. Stok yang masuk duluan dipakai duluan, oleh **Produksi** atau produk **Dibuat saat dipesan** yang terjual.
 5. **Lihat Detail** menampilkan semua produk pemakai, jumlah masuk, dan urutan pakai.
 
 | Tombol | API |

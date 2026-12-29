@@ -7,8 +7,8 @@
 **Buka Kasir** dulu dan isi **Modal di Laci**; **Tutup Kasir** (kanan atas) saat ganti shift atau di akhir hari.
 
 **Cara menjual**
-1. Cari produk ("Cari Produk...") atau saring kategori, lalu ketuk produknya. Harga promo dipakai otomatis; "Stok habis" tidak
-   bisa dipilih.
+1. Cari produk ("Cari Produk...") atau saring kategori, lalu ketuk produknya. Harga promo dipakai otomatis. Yang bertanda **Stok habis** atau
+   **Bahan baku habis** tidak bisa dipilih: tekan **Isi Stok**, atau beri tahu yang mengurus stok kalau tombolnya tidak ada.
 2. Atur jumlah di **Pesanan Baru**. Terlihat Subtotal, **Hemat dari promo**, **Pajak** bila diatur, dan Total. Owner mengubah pajaknya
    lewat **Atur**. Di HP buka lewat
    **Lihat Pesanan**.
@@ -52,7 +52,7 @@ Detail aturan: `luma-backend-projek/usecase/order-customer`.
 "Pesanan partai, dari masuk sampai dikirim." Pencarian "Cari nomor, pembeli, atau nomor PO..." dan pilihan cabang.
 
 - Tab **Baru**, **Belum Dibayar**, **Dikerjakan**, dan **History**. Angka merah adalah yang perlu dikerjakan; di Belum Dibayar hanya bukti transfer yang perlu dicek.
-- Kolom: No. Sales Order, Pembeli, Produk, Cabang, Dipesan, Harus siap, Total, Status (**Menunggu**, **Belum Dibayar**, **Menunggu Dicek**, **Lunas, Dikerjakan**, **Sudah Dikirim**, **Ditolak**, **Dibatalkan**).
+- Kolom: No. Sales Order, Pembeli, Produk, Cabang, Dipesan, Harus siap, Total, Status (**Menunggu**, **Belum Dibayar**, **Menunggu Dicek**, **Lunas, Dikerjakan**, **Sudah Dikirim**, **Ditolak**, **Dibatalkan**). Tanda **Stok Kurang** = stok tidak cukup untuk semua pesanan lunas.
 - Detail: bukti transfer kalau perlu dicek, **Invoice dan link bayar** (terkirim atau belum, **Kirim Ulang**, **Salin**), produk, total, data pembeli, dan **Chat WhatsApp Pembeli**.
 - **Tolak**, **Tidak Sesuai**, dan **Batalkan Pesanan** meminta alasan, yang dibaca customer.
 - **Buat SO**: Nama Customer, Nomor WhatsApp, cabang, produk dan jumlah (minimal sesuai **Minimal order**), Alamat Kirim, nomor PO, catatan. Tombolnya **Kirim Invoice**.
@@ -77,7 +77,7 @@ Detail aturan: `luma-backend-projek/usecase/order-customer`.
 | **Tandai Sudah Kembali** (dokumen asli) | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/original` |
 | **Kirim Ulang** | `POST /api/sales-orders/{id}/invoice` |
 
-Bagian **Pengiriman** di detail SO yang lunas menunjukkan jumlah terkirim per produk, lalu kartu setiap DO (**Dalam Pengiriman**,
+Bagian **Pengiriman** di detail SO yang lunas menunjukkan jumlah terkirim per produk, stoknya (**Siap Kirim** atau **Kurang** berapa), dan tombol **Buat Produksi**, lalu kartu setiap DO (**Dalam Pengiriman**,
 **Menunggu Dicek**, **Selesai**, **Dibatalkan**) beserta siapa yang menerbitkan, menyelesaikan, atau membatalkannya. Form **Buat DO**:
 jumlah per produk, **Alamat Kirim**, **Nama Penerima**, dan **Dikirim oleh** (**Tim Sendiri**: **Nama Pengirim**; **Jasa Angkut**: Grab,
 Lalamove, atau Lainnya, **Nama Driver**, **HP Driver**, **Plat Nomor**, **Ongkir ditanggung**, **Ongkir**, semuanya wajib).

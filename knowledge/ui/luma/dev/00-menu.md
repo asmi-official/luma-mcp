@@ -37,6 +37,7 @@ digulir.
 | `Riwayat Transaksi` | `Transaksi` | `/riwayat-transaksi` | transaksi.md | menu Kasir atau Riwayat Transaksi di role | Daftar transaksi, status bayar, cetak struk, export |
 | `Supply Chain` | - | - | supply-chain.md | - | Grup, hanya untuk cabang berjenis usaha Supply Chain atau Keduanya |
 | `Sales Order` | `Supply Chain` | `/sales-order` | transaksi.md | menu di role | Pesanan partai: terima, buat sendiri, cek bukti transfer, kirim dengan surat jalan (DO) |
+| `Produksi` | `Supply Chain` | `/produksi` | supply-chain.md | menu di role | Olah bahan Inventory menjadi stok produk |
 | `Purchase Order` | `Supply Chain` | `/purchase-order` | supply-chain.md | menu di role | Pesan bahan ke supplier, terima barang, dan bayar |
 | `Return` | `Supply Chain` | `/return` | transaksi.md | menu di role | Barang rusak dari DO customer atau PO supplier: barang pengganti atau uang kembali |
 | `Supplier` | `Supply Chain` | `/data-master/supplier` | supply-chain.md | menu di role | Kontak dan rekening pemasok per cabang |

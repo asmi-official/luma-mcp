@@ -5,7 +5,8 @@ cubes:
     description: >
       Produk milik satu cabang (branch_name); nama unik per cabang, jadi produk yang sama di dua cabang adalah dua baris.
       Untuk menggabungkan atau membandingkan produk yang sama di beberapa cabang, pakai shared_product_id (hasil Salin ke Cabang), bukan nama.
-      stock berkurang saat transaksi Kasir lunas; stok masuk (inventories) tidak mengubahnya.
+      stock berkurang saat transaksi Kasir atau menu QR lunas dan saat Delivery Order terbit, dan bertambah saat produksi selesai; stok masuk (inventories) tidak mengubahnya.
+      Produk yang dibuat saat dipesan tidak punya stock (kosong): yang berkurang bahannya di inventories.
     sql: SELECT * FROM public.products WHERE deleted_at IS NULL
     meta:
       service: luma-backend-projek
@@ -79,9 +80,19 @@ cubes:
         title: Lama pengerjaan (hari)
         sql: "{CUBE}.lead_time_days"
         type: number
+      - name: cara_menyiapkan
+        title: Cara menyiapkan
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.made_to_order"
+              label: Dibuat saat dipesan
+          else:
+            label: Diproduksi dulu
       - name: stock
         title: Stok
-        sql: "{CUBE}.stock"
+        description: Kosong untuk produk yang dibuat saat dipesan; lihat sisa bahannya lewat inventory_items dan inventories
+        sql: "CASE WHEN NOT {CUBE}.made_to_order THEN {CUBE}.stock END"
         type: number
       - name: promo_discount
         title: Potongan promo
@@ -115,11 +126,11 @@ cubes:
         type: count
       - name: total_stock
         title: Total stok
-        sql: "{CUBE}.stock"
+        sql: "CASE WHEN NOT {CUBE}.made_to_order THEN {CUBE}.stock END"
         type: sum
       - name: stock_value
         title: Nilai stok (harga modal × stok)
-        sql: "{CUBE}.cost_price * {CUBE}.stock"
+        sql: "CASE WHEN NOT {CUBE}.made_to_order THEN {CUBE}.cost_price * {CUBE}.stock END"
         type: sum
       - name: avg_sell_price
         title: Rata-rata harga jual
@@ -132,11 +143,12 @@ cubes:
         sql: "{CUBE}.active"
       - name: stok_habis
         title: Stok habis
-        sql: "COALESCE({CUBE}.stock, 0) <= 0"
+        description: Tanpa produk yang dibuat saat dipesan
+        sql: "NOT {CUBE}.made_to_order AND COALESCE({CUBE}.stock, 0) <= 0"
       - name: stok_menipis
         title: Stok menipis
         description: Produk aktif yang punya harga jual, dengan stok 10 atau kurang, termasuk yang habis; sama dengan Perlu Perhatian di Dashboard
-        sql: "{CUBE}.active AND {CUBE}.sell_price > 0 AND COALESCE({CUBE}.stock, 0) <= 10"
+        sql: "{CUBE}.active AND NOT {CUBE}.made_to_order AND {CUBE}.sell_price > 0 AND COALESCE({CUBE}.stock, 0) <= 10"
       - name: sedang_promo
         title: Sedang ikut promo
         sql: "{CUBE}.promo_id IS NOT NULL"
@@ -225,11 +237,11 @@ cubes:
     title: Stok masuk
     description: >
       Barang yang dibeli (bahan atau barang jadi) per cabang; satu baris = satu kali stok masuk. Stok lama dipakai
-      sampai habis, lalu yang baru. Berbeda dari products.stock.
+      sampai habis, lalu yang baru, oleh produksi atau produk yang dibuat saat dipesan; pemakaiannya di material_uses. Berbeda dari products.stock.
     sql: SELECT * FROM public.inventories WHERE deleted_at IS NULL
     meta:
       service: luma-backend-projek
-      topics: bahan baku, stok masuk, sisa bahan
+      topics: bahan baku, sisa bahan
 
     joins:
       - name: companies
@@ -326,11 +338,11 @@ cubes:
   - name: inventory_items
     title: Takaran bahan per produk
     description: >
-      Bahan dari stok masuk yang terpakai untuk membuat 1 produk. Stok bahan belum berkurang otomatis saat produk terjual.
+      Bahan dari stok masuk yang terpakai untuk membuat 1 produk. Bahannya berkurang saat produksi dimulai, atau saat terjual kalau produknya dibuat saat dipesan.
     sql: SELECT * FROM public.inventory_items WHERE deleted_at IS NULL
     meta:
       service: luma-backend-projek
-      topics: takaran, resep, bahan per produk, komposisi
+      topics: resep, komposisi
 
     joins:
       - name: inventories

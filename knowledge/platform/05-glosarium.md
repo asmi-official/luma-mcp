@@ -20,6 +20,8 @@ memperlakukan semuanya sebagai satu hal. Kolom "Sama dengan" dipisah koma, hanya
 | Inventory | inventori | Menu barang per cabang: stok masuk dan takaran produk (versi lama: penyesuaian stok) |
 | Stok masuk | belanja stok, barang masuk, batch | Satu belanja barang/bahan per cabang beserta produk yang memakainya |
 | Takaran produk | takaran, resep, bahan per produk | Jumlah barang yang terpakai untuk satu produk |
+| Produksi | olah bahan, batch produksi | Pembuatan produk dari bahan Inventory sampai hasilnya masuk stok produk (`PRD/...`) |
+| Cara Menyiapkan | made_to_order, dibuat saat dipesan, diproduksi dulu | Pilihan per produk: punya stok sendiri, atau bahannya langsung berkurang saat terjual |
 | Transaksi | penjualan, order, transaksi kasir | Penjualan yang dibayar di Kasir |
 | Omzet | total penjualan, pendapatan kotor | Jumlah total transaksi lunas |
 | Kasir | POS, point of sale | Menu untuk menjual produk |

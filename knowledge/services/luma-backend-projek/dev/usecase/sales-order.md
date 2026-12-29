@@ -34,11 +34,14 @@ Tidak ada tombol untuk menandai lunas tanpa bukti.
 **Hal lain**
 - **Harus siap** = tanggal lunas ditambah lama pengerjaan produk yang paling lama. Kosong kalau ada produk tanpa lama pengerjaan.
 - **Batalkan Pesanan** hanya untuk yang belum dibayar. Yang sudah lunas dibatalkan dari **Riwayat Transaksi**; uangnya dikembalikan sendiri.
-- Uang SO tercatat di **Riwayat Transaksi** dengan asal **Sales Order**. Stok produk tidak berubah, dan totalnya belum termasuk pajak.
+- Uang SO tercatat di **Riwayat Transaksi** dengan asal **Sales Order**. Totalnya belum termasuk pajak.
 - Rekening diisi di **Cabang** (`cabang-kelola`), khusus cabang **Supply Chain** atau **Keduanya**.
 - Invoice baru terkirim kalau WhatsApp usaha terhubung (`whatsapp-invoice`). Kalau belum, salin link bayarnya dari detail pesanan.
 - Karyawan melihat menu ini setelah Owner menyalakannya di **Role Pengguna**, dan hanya SO cabang yang boleh ia kelola.
-- Belum ada: DP dan tempo, retur barang, dan pemotongan stok dari SO.
+- SO boleh dipesan dan dibayar walau stoknya belum ada. Stok baru diperiksa dan berkurang saat **Buat DO** (`delivery-order`).
+- SO yang lunas tidak menahan stok, jadi Kasir tetap bisa menjualnya. Tanda **Stok Kurang** muncul di daftar SO kalau stoknya tidak cukup untuk semua SO lunas yang belum dikirim. Detailnya menulis kurang berapa, berapa yang sedang diproduksi, dan tombol **Buat Produksi** (`produksi`).
+- Produk **Nonaktif** tidak bisa dipilih di **Buat SO** dan tidak tampil di toko online. SO yang sudah masuk sebelumnya tetap bisa diproduksi dan dikirim.
+- Belum ada: DP dan tempo.
 
 ## Pemicu
 

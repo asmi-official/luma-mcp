@@ -80,7 +80,7 @@ Siapa pun yang punya link-nya bisa melihat produk dan harganya. Untuk memesan, p
 - Akun pembeli ada di tabel `users` dengan `type_user` `pembeli`, tanpa usaha dan tanpa menu. Membuka Dashboard mengarahkannya ke **Beranda** toko.
 - Satu akun bisa memesan ke banyak supplier. Owner usaha lain memesan dengan akun Luma-nya sendiri.
 - Harga modal, jumlah stok, dan data pemilik tidak pernah dikirim ke toko.
-- Stok tidak dipotong saat memesan.
+- Stok tidak dipotong saat memesan, dan pesanan tetap bisa masuk walau stoknya belum ada. Produk nonaktif tidak tampil.
 
 ## Kasus
 

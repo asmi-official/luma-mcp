@@ -15,6 +15,10 @@ Menu **Produk** (`/product`, "Kelola produk yang tersedia di bisnis Anda."): daf
 - **Informasi Dasar**: **Nama Produk** (contoh "Kopi Americano"), kategori (pilih dari menu **Kategori**),
   **Satuan** (pcs / porsi / gelas), **Deskripsi Produk**, **SKU** (dibuat otomatis oleh sistem).
 - **Harga & Stok**: **Harga Beli (Modal)**, **Harga Jual**, **Stok Awal** (tidak boleh negatif).
+- **Cara Menyiapkan** menentukan apa yang berkurang saat terjual:
+  - **Diproduksi dulu** (bawaan, contoh parfum, roti): punya stok sendiri, diisi langsung atau lewat **Produksi** (`produksi`).
+  - **Dibuat saat dipesan** (contoh kopi, mie ayam): tidak punya stok sendiri. Bahannya di **Inventory** yang berkurang, dan daftar produk menampilkan **Bisa dibuat** berapa. Takarannya diisi di
+    menu **Inventory**; bahan habis berarti tidak bisa dijual.
 - Isian harga mengikuti **Jenis Usaha** cabang (diatur Owner di menu **Cabang**):
   - **Layanan & Penjualan**: **Harga & Stok** seperti di atas.
   - **Supply Chain**: **Harga & Minimal Order**, berisi **Harga Beli (Modal)**, **Harga Partai** (harga per satuan untuk pesanan
@@ -27,10 +31,10 @@ Menu **Produk** (`/product`, "Kelola produk yang tersedia di bisnis Anda."): daf
 - Menu yang sama dipakai banyak cabang? Pakai **Salin ke Cabang** (`produk-salin-cabang`), tidak perlu mengetik ulang.
 - Produk di cabang **Supply Chain** tidak tampil di **Kasir** dan menu QR. Daftar produknya menampilkan Harga Partai dan Minimal
   Order, bukan harga jual dan stok. Isian yang sudah disimpan tidak hilang saat jenis usaha cabang diganti.
-- Pesanan dari usaha lain (SO) belum ada di Luma; isian ini baru disimpan di produknya.
+- Produk yang tidak dijual lagi: **Nonaktifkan**. Tidak tampil di Kasir, menu QR, toko online, dan **Buat SO**, tetapi Sales Order yang sudah masuk tetap bisa diproduksi dan dikirim.
 - "Nama produk sudah digunakan": nama itu sudah dipakai produk lain di cabang yang sama.
 - "Kategori tidak ditemukan": kategori yang dipilih sudah dihapus; pilih kategori lain atau buat di menu **Kategori**.
-- Stok berubah sendiri? Stok produk berkurang setiap kali terjual di **Kasir**. Barang di menu **Inventory** tidak mengubahnya.
+- Stok berubah sendiri? Stok produk berkurang saat terjual di **Kasir** dan menu QR dan saat **Delivery Order** terbit, dan bertambah saat **Produksi** selesai atau penjualannya dibatalkan. Mencatat belanja di menu **Inventory** tidak mengubahnya.
 
 ## Pemicu
 
@@ -42,6 +46,7 @@ Menu **Produk** (`/product`, "Kelola produk yang tersedia di bisnis Anda."): daf
 | Analitik penjualan | `GET /api/products/{id}/sales-analytics` | `products/sales-analytics.ts` `getProductSalesAnalyticsService` |
 | Salin ke cabang lain | `POST /api/products/copy` | `products/copy.ts` `startProductCopyService` (lihat `produk-salin-cabang`) |
 | Ubah (multipart) | `PUT /api/products/{id}` | `updateProductService` |
+| Bahan per satu produk | `GET /api/products/{id}/materials` | `products/makeable.ts` `readRecipe` |
 | Hapus (soft delete) | `DELETE /api/products/{id}` | `deleteProductService` |
 
 Membaca: semua akun usaha (dipakai Kasir dan form lain). Mengubah dan membuka analitik penjualan: butuh menu **Produk**. Karyawan hanya melihat cabangnya.
@@ -57,7 +62,8 @@ Membaca: semua akun usaha (dipakai Kasir dan form lain). Mengubah dan membuka an
 | `unit` | Ya | | satuan |
 | `cost_price` | Tidak | angka, default 0 | DECIMAL(12,2) |
 | `sell_price` | Tidak | angka, default 0 | DECIMAL(12,2). 0 = hanya dijual partai: tidak ada di menu QR dan ditolak di Kasir |
-| `stock` | Tidak | bilangan bulat, default 0 | stok awal |
+| `stock` | Tidak | bilangan bulat, default 0 | stok awal; diabaikan untuk produk Dibuat saat dipesan |
+| `made_to_order` | Tidak | default false | `true` = Dibuat saat dipesan |
 | `bulk_price` | Tidak | lebih dari 0 | Harga Partai, DECIMAL(12,2). Ini dan dua isian berikut: dikosongkan = null, tidak dikirim = tidak berubah |
 | `min_order` | Tidak | bilangan bulat, minimal 1 | Minimal Order |
 | `lead_time_days` | Tidak | bilangan bulat, minimal 1 | Lama Pengerjaan (hari) |
@@ -88,6 +94,7 @@ Membaca: semua akun usaha (dipakai Kasir dan form lain). Mengubah dan membuka an
 | 7 | Harga partai 0, negatif, atau bukan angka | `Validasi gagal` + `Harga partai harus lebih dari 0` | 400 | `products/supply.ts` |
 | 8 | Minimal order bukan bilangan bulat ≥ 1 | `Validasi gagal` + `Minimal order harus bilangan bulat, paling sedikit 1` | 400 | `products/supply.ts` |
 | 9 | Lama pengerjaan bukan bilangan bulat ≥ 1 | `Validasi gagal` + `Lama pengerjaan harus bilangan bulat, paling sedikit 1 hari` | 400 | `products/supply.ts` |
+| 10 | Diganti ke Dibuat saat dipesan selagi produksinya berjalan | `Produk ini masih diproduksi. Selesaikan atau batalkan produksinya dulu.` | 409 | `products/service.ts` |
 
 ## Aturan bisnis
 
@@ -102,7 +109,8 @@ Membaca: semua akun usaha (dipakai Kasir dan form lain). Mengubah dan membuka an
 | `products` | baris baru | — → ada | Tambah |
 | `naming_series` | `seq` (`PRODUCT`) | n → n+1 | Tambah |
 | `files` | foto | — → ada / diganti / dihapus | Tambah, ubah, hapus |
-| `products` | `stock` | berkurang | Transaksi Kasir lunas |
+| `products` | `stock` | berkurang | Transaksi Kasir atau QR lunas, Delivery Order terbit |
+| `products` | `stock` | bertambah | Produksi selesai, transaksi atau Delivery Order dibatalkan |
 | `products` | `deleted_at` | null → terisi | Hapus |
 
 ## Contoh request
