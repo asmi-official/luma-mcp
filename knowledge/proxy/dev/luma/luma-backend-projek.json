@@ -1,6 +1,6 @@
 {
  "source": {
-  "repo": "luma-backend-projek@5b838eab6011",
+  "repo": "luma-backend-projek@a3ce166d6692",
   "file": "routes declared in code (luma-routes)",
   "ref": "dev",
   "commit": ""
@@ -2312,6 +2312,38 @@
      "method": "GET",
      "path": "/api/shops/{id}",
      "target": "/api/shops/{id}",
+     "scopes": []
+    }
+   ]
+  },
+  {
+   "group": "luma-backend-projek:supplier-orders",
+   "upstreams": [
+    "luma-backend-projek"
+   ],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/api/supplier-orders/{id}",
+     "target": "/api/supplier-orders/{id}",
+     "scopes": []
+    },
+    {
+     "method": "POST",
+     "path": "/api/supplier-orders/{id}/approve",
+     "target": "/api/supplier-orders/{id}/approve",
+     "scopes": []
+    },
+    {
+     "method": "POST",
+     "path": "/api/supplier-orders/{id}/change-request",
+     "target": "/api/supplier-orders/{id}/change-request",
+     "scopes": []
+    },
+    {
+     "method": "GET",
+     "path": "/api/supplier-orders/{id}/pdf",
+     "target": "/api/supplier-orders/{id}/pdf",
      "scopes": []
     }
    ]
