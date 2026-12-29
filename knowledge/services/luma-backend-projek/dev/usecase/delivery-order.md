@@ -32,6 +32,7 @@ menjadi **Sudah Dikirim** sendiri setelah semua barangnya diterima.
 **Aturan dokumen**
 - DO yang sudah terbit tidak bisa diubah atau dihapus. Kalau ada yang salah atau drivernya ganti, batalkan dengan alasan lalu buat DO baru. DO yang batal tetap tersimpan.
 - Di kartu DO tertulis siapa yang menerbitkan, menyelesaikan, atau membatalkan, beserta waktunya. Nama penerbit juga tercetak di surat jalan.
+- Begitu DO selesai, customer otomatis mendapat surat jalan berstatus **DITERIMA** di WhatsApp, juga untuk DO tim sendiri. Kartu DO menampilkan **Dokumen resmi**: siapa yang sudah memegangnya. QR-nya untuk cek keaslian (`cek-dokumen`).
 - Ongkir yang ditanggung penjual masuk **Pengeluaran** satu kali saat DO selesai. Yang ditanggung customer dibayar langsung ke driver dan tidak dicatat sebagai pengeluaran.
 
 **Hal lain**
@@ -51,7 +52,7 @@ menjadi **Sudah Dikirim** sendiri setelah semua barangnya diterima.
 | **Unduh Surat Jalan** | `GET /api/sales-orders/{id}/deliveries/{deliveryId}/note` | `delivery-orders/note.ts` |
 | **Unggah Foto Tanda Tangan** | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/receipt` | `delivery-orders/receipt.ts` `receiveDeliveryOrderService` |
 | **Batalkan DO** | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/cancel` | `delivery-orders/service.ts` `cancelDeliveryOrderService` |
-| **Kirim Ulang ke WhatsApp** | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/note/send` | `delivery-orders/courier.ts` |
+| **Kirim Ulang ke WhatsApp**, atau **Kirim Ulang ke Customer** kalau sudah selesai | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/note/send` | `delivery-orders/courier.ts` |
 | **Foto Sesuai** | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/receipt/accept` | `delivery-orders/receipt.ts` `acceptReceiptService` |
 | **Tidak Sesuai** | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/receipt/reject` | `delivery-orders/receipt.ts` `rejectReceiptService` |
 | **Tandai Sudah Kembali** | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/original` | `delivery-orders/courier.ts` |

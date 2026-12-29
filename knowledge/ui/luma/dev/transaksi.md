@@ -53,7 +53,7 @@ Detail aturan: `luma-backend-projek/usecase/order-customer`.
 
 - Tab **Baru**, **Belum Dibayar**, **Dikerjakan**, dan **History**. Angka merah adalah yang perlu dikerjakan; di Belum Dibayar hanya bukti transfer yang perlu dicek.
 - Kolom: No. Sales Order, Pembeli, Produk, Cabang, Dipesan, Harus siap, Total, Status (**Menunggu**, **Belum Dibayar**, **Menunggu Dicek**, **Lunas, Dikerjakan**, **Sudah Dikirim**, **Ditolak**, **Dibatalkan**). Tanda **Stok Kurang** = stok tidak cukup untuk semua pesanan lunas.
-- Detail: bukti transfer kalau perlu dicek, **Invoice dan link bayar** (terkirim atau belum, **Kirim Ulang**, **Salin**), produk, total, data pembeli, dan **Chat WhatsApp Pembeli**.
+- Detail: bukti transfer kalau perlu dicek, **Invoice dan link bayar**, yang menjadi **Dokumen resmi** setelah lunas (siapa yang sudah memegang, **Unduh Invoice**, **Kirim Ulang**, **Salin**), produk, total, data pembeli, dan **Chat WhatsApp Pembeli**.
 - **Tolak**, **Tidak Sesuai**, dan **Batalkan Pesanan** meminta alasan, yang dibaca customer.
 - **Buat SO**: Nama Customer, Nomor WhatsApp, cabang, produk dan jumlah (minimal sesuai **Minimal order**), Alamat Kirim, nomor PO, catatan. Tombolnya **Kirim Invoice**.
 - **Link Toko**: alamat toko online usaha ini dengan tombol **Salin**. Kalau belum ada cabang Supply Chain atau Keduanya, isinya cara membuka toko.
@@ -71,10 +71,11 @@ Detail aturan: `luma-backend-projek/usecase/order-customer`.
 | **Unduh Surat Jalan** | `GET /api/sales-orders/{id}/deliveries/{deliveryId}/note` |
 | **Unggah Foto Tanda Tangan** | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/receipt` |
 | **Batalkan DO** (wajib alasan) | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/cancel` |
-| **Kirim Ulang ke WhatsApp** (link surat jalan) | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/note/send` |
+| **Kirim Ulang ke WhatsApp**, atau **Kirim Ulang ke Customer** di DO yang selesai | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/note/send` |
 | **Foto Sesuai** | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/receipt/accept` |
 | **Tidak Sesuai** | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/receipt/reject` |
 | **Tandai Sudah Kembali** (dokumen asli) | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/original` |
+| **Unduh Invoice** | `GET /api/sales-orders/{id}/invoice` |
 | **Kirim Ulang** | `POST /api/sales-orders/{id}/invoice` |
 
 Bagian **Pengiriman** di detail SO yang lunas menunjukkan jumlah terkirim per produk, stoknya (**Siap Kirim** atau **Kurang** berapa), dan tombol **Buat Produksi**, lalu kartu setiap DO (**Dalam Pengiriman**,
@@ -86,9 +87,18 @@ Detail aturan: `luma-backend-projek/usecase/sales-order` dan `luma-backend-proje
 
 ## Surat jalan untuk customer (`/surat-jalan/{id}`)
 
-Dibuka dari link di WhatsApp, tanpa login, untuk DO lewat jasa angkut. Menampilkan status, produk yang dikirim, driver, dan langkah
+Dibuka dari link di WhatsApp, tanpa login, untuk DO lewat jasa angkut dan semua DO yang sudah diterima. Menampilkan status, produk yang dikirim, driver, dan langkah
 tanda tangan. Tombol **Unggah Foto Surat Jalan** lalu **Kirim Foto** (`POST /api/delivery-notes/{id}/receipt`). Setelah itu "Foto sedang
 dicek"; foto yang ditolak tampil sebagai "Foto belum sesuai" dengan alasannya, dan customer bisa mengunggah lagi.
+
+**Unduh Surat Jalan** (`GET /api/delivery-notes/{id}/pdf`) ada selama DO-nya tidak dibatalkan, dan link-nya tetap bisa dibuka setelah selesai.
+
+## Cek keaslian dokumen (`/cek/{jenis}/{kode}`)
+
+Terbuka dari QR di invoice dan surat jalan, tanpa login. Judulnya status dokumen: "Invoice ini tercatat lunas", "Invoice ini belum dibayar",
+"Surat jalan ini tercatat diterima", atau "... sudah dibatalkan" dengan "Jangan dipakai lagi". Di bawahnya pihak-pihaknya, barang dan jumlahnya
+(invoice juga harga dan total), serta waktu terbit, dibayar, diterima, atau dibatalkan. Memanggil `GET /api/document-checks/{jenis}/{kode}`.
+Aturannya: `luma-backend-projek/usecase/cek-dokumen`.
 
 ## Tagihan Sales Order untuk customer (`/tagihan/{id}`)
 
@@ -103,6 +113,7 @@ Dibuka dari link di invoice, tanpa login. Menampilkan status, **Pilih cara bayar
 | Halaman | `GET /api/sales-invoices/{id}` |
 | **Bayar** | `POST /api/sales-invoices/{id}/pay` |
 | **Kirim Bukti** | `POST /api/sales-invoices/{id}/transfer-proof` |
+| **Unduh Invoice** | `GET /api/sales-invoices/{id}/pdf` |
 
 ## Toko online untuk pembeli (`/toko/{id}`)
 
@@ -194,6 +205,7 @@ Return — tombol Buat DO Pengganti | memanggil | POST /api/return-orders/{id}/r
 Return — tombol Simpan, Return Selesai | memanggil | POST /api/return-orders/{id}/refund
 Sales Order — tombol Buat DO | memanggil | POST /api/sales-orders/{id}/deliveries
 Sales Order — tombol Unggah Foto Tanda Tangan | memanggil | POST /api/sales-orders/{id}/deliveries/{deliveryId}/receipt
+Cek keaslian dokumen | memanggil | GET /api/document-checks/{kind}/{code}
 Tagihan Sales Order — tombol Kirim Bukti | memanggil | POST /api/sales-invoices/{id}/transfer-proof
 Toko online — tombol Kirim Pesanan | memanggil | POST /api/buyer-orders
 Riwayat Transaksi | memanggil | GET /api/transactions

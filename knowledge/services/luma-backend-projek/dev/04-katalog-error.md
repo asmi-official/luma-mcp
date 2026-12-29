@@ -211,6 +211,8 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Foto surat jalannya masih menunggu dicek` | 409 | `delivery-order` | Foto dari customer belum dijawab | Tekan Foto Sesuai atau Tidak Sesuai |
 | `Belum ada foto surat jalan yang perlu dicek` | 409 | `delivery-order` | Customer belum mengunggah, atau sudah dijawab orang lain | Muat ulang |
 | `Foto surat jalan untuk DO ini diunggah oleh penjual` | 409 | `delivery-order` | DO dibawa tim penjual | Serahkan ke tim penjual |
+| `Dokumen ini tidak tercatat di Luma` | 404 | `cek-dokumen` | QR dokumen tidak dikenal | Tanyakan ke pihak yang memberikan dokumennya |
+| `Pesanan ini %s, jadi tidak punya invoice` | 409 | `cek-dokumen` | Pesanan belum diterima, ditolak, atau dibatalkan | Terima pesanannya dulu |
 | `Surat jalan tidak ditemukan` | 404 | `delivery-order` | Link surat jalan salah | Minta link baru ke penjual |
 | `WhatsApp usaha belum terhubung. Owner bisa menghubungkannya di Metode Pembayaran` | 409 | `delivery-order` | Kirim ulang surat jalan tanpa WhatsApp usaha | Salin link-nya dan kirim sendiri |
 | `DO tidak ditemukan` | 404 | `delivery-order` | DO bukan milik SO itu | Muat ulang |
