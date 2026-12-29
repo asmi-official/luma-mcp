@@ -19,6 +19,7 @@ setelah pesanannya diterima, lalu barangnya dikerjakan dan dikirim. SO terpisah 
 - Lewat **Midtrans** (QRIS, Virtual Account, atau E-Wallet yang aktif dan cukup batasnya): lunas dengan sendirinya. Nomor VA berlaku 24 jam.
 - Lewat **Transfer Bank** ke rekening cabang: customer mengunggah foto atau PDF bukti di link yang sama, lalu statusnya **Menunggu Dicek**.
 - Begitu lunas, invoice lunas dikirim ke WhatsApp customer.
+- Invoice bisa diunduh customer dari link yang sama, dan penjual dari **Unduh Invoice** di detail pesanan. QR-nya untuk cek keaslian (`cek-dokumen`).
 
 **Mengecek bukti transfer**
 1. Buka pesanan berstatus **Menunggu Dicek** dan lihat buktinya.
@@ -56,6 +57,7 @@ Tidak ada tombol untuk menandai lunas tanpa bukti.
 | **Batalkan Pesanan** | `POST /api/sales-orders/{id}/cancel` | `sales-orders/service.ts` |
 | **Buat DO** dan bukti terima | `/api/sales-orders/{id}/deliveries` | `delivery-order` |
 | **Kirim Ulang** invoice | `POST /api/sales-orders/{id}/invoice` | `sales-orders/service.ts` |
+| **Unduh Invoice** | `GET /api/sales-orders/{id}/invoice` | `sales-orders/service.ts` |
 | Tagihan customer, tanpa login | `GET /api/sales-invoices/{id}` | `sales-orders/public-invoice.ts` |
 | Bayar lewat Midtrans, tanpa login | `POST /api/sales-invoices/{id}/pay` | `sales-orders/public-invoice.ts` |
 | Kirim bukti transfer, tanpa login | `POST /api/sales-invoices/{id}/transfer-proof` | `sales-orders/public-invoice.ts` |

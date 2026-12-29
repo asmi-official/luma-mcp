@@ -106,6 +106,16 @@ cubes:
         title: Catatan
         sql: "{CUBE}.note"
         type: string
+      - name: diterima_oleh
+        title: Diterima oleh
+        description: Yang menerima pesanan atau membuat SO-nya
+        sql: "{CUBE}.confirmed_by"
+        type: string
+      - name: invoice_terkirim
+        title: Waktu invoice terkirim
+        description: Terakhir terkirim ke WhatsApp customer; kosong = belum pernah
+        sql: "{CUBE}.invoice_sent_at"
+        type: time
       - name: total
         title: Total
         description: Harga partai x jumlah, belum termasuk pajak
@@ -346,6 +356,11 @@ cubes:
         title: Waktu diterima
         description: Saat foto surat jalan yang ditandatangani diunggah
         sql: "{CUBE}.received_at"
+        type: time
+      - name: surat_jalan_terkirim
+        title: Waktu surat jalan terkirim
+        description: Terakhir terkirim ke WhatsApp customer; kosong = belum pernah
+        sql: "{CUBE}.note_sent_at"
         type: time
 
     measures:

@@ -54,6 +54,7 @@ yang sama. Semua API di bawah `/api` (port bawaan 4000), file upload di `/files/
 | `usecase/toko-online` | `/api/shops`, `/api/buyer-orders` | Toko online partai, akun pembeli, dan pesanannya |
 | `usecase/sales-order` | `/api/sales-orders`, `/api/sales-invoices` | Pesanan partai: terima, buat sendiri, tagihan, dan bukti transfer |
 | `usecase/delivery-order` | `/api/sales-orders/{id}/deliveries` | Kirim pesanan partai: surat jalan bertahap dan foto tanda tangan |
+| `usecase/cek-dokumen` | `/api/document-checks` | QR di invoice dan surat jalan, dan siapa yang memegang dokumennya |
 | `usecase/return-penjualan` | `/api/return-orders` | Barang rusak dari DO: barang pengganti atau uang kembali |
 | `usecase/whatsapp-invoice` | `/api/whatsapp` | Menghubungkan WhatsApp Owner dan mengirim struk PDF otomatis |
 | `usecase/promo-kelola` | `/api/promos` + worker `promo-status` | Promo dan status otomatis |
@@ -112,6 +113,7 @@ luma-backend-projek | berisi | luma-backend-projek/usecase/toko-online
 luma-backend-projek | berisi | luma-backend-projek/usecase/sales-order
 luma-backend-projek | berisi | luma-backend-projek/usecase/supplier-kelola
 luma-backend-projek | berisi | luma-backend-projek/usecase/delivery-order
+luma-backend-projek | berisi | luma-backend-projek/usecase/cek-dokumen
 luma-backend-projek | berisi | luma-backend-projek/usecase/produksi
 luma-backend-projek | berisi | luma-backend-projek/usecase/purchase-order
 luma-backend-projek | berisi | luma-backend-projek/usecase/return-pembelian
