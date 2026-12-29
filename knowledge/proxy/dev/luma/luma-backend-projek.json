@@ -1,6 +1,6 @@
 {
  "source": {
-  "repo": "luma-backend-projek@591d03fde7ac",
+  "repo": "luma-backend-projek@261e4f27845a",
   "file": "routes declared in code (luma-routes)",
   "ref": "dev",
   "commit": ""
@@ -523,9 +523,29 @@
      "scopes": []
     },
     {
+     "method": "GET",
+     "path": "/api/delivery-notes/{id}/pdf",
+     "target": "/api/delivery-notes/{id}/pdf",
+     "scopes": []
+    },
+    {
      "method": "POST",
      "path": "/api/delivery-notes/{id}/receipt",
      "target": "/api/delivery-notes/{id}/receipt",
+     "scopes": []
+    }
+   ]
+  },
+  {
+   "group": "luma-backend-projek:document-checks",
+   "upstreams": [
+    "luma-backend-projek"
+   ],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/api/document-checks/{kind}/{code}",
+     "target": "/api/document-checks/{kind}/{code}",
      "scopes": []
     }
    ]
@@ -2093,6 +2113,12 @@
      "scopes": []
     },
     {
+     "method": "GET",
+     "path": "/api/sales-invoices/{id}/pdf",
+     "target": "/api/sales-invoices/{id}/pdf",
+     "scopes": []
+    },
+    {
      "method": "POST",
      "path": "/api/sales-invoices/{id}/transfer-proof",
      "target": "/api/sales-invoices/{id}/transfer-proof",
@@ -2206,6 +2232,14 @@
      "method": "POST",
      "path": "/api/sales-orders/{id}/deliveries/{deliveryId}/receipt/reject",
      "target": "/api/sales-orders/{id}/deliveries/{deliveryId}/receipt/reject",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/sales-orders/{id}/invoice",
+     "target": "/api/sales-orders/{id}/invoice",
      "scopes": [
       "login"
      ]
