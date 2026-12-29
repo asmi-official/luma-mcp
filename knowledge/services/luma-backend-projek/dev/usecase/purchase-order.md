@@ -34,8 +34,18 @@ Menu **Purchase Order** ada di grup **Supply Chain**, yang tampil untuk cabang b
 
 **Membayar**
 1. Transfer sendiri ke rekening supplier yang tertulis di **Bayar**. Luma tidak mengirim uang.
-2. Isi **Tanggal Bayar** dan unggah **Bukti transfer**, lalu **Simpan, Lunas**. PO dibayar penuh sekali, boleh sebelum atau sesudah barang datang. Belum ada DP atau cicilan.
+2. Isi **Tanggal Bayar** dan unggah **Bukti transfer**, lalu **Simpan Pembayaran**. PO dibayar penuh sekali, boleh sebelum atau sesudah barang datang. Belum ada DP atau cicilan.
 3. Pengeluaran **Pembelian Bahan** tercatat otomatis, jangan dicatat lagi di menu **Pengeluaran**.
+4. Dokumen **Bukti Pembayaran** beserta bukti transfernya langsung terkirim ke WhatsApp supplier. Pembayarannya menjadi **Dibayar, Menunggu Dicek**.
+
+**Supplier mengecek uangnya**
+1. Supplier membuka link di WhatsApp tanpa login, mengecek rekeningnya, lalu menekan **Uang Sudah Diterima** atau **Belum Diterima** (dengan keterangan).
+2. **Uang Sudah Diterima**: pembayarannya menjadi **Lunas**, dan supplier menerima dokumen resminya.
+3. **Belum Diterima**: pembayarannya menjadi **Uang Belum Diterima** dan penjual mendapat notifikasi. Buka PO-nya lalu tekan **Tindak Lanjuti**:
+   - Uangnya memang sudah keluar: **Kirim Bukti Lagi**, boleh dengan bukti yang lebih jelas.
+   - Transfernya gagal atau salah rekening: **Batalkan Pembayaran** dengan alasan. PO kembali **Belum Dibayar**, dan Pengeluarannya dibalik di hari itu.
+4. **Supplier tidak menjawab dalam 3 hari** sejak bukti pertama kali terkirim: pembayarannya ditutup sebagai diterima dan ditandai **Dikonfirmasi otomatis**. Batas waktunya tertulis di pesan, halaman, dan dokumennya, dan supplier diingatkan sekali sehari sebelumnya. Mengirim ulang tidak memperpanjang batas itu, sedangkan jawaban **Belum Diterima** menghentikannya.
+5. **Terima Barang** tidak menunggu jawaban supplier.
 
 **Aturan dokumen**
 - PO yang sudah terbit tidak bisa diubah atau dihapus. Kalau salah, tekan **Batalkan PO** dan tulis alasannya, lalu buat yang baru. Hanya bisa sebelum ada barang yang datang. Yang batal tetap tersimpan.
@@ -59,6 +69,14 @@ Menu **Purchase Order** ada di grup **Supply Chain**, yang tampil untuk cabang b
 | **Minta Diubah** (tanpa login) | `POST /api/supplier-orders/{id}/change-request` | `purchase-orders/approval.ts` |
 | **Terima Barang** | `POST /api/purchase-orders/{id}/receipts` | `purchase-receipts` |
 | **Bayar** | `POST /api/purchase-orders/{id}/payment` | `purchase-orders` |
+| **Unduh Dokumen** bukti pembayaran | `GET /api/purchase-orders/{id}/payments/{paymentId}/document` | `purchase-payments/service.ts` |
+| **Kirim Ulang** atau **Kirim Bukti Lagi** | `POST /api/purchase-orders/{id}/payments/{paymentId}/send` | `purchase-payments/service.ts` |
+| **Batalkan Pembayaran** | `POST /api/purchase-orders/{id}/payments/{paymentId}/cancel` | `purchase-payments/service.ts` |
+| Supplier membuka bukti pembayaran (tanpa login) | `GET /api/supplier-payments/{id}` | `purchase-payments/answer.ts` |
+| Supplier mengunduh dokumennya (tanpa login) | `GET /api/supplier-payments/{id}/pdf` | `purchase-payments/answer.ts` |
+| **Uang Sudah Diterima** (tanpa login) | `POST /api/supplier-payments/{id}/received` | `purchase-payments/answer.ts` |
+| **Belum Diterima** (tanpa login) | `POST /api/supplier-payments/{id}/not-received` | `purchase-payments/answer.ts` |
+| Penutupan otomatis sesudah 3 hari | berjalan sendiri tiap 15 menit | `purchase-payments/auto-confirm.ts` |
 | **Sisanya Tidak Dikirim** | `POST /api/purchase-orders/{id}/close` | `purchase-orders` |
 | **Batalkan PO** | `POST /api/purchase-orders/{id}/cancel` | `purchase-orders` |
 
@@ -78,7 +96,8 @@ Selain yang tanpa login, semuanya butuh menu `Purchase Order`, dan karyawan hany
 | `reject_photo` | Kalau ada yang ditolak | foto barangnya, maks. 10 MB |
 | `received_by`, `photo` | Ya, saat barang datang | nama penerima; foto surat jalan JPG, PNG, WEBP, atau PDF maks. 10 MB |
 | `paid_date`, `proof` | Ya, saat membayar | tidak lebih dari hari ini; bukti transfer maks. 5 MB |
-| `reason` | Ya, saat menutup atau membatalkan | `proof` juga wajib kalau PO sudah dibayar |
+| `reason` | Ya, saat menutup, membatalkan PO, atau membatalkan pembayaran | `proof` juga wajib kalau PO sudah dibayar |
+| `name`, `note` | Ya, dari supplier saat mengecek uang | nama maks. 100 huruf; `note` hanya untuk **Belum Diterima**, maks. 500 huruf |
 | `name`, `change` | Ya, dari supplier | nama yang menjawab maks. 100 huruf; `change` hanya untuk **Minta Diubah**, maks. 500 huruf |
 
 ## Validasi
@@ -101,6 +120,11 @@ Selain yang tanpa login, semuanya butuh menu `Purchase Order`, dan karyawan hany
 | 14 | WhatsApp usaha belum tersambung saat Kirim Ulang | `WhatsApp usaha belum terhubung. Owner bisa menghubungkannya di Metode Pembayaran` | 409 |
 | 15 | Ditolak melebihi yang datang | `Yang ditolak tidak boleh lebih dari yang datang` | 400 |
 | 16 | Supplier menjawab PO yang sudah disetujui, dibatalkan, atau lengkap | `PO ini sudah disetujui`, `PO ini sudah dibatalkan`, `Barang PO ini sudah selesai diterima` | 409 |
+| 17 | Membatalkan pembayaran yang sudah dipastikan supplier | `Supplier sudah menerima uangnya, jadi pembayaran ini tidak bisa dibatalkan` | 409 |
+| 18 | Membatalkan pembayaran yang belum dijawab | `Supplier belum menjawab. Pembayaran bisa dibatalkan kalau supplier bilang uangnya belum diterima` | 409 |
+| 19 | Membatalkan pembayaran padahal ada uang kembali | `Supplier sudah mengembalikan uang untuk PO ini, jadi pembayarannya tidak bisa dibatalkan`, `Masih ada return uang kembali untuk PO ini. Batalkan return-nya dulu` | 409 |
+| 20 | Mengganti bukti yang uangnya sudah diterima | `Supplier sudah menerima uangnya, jadi buktinya tidak bisa diganti` | 409 |
+| 21 | Supplier menjawab pembayaran yang sudah selesai | `Uangnya sudah dipastikan diterima`, `Pembayaran ini sudah dibatalkan pembeli` | 409 |
 
 ## Status
 
@@ -112,7 +136,8 @@ Selain yang tanpa login, semuanya butuh menu `Purchase Order`, dan karyawan hany
 | `cancelled` | Dibatalkan | — |
 
 Persetujuan supplier terpisah dari status barang dan terlihat di layar: **Menunggu Supplier**, **Supplier Minta Diubah**, atau **Resmi, Menunggu Barang**.
-Pembayaran terpisah: **Belum Dibayar** atau **Lunas**. PO pindah ke **History** kalau barangnya lengkap dan sudah lunas, atau dibatalkan.
+Pembayaran terpisah: **Belum Dibayar**, **Dibayar, Menunggu Dicek**, **Uang Belum Diterima**, atau **Lunas** (dipastikan supplier, atau dikonfirmasi otomatis).
+PO pindah ke **History** kalau barangnya lengkap dan sudah lunas, atau dibatalkan.
 
 ## Kasus
 
@@ -120,6 +145,8 @@ Pembayaran terpisah: **Belum Dibayar** atau **Lunas**. PO pindah ke **History** 
 - **Supplier belum menekan Saya Setuju**: tekan **Kirim Ulang** atau kirim link-nya. Barang yang sudah datang tetap bisa diterima.
 - **Sisa ditutup sebelum dibayar**: yang ditagih hanya barang yang sudah datang.
 - **PDF tidak sampai ke supplier**: PO tetap terbit. Tekan **Kirim Ulang**, atau **Unduh PDF** lalu kirim sendiri.
+- **Dikonfirmasi otomatis padahal uangnya tidak sampai**: supplier menghubungi penjual, lalu penjual masih bisa menekan **Batalkan Pembayaran**.
+- **Bukti pembayaran tidak sampai ke supplier**: hitungan 3 hari baru mulai saat terkirim, dan selama itu PO-nya tetap dihitung **Lunas**. Tekan **Kirim Ulang** sesudah WhatsApp usaha tersambung, atau salin link-nya.
 - **Menu tidak terlihat**: jenis usaha cabangnya masih **Layanan & Penjualan** (ubah di menu **Cabang**), atau role karyawan belum dicentang untuk **Purchase Order**.
 
 ```relasi
@@ -127,6 +154,7 @@ Supplier | lalu | Purchase Order
 Purchase Order | membutuhkan | Supplier
 Purchase Order | menghasilkan | Stok masuk
 Purchase Order | menghasilkan | Pengeluaran
+Pembayaran Purchase Order | lalu | Supplier mengecek uang
 Purchase Order | lalu | Cek keaslian dokumen
 Purchase Order | lalu | Return ke supplier
 Purchase Order | memanggil | POST /api/purchase-orders

@@ -1,6 +1,6 @@
 {
  "source": {
-  "repo": "luma-backend-projek@849fbe269e54",
+  "repo": "luma-backend-projek@39f849109e71",
   "file": "routes declared in code (luma-routes)",
   "ref": "dev",
   "commit": ""
@@ -1870,6 +1870,30 @@
     },
     {
      "method": "POST",
+     "path": "/api/purchase-orders/{id}/payments/{paymentId}/cancel",
+     "target": "/api/purchase-orders/{id}/payments/{paymentId}/cancel",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/purchase-orders/{id}/payments/{paymentId}/document",
+     "target": "/api/purchase-orders/{id}/payments/{paymentId}/document",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/purchase-orders/{id}/payments/{paymentId}/send",
+     "target": "/api/purchase-orders/{id}/payments/{paymentId}/send",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
      "path": "/api/purchase-orders/{id}/receipts",
      "target": "/api/purchase-orders/{id}/receipts",
      "scopes": [
@@ -2464,6 +2488,38 @@
      "method": "GET",
      "path": "/api/supplier-orders/{id}/pdf",
      "target": "/api/supplier-orders/{id}/pdf",
+     "scopes": []
+    }
+   ]
+  },
+  {
+   "group": "luma-backend-projek:supplier-payments",
+   "upstreams": [
+    "luma-backend-projek"
+   ],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/api/supplier-payments/{id}",
+     "target": "/api/supplier-payments/{id}",
+     "scopes": []
+    },
+    {
+     "method": "POST",
+     "path": "/api/supplier-payments/{id}/not-received",
+     "target": "/api/supplier-payments/{id}/not-received",
+     "scopes": []
+    },
+    {
+     "method": "GET",
+     "path": "/api/supplier-payments/{id}/pdf",
+     "target": "/api/supplier-payments/{id}/pdf",
+     "scopes": []
+    },
+    {
+     "method": "POST",
+     "path": "/api/supplier-payments/{id}/received",
+     "target": "/api/supplier-payments/{id}/received",
      "scopes": []
     }
    ]

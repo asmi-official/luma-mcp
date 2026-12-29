@@ -35,6 +35,8 @@ hanya untuk dibaca; yang bisa diklik adalah tombolnya:
 | Konten sudah tayang | Posting otomatis berhasil | Tayangnya di Jadwal Tayang |
 | Konten tidak jadi tayang | Posting otomatis gagal atau dilewati, beserta alasannya | Tayangnya di Jadwal Tayang |
 | Laporan Anda sedang ditinjau / sedang diproses / sudah selesai / tidak dilanjutkan | Tim Luma mengubah status laporan | Laporannya di Bantuan & Feedback |
+| Uang diterima supplier | Supplier menekan **Uang Sudah Diterima**, atau 3 hari tidak menjawab (dikonfirmasi otomatis) | Purchase Order |
+| Uang belum diterima supplier | Supplier menekan **Belum Diterima** di halaman bukti bayar | Purchase Order |
 
 - Penjualan Tunai tidak dikabarkan, karena kasir sudah melihatnya sendiri.
 - Stok menipis hanya dikabarkan sekali saat melewati 10, bukan di setiap penjualan. Mengubah stok di menu Produk tidak mengirim kabar.

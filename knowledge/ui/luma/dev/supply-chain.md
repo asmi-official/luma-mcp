@@ -27,7 +27,7 @@ Detail aturan: `luma-backend-projek/usecase/produksi`.
 
 "Pesan bahan ke supplier sampai barangnya masuk stok." Tab **Berjalan** dan **History**; pencarian "Cari nomor PO, supplier, atau barang..."; saring
 status dan cabang. Kolom: No. PO, Supplier, Barang, Total, Dibutuhkan, Status Barang (**Menunggu Supplier**, **Supplier Minta Diubah**, **Resmi, Menunggu Barang**, **Datang Sebagian**, **Barang Lengkap**,
-**Selesai**, **Dibatalkan**), Pembayaran (**Belum Dibayar**, **Lunas**).
+**Selesai**, **Dibatalkan**), Pembayaran (**Belum Dibayar**, **Dibayar, Menunggu Dicek**, **Uang Belum Diterima**, **Lunas**).
 
 **Terima Barang**: **Jumlah datang** tiap barang, **Ada yang ditolak?** (jumlah, alasan, dan foto), pilihan **Dikembalikan** / **Bonus gratis** kalau datang
 lebih, **Foto surat jalan supplier**, dan **Diterima oleh**. PO yang sudah lengkap tidak punya tombol ini lagi.
@@ -44,7 +44,10 @@ lebih, **Foto surat jalan supplier**, dan **Diterima oleh**. PO yang sudah lengk
 | **Kirim Ulang** | `POST /api/purchase-orders/{id}/note/send` |
 | Ikon salin link PO untuk supplier | tanpa API |
 | **Terima Barang** | `POST /api/purchase-orders/{id}/receipts` |
-| **Bayar** | `POST /api/purchase-orders/{id}/payment` |
+| **Bayar**, lalu **Simpan Pembayaran** | `POST /api/purchase-orders/{id}/payment` |
+| **Unduh Dokumen** bukti pembayaran | `GET /api/purchase-orders/{id}/payments/{paymentId}/document` |
+| **Kirim Ulang** bukti, atau **Tindak Lanjuti** lalu **Kirim Bukti Lagi** | `POST /api/purchase-orders/{id}/payments/{paymentId}/send` |
+| **Tindak Lanjuti** lalu **Batalkan Pembayaran** (wajib alasan) | `POST /api/purchase-orders/{id}/payments/{paymentId}/cancel` |
 | **Sisanya Tidak Dikirim** (wajib alasan) | `POST /api/purchase-orders/{id}/close` |
 | **Batalkan PO** (wajib alasan) | `POST /api/purchase-orders/{id}/cancel` |
 | **Buat Return** | `POST /api/purchase-returns` |
@@ -53,6 +56,9 @@ Kartu **Dokumen resmi** di detail PO menunjukkan pembeli dan supplier sudah meme
 
 **Halaman supplier** (`/pesanan-supplier/{id}`, tanpa login, dari link WhatsApp): isi PO, lalu **Saya Setuju** atau **Minta Diubah**. Sesudah
 disetujui, supplier mengunduh dokumen resminya di halaman yang sama.
+
+**Halaman bukti bayar** (`/bukti-bayar/{id}`, tanpa login, dari link WhatsApp): nominal, rekening tujuan, bukti transfer, dan peringatan batas 3 hari, lalu
+**Uang Sudah Diterima** atau **Belum Diterima**.
 
 Detail aturan: `luma-backend-projek/usecase/purchase-order`.
 
@@ -86,5 +92,6 @@ Purchase Order — tombol Terbitkan dan Kirim WA | memanggil | POST /api/purchas
 Halaman supplier — tombol Saya Setuju | memanggil | POST /api/supplier-orders/{id}/approve
 Purchase Order — tombol Terima Barang | memanggil | POST /api/purchase-orders/{id}/receipts
 Purchase Order — tombol Bayar | memanggil | POST /api/purchase-orders/{id}/payment
+Halaman bukti bayar — tombol Uang Sudah Diterima | memanggil | POST /api/supplier-payments/{id}/received
 Supplier — tombol Tambah Supplier | memanggil | POST /api/suppliers
 ```

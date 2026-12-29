@@ -258,6 +258,10 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Jenis usaha belum bisa diganti karena {nomor} masih berjalan. Selesaikan atau batalkan dulu` | 400 | `cabang-kelola` | Menu Supply Chain akan hilang | Selesaikan dokumennya |
 | `Pengeluaran ini ongkir dari Delivery Order, jadi tidak bisa dihapus` | 409 | `pengeluaran-pembelian` | Ongkir tercatat dari DO | Biarkan tercatat |
 | `Barang PO ini sudah datang, jadi tidak bisa dibatalkan` | 409 | `purchase-order` | Sebagian barang sudah diterima | Pakai Sisanya Tidak Dikirim |
+| `Supplier sudah menerima uangnya, jadi pembayaran ini tidak bisa dibatalkan` | 409 | `purchase-order` | Supplier sudah menekan Uang Sudah Diterima | Hubungi supplier; uang kembali lewat Return atau pembatalan PO |
+| `Supplier belum menjawab. Pembayaran bisa dibatalkan kalau supplier bilang uangnya belum diterima` | 409 | `purchase-order` | Pembayaran masih menunggu dicek | Tunggu atau hubungi supplier |
+| `Masih ada return uang kembali untuk PO ini. Batalkan return-nya dulu` | 409 | `purchase-order` | Ada return ke supplier yang belum selesai | Batalkan return-nya, lalu ulangi |
+| `Uangnya sudah dipastikan diterima` | 409 | `purchase-order` | Supplier menjawab dua kali, atau sudah dikonfirmasi otomatis | Tidak perlu apa-apa; kalau uangnya belum masuk, hubungi pembeli |
 | `PO ini sudah disetujui` | 409 | `purchase-order` | Supplier menekan Saya Setuju dua kali | Tidak perlu apa-apa, dokumen resminya bisa diunduh |
 | `PO ini sudah dibayar` | 409 | `purchase-order` | Sudah dibayar orang lain | Muat ulang |
 | `Supplier ini sudah punya Purchase Order. Nonaktifkan saja supaya tidak bisa dipesan lagi` | 409 | `supplier-kelola` | Supplier dihapus padahal punya PO | Nonaktifkan |
