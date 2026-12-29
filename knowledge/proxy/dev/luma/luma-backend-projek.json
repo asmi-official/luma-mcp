@@ -1,6 +1,6 @@
 {
  "source": {
-  "repo": "luma-backend-projek@f12a06ab64ab",
+  "repo": "luma-backend-projek@591d03fde7ac",
   "file": "routes declared in code (luma-routes)",
   "ref": "dev",
   "commit": ""
@@ -1571,6 +1571,62 @@
    ]
   },
   {
+   "group": "luma-backend-projek:productions",
+   "upstreams": [
+    "luma-backend-projek"
+   ],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/api/productions",
+     "target": "/api/productions",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/productions",
+     "target": "/api/productions",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/productions/materials",
+     "target": "/api/productions/materials",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/productions/{id}",
+     "target": "/api/productions/{id}",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/productions/{id}/cancel",
+     "target": "/api/productions/{id}/cancel",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/productions/{id}/finish",
+     "target": "/api/productions/{id}/finish",
+     "scopes": [
+      "login"
+     ]
+    }
+   ]
+  },
+  {
    "group": "luma-backend-projek:products",
    "upstreams": [
     "luma-backend-projek"
@@ -1620,6 +1676,14 @@
      "method": "DELETE",
      "path": "/api/products/{id}",
      "target": "/api/products/{id}",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/products/{id}/materials",
+     "target": "/api/products/{id}/materials",
      "scopes": [
       "login"
      ]
@@ -2300,6 +2364,14 @@
      "method": "POST",
      "path": "/api/transactions/{id}/delivery",
      "target": "/api/transactions/{id}/delivery",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/transactions/{id}/materials",
+     "target": "/api/transactions/{id}/materials",
      "scopes": [
       "login"
      ]
