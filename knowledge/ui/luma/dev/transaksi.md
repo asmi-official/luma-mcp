@@ -67,10 +67,16 @@ Detail aturan: `luma-backend-projek/usecase/order-customer`.
 | **Bukti Sesuai** | `POST /api/sales-orders/{id}/transfer/accept` |
 | **Tidak Sesuai** | `POST /api/sales-orders/{id}/transfer/reject` |
 | **Batalkan Pesanan** | `POST /api/sales-orders/{id}/cancel` |
-| **Sudah Dikirim** | `POST /api/sales-orders/{id}/send` |
+| **Buat dan Unduh PDF** (Buat DO) | `POST /api/sales-orders/{id}/deliveries` |
+| **Unduh Surat Jalan** | `GET /api/sales-orders/{id}/deliveries/{deliveryId}/note` |
+| **Unggah Foto Tanda Tangan** | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/receipt` |
+| **Batalkan DO** | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/cancel` |
 | **Kirim Ulang** | `POST /api/sales-orders/{id}/invoice` |
 
-Detail aturan: `luma-backend-projek/usecase/sales-order`.
+Bagian **Pengiriman** di detail SO yang lunas menunjukkan jumlah terkirim per produk, lalu kartu setiap DO (**Dalam Pengiriman**,
+**Selesai**, **Dibatalkan**). Form **Buat DO**: jumlah per produk, **Alamat Kirim**, **Nama Penerima**, **Nama Pengirim**.
+
+Detail aturan: `luma-backend-projek/usecase/sales-order` dan `luma-backend-projek/usecase/delivery-order`.
 
 ## Tagihan Sales Order untuk customer (`/tagihan/{id}`)
 
@@ -136,7 +142,8 @@ Sales Order — tombol Terima Pesanan | memanggil | POST /api/sales-orders/{id}/
 Sales Order — tombol Tolak | memanggil | POST /api/sales-orders/{id}/reject
 Sales Order — tombol Buat SO | memanggil | POST /api/sales-orders
 Sales Order — tombol Bukti Sesuai | memanggil | POST /api/sales-orders/{id}/transfer/accept
-Sales Order — tombol Sudah Dikirim | memanggil | POST /api/sales-orders/{id}/send
+Sales Order — tombol Buat DO | memanggil | POST /api/sales-orders/{id}/deliveries
+Sales Order — tombol Unggah Foto Tanda Tangan | memanggil | POST /api/sales-orders/{id}/deliveries/{deliveryId}/receipt
 Tagihan Sales Order — tombol Kirim Bukti | memanggil | POST /api/sales-invoices/{id}/transfer-proof
 Toko online — tombol Kirim Pesanan | memanggil | POST /api/buyer-orders
 Riwayat Transaksi | memanggil | GET /api/transactions
