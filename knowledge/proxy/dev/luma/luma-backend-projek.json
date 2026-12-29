@@ -1,6 +1,6 @@
 {
  "source": {
-  "repo": "luma-backend-projek@9c3b931f9242",
+  "repo": "luma-backend-projek@f852d08b582c",
   "file": "routes declared in code (luma-routes)",
   "ref": "dev",
   "commit": ""
@@ -1740,6 +1740,70 @@
      "method": "DELETE",
      "path": "/api/purchases/{id}",
      "target": "/api/purchases/{id}",
+     "scopes": [
+      "login"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "luma-backend-projek:return-orders",
+   "upstreams": [
+    "luma-backend-projek"
+   ],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/api/return-orders",
+     "target": "/api/return-orders",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/return-orders",
+     "target": "/api/return-orders",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/return-orders/deliveries",
+     "target": "/api/return-orders/deliveries",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/return-orders/{id}",
+     "target": "/api/return-orders/{id}",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/return-orders/{id}/cancel",
+     "target": "/api/return-orders/{id}/cancel",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/return-orders/{id}/refund",
+     "target": "/api/return-orders/{id}/refund",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/return-orders/{id}/replacement",
+     "target": "/api/return-orders/{id}/replacement",
      "scopes": [
       "login"
      ]
