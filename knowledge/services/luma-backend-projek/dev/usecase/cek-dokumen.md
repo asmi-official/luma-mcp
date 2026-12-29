@@ -2,7 +2,7 @@
 
 ## Ringkas
 
-Invoice Sales Order, surat jalan, dan Purchase Order punya bentuk yang sama: status, kedua pihak, dan **QR**. Kedua pihak memegang dokumen yang sama,
+Invoice Sales Order, surat jalan, Purchase Order, dan return punya bentuk yang sama: status, kedua pihak, dan **QR**. Kedua pihak memegang dokumen yang sama,
 dan siapa pun yang memindai QR-nya melihat isi asli yang tersimpan di Luma. PDF yang isinya diubah jadi ketahuan.
 
 ## Untuk user
@@ -21,7 +21,7 @@ dan siapa pun yang memindai QR-nya melihat isi asli yang tersimpan di Luma. PDF 
 
 **Hal lain**
 - Status di halaman cek bisa lebih baru daripada PDF. Contohnya, PDF **BELUM DIBAYAR** yang dikirim kemarin terlihat lunas setelah dibayar.
-- Halaman cek tidak menampilkan nomor WhatsApp dan alamat. Surat jalan tidak menampilkan harga, dan rekening supplier di PO hanya terlihat 4 angka terakhirnya.
+- Halaman cek tidak menampilkan nomor WhatsApp dan alamat. Surat jalan tidak menampilkan harga, dan rekening di PO dan return hanya terlihat 4 angka terakhirnya.
 - Invoice tidak mencantumkan nomor rekening, hanya link tagihan resminya, supaya nomor rekening tidak bisa diganti orang di PDF.
 - Dokumen yang dikirim sebelum fitur ini ada tidak punya QR. Unduh atau kirim ulang untuk mendapat yang baru.
 - Surat jalan yang diterima kurang menampilkan jumlah yang benar-benar diterima beserta alasannya. Invoice yang baru ditransfer sebagian berstatus **DIBAYAR SEBAGIAN** dengan sisa tagihannya.
@@ -36,7 +36,7 @@ dan siapa pun yang memindai QR-nya melihat isi asli yang tersimpan di Luma. PDF 
 | **Unduh Invoice** (customer, tanpa login) | `GET /api/sales-invoices/{id}/pdf` | `sales-orders/public-invoice.ts` |
 | **Unduh Surat Jalan** (customer, tanpa login) | `GET /api/delivery-notes/{id}/pdf` | `delivery-orders/public-note.ts` |
 
-`kind`: `so` (invoice), `do` (surat jalan), atau `po` (Purchase Order). `code` hanya untuk mengecek, berbeda dari id di link tagihan, surat jalan, dan persetujuan supplier.
+`kind`: `so` (invoice), `do` (surat jalan), `po` (Purchase Order), atau `rt` (return, hanya yang sudah pernah disetujui). `code` hanya untuk mengecek, berbeda dari id di link tagihan, surat jalan, dan halaman persetujuan.
 
 ## Validasi
 

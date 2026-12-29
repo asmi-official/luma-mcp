@@ -55,14 +55,14 @@ yang sama. Semua API di bawah `/api` (port bawaan 4000), file upload di `/files/
 | `usecase/sales-order` | `/api/sales-orders`, `/api/sales-invoices` | Pesanan partai: terima, buat sendiri, tagihan, dan bukti transfer |
 | `usecase/delivery-order` | `/api/sales-orders/{id}/deliveries` | Kirim pesanan partai: surat jalan bertahap dan foto tanda tangan |
 | `usecase/cek-dokumen` | `/api/document-checks` | QR di invoice dan surat jalan, dan siapa yang memegang dokumennya |
-| `usecase/return-penjualan` | `/api/return-orders` | Barang rusak dari DO: barang pengganti atau uang kembali |
+| `usecase/return-penjualan` | `/api/return-orders` | Barang rusak dari DO, atau SO lunas yang tidak bisa dipenuhi, dengan persetujuan customer |
 | `usecase/whatsapp-invoice` | `/api/whatsapp` | Menghubungkan WhatsApp Owner dan mengirim struk PDF otomatis |
 | `usecase/promo-kelola` | `/api/promos` + worker `promo-status` | Promo dan status otomatis |
 | `usecase/inventori-stok-masuk` | `/api/inventories/batches` | Stok masuk barang dan takaran produk |
 | `usecase/supplier-kelola` | `/api/suppliers` | Supplier: kontak, rekening, dan status aktif pemasok per cabang |
 | `usecase/produksi` | `/api/productions` | Olah bahan Inventory menjadi stok produk |
 | `usecase/purchase-order` | `/api/purchase-orders` | Pesan bahan ke supplier, barang datang, dan pembayarannya |
-| `usecase/return-pembelian` | `/api/purchase-returns` | Barang rusak dari PO: barang pengganti atau uang kembali |
+| `usecase/return-pembelian` | `/api/purchase-returns` | Barang rusak dari PO, dengan persetujuan supplier |
 | `usecase/pengeluaran-pembelian` | `/api/purchases` | Pengeluaran/pembelian dan bukti |
 | `usecase/transaksi-kasir` | `/api/transactions` + worker pengecek pembayaran | Kasir, QRIS, Riwayat Transaksi |
 | `usecase/metode-pembayaran` | `/api/payment-methods` | Tunai, QRIS, VA, E-Wallet |

@@ -1,6 +1,6 @@
 {
  "source": {
-  "repo": "luma-backend-projek@a3ce166d6692",
+  "repo": "luma-backend-projek@849fbe269e54",
   "file": "routes declared in code (luma-routes)",
   "ref": "dev",
   "commit": ""
@@ -1917,9 +1917,41 @@
      ]
     },
     {
+     "method": "PUT",
+     "path": "/api/purchase-returns/{id}",
+     "target": "/api/purchase-returns/{id}",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/purchase-returns/{id}/approval",
+     "target": "/api/purchase-returns/{id}/approval",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
      "method": "POST",
      "path": "/api/purchase-returns/{id}/cancel",
      "target": "/api/purchase-returns/{id}/cancel",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/purchase-returns/{id}/goods",
+     "target": "/api/purchase-returns/{id}/goods",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/purchase-returns/{id}/pdf",
+     "target": "/api/purchase-returns/{id}/pdf",
      "scopes": [
       "login"
      ]
@@ -1936,6 +1968,14 @@
      "method": "POST",
      "path": "/api/purchase-returns/{id}/replacement",
      "target": "/api/purchase-returns/{id}/replacement",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/purchase-returns/{id}/send",
+     "target": "/api/purchase-returns/{id}/send",
      "scopes": [
       "login"
      ]
@@ -1999,6 +2039,38 @@
    ]
   },
   {
+   "group": "luma-backend-projek:return-documents",
+   "upstreams": [
+    "luma-backend-projek"
+   ],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/api/return-documents/{id}",
+     "target": "/api/return-documents/{id}",
+     "scopes": []
+    },
+    {
+     "method": "POST",
+     "path": "/api/return-documents/{id}/approve",
+     "target": "/api/return-documents/{id}/approve",
+     "scopes": []
+    },
+    {
+     "method": "POST",
+     "path": "/api/return-documents/{id}/change-request",
+     "target": "/api/return-documents/{id}/change-request",
+     "scopes": []
+    },
+    {
+     "method": "GET",
+     "path": "/api/return-documents/{id}/pdf",
+     "target": "/api/return-documents/{id}/pdf",
+     "scopes": []
+    }
+   ]
+  },
+  {
    "group": "luma-backend-projek:return-orders",
    "upstreams": [
     "luma-backend-projek"
@@ -2030,6 +2102,22 @@
     },
     {
      "method": "GET",
+     "path": "/api/return-orders/orders",
+     "target": "/api/return-orders/orders",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/return-orders/{id}",
+     "target": "/api/return-orders/{id}",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "PUT",
      "path": "/api/return-orders/{id}",
      "target": "/api/return-orders/{id}",
      "scopes": [
@@ -2038,8 +2126,32 @@
     },
     {
      "method": "POST",
+     "path": "/api/return-orders/{id}/approval",
+     "target": "/api/return-orders/{id}/approval",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
      "path": "/api/return-orders/{id}/cancel",
      "target": "/api/return-orders/{id}/cancel",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/return-orders/{id}/goods",
+     "target": "/api/return-orders/{id}/goods",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/return-orders/{id}/pdf",
+     "target": "/api/return-orders/{id}/pdf",
      "scopes": [
       "login"
      ]
@@ -2056,6 +2168,14 @@
      "method": "POST",
      "path": "/api/return-orders/{id}/replacement",
      "target": "/api/return-orders/{id}/replacement",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/return-orders/{id}/send",
+     "target": "/api/return-orders/{id}/send",
      "scopes": [
       "login"
      ]

@@ -39,7 +39,7 @@ digulir.
 | `Sales Order` | `Supply Chain` | `/sales-order` | transaksi.md | menu di role | Pesanan partai: terima, buat sendiri, cek bukti transfer, kirim dengan surat jalan (DO) |
 | `Produksi` | `Supply Chain` | `/produksi` | supply-chain.md | menu di role | Olah bahan Inventory menjadi stok produk |
 | `Purchase Order` | `Supply Chain` | `/purchase-order` | supply-chain.md | menu di role | Pesan bahan ke supplier, terima barang, dan bayar |
-| `Return` | `Supply Chain` | `/return` | transaksi.md | menu di role | Barang rusak dari DO customer atau PO supplier: barang pengganti atau uang kembali |
+| `Return` | `Supply Chain` | `/return` | transaksi.md | menu di role | Barang rusak, atau pesanan lunas yang tidak bisa dipenuhi, dengan persetujuan customer atau supplier |
 | `Supplier` | `Supply Chain` | `/data-master/supplier` | supply-chain.md | menu di role | Kontak dan rekening pemasok per cabang |
 | `Bisnis` | - | - | - | - | Grup |
 | `Produk` | `Bisnis` | `/product` | bisnis.md | menu di role | Katalog produk, SKU, harga, stok |

@@ -107,13 +107,14 @@ Tidak ada tombol untuk menandai lunas tanpa bukti.
 |---|---|---|
 | `waiting` | Menunggu | `confirmed` atau `rejected` |
 | `confirmed` | Belum Dibayar, **Kurang Rp...** kalau baru ditransfer sebagian, atau Menunggu Dicek kalau bukti transfernya belum dijawab | `paid` atau `cancelled` |
-| `paid` | Lunas, Dikerjakan | `sent` sendiri setelah semua barangnya ada di DO yang selesai, atau `cancelled` lewat Batalkan Transaksi |
-| `sent` | Sudah Dikirim | `cancelled` lewat Batalkan Transaksi |
+| `paid` | Lunas, Dikerjakan | `sent` sendiri setelah semua barangnya ada di DO yang selesai (yang dikembalikan lewat Return tidak dihitung), atau `cancelled` setelah semuanya dikembalikan lewat Return (`return-penjualan`). Di antaranya tampil **Menunggu Uang Kembali** |
+| `sent` | Sudah Dikirim | — (barang rusak lewat Return) |
 | `rejected` | Ditolak | — |
 | `cancelled` | Dibatalkan | — |
 
 ## Kasus
 
+- **Pesanan lunas tidak bisa dipenuhi**: buka detailnya, tekan **Tidak Bisa Dipenuhi, Kembalikan Uang** (butuh menu `Return`), lalu isi jumlahnya. Aturannya di `return-penjualan`.
 - **Customer tidak menerima invoice**: hubungkan WhatsApp usaha, lalu **Kirim Ulang**, atau salin link bayarnya.
 - **QRIS atau e-wallet tidak muncul di tagihan**: totalnya di atas batas metode itu (QRIS Rp10 juta). Pakai Virtual Account atau transfer.
 - **Transfer Bank tidak muncul di tagihan**: rekening cabangnya belum diisi di menu **Cabang**.

@@ -293,10 +293,14 @@ cubes:
         type: string
         case:
           when:
+            - sql: "{CUBE}.status = 'proposed'"
+              label: Menunggu Persetujuan
+            - sql: "{CUBE}.status = 'revising'"
+              label: Supplier Minta Diubah
             - sql: "{CUBE}.status = 'open' AND {CUBE}.resolution = 'refund'"
-              label: Menunggu Uang
+              label: Resmi, Menunggu Uang
             - sql: "{CUBE}.status = 'open'"
-              label: Menunggu Pengganti
+              label: Resmi, Menunggu Pengganti
             - sql: "{CUBE}.status = 'done'"
               label: Selesai
             - sql: "{CUBE}.status = 'cancelled'"
@@ -323,7 +327,7 @@ cubes:
         sql: "{CUBE}.approved_by"
         type: string
       - name: diterbitkan
-        title: Waktu terbit
+        title: Waktu dibuat
         sql: "{CUBE}.created_at"
         type: time
       - name: diselesaikan
@@ -331,7 +335,7 @@ cubes:
         sql: "{CUBE}.finished_at"
         type: time
       - name: diterbitkan_oleh
-        title: Diterbitkan oleh
+        title: Dibuat oleh
         sql: "{CUBE}.issued_by"
         type: string
       - name: alasan_batal
@@ -342,8 +346,8 @@ cubes:
     segments:
       - name: belum_selesai
         title: Belum selesai
-        description: Masih menunggu barang pengganti atau uang dari supplier
-        sql: "{CUBE}.status = 'open'"
+        description: Menunggu persetujuan, barang pengganti, atau uang dari supplier
+        sql: "{CUBE}.status IN ('proposed', 'revising', 'open')"
 
     measures:
       - name: jumlah

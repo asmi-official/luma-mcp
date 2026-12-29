@@ -219,14 +219,21 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Return hanya untuk DO yang sudah selesai` | 409 | `return-penjualan` | DO belum diterima customer | Selesaikan DO-nya dulu |
 | `{produk} dari DO ini tinggal {jumlah} {satuan} yang bisa dikembalikan` | 409 | `return-penjualan` | Melebihi yang diterima, atau sebagian sudah di-return | Kurangi jumlahnya |
 | `Sales Order ini sudah dibatalkan dan uangnya sudah dikembalikan` | 409 | `return-penjualan` | Transaksi SO-nya sudah dibatalkan | Tidak perlu return lagi |
+| `{produk} tinggal {jumlah} {satuan} yang belum dikirim` | 409 | `return-penjualan` | Melebihi yang belum masuk DO atau return lain | Kurangi jumlahnya, atau batalkan DO yang belum jalan |
+| `Hanya Sales Order yang sudah lunas dan belum selesai dikirim yang bisa dikembalikan uangnya` | 409 | `return-penjualan` | SO belum lunas atau semua barangnya sudah dikirim | Barang yang rusak: pilih Barang Rusak dari DO-nya |
+| `Uang {no. SO} dikembalikan lewat menu Return, dengan persetujuan customer` | 409 | `return-penjualan` | Batalkan Transaksi untuk Sales Order | Buka transaksinya, tekan Kembalikan Uang lewat Return |
+| `Return ini belum resmi, masih menunggu persetujuan {customer/supplier}` | 409 | `return-penjualan`, `return-pembelian` | Uang atau barang pengganti dicatat sebelum disetujui | Tunggu disetujui lewat link, atau catat persetujuannya beserta bukti |
+| `Return ini belum resmi, {customer/supplier} minta jumlahnya diubah` | 409 | `return-penjualan`, `return-pembelian` | Permintaan ubahnya belum dijawab | Tekan Ubah Jumlah, lalu kirim lagi |
+| `Return ini sudah resmi, jadi isinya terkunci. Kalau ada yang berubah, batalkan lalu buat yang baru` | 409 | `return-penjualan`, `return-pembelian` | Mengubah atau menyetujui return yang sudah resmi | Muat ulang; kalau memang berubah, batalkan dan buat baru |
+| `Usulannya baru saja diubah. Muat ulang halaman ini, lalu cek jumlahnya lagi` | 409 | `return-penjualan`, `return-pembelian` | Customer atau supplier menjawab usulan lama | Muat ulang halaman link-nya |
+| `Jumlahnya perlu diperbaiki {nama usaha} dulu. Mereka sudah dikabari` | 409 | `return-pembelian` | Supplier setuju, tetapi stoknya sudah terpakai | Pembeli mengubah jumlahnya, lalu mengirim lagi |
+| `Isi nama bank, nomor rekening, dan nama pemiliknya` | 400 | `return-penjualan` | Rekening untuk uang kembali tidak lengkap | Contoh: BCA 1234567890 a.n. Rina |
 | `Pilih barang pengganti atau uang kembali` | 400 | `return-penjualan` | Penyelesaian belum dipilih | Pilih salah satu sesuai kesepakatan |
 | `Maksimal {rupiah}, sesuai harga barangnya` | 400 | `return-penjualan` | Uang kembali melebihi harga barang yang rusak | Kurangi jumlah uangnya |
 | `Barang penggantinya sudah dikirim dengan {no. DO}` | 409 | `return-penjualan` | DO penggantinya sudah ada | Muat ulang |
 | `Batalkan DO penggantinya dulu: {no. DO}` | 409 | `return-penjualan` | Return dibatalkan padahal DO pengganti masih ada | Batalkan DO itu dulu |
 | `Return ini sudah selesai` (atau `sudah dibatalkan`) | 409 | `return-penjualan` | Sudah dikerjakan orang lain | Muat ulang |
 | `Return tidak ditemukan` | 404 | `return-penjualan` | Return usaha atau cabang lain | Masuk dengan akun yang benar |
-| `{no. return} belum selesai. Selesaikan atau batalkan dulu di menu Return` | 409 | `return-penjualan` | Batalkan Transaksi untuk SO yang return-nya masih berjalan | Selesaikan atau batalkan return-nya |
-| `Uang Sales Order ini sudah pernah dikembalikan lewat {no. return}. Untuk barang lainnya, buat return lagi di menu Return` | 409 | `return-penjualan` | Batalkan Transaksi untuk SO yang uangnya sudah kembali lewat return | Buat return lagi untuk barang lainnya |
 | `Stok kurang: {produk} tinggal {jumlah} {satuan}` | 409 | `delivery-order`, `return-penjualan` | Jumlah di DO melebihi stok | Kurangi jumlahnya, atau buat Produksi dulu |
 | `Stok kurang: bahan {produk} cukup untuk {jumlah} {satuan}` | 409 | `delivery-order`, `return-penjualan` | Bahan produk yang dibuat saat dipesan tidak cukup | Kurangi jumlahnya, atau isi bahannya di Inventory |
 | `Pilih dulu pesanannya sudah dibuat atau belum` | 400 | `transaksi-kasir`, `delivery-order` | Membatalkan produk yang dibuat saat dipesan | Pilih Belum dibuat atau Sudah dibuat |
