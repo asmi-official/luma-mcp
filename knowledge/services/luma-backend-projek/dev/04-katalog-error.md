@@ -251,6 +251,7 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Jenis usaha belum bisa diganti karena {nomor} masih berjalan. Selesaikan atau batalkan dulu` | 400 | `cabang-kelola` | Menu Supply Chain akan hilang | Selesaikan dokumennya |
 | `Pengeluaran ini ongkir dari Delivery Order, jadi tidak bisa dihapus` | 409 | `pengeluaran-pembelian` | Ongkir tercatat dari DO | Biarkan tercatat |
 | `Barang PO ini sudah datang, jadi tidak bisa dibatalkan` | 409 | `purchase-order` | Sebagian barang sudah diterima | Pakai Sisanya Tidak Dikirim |
+| `PO ini sudah disetujui` | 409 | `purchase-order` | Supplier menekan Saya Setuju dua kali | Tidak perlu apa-apa, dokumen resminya bisa diunduh |
 | `PO ini sudah dibayar` | 409 | `purchase-order` | Sudah dibayar orang lain | Muat ulang |
 | `Supplier ini sudah punya Purchase Order. Nonaktifkan saja supaya tidak bisa dipesan lagi` | 409 | `supplier-kelola` | Supplier dihapus padahal punya PO | Nonaktifkan |
 | `Pengeluaran ini tercatat dari Purchase Order, jadi tidak bisa dihapus` | 409 | `pengeluaran-pembelian` | Dicatat otomatis dari PO | Urus lewat PO-nya |

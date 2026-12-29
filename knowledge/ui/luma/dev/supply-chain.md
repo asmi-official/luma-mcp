@@ -26,7 +26,7 @@ Detail aturan: `luma-backend-projek/usecase/produksi`.
 ## Purchase Order (`/purchase-order`)
 
 "Pesan bahan ke supplier sampai barangnya masuk stok." Tab **Berjalan** dan **History**; pencarian "Cari nomor PO, supplier, atau barang..."; saring
-status dan cabang. Kolom: No. PO, Supplier, Barang, Total, Dibutuhkan, Status Barang (**Dipesan**, **Datang Sebagian**, **Barang Lengkap**,
+status dan cabang. Kolom: No. PO, Supplier, Barang, Total, Dibutuhkan, Status Barang (**Menunggu Supplier**, **Supplier Minta Diubah**, **Resmi, Menunggu Barang**, **Datang Sebagian**, **Barang Lengkap**,
 **Selesai**, **Dibatalkan**), Pembayaran (**Belum Dibayar**, **Lunas**).
 
 **Terima Barang**: **Jumlah datang** tiap barang, **Ada yang ditolak?** (jumlah, alasan, dan foto), pilihan **Dikembalikan** / **Bonus gratis** kalau datang
@@ -42,11 +42,17 @@ lebih, **Foto surat jalan supplier**, dan **Diterima oleh**. PO yang sudah lengk
 | Detail (klik nomor PO) | `GET /api/purchase-orders/{id}` |
 | **Unduh PDF** | `GET /api/purchase-orders/{id}/note` |
 | **Kirim Ulang** | `POST /api/purchase-orders/{id}/note/send` |
+| Ikon salin link PO untuk supplier | tanpa API |
 | **Terima Barang** | `POST /api/purchase-orders/{id}/receipts` |
 | **Bayar** | `POST /api/purchase-orders/{id}/payment` |
 | **Sisanya Tidak Dikirim** (wajib alasan) | `POST /api/purchase-orders/{id}/close` |
 | **Batalkan PO** (wajib alasan) | `POST /api/purchase-orders/{id}/cancel` |
 | **Buat Return** | `POST /api/purchase-returns` |
+
+Kartu **Dokumen resmi** di detail PO menunjukkan pembeli dan supplier sudah memegang dokumennya atau belum.
+
+**Halaman supplier** (`/pesanan-supplier/{id}`, tanpa login, dari link WhatsApp): isi PO, lalu **Saya Setuju** atau **Minta Diubah**. Sesudah
+disetujui, supplier mengunduh dokumen resminya di halaman yang sama.
 
 Detail aturan: `luma-backend-projek/usecase/purchase-order`.
 
@@ -77,6 +83,7 @@ Produksi — tombol Simpan, Selesai | memanggil | POST /api/productions/{id}/fin
 Purchase Order | membuka | /purchase-order
 Purchase Order | memanggil | GET /api/purchase-orders
 Purchase Order — tombol Terbitkan dan Kirim WA | memanggil | POST /api/purchase-orders
+Halaman supplier — tombol Saya Setuju | memanggil | POST /api/supplier-orders/{id}/approve
 Purchase Order — tombol Terima Barang | memanggil | POST /api/purchase-orders/{id}/receipts
 Purchase Order — tombol Bayar | memanggil | POST /api/purchase-orders/{id}/payment
 Supplier — tombol Tambah Supplier | memanggil | POST /api/suppliers

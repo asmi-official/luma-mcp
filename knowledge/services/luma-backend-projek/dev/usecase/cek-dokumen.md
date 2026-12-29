@@ -2,7 +2,7 @@
 
 ## Ringkas
 
-Invoice Sales Order dan surat jalan punya bentuk yang sama: status, kedua pihak, dan **QR**. Penjual dan customer memegang dokumen yang sama,
+Invoice Sales Order, surat jalan, dan Purchase Order punya bentuk yang sama: status, kedua pihak, dan **QR**. Kedua pihak memegang dokumen yang sama,
 dan siapa pun yang memindai QR-nya melihat isi asli yang tersimpan di Luma. PDF yang isinya diubah jadi ketahuan.
 
 ## Untuk user
@@ -16,15 +16,16 @@ dan siapa pun yang memindai QR-nya melihat isi asli yang tersimpan di Luma. PDF 
 - Buka pesanan di **Sales Order**, lalu lihat **Dokumen resmi**. Di sana terlihat dokumennya sudah terkirim ke WhatsApp customer atau belum.
 - **Unduh Invoice** dan **Unduh Surat Jalan** untuk menyimpan PDF-nya, **Kirim Ulang** untuk mengirimnya lagi.
 - Customer mengunduhnya sendiri dari link tagihan dan link surat jalan. Link-nya tetap bisa dibuka setelah selesai.
+- Untuk **Purchase Order**, supplier mendapat PDF berstatus **RESMI** sesudah menekan **Saya Setuju**, dan pembeli mengunduhnya dari detail PO.
 - Begitu barang diterima, customer otomatis mendapat surat jalan berstatus **DITERIMA** di WhatsApp, juga untuk DO tim sendiri.
 
 **Hal lain**
 - Status di halaman cek bisa lebih baru daripada PDF. Contohnya, PDF **BELUM DIBAYAR** yang dikirim kemarin terlihat lunas setelah dibayar.
-- Halaman cek tidak menampilkan nomor WhatsApp dan alamat. Surat jalan tidak menampilkan harga.
+- Halaman cek tidak menampilkan nomor WhatsApp dan alamat. Surat jalan tidak menampilkan harga, dan rekening supplier di PO hanya terlihat 4 angka terakhirnya.
 - Invoice tidak mencantumkan nomor rekening, hanya link tagihan resminya, supaya nomor rekening tidak bisa diganti orang di PDF.
 - Dokumen yang dikirim sebelum fitur ini ada tidak punya QR. Unduh atau kirim ulang untuk mendapat yang baru.
 - Surat jalan yang diterima kurang menampilkan jumlah yang benar-benar diterima beserta alasannya. Invoice yang baru ditransfer sebagian berstatus **DIBAYAR SEBAGIAN** dengan sisa tagihannya.
-- Struk Kasir dan PDF Purchase Order belum memakai QR.
+- Struk Kasir tidak memakai QR.
 
 ## Pemicu
 
@@ -35,7 +36,7 @@ dan siapa pun yang memindai QR-nya melihat isi asli yang tersimpan di Luma. PDF 
 | **Unduh Invoice** (customer, tanpa login) | `GET /api/sales-invoices/{id}/pdf` | `sales-orders/public-invoice.ts` |
 | **Unduh Surat Jalan** (customer, tanpa login) | `GET /api/delivery-notes/{id}/pdf` | `delivery-orders/public-note.ts` |
 
-`kind`: `so` (invoice) atau `do` (surat jalan). `code` hanya untuk mengecek, berbeda dari id di link tagihan dan surat jalan.
+`kind`: `so` (invoice), `do` (surat jalan), atau `po` (Purchase Order). `code` hanya untuk mengecek, berbeda dari id di link tagihan, surat jalan, dan persetujuan supplier.
 
 ## Validasi
 
