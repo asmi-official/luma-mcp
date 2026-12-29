@@ -22,17 +22,18 @@ Detail: `luma-backend-projek/usecase/master-flex-params`, `luma-backend-projek/u
 
 ## Supplier (`/data-master/supplier`)
 
-"Simpan kontak dan rekening tempat kamu membeli bahan." Milik satu cabang. Kolom **Nama Supplier**, **Nomor WhatsApp**, **Rekening**,
-**Alamat**; pencarian "Cari nama, nomor WA, atau alamat...". Klik nama supplier untuk mengubahnya.
+"Simpan kontak dan rekening tempat kamu membeli bahan." Milik satu cabang. Kolom **Nama Supplier**, **Penanggung Jawab** (nama, nomor WhatsApp, email),
+**Rekening**, **Alamat**, **Status** (**Aktif** / **Nonaktif**); pencarian "Cari supplier..." dan saringan **Semua Status**. Klik nama supplier untuk mengubahnya.
 
-**Cara menambah**: klik **Tambah Supplier**, isi **Nama Supplier** (wajib), **Nomor WhatsApp**, **Alamat**, lalu **Rekening Bank**
-(**Nama Bank**, **Nomor Rekening**, **Atas Nama**; ketiganya atau kosong semua), klik **Simpan**.
+**Cara menambah**: klik **Tambah Supplier**, isi **Nama Supplier**, **Nama Penanggung Jawab**, **Nomor WhatsApp**, **Email (opsional)**, **Alamat**, lalu **Rekening Bank**
+(**Nama Bank**, **Nomor Rekening**, **Atas Nama**), klik **Simpan**. Semua wajib kecuali email. **Supplier Aktif** dimatikan kalau
+supplier sudah tidak dipakai; datanya tetap tersimpan.
 
 | Tombol | API |
 |---|---|
 | Daftar dan pencarian | `GET /api/suppliers` |
 | **Tambah Supplier** | `POST /api/suppliers` |
-| **Ubah** | `PUT /api/suppliers/{id}` |
+| **Ubah**, **Nonaktifkan**, **Aktifkan** | `PUT /api/suppliers/{id}` |
 | **Hapus** | `DELETE /api/suppliers/{id}` |
 | **Chat WhatsApp** | membuka WhatsApp, tanpa API |
 

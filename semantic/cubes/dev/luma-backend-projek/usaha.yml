@@ -195,17 +195,30 @@ cubes:
         title: Nama supplier
         sql: "{CUBE}.company_name"
         type: string
+      - name: contact_name
+        title: Penanggung jawab
+        sql: "{CUBE}.contact_name"
+        type: string
       - name: phone
         title: Nomor WhatsApp
         sql: "{CUBE}.phone"
         type: string
+      - name: email
+        title: Email
+        sql: "{CUBE}.email"
+        type: string
+      - name: active
+        title: Aktif
+        description: false = tidak dipakai lagi
+        sql: "{CUBE}.active"
+        type: boolean
       - name: address
         title: Alamat
         sql: "{CUBE}.address"
         type: string
       - name: bank_name
         title: Bank
-        description: Kosong berarti rekeningnya belum diisi; nomornya dilihat di menu Supplier
+        description: Nomor rekeningnya dilihat di menu Supplier
         sql: "{CUBE}.bank_name"
         type: string
       - name: created_at
