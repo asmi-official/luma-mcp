@@ -36,6 +36,7 @@ cabang...".
 1. **Tambah Cabang** → `/cabang/create`.
 2. **Informasi Cabang**: Nama Cabang, Alamat, Nomor Telepon / WhatsApp, Jam Operasional (Buka/Tutup), **Jenis Usaha**
    (Layanan & Penjualan, Supply Chain, atau Keduanya; bawaannya Layanan & Penjualan), Pajak Penjualan. Kode Cabang dibuat otomatis.
+   Untuk Supply Chain dan Keduanya ada **Rekening Pembayaran** (bank, nomor, nama pemilik) untuk customer yang membayar Sales Order lewat transfer.
 3. **Akses Cabang**: nyalakan **Aktifkan akun pengelola**, isi Username, Nama Pengguna, Email, Nomor HP Pengelola,
    Password, Role. Simpan.
 4. **Lihat Detail** (`/cabang/detail/{id}`): angka hari ini (penjualan, transaksi, pengeluaran, stok menipis), arus kas bulan

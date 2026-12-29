@@ -21,7 +21,7 @@
 | `inventories` | (dihitung) | Baru, Dipakai, Habis | dari `stock` dan `remaining_stock`; urutan pakai dari yang masuk lebih dulu |
 | `transactions` | `status` | `pending`, `paid`, `cancelled`, `refunded` | Tunai langsung `paid`; QRIS/VA/E-Wallet `pending` → `paid` / `cancelled` menurut Midtrans; `paid` → `refunded` lewat Batalkan Transaksi |
 | `cashier_shifts` | `closed_at` | kosong = buka, terisi = ditutup | Buka Kasir → Tutup Kasir (`tutup-kasir`) |
-| `sales_orders` | `status` | `waiting`, `confirmed`, `rejected` | `waiting` → `confirmed` (Terima) / `rejected` (Tolak, dengan alasan); jawabannya tidak bisa diubah |
+| `sales_orders` | `status` | `waiting`, `confirmed`, `paid`, `sent`, `rejected`, `cancelled` | `waiting` → `confirmed` (Terima, atau langsung saat dibuat admin) / `rejected`; `confirmed` → `paid` (Midtrans, atau bukti transfer yang disetujui) / `cancelled`; `paid` → `sent` (Sudah Dikirim); refund transaksinya → `cancelled` |
 | `feedbacks` | `status` | `submitted`, `reviewing`, `in_progress`, `resolved`, `rejected` | diubah tim Luma langsung |
 | `purchases` | `status` | `Draft`, `Selesai`, `Void` | `Draft`→`Selesai`/`Void`; hanya `Draft` yang bisa diubah |
 | `karyawans` | `active` | true/false | akses login; dicek saat login |

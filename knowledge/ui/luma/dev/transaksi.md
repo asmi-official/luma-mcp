@@ -49,21 +49,42 @@ Detail aturan: `luma-backend-projek/usecase/order-customer`.
 
 ## Sales Order (`/sales-order`)
 
-"Pesanan partai dari toko online. Terima atau tolak supaya pembeli tahu kelanjutannya." Pencarian "Cari nomor, pembeli, atau nomor
-PO..." dan pilihan cabang.
+"Pesanan partai, dari masuk sampai dikirim." Pencarian "Cari nomor, pembeli, atau nomor PO..." dan pilihan cabang.
 
-- Tab **Menunggu** (dengan jumlahnya), **Diterima**, dan **Ditolak**. Kolom: No. Sales Order, Pembeli, Produk, Cabang, Dipesan, Total, Status.
-- Menekan nomornya membuka detail: produk, total, **Alamat kirim**, **Nomor PO pembeli**, **Catatan**, **Perkiraan siap**, dan **Chat WhatsApp Pembeli**.
-- **Tolak** meminta **Alasan**, yang dibaca pembeli.
+- Tab **Baru**, **Belum Dibayar**, **Dikerjakan**, dan **History**. Angka merah adalah yang perlu dikerjakan; di Belum Dibayar hanya bukti transfer yang perlu dicek.
+- Kolom: No. Sales Order, Pembeli, Produk, Cabang, Dipesan, Harus siap, Total, Status (**Menunggu**, **Belum Dibayar**, **Menunggu Dicek**, **Lunas, Dikerjakan**, **Sudah Dikirim**, **Ditolak**, **Dibatalkan**).
+- Detail: bukti transfer kalau perlu dicek, **Invoice dan link bayar** (terkirim atau belum, **Kirim Ulang**, **Salin**), produk, total, data pembeli, dan **Chat WhatsApp Pembeli**.
+- **Tolak**, **Tidak Sesuai**, dan **Batalkan Pesanan** meminta alasan, yang dibaca customer.
+- **Buat SO**: Nama Customer, Nomor WhatsApp, cabang, produk dan jumlah (minimal sesuai **Minimal order**), Alamat Kirim, nomor PO, catatan. Tombolnya **Kirim Invoice**.
 - **Link Toko**: alamat toko online usaha ini dengan tombol **Salin**. Kalau belum ada cabang Supply Chain atau Keduanya, isinya cara membuka toko.
 
 | Tombol | API |
 |---|---|
-| Ketiga tab | `GET /api/sales-orders` |
+| Keempat tab | `GET /api/sales-orders` |
+| **Kirim Invoice** (Buat SO) | `POST /api/sales-orders` |
 | **Terima Pesanan** | `POST /api/sales-orders/{id}/confirm` |
-| **Ya, Tolak** | `POST /api/sales-orders/{id}/reject` |
+| **Tolak** | `POST /api/sales-orders/{id}/reject` |
+| **Bukti Sesuai** | `POST /api/sales-orders/{id}/transfer/accept` |
+| **Tidak Sesuai** | `POST /api/sales-orders/{id}/transfer/reject` |
+| **Batalkan Pesanan** | `POST /api/sales-orders/{id}/cancel` |
+| **Sudah Dikirim** | `POST /api/sales-orders/{id}/send` |
+| **Kirim Ulang** | `POST /api/sales-orders/{id}/invoice` |
 
 Detail aturan: `luma-backend-projek/usecase/sales-order`.
+
+## Tagihan Sales Order untuk customer (`/tagihan/{id}`)
+
+Dibuka dari link di invoice, tanpa login. Menampilkan status, **Pilih cara bayar**, dan **Rincian pesanan**.
+
+- **Virtual Account**, QRIS, atau E-Wallet: tombol **Bayar Rp...** membuat pembayarannya; halaman berubah sendiri setelah lunas. **Ganti cara bayar** untuk memilih ulang.
+- **Transfer Bank**: nomor rekening dan jumlah dengan tombol **Salin**, unggah foto atau PDF, lalu **Kirim Bukti**. Setelah itu "Bukti sedang dicek".
+- Bukti yang ditolak tampil sebagai "Bukti transfer belum sesuai" dengan alasannya, dan customer bisa mengirim lagi.
+
+| Tombol | API |
+|---|---|
+| Halaman | `GET /api/sales-invoices/{id}` |
+| **Bayar** | `POST /api/sales-invoices/{id}/pay` |
+| **Kirim Bukti** | `POST /api/sales-invoices/{id}/transfer-proof` |
 
 ## Toko online untuk pembeli (`/toko/{id}`)
 
@@ -113,6 +134,10 @@ Order Customer — tombol Sudah Dikirim | memanggil | POST /api/transactions/{id
 Sales Order | memanggil | GET /api/sales-orders
 Sales Order — tombol Terima Pesanan | memanggil | POST /api/sales-orders/{id}/confirm
 Sales Order — tombol Tolak | memanggil | POST /api/sales-orders/{id}/reject
+Sales Order — tombol Buat SO | memanggil | POST /api/sales-orders
+Sales Order — tombol Bukti Sesuai | memanggil | POST /api/sales-orders/{id}/transfer/accept
+Sales Order — tombol Sudah Dikirim | memanggil | POST /api/sales-orders/{id}/send
+Tagihan Sales Order — tombol Kirim Bukti | memanggil | POST /api/sales-invoices/{id}/transfer-proof
 Toko online — tombol Kirim Pesanan | memanggil | POST /api/buyer-orders
 Riwayat Transaksi | memanggil | GET /api/transactions
 Kasir — tombol Tutup Kasir | memanggil | POST /api/cashier-shifts/{id}/close

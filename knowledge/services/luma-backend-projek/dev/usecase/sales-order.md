@@ -1,68 +1,115 @@
-# Sales Order: supplier menjawab pesanan partai — luma-backend-projek
+# Sales Order: pesanan partai dari masuk sampai dikirim — luma-backend-projek
 
 ## Ringkas
 
-Menu **Sales Order** menampilkan pesanan partai dari toko online (`toko-online`). Supplier menerima atau menolaknya, dan pembeli
-melihat jawabannya di halaman **Pesanan**.
+Menu **Sales Order** berisi pesanan partai dari toko online (`toko-online`) dan yang dibuat admin. Customer membayar penuh
+setelah pesanannya diterima, lalu barangnya dikerjakan dan dikirim. SO terpisah dari **Order Customer**, yang hanya untuk menu QR.
 
 ## Untuk user
 
-1. Buka **Sales Order**, tab **Menunggu**. Angka merah adalah jumlah yang belum dijawab. Pesanan baru muncul sendiri.
-2. Pilih pesanannya untuk melihat produk, total, alamat kirim, nomor PO pembeli, dan catatan.
-3. **Chat WhatsApp Pembeli** kalau ada yang perlu ditanyakan.
-4. **Terima Pesanan** kalau sanggup, atau **Tolak** dengan alasan. Alasan dibaca pembeli.
+| Tab | Isi | Yang dilakukan |
+|---|---|---|
+| **Baru** | Pesanan toko online yang belum dijawab | **Terima Pesanan** atau **Tolak** dengan alasan |
+| **Belum Dibayar** | Sudah diterima, menunggu pembayaran penuh | Menunggu, atau mengecek bukti transfer. Angka merah = bukti yang perlu dicek |
+| **Dikerjakan** | Sudah lunas; yang harus siap duluan di atas | **Sudah Dikirim** setelah barangnya dikirim |
+| **History** | Sudah dikirim, ditolak, atau dibatalkan | |
+
+**Membayar (customer)**
+- Setelah diterima, invoice PDF berisi link bayar dikirim ke WhatsApp customer. Link-nya bisa dibuka tanpa akun.
+- Lewat **Midtrans** (QRIS, Virtual Account, atau E-Wallet yang aktif dan cukup batasnya): lunas dengan sendirinya. Nomor VA berlaku 24 jam.
+- Lewat **Transfer Bank** ke rekening cabang: customer mengunggah foto atau PDF bukti di link yang sama, lalu statusnya **Menunggu Dicek**.
+- Begitu lunas, invoice lunas dikirim ke WhatsApp customer.
+
+**Mengecek bukti transfer**
+1. Buka pesanan berstatus **Menunggu Dicek** dan lihat buktinya.
+2. Cocokkan dengan uang yang masuk ke rekening.
+3. **Bukti Sesuai**: pesanan lunas. **Tidak Sesuai** dengan alasan: customer dikabari dan bisa mengirim bukti baru.
+
+Tidak ada tombol untuk menandai lunas tanpa bukti.
+
+**Membuat SO untuk customer**
+1. **Buat SO**, lalu isi nama customer, nomor WhatsApp, cabang, produk, dan jumlahnya. Alamat, nomor PO, dan catatan boleh kosong.
+2. **Kirim Invoice**. SO langsung masuk **Belum Dibayar**, dan customer tidak perlu punya akun.
 
 **Hal lain**
-- **Perkiraan siap** = tanggal diterima ditambah lama pengerjaan produk yang paling lama. Kosong kalau ada produk tanpa lama pengerjaan.
-- Jawaban tidak bisa diubah lagi.
-- **Link Toko** berisi alamat toko untuk dikirim ke pelanggan.
+- **Harus siap** = tanggal lunas ditambah lama pengerjaan produk yang paling lama. Kosong kalau ada produk tanpa lama pengerjaan.
+- **Batalkan Pesanan** hanya untuk yang belum dibayar. Yang sudah lunas dibatalkan dari **Riwayat Transaksi**; uangnya dikembalikan sendiri.
+- Uang SO tercatat di **Riwayat Transaksi** dengan asal **Sales Order**. Stok produk tidak berubah, dan totalnya belum termasuk pajak.
+- Rekening diisi di **Cabang** (`cabang-kelola`), khusus cabang **Supply Chain** atau **Keduanya**.
+- Invoice baru terkirim kalau WhatsApp usaha terhubung (`whatsapp-invoice`). Kalau belum, salin link bayarnya dari detail pesanan.
 - Karyawan melihat menu ini setelah Owner menyalakannya di **Role Pengguna**, dan hanya SO cabang yang boleh ia kelola.
-- Belum ada: pembayaran (DP, tempo), pengiriman bertahap, dan pemotongan stok dari SO.
+- Belum ada: DP dan tempo, surat jalan (DO), pengiriman bertahap, dan pemotongan stok dari SO.
 
 ## Pemicu
 
 | Aksi | API | Sumber |
 |---|---|---|
-| Daftar | `GET /api/sales-orders` | `sales-orders/service.ts` `getSalesOrdersService` |
-| Detail | `GET /api/sales-orders/{id}` | `getSalesOrderService` |
-| **Terima Pesanan** | `POST /api/sales-orders/{id}/confirm` | `confirmSalesOrderService` |
-| **Tolak** | `POST /api/sales-orders/{id}/reject` | `rejectSalesOrderService` |
+| Daftar, detail | `GET /api/sales-orders`, `GET /api/sales-orders/{id}` | `sales-orders/service.ts` |
+| **Buat SO** | `POST /api/sales-orders` | `sales-orders/create.ts` |
+| **Terima Pesanan** | `POST /api/sales-orders/{id}/confirm` | `sales-orders/service.ts` |
+| **Tolak** | `POST /api/sales-orders/{id}/reject` | `sales-orders/service.ts` |
+| **Bukti Sesuai** | `POST /api/sales-orders/{id}/transfer/accept` | `sales-orders/transfer.ts` |
+| **Tidak Sesuai** | `POST /api/sales-orders/{id}/transfer/reject` | `sales-orders/transfer.ts` |
+| **Batalkan Pesanan** | `POST /api/sales-orders/{id}/cancel` | `sales-orders/service.ts` |
+| **Sudah Dikirim** | `POST /api/sales-orders/{id}/send` | `sales-orders/service.ts` |
+| **Kirim Ulang** invoice | `POST /api/sales-orders/{id}/invoice` | `sales-orders/service.ts` |
+| Tagihan customer, tanpa login | `GET /api/sales-invoices/{id}` | `sales-orders/public-invoice.ts` |
+| Bayar lewat Midtrans, tanpa login | `POST /api/sales-invoices/{id}/pay` | `sales-orders/public-invoice.ts` |
+| Kirim bukti transfer, tanpa login | `POST /api/sales-invoices/{id}/transfer-proof` | `sales-orders/public-invoice.ts` |
 
-Semuanya butuh menu `Sales Order`.
+`/api/sales-orders` butuh menu `Sales Order`.
 
 ## Input
 
 | Field | Wajib | Aturan |
 |---|---|---|
-| `status` | Tidak | `waiting`, `confirmed`, atau `rejected` |
-| `company_id` | Tidak | satu cabang; kosong = semua cabang yang boleh dikelola |
-| `search` | Tidak | nomor SO, nama pembeli, atau nomor PO |
-| `reason` | Ya, untuk `reject` | maks. 200 karakter |
+| `status` | Tidak | `waiting`, `confirmed`, `checking`, `paid`, `sent`, `rejected`, `cancelled`, atau `history` |
+| `company_id`, `search` | Tidak | cabang; nomor SO, nama pembeli, atau nomor PO |
+| `reason` | Ya, untuk `reject`, `cancel`, dan `transfer/reject` | maks. 200 karakter |
+| `customer_name`, `customer_phone`, `company_id`, `items` | Ya, untuk Buat SO | jumlah minimal sesuai **Minimal order** produknya |
+| `proof` | Ya, untuk bukti transfer | JPG, PNG, WEBP, atau PDF; maks. 5 MB |
 
 ## Validasi
 
 | No | Kondisi | Pesan error persis | HTTP |
 |---|---|---|---|
 | 1 | SO tidak ada, atau milik usaha atau cabang lain | `Pesanan tidak ditemukan` | 404 |
-| 2 | Alasan kosong | `Alasan penolakan wajib diisi` | 400 |
-| 3 | Sudah dijawab | `Pesanan ini sudah diterima` / `Pesanan ini sudah ditolak` | 409 |
-| 4 | `status` salah | `Status harus salah satu dari: waiting, confirmed, rejected` | 400 |
+| 2 | Langkahnya sudah lewat | `Pesanan ini sudah lunas`, `Pesanan ini sudah dikirim`, `Pesanan ini sudah ditolak`, `Pesanan ini sudah dibatalkan`, atau `Pesanan ini sudah diterima dan menunggu pembayaran` | 409 |
+| 3 | Bukti Sesuai atau Tidak Sesuai tanpa bukti yang menunggu | `Tidak ada bukti transfer yang perlu dicek` | 409 |
+| 4 | Buat SO untuk cabang Layanan & Penjualan | `Cabang ini belum menerima Sales Order. Ubah Jenis Usaha-nya di menu Cabang.` | 409 |
+| 5 | Jumlah di bawah minimal order | `Jumlahnya kurang dari minimal order: {produk} minimal {jumlah} {satuan}` | 409 |
+| 6 | Link tagihan salah | `Tagihan tidak ditemukan` | 404 |
+| 7 | Membayar padahal bukti sebelumnya belum dijawab | `Bukti transfer Anda masih dicek penjual` | 409 |
+| 8 | Membayar pesanan yang tidak menunggu pembayaran | `Pesanan ini tidak menunggu pembayaran. Muat ulang halamannya.` | 409 |
+| 9 | File bukti salah | `Bukti transfer harus berupa JPG, PNG, WEBP, atau PDF` | 400 |
+| 10 | Cabang tanpa rekening | `Penjual ini tidak menerima transfer bank. Pilih cara bayar lain.` | 409 |
+| 11 | Lebih dari 5 percobaan bayar per menit | `Terlalu sering mencoba. Coba lagi dalam {n} detik.` | 429 |
+| 12 | Kirim Ulang saat WhatsApp usaha belum terhubung | `WhatsApp usaha belum terhubung. Owner bisa menghubungkannya di Metode Pembayaran` | 409 |
 
 ## Status
 
 | Nilai | Di layar | Berikutnya |
 |---|---|---|
 | `waiting` | Menunggu | `confirmed` atau `rejected` |
-| `confirmed` | Diterima | — |
+| `confirmed` | Belum Dibayar, atau Menunggu Dicek kalau bukti transfernya belum dijawab | `paid` atau `cancelled` |
+| `paid` | Lunas, Dikerjakan | `sent`, atau `cancelled` lewat Batalkan Transaksi |
+| `sent` | Sudah Dikirim | `cancelled` lewat Batalkan Transaksi |
 | `rejected` | Ditolak | — |
+| `cancelled` | Dibatalkan | — |
 
 ## Kasus
 
-- **Pesanan ini sudah diterima**: karyawan lain sudah menjawabnya. Muat ulang halamannya.
-- **Telanjur menolak**: minta pembeli memesan lagi dari toko.
+- **Customer tidak menerima invoice**: hubungkan WhatsApp usaha, lalu **Kirim Ulang**, atau salin link bayarnya.
+- **QRIS atau e-wallet tidak muncul di tagihan**: totalnya di atas batas metode itu (QRIS Rp10 juta). Pakai Virtual Account atau transfer.
+- **Transfer Bank tidak muncul di tagihan**: rekening cabangnya belum diisi di menu **Cabang**.
+- **Customer mengganti cara bayar**: pembayaran Midtrans sebelumnya ditutup. Kalau ternyata sudah dibayar, pesanannya tetap lunas.
+- **Notifikasi Pembayaran ganda**: customer membayar SO yang sudah lunas. Kembalikan uangnya lewat **Riwayat Transaksi**.
+- **Telanjur menolak**: buat SO baru untuk customer itu, atau minta ia memesan lagi.
 
 ```relasi
 Transaksi | berisi | Sales Order
 Sales Order | diatur di | Role Pengguna
-Pesanan ini sudah diterima | muncul saat | Sales Order sudah dijawab
+Sales Order | lalu | Riwayat Transaksi
+Sales Order | membutuhkan | Harga partai
+Pesanan ini sudah lunas | muncul saat | Sales Order sudah dibayar
 ```

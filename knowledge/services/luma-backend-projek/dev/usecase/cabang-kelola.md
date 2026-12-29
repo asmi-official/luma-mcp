@@ -53,6 +53,7 @@ detail, ringkasan, dan angka hari ini butuh menu **Cabang**.
 | `open_time`, `close_time` | Ya | `HH:mm` atau `HH:mm:ss`, disimpan `HH:mm:ss` | |
 | `tax_rate` | Tidak | 0 sampai 100, paling banyak 2 angka desimal | Pajak penjualan dalam persen, bawaan 0 |
 | `business_type_id` | Tidak | id flex_params `BUSINESS_TYPE` | Jenis Usaha, bawaan `Layanan & Penjualan` |
+| `bank_name`, `bank_account_no`, `bank_account_name` | Tidak | diisi ketiganya atau dikosongkan semua; nomor 5 sampai 30 digit | Rekening Pembayaran untuk transfer Sales Order, tampil di form untuk cabang Supply Chain dan Keduanya |
 | `manager` | Tidak | objek; bila dikirim semua field-nya wajib | Akun pengelola |
 | `manager.username`, `manager.full_name`, `manager.email`, `manager.password`, `manager.role`, `manager.phone` | Ya (dalam `manager`) | email/username/phone unik di `users` | `role` = nama role dari menu Role Pengguna |
 
