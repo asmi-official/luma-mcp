@@ -36,7 +36,7 @@ dan siapa pun yang memindai QR-nya melihat isi asli yang tersimpan di Luma. PDF 
 | **Unduh Invoice** (customer, tanpa login) | `GET /api/sales-invoices/{id}/pdf` | `sales-orders/public-invoice.ts` |
 | **Unduh Surat Jalan** (customer, tanpa login) | `GET /api/delivery-notes/{id}/pdf` | `delivery-orders/public-note.ts` |
 
-`kind`: `so` (invoice), `do` (surat jalan), `po` (Purchase Order), atau `rt` (return, hanya yang sudah pernah disetujui). `code` hanya untuk mengecek, berbeda dari id di link tagihan, surat jalan, dan halaman persetujuan.
+`kind`: `so` (invoice), `do` (surat jalan), `po` (Purchase Order), `bb` (bukti pembayaran PO, sesudah uangnya dipastikan diterima), atau `rt` (return, hanya yang sudah pernah disetujui). `code` hanya untuk mengecek, berbeda dari id di link tagihan, surat jalan, dan halaman persetujuan.
 
 ## Validasi
 

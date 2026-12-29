@@ -77,6 +77,7 @@ Menu `Evaluasi` dan `Iklan` sudah punya tempat di urutan menu tetapi belum ada h
 |---|---|
 | `/login`, `/register` | Masuk dan daftar (area akun.md) |
 | `/surat-jalan/{id}` | Surat jalan satu DO untuk customer, tanpa login (area transaksi.md) |
+| `/bukti-bayar/{id}` | Supplier mengecek uang pembayaran PO, tanpa login (area supply-chain.md) |
 | `/cek/{jenis}/{kode}` | Cek keaslian dokumen dari QR, tanpa login (area transaksi.md) |
 | `/tagihan/{id}` | Tagihan satu Sales Order untuk customer, tanpa login (area transaksi.md) |
 | `/toko/{id}` | Toko online partai satu supplier, tanpa login (area transaksi.md) |

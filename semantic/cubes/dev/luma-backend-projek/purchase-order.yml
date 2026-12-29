@@ -73,11 +73,16 @@ cubes:
         type: string
       - name: pembayaran
         title: Pembayaran
+        description: Lunas = uangnya dipastikan supplier, atau dikonfirmasi otomatis sesudah 3 hari
         type: string
         case:
           when:
             - sql: "{CUBE}.status = 'cancelled'"
               label: Dibatalkan
+            - sql: "EXISTS (SELECT 1 FROM public.purchase_payments p WHERE p.purchase_order_id = {CUBE}.id AND p.cancelled_at IS NULL AND p.received_at IS NULL AND p.denied_at IS NOT NULL)"
+              label: Uang Belum Diterima
+            - sql: "EXISTS (SELECT 1 FROM public.purchase_payments p WHERE p.purchase_order_id = {CUBE}.id AND p.cancelled_at IS NULL AND p.received_at IS NULL)"
+              label: Dibayar, Menunggu Dicek
             - sql: "{CUBE}.paid_at IS NOT NULL"
               label: Lunas
             - sql: "{CUBE}.paid_at IS NULL"
@@ -141,8 +146,8 @@ cubes:
     segments:
       - name: berjalan
         title: Berjalan
-        description: Barangnya belum lengkap atau belum dibayar
-        sql: "{CUBE}.status IN ('ordered', 'partial') OR ({CUBE}.status = 'received' AND {CUBE}.paid_at IS NULL)"
+        description: Barangnya belum lengkap atau belum lunas
+        sql: "{CUBE}.status IN ('ordered', 'partial') OR ({CUBE}.status = 'received' AND ({CUBE}.paid_at IS NULL OR EXISTS (SELECT 1 FROM public.purchase_payments p WHERE p.purchase_order_id = {CUBE}.id AND p.cancelled_at IS NULL AND p.received_at IS NULL)))"
       - name: menunggu_barang
         title: Menunggu barang
         sql: "{CUBE}.status IN ('ordered', 'partial')"
