@@ -199,7 +199,32 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Bukti transfer Anda masih dicek penjual` | 409 | `sales-order` | Bukti sebelumnya belum dijawab | Tunggu jawaban penjual |
 | `Bukti transfer harus berupa JPG, PNG, WEBP, atau PDF` | 400 | `sales-order` | Jenis file salah | Kirim foto atau PDF |
 | `Penjual ini tidak menerima transfer bank. Pilih cara bayar lain.` | 409 | `sales-order` | Rekening cabang belum diisi | Pilih cara bayar lain |
-| `DO hanya bisa dibuat untuk Sales Order yang sudah lunas dan belum selesai dikirim` | 409 | `delivery-order` | SO belum lunas, sudah selesai, atau batal | Tunggu pembayaran, atau muat ulang |
+| `DO hanya bisa dibuat untuk Sales Order yang sudah lunas, atau yang DP dan Tempo-nya sudah berjalan, dan belum selesai dikirim` | 409 | `delivery-order` | SO belum lunas, sudah selesai, atau batal | Tunggu pembayaran atau persetujuan customer, atau muat ulang |
+| `Sisa pembayarannya harus lunas dulu sebelum barang dikirim` | 409 | `delivery-order` | DP yang sisanya disepakati dibayar sebelum dikirim | Tagih sisanya dulu |
+| `DO ditahan karena {no. SO} milik customer ini sudah lewat jatuh tempo. Tagih dulu, atau minta Owner mengizinkan kirim` | 409 | `delivery-order` | Customer punya tagihan lain yang telat | Tagih yang telat, atau Owner menekan **Izinkan Kirim** |
+| `DO untuk pesanan ini tidak sedang ditahan` | 409 | `sales-order` | Izinkan Kirim padahal tidak ada yang menahan | Muat ulang, lalu Buat DO |
+| `Customer ini belum boleh berhutang. Owner bisa memberi batas hutang di menu Hutang Piutang` | 409 | `sales-order` | Tempo atau DP dengan sisa setelah diterima, tanpa batas hutang | Owner memberi batas hutang, atau pilih cara bayar lain |
+| `Melebihi batas hutang customer ini. Hutang pesanan ini Rp{jumlah}, sisa batasnya Rp{jumlah}` | 409 | `sales-order` | Hutang customer jadi lewat batasnya | Naikkan batasnya, atau pilih cara bayar lain |
+| `Nominal DP wajib diisi dalam rupiah` | 400 | `sales-order` | DP kosong | Isi nominalnya |
+| `DP harus lebih kecil dari totalnya. Kalau dibayar semua di muka, pilih Lunas` | 400 | `sales-order` | DP sama dengan atau lebih dari total | Kecilkan DP, atau pilih Lunas |
+| `Jatuh tempo harus 1 sampai 365 hari` | 400 | `sales-order` | Hari jatuh tempo kosong atau terlalu lama | Isi 1 sampai 365 |
+| `Pilih kapan sisanya dibayar` | 400 | `sales-order` | Waktu pelunasan belum dipilih | Pilih sebelum dikirim atau setelah diterima |
+| `Pilih DP kembali atau hangus kalau customer batal` | 400 | `sales-order` | Nasib DP belum dipilih | Pilih salah satu |
+| `Pilih siapa yang membatalkan` | 400 | `sales-order` | Membatalkan pesanan yang DP-nya sudah masuk | Pilih Customer atau Kami |
+| `Sudah ada uang yang masuk, jadi cara bayarnya tidak bisa diubah` | 409 | `sales-order` | Ubah Cara Bayar sesudah ada pembayaran | Batalkan dan buat SO baru kalau memang harus diubah |
+| `Setujui dulu cara bayarnya, lalu bayar` | 409 | `sales-order` | Customer membayar sebelum setuju | Tekan Saya Setuju dulu |
+| `Syaratnya baru saja diubah penjual. Muat ulang halamannya lalu cek lagi` | 409 | `sales-order` | Penjual mengganti syaratnya saat customer membuka halaman | Muat ulang, cek, lalu setujui |
+| `Pesanan ini tidak menunggu persetujuan. Muat ulang halamannya` | 409 | `sales-order` | Sudah disetujui atau dibatalkan | Muat ulang |
+| `Barangnya sudah ada yang dikirim. Batalkan sisanya lewat menu Return` | 409 | `sales-order` | Batalkan Pesanan sesudah ada DO | Buat Return Tidak Bisa Dipenuhi |
+| `Hanya untuk pesanan yang semua barangnya sudah diterima dan belum lunas` | 409 | `hutang-piutang` | Beri Waktu atau Tidak Bisa Ditagih terlalu awal, atau sudah lunas | Muat ulang |
+| `Jatuh tempo baru harus sesudah yang sekarang dan belum lewat` | 400 | `hutang-piutang` | Tanggal barunya tidak mundur | Pilih tanggal sesudahnya |
+| `Batas hutang wajib diisi dalam rupiah` | 400 | `hutang-piutang` | Batas kosong | Isi angkanya, atau pilih Tidak |
+| `Customer tidak ditemukan` | 404 | `hutang-piutang` | Nomornya belum pernah memesan dan belum punya batas | Cek nomornya |
+| `Hanya Owner yang dapat mengatur batas hutang` | 403 | `hutang-piutang` | Karyawan mengubah batas; pesan serupa untuk mengubah jatuh tempo, menghapus tagihan, dan mengizinkan kirim | Minta Owner |
+| `Tagihannya baru saja berubah. Muat ulang halamannya` | 409 | `purchase-order` | Tagihan PO berubah saat form Bayar terbuka | Muat ulang, lalu bayar jumlah yang baru |
+| `Return ini sudah memotong tagihan customer, jadi tidak bisa dibatalkan` | 409 | `return-penjualan` | Return sudah resmi dan memotong tagihan | Tagih sisanya yang baru |
+| `Return ini sudah memotong hutang ke supplier, jadi tidak bisa dibatalkan` | 409 | `return-pembelian` | Return sudah resmi dan memotong hutang | Bayar sisa hutang yang baru |
+| `Ada bukti transfer customer yang belum dicek penjual. Return ini bisa disetujui sesudah itu` | 409 | `return-penjualan` | Customer baru mengirim bukti transfer | Penjual mengecek buktinya dulu |
 | `{produk} tinggal {jumlah} {satuan} yang belum dikirim` | 409 | `delivery-order` | Jumlahnya melebihi sisa SO | Kurangi jumlahnya |
 | `Isi jumlah yang dikirim minimal untuk 1 produk` | 400 | `delivery-order` | Semua jumlah 0 | Isi jumlahnya |
 | `Foto surat jalan harus berupa JPG, PNG, WEBP, atau PDF` | 400 | `delivery-order` | Jenis file salah | Unggah foto |
@@ -220,7 +245,7 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `{produk} dari DO ini tinggal {jumlah} {satuan} yang bisa dikembalikan` | 409 | `return-penjualan` | Melebihi yang diterima, atau sebagian sudah di-return | Kurangi jumlahnya |
 | `Sales Order ini sudah dibatalkan dan uangnya sudah dikembalikan` | 409 | `return-penjualan` | Transaksi SO-nya sudah dibatalkan | Tidak perlu return lagi |
 | `{produk} tinggal {jumlah} {satuan} yang belum dikirim` | 409 | `return-penjualan` | Melebihi yang belum masuk DO atau return lain | Kurangi jumlahnya, atau batalkan DO yang belum jalan |
-| `Hanya Sales Order yang sudah lunas dan belum selesai dikirim yang bisa dikembalikan uangnya` | 409 | `return-penjualan` | SO belum lunas atau semua barangnya sudah dikirim | Barang yang rusak: pilih Barang Rusak dari DO-nya |
+| `Hanya Sales Order yang sudah berjalan dan belum selesai dikirim yang bisa dikembalikan uangnya` | 409 | `return-penjualan` | SO belum lunas atau semua barangnya sudah dikirim | Barang yang rusak: pilih Barang Rusak dari DO-nya |
 | `Uang {no. SO} dikembalikan lewat menu Return, dengan persetujuan customer` | 409 | `return-penjualan` | Batalkan Transaksi untuk Sales Order | Buka transaksinya, tekan Kembalikan Uang lewat Return |
 | `Return ini belum resmi, masih menunggu persetujuan {customer/supplier}` | 409 | `return-penjualan`, `return-pembelian` | Uang atau barang pengganti dicatat sebelum disetujui | Tunggu disetujui lewat link, atau catat persetujuannya beserta bukti |
 | `Return ini belum resmi, {customer/supplier} minta jumlahnya diubah` | 409 | `return-penjualan`, `return-pembelian` | Permintaan ubahnya belum dijawab | Tekan Ubah Jumlah, lalu kirim lagi |
@@ -247,7 +272,6 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Barang PO ini sudah selesai diterima. Untuk membeli lagi, buat PO baru` | 409 | `purchase-order` | PO sudah lengkap | Buat PO baru |
 | `Yang ditolak tidak boleh lebih dari yang datang` | 400 | `purchase-order` | Jumlah ditolak salah | Perbaiki jumlahnya |
 | `Uang yang masuk wajib diisi dalam rupiah` | 400 | `sales-order` | Jumlah transfer kosong atau tidak bulat | Isi uang yang masuk di rekening |
-| `Pesanan ini sudah dibayar sebagian dengan transfer. Kirim sisanya dengan transfer juga.` | 409 | `sales-order` | Sisa tagihan tidak bisa lewat Midtrans | Transfer sisanya |
 | `Ada bukti transfer yang belum dicek. Cek dulu uangnya, lalu batalkan` | 409 | `sales-order` | SO dibatalkan sebelum buktinya dijawab | Jawab bukti transfernya |
 | `Kelebihan transfernya sudah dikembalikan` | 409 | `sales-order` | Sudah dicatat orang lain | Muat ulang |
 | `Yang diterima tidak boleh lebih dari yang dikirim` | 400 | `delivery-order` | Jumlah diterima salah | Perbaiki jumlahnya |
@@ -267,7 +291,6 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Supplier ini sudah punya Purchase Order. Nonaktifkan saja supaya tidak bisa dipesan lagi` | 409 | `supplier-kelola` | Supplier dihapus padahal punya PO | Nonaktifkan |
 | `Pengeluaran ini tercatat dari Purchase Order, jadi tidak bisa dihapus` | 409 | `pengeluaran-pembelian` | Dicatat otomatis dari PO | Urus lewat PO-nya |
 | `Stok {barang} dari PO ini di Inventory tinggal {jumlah} {satuan}` | 409 | `return-pembelian` | Sebagian barangnya sudah terpakai | Kurangi jumlah yang dikembalikan |
-| `PO ini belum dibayar, jadi belum ada uang yang bisa kembali. Pilih barang pengganti` | 409 | `return-pembelian` | Uang Kembali dipilih untuk PO yang belum dibayar | Pilih Barang Pengganti |
 | `Nomor rekening harus 5 sampai 30 digit angka` | 400 | `cabang-kelola` | Nomor rekening salah ketik | Isi angkanya saja |
 | `QRIS maksimal Rp10.000.000. Pilih bank atau metode lain` | 400 | `transaksi-kasir`, `menu-pelanggan`, `sales-order` | Total di atas batas metode Midtrans itu | Pilih metode lain |
 | `Rentang tanggal terlalu panjang` | 400 | `transaksi-kasir`, `bantuan-masukan` | Periode lebih dari 90 hari | Pilih periode lebih pendek |

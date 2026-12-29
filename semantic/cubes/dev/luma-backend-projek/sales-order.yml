@@ -9,7 +9,7 @@ cubes:
     sql_table: public.sales_orders
     meta:
       service: luma-backend-projek
-      topics: grosir, SO, pembeli langganan, nomor PO, jatuh tempo kirim
+      topics: grosir, SO, pembeli langganan, nomor PO, DP, tempo, piutang
 
     joins:
       - name: companies
@@ -68,10 +68,16 @@ cubes:
               label: Baru Dibayar Sebagian
             - sql: "{CUBE}.status = 'confirmed'"
               label: Belum Dibayar
-            - sql: "{CUBE}.status = 'paid'"
+            - sql: "{CUBE}.status = 'paid' AND {CUBE}.paid_at IS NOT NULL"
               label: Lunas, Dikerjakan
+            - sql: "{CUBE}.status = 'paid'"
+              label: Dikerjakan, Belum Lunas
+            - sql: "{CUBE}.status = 'sent' AND {CUBE}.written_off_at IS NOT NULL"
+              label: Tidak Tertagih
+            - sql: "{CUBE}.status = 'sent' AND {CUBE}.paid_at IS NULL"
+              label: Barang Diterima, Belum Lunas
             - sql: "{CUBE}.status = 'sent'"
-              label: Sudah Dikirim
+              label: Selesai
             - sql: "{CUBE}.status = 'rejected'"
               label: Ditolak
             - sql: "{CUBE}.status = 'cancelled'"
@@ -124,13 +130,13 @@ cubes:
         sql: "{CUBE}.is_test"
         type: boolean
       - name: sudah_ditransfer
-        title: Sudah ditransfer
-        description: Uang transfer yang sudah dicocokkan, termasuk kelebihannya. 0 untuk pembayaran Midtrans
+        title: Uang yang sudah masuk
+        description: Transfer yang sudah dicocokkan, termasuk kelebihannya, dan DP atau pelunasan lewat Midtrans. 0 untuk SO yang dibayar penuh sekali lewat Midtrans
         sql: "(SELECT COALESCE(SUM(t.amount), 0) FROM public.sales_order_transfers t WHERE t.sales_order_id = {CUBE}.id)"
         type: number
       - name: uang_harus_kembali
         title: Uang customer yang harus dikembalikan
-        description: Kelebihan transfer, atau transfer SO yang batal. Bukan penjualan; kosong = tidak ada
+        description: Kelebihan transfer, atau uang SO yang batal selain DP yang hangus. Bukan penjualan; kosong = tidak ada
         sql: "{CUBE}.refund_due"
         type: number
       - name: uang_dikembalikan
@@ -144,7 +150,58 @@ cubes:
         sql: "{CUBE}.total"
         type: number
 
+      - name: cara_bayar
+        title: Cara bayar
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.payment_term = 'full'"
+              label: Lunas
+            - sql: "{CUBE}.payment_term = 'deposit'"
+              label: DP
+            - sql: "{CUBE}.payment_term = 'tempo'"
+              label: Tempo
+          else:
+            label: Lainnya
+      - name: nominal_dp
+        title: Nominal DP
+        description: DP yang disepakati; kosong kalau bukan DP
+        sql: "{CUBE}.deposit_amount"
+        type: number
+      - name: jatuh_tempo
+        title: Jatuh tempo
+        description: Dihitung sejak semua barang diterima; kosong = belum diterima semua, atau tidak memakai tempo
+        sql: "{CUBE}.due_date::timestamp"
+        type: time
+      - name: sisa_tagihan
+        title: Sisa tagihan
+        description: Setelah dikurangi uang yang masuk dan potongan dari return. 0 kalau lunas atau ditutup
+        sql: "CASE WHEN {CUBE}.paid_at IS NOT NULL OR {CUBE}.written_off_at IS NOT NULL OR {CUBE}.status NOT IN ('confirmed', 'paid', 'sent') THEN 0 ELSE GREATEST(0, ROUND({CUBE}.total) - {CUBE}.credit_amount - {sudah_ditransfer}) END"
+        type: number
+      - name: hari_telat
+        title: Telat berapa hari
+        description: 0 = belum lewat jatuh tempo atau sudah lunas
+        sql: "CASE WHEN {CUBE}.paid_at IS NULL AND {CUBE}.written_off_at IS NULL THEN GREATEST(0, (NOW() AT TIME ZONE 'Asia/Jakarta')::date - {CUBE}.due_date) ELSE 0 END"
+        type: number
+      - name: batas_hutang
+        title: Batas hutang customer
+        description: Batas untuk nomor WhatsApp ini di semua cabang, bukan per SO; jangan dijumlahkan. 0 = tidak boleh berhutang
+        sql: "COALESCE((SELECT c.credit_limit FROM public.customer_credits c WHERE c.owner_id = {CUBE}.owner_id AND c.phone = {CUBE}.contact_phone), 0)"
+        type: number
+      - name: alasan_tidak_tertagih
+        title: Alasan tidak bisa ditagih
+        sql: "{CUBE}.written_off_reason"
+        type: string
+
     segments:
+      - name: piutang_berjalan
+        title: Piutang
+        description: DP dan Tempo yang sudah dikerjakan atau dikirim dan belum lunas, sama dengan tab Piutang di menu Hutang Piutang
+        sql: "{CUBE}.payment_term <> 'full' AND {CUBE}.paid_at IS NULL AND {CUBE}.written_off_at IS NULL AND {CUBE}.status IN ('paid', 'sent') AND NOT {CUBE}.is_test"
+      - name: telat_bayar
+        title: Lewat jatuh tempo
+        description: Pakai bersama measure piutang
+        sql: "{CUBE}.paid_at IS NULL AND {CUBE}.written_off_at IS NULL AND {CUBE}.due_date < (NOW() AT TIME ZONE 'Asia/Jakarta')::date"
       - name: belum_dijawab
         title: Belum dijawab
         description: Masih di tab Baru menu Sales Order
@@ -156,7 +213,7 @@ cubes:
         type: count
       - name: jumlah_diterima
         title: Jumlah diterima
-        description: Belum dibayar, dikerjakan, atau sudah dikirim
+        description: Belum dibayar, dikerjakan, atau selesai
         type: count
         filters:
           - sql: "{CUBE}.status IN ('confirmed', 'paid', 'sent')"
@@ -169,16 +226,31 @@ cubes:
           - sql: "{CUBE}.status IN ('confirmed', 'paid', 'sent')"
       - name: jumlah_belum_dibayar
         title: Jumlah belum dibayar
+        description: Belum dikerjakan. Yang sudah dikerjakan tetapi belum lunas ada di piutang
         type: count
         filters:
           - sql: "{CUBE}.status = 'confirmed'"
       - name: nilai_belum_dibayar
         title: Nilai belum dibayar
-        description: Sudah dikurangi yang ditransfer sebagian
-        sql: "{CUBE}.total - {sudah_ditransfer}"
+        description: Belum dikerjakan, sudah dikurangi uang yang masuk. Bukan piutang
+        sql: "{sisa_tagihan}"
         type: sum
         filters:
           - sql: "{CUBE}.status = 'confirmed'"
+      - name: piutang
+        title: Piutang
+        description: Sisa tagihan DP dan Tempo yang sudah dikerjakan atau dikirim. Belum termasuk di omzet
+        sql: "{sisa_tagihan}"
+        type: sum
+        filters:
+          - sql: "{CUBE}.payment_term <> 'full' AND {CUBE}.paid_at IS NULL AND {CUBE}.written_off_at IS NULL AND {CUBE}.status IN ('paid', 'sent') AND NOT {CUBE}.is_test"
+      - name: dp_hangus
+        title: Uang masuk dari pesanan yang batal
+        description: DP hangus, dan uang yang sempat masuk dari tagihan yang tidak bisa ditagih. Bukan penjualan
+        sql: "{CUBE}.deposit_forfeited"
+        type: sum
+        filters:
+          - sql: "NOT {CUBE}.is_test"
       - name: uang_belum_kembali
         title: Uang customer yang belum dikembalikan
         sql: "{CUBE}.refund_due"
@@ -187,7 +259,7 @@ cubes:
           - sql: "{CUBE}.refunded_at IS NULL"
       - name: jumlah_dikerjakan
         title: Jumlah sedang dikerjakan
-        description: Sudah lunas dan belum semua barangnya diterima
+        description: Lunas, DP sudah masuk, atau Tempo disetujui, dan belum semua barangnya diterima
         type: count
         filters:
           - sql: "{CUBE}.status = 'paid'"
@@ -197,7 +269,7 @@ cubes:
         sql: "{CUBE}.total"
         type: sum
         filters:
-          - sql: "{CUBE}.status IN ('paid', 'sent')"
+          - sql: "{CUBE}.status IN ('paid', 'sent') AND {CUBE}.paid_at IS NOT NULL"
       - name: nilai_menunggu
         title: Nilai pesanan menunggu
         sql: "{CUBE}.total"

@@ -777,7 +777,7 @@ cubes:
       JOIN public.marketing_social_accounts a ON a.id = s.social_account_id AND a.deleted_at IS NULL
     meta:
       service: luma-backend-projek
-      topics: pengikut, jangkauan, siapa yang melihat konten
+      topics: pengikut, siapa yang melihat konten
 
     joins:
       - name: marketing_social_accounts

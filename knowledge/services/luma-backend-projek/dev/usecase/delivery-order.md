@@ -2,10 +2,10 @@
 
 ## Ringkas
 
-**Delivery Order (DO)** mencatat satu pengiriman dari satu Sales Order yang sudah lunas (`sales-order`). Satu SO boleh punya
+**Delivery Order (DO)** mencatat satu pengiriman dari satu Sales Order yang sudah lunas, atau yang DP atau Tempo-nya sudah berjalan (`sales-order`). Satu SO boleh punya
 beberapa DO kalau dikirim bertahap, dibawa tim sendiri atau lewat jasa angkut (Grab, Lalamove, dan lainnya; datanya diisi
 sendiri, tanpa integrasi). DO selesai setelah foto surat jalan yang ditandatangani customer diunggah, dan SO-nya
-menjadi **Sudah Dikirim** sendiri setelah semua barangnya diterima.
+menjadi **Selesai** sendiri (atau **Barang Diterima** kalau belum lunas) setelah semua barangnya diterima.
 
 ## Untuk user
 
@@ -88,7 +88,7 @@ Selain yang tanpa login, semuanya butuh menu `Sales Order`. Untuk DO yang sudah 
 |---|---|---|---|
 | 1 | Semua jumlah 0 | `Isi jumlah yang dikirim minimal untuk 1 produk` | 400 |
 | 2 | Melebihi sisa yang belum dikirim | `{produk} tinggal {jumlah} {satuan} yang belum dikirim` | 409 |
-| 3 | SO belum lunas, sudah selesai dikirim, atau dibatalkan | `DO hanya bisa dibuat untuk Sales Order yang sudah lunas dan belum selesai dikirim` | 409 |
+| 3 | SO belum lunas, sudah selesai dikirim, atau dibatalkan | `DO hanya bisa dibuat untuk Sales Order yang sudah lunas, atau yang DP dan Tempo-nya sudah berjalan, dan belum selesai dikirim` | 409 |
 | 4 | Alamat atau penerima kosong | `Alamat kirim wajib diisi`, `Nama penerima wajib diisi` | 400 |
 | 5 | File foto salah | `Foto surat jalan harus berupa JPG, PNG, WEBP, atau PDF` | 400 |
 | 6 | Foto lebih dari 10 MB | `Ukuran foto maksimal 10 MB` | 400 |
@@ -105,6 +105,8 @@ Selain yang tanpa login, semuanya butuh menu `Sales Order`. Untuk DO yang sudah 
 | 17 | Membatalkan tanpa menjawab sudah dibuat atau belum | `Pilih dulu pesanannya sudah dibuat atau belum` | 400 |
 | 18 | Jumlah diterima atau kembali terlalu besar | `Yang diterima tidak boleh lebih dari yang dikirim`, `Yang kembali tidak boleh lebih dari yang tidak diterima`, `Yang kembali tidak boleh lebih dari yang dikirim` | 400 |
 | 19 | Tidak ada satu pun yang diterima | `Kalau tidak ada barang yang diterima, batalkan DO ini` | 400 |
+| 20 | DP yang sisanya disepakati dibayar sebelum dikirim, belum lunas | `Sisa pembayarannya harus lunas dulu sebelum barang dikirim` | 409 |
+| 21 | Customer punya tagihan lain yang lewat jatuh tempo | `DO ditahan karena {no. SO} milik customer ini sudah lewat jatuh tempo. Tagih dulu, atau minta Owner mengizinkan kirim` | 409 |
 
 ## Status
 
@@ -130,5 +132,5 @@ Delivery Order | membutuhkan | Stok produk
 Delivery Order | membutuhkan | foto surat jalan yang ditandatangani
 Delivery Order | sama dengan | surat jalan
 Delivery Order | lalu | Pengeluaran
-DO hanya bisa dibuat untuk Sales Order yang sudah lunas dan belum selesai dikirim | muncul saat | Sales Order belum lunas
+DO hanya bisa dibuat untuk Sales Order yang sudah lunas, atau yang DP dan Tempo-nya sudah berjalan, dan belum selesai dikirim | muncul saat | Sales Order belum lunas
 ```

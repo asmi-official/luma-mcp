@@ -17,7 +17,10 @@ Barang rusak dari Purchase Order (`purchase-order`) dikembalikan ke supplier lew
 **Barang pengganti**: saat datang, tekan **Terima Pengganti**, isi jumlahnya, foto surat jalan, dan penerimanya. Stok bertambah lagi tanpa tagihan
 baru. Return **Selesai** setelah semuanya datang.
 
-**Uang kembali**: hanya untuk PO yang sudah dibayar. Jumlahnya sudah terkunci sesuai persetujuan. Unggah **Bukti transfer dari supplier**, lalu
+**Potong Tagihan**: untuk PO yang belum lunas. Nilainya memotong hutang ke supplier, dan return langsung **Selesai** begitu disetujui, tanpa transfer.
+Kalau nilainya melebihi sisa hutang, hanya selebihnya yang dikembalikan supplier.
+
+**Uang kembali**: untuk PO yang sudah lunas. Jumlahnya sudah terkunci sesuai persetujuan. Unggah **Bukti transfer dari supplier**, lalu
 **Simpan, Return Selesai**. Total **Pengeluaran** berkurang sebesar uang itu pada tanggal hari itu.
 
 Return yang resmi terkunci dan tidak bisa dihapus. **Batalkan Return** wajib alasan dan hanya bisa sebelum penggantinya datang. Kalau sudah resmi, stoknya kembali seperti semula. Supplier ikut dikabari.
@@ -48,7 +51,7 @@ Selain link persetujuan, semuanya butuh menu `Return`, dan karyawan hanya meliha
 |---|---|---|---|
 | 1 | Melebihi yang datang dikurangi yang sudah di-return | `{barang} dari PO ini tinggal {jumlah} {satuan} yang bisa dikembalikan` | 409 |
 | 2 | Barangnya sudah terpakai | `Stok {barang} dari PO ini di Inventory tinggal {jumlah} {satuan}` | 409 |
-| 3 | Uang kembali untuk PO yang belum dibayar | `PO ini belum dibayar, jadi belum ada uang yang bisa kembali. Pilih barang pengganti` | 409 |
+| 3 | Membatalkan return yang sudah memotong hutang | `Return ini sudah memotong hutang ke supplier, jadi tidak bisa dibatalkan` | 409 |
 | 4 | Pengganti melebihi yang rusak | `{barang} pengganti tinggal {jumlah} {satuan} yang belum datang` | 409 |
 | 5 | Langkah tidak sesuai kesepakatan | `Return ini diselesaikan dengan uang kembali`, `Return ini diselesaikan dengan barang pengganti` | 409 |
 | 6 | Batal padahal pengganti sudah datang | `Barang penggantinya sudah mulai datang, jadi return ini tidak bisa dibatalkan` | 409 |

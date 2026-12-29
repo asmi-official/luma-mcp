@@ -91,9 +91,19 @@ cubes:
         type: string
       - name: refund_amount
         title: Uang yang disepakati
-        description: Kosong untuk barang pengganti. Sudah ditransfer kalau statusnya Selesai
+        description: Kosong untuk barang pengganti. Termasuk yang memotong tagihan
         sql: "{CUBE}.refund_amount"
         type: number
+      - name: potong_tagihan
+        title: Memotong tagihan
+        description: Bagian yang memotong tagihan SO yang belum lunas, jadi tidak ditransfer
+        sql: "{CUBE}.offset_amount"
+        type: number
+      - name: dihitung
+        title: Waktu mengurangi penjualan
+        description: Saat uangnya dikembalikan, atau saat SO-nya lunas kalau return-nya lebih dulu. Kosong = belum mengurangi penjualan
+        sql: "{CUBE}.counted_at"
+        type: time
       - name: diterbitkan
         title: Waktu dibuat
         sql: "{CUBE}.created_at"
@@ -149,11 +159,11 @@ cubes:
           - sql: "{CUBE}.status IN ('proposed', 'revising', 'open')"
       - name: uang_kembali
         title: Uang yang dikembalikan lewat return
-        description: Mengurangi penjualan di tanggal diselesaikan. Tanpa pesanan tes (Midtrans Sandbox)
+        description: Mengurangi penjualan di tanggal dihitung, termasuk yang memotong tagihan. Tanpa pesanan tes (Midtrans Sandbox)
         sql: "{CUBE}.refund_amount"
         type: sum
         filters:
-          - sql: "{CUBE}.status = 'done' AND NOT {CUBE}.is_test"
+          - sql: "{CUBE}.status = 'done' AND {CUBE}.counted_at IS NOT NULL AND NOT {CUBE}.is_test"
 
   - name: return_order_items
     title: Produk yang di-return
@@ -199,7 +209,7 @@ cubes:
         type: boolean
         public: false
       - name: is_refunded
-        sql: "(SELECT r.status = 'done' AND NOT r.is_test FROM public.return_orders r WHERE r.id = {CUBE}.return_order_id)"
+        sql: "(SELECT r.status = 'done' AND r.counted_at IS NOT NULL AND NOT r.is_test FROM public.return_orders r WHERE r.id = {CUBE}.return_order_id)"
         type: boolean
         public: false
 
