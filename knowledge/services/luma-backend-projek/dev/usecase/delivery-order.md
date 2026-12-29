@@ -3,7 +3,8 @@
 ## Ringkas
 
 **Delivery Order (DO)** mencatat satu pengiriman dari satu Sales Order yang sudah lunas (`sales-order`). Satu SO boleh punya
-beberapa DO kalau dikirim bertahap. DO selesai setelah foto surat jalan yang ditandatangani customer diunggah, dan SO-nya
+beberapa DO kalau dikirim bertahap, dibawa tim sendiri atau lewat jasa angkut (Grab, Lalamove, dan lainnya; datanya diisi
+sendiri, tanpa integrasi). DO selesai setelah foto surat jalan yang ditandatangani customer diunggah, dan SO-nya
 menjadi **Sudah Dikirim** sendiri setelah semua barangnya diterima.
 
 ## Untuk user
@@ -12,16 +13,30 @@ menjadi **Sudah Dikirim** sendiri setelah semua barangnya diterima.
 1. Buka **Sales Order**, tab **Dikerjakan**, lalu buka pesanannya.
 2. Tekan **Buat DO** (atau **Buat DO untuk Sisanya** kalau sebagian sudah dikirim).
 3. Jumlahnya sudah terisi semua sisanya. Kurangi kalau dikirim bertahap; 0 berarti produk itu belum ikut.
-4. Periksa **Alamat Kirim** dan **Nama Penerima** (terisi dari SO, bisa diganti). **Nama Pengirim** boleh kosong.
+4. Periksa **Alamat Kirim** dan **Nama Penerima** (terisi dari SO, bisa diganti). **Dikirim oleh**: **Tim Sendiri** (**Nama Pengirim** boleh kosong) atau **Jasa Angkut**.
 5. Tekan **Buat dan Unduh PDF**. Cetak surat jalannya dan bawa bersama barangnya. PDF-nya bisa diunduh lagi lewat **Unduh Surat Jalan**.
 
 **Menyelesaikan DO**
 1. Minta penerima menandatangani surat jalan, lalu foto.
 2. Di kartu DO-nya, tekan **Unggah Foto Tanda Tangan**, periksa fotonya, lalu **Ya, DO Selesai**.
 
+**Lewat jasa angkut**
+1. Pesan dulu drivernya di aplikasi jasa angkut, dan sepakati dengan customer siapa yang menanggung ongkir.
+2. Di **Buat DO** pilih **Jasa Angkut**, lalu isi jasa angkut, **Nama Driver**, **HP Driver**, **Plat Nomor**, dan **Ongkir ditanggung** (**Penjual** atau **Customer**). Semuanya wajib. Kalau Penjual, isi juga **Ongkir**.
+3. Cetak surat jalan 2 lembar untuk dibawa driver: 1 untuk customer, 1 milik penjual. PDF dan link-nya dikirim ke WhatsApp customer kalau WhatsApp usaha terhubung; kalau tidak, tekan **Salin** dan kirim sendiri.
+4. Customer menandatangani, lalu mengunggah fotonya lewat link itu. DO menjadi **Menunggu Dicek** dan penjual mendapat notifikasi.
+5. Penjual menekan **Foto Sesuai** (DO selesai) atau **Tidak Sesuai** dengan alasan (customer diminta mengunggah foto baru).
+6. Kalau customer mengirim fotonya lewat chat, penjual mengunggahnya sendiri lewat **Unggah Foto dari Customer**; DO langsung selesai.
+7. Kertas aslinya boleh menyusul. Tekan **Tandai Sudah Kembali** kalau sudah diterima; DO tetap selesai tanpanya.
+
+**Aturan dokumen**
+- DO yang sudah terbit tidak bisa diubah atau dihapus. Kalau ada yang salah atau drivernya ganti, batalkan dengan alasan lalu buat DO baru. DO yang batal tetap tersimpan.
+- Di kartu DO tertulis siapa yang menerbitkan, menyelesaikan, atau membatalkan, beserta waktunya. Nama penerbit juga tercetak di surat jalan.
+- Ongkir yang ditanggung penjual masuk **Pengeluaran** satu kali saat DO selesai. Yang ditanggung customer dibayar langsung ke driver dan tidak dicatat sebagai pengeluaran.
+
 **Hal lain**
 - Surat jalan tidak memuat harga. Isinya nomor DO, nomor SO, nomor PO customer, alamat, produk dan jumlah, catatan penerima, dan kolom tanda tangan.
-- Salah isi atau tidak jadi dikirim: **Batalkan DO** sebelum fotonya diunggah. Jumlahnya kembali menjadi sisa SO.
+- Salah isi atau tidak jadi dikirim: **Batalkan DO** sebelum fotonya diunggah, dan tulis alasannya. Jumlahnya kembali menjadi sisa SO.
 - DO yang sudah selesai tidak bisa dibatalkan, dan fotonya tidak bisa diganti.
 - Customer melihat nomor DO, produk, jumlah, dan statusnya di link invoice dan di toko online. Nama, alamat, dan fotonya tidak ditampilkan di sana.
 - Stok produk tidak berubah karena DO.
@@ -33,10 +48,16 @@ menjadi **Sudah Dikirim** sendiri setelah semua barangnya diterima.
 |---|---|---|
 | **Buat dan Unduh PDF** | `POST /api/sales-orders/{id}/deliveries` | `delivery-orders/service.ts` `createDeliveryOrderService` |
 | **Unduh Surat Jalan** | `GET /api/sales-orders/{id}/deliveries/{deliveryId}/note` | `delivery-orders/note.ts` |
-| **Unggah Foto Tanda Tangan** | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/receipt` | `delivery-orders/service.ts` `receiveDeliveryOrderService` |
+| **Unggah Foto Tanda Tangan** | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/receipt` | `delivery-orders/receipt.ts` `receiveDeliveryOrderService` |
 | **Batalkan DO** | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/cancel` | `delivery-orders/service.ts` `cancelDeliveryOrderService` |
+| **Kirim Ulang ke WhatsApp** | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/note/send` | `delivery-orders/courier.ts` |
+| **Foto Sesuai** | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/receipt/accept` | `delivery-orders/receipt.ts` `acceptReceiptService` |
+| **Tidak Sesuai** | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/receipt/reject` | `delivery-orders/receipt.ts` `rejectReceiptService` |
+| **Tandai Sudah Kembali** | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/original` | `delivery-orders/courier.ts` |
+| Customer membuka link | `GET /api/delivery-notes/{id}` (tanpa login) | `delivery-orders/public-note.ts` |
+| Customer **Unggah Foto Surat Jalan** | `POST /api/delivery-notes/{id}/receipt` (tanpa login) | `delivery-orders/public-note.ts` |
 
-Semuanya butuh menu `Sales Order`. Daftar DO ikut di detail SO (`deliveries`).
+Selain yang tanpa login, semuanya butuh menu `Sales Order`. Daftar DO ikut di detail SO (`deliveries`).
 
 ## Input
 
@@ -45,7 +66,13 @@ Semuanya butuh menu `Sales Order`. Daftar DO ikut di detail SO (`deliveries`).
 | `items` | Ya | `item_id` (id produk di SO) dan `quantity`; bilangan bulat, minimal satu produk lebih dari 0 |
 | `address` | Ya | maks. 500 karakter |
 | `recipient_name` | Ya | maks. 100 karakter |
-| `sender_name` | Tidak | maks. 100 karakter |
+| `sender_name` | Hanya untuk jasa angkut | nama driver, atau yang membawa; maks. 100 karakter |
+| `courier` | Tidak | nama jasa angkut, maks. 50 karakter; kosong = tim sendiri |
+| `driver_phone` | Kalau ada `courier` | nomor HP Indonesia |
+| `vehicle_no` | Kalau ada `courier` | maks. 20 karakter |
+| `shipping_paid_by` | Kalau ada `courier` | `company` (penjual) atau `customer` |
+| `shipping_cost` | Kalau ditanggung penjual | rupiah, bilangan bulat lebih dari 0 |
+| `reason` | Ya, untuk Batalkan DO dan Tidak Sesuai | maks. 200 karakter |
 | `photo` | Ya, untuk menyelesaikan | JPG, PNG, WEBP, atau PDF; maks. 10 MB |
 
 ## Validasi
@@ -60,24 +87,34 @@ Semuanya butuh menu `Sales Order`. Daftar DO ikut di detail SO (`deliveries`).
 | 6 | Foto lebih dari 10 MB | `Ukuran foto maksimal 10 MB` | 400 |
 | 7 | DO sudah selesai atau dibatalkan | `DO ini sudah selesai`, `DO ini sudah dibatalkan` | 409 |
 | 8 | DO bukan milik SO itu | `DO tidak ditemukan` | 404 |
+| 9 | Data jasa angkut belum lengkap | `Nama driver wajib diisi`, `HP driver wajib diisi, mis. 081234567890`, `Plat nomor wajib diisi`, `Pilih siapa yang menanggung ongkir`, `Ongkir wajib diisi dalam rupiah` | 400 |
+| 10 | Alasan kosong | `Alasan wajib diisi` | 400 |
+| 11 | Foto dari customer belum dijawab | `Foto surat jalannya masih menunggu dicek` | 409 |
+| 12 | Belum ada foto yang bisa dicek | `Belum ada foto surat jalan yang perlu dicek` | 409 |
+| 13 | Customer mengunggah untuk DO tim sendiri | `Foto surat jalan untuk DO ini diunggah oleh penjual` | 409 |
+| 14 | Link surat jalan salah | `Surat jalan tidak ditemukan` | 404 |
+| 15 | Kirim ulang tanpa WhatsApp usaha | `WhatsApp usaha belum terhubung. Owner bisa menghubungkannya di Metode Pembayaran` | 409 |
 
 ## Status
 
 | Nilai | Di layar | Berikutnya |
 |---|---|---|
-| `shipping` | Dalam Pengiriman | `received` atau `cancelled` |
+| `shipping` | Dalam Pengiriman | `checking` (foto dari customer), `received` (foto dari penjual), atau `cancelled` |
+| `checking` | Menunggu Dicek | `received` (Foto Sesuai) atau `shipping` (Tidak Sesuai) |
 | `received` | Selesai | — |
 | `cancelled` | Dibatalkan | — |
 
 ## Kasus
 
 - **Dikirim bertahap**: 300 dari 500 dikirim dulu, sisanya 200 dengan DO berikutnya. SO tetap di **Dikerjakan** sampai semuanya diterima.
-- **Semua sudah dibuatkan DO tetapi SO masih Dikerjakan**: masih ada DO yang belum punya foto tanda tangan.
+- **Semua sudah dibuatkan DO tetapi SO masih Dikerjakan**: masih ada DO yang belum punya foto tanda tangan, atau fotonya belum dicek.
+- **Customer tidak menerima WhatsApp**: salin link di kartu DO dan kirim sendiri.
 - **Dua orang membuat DO untuk sisa yang sama**: hanya yang pertama berhasil.
 
 ```relasi
 Sales Order | lalu | Delivery Order
 Delivery Order | membutuhkan | foto surat jalan yang ditandatangani
 Delivery Order | sama dengan | surat jalan
+Delivery Order | lalu | Pengeluaran
 DO hanya bisa dibuat untuk Sales Order yang sudah lunas dan belum selesai dikirim | muncul saat | Sales Order belum lunas
 ```

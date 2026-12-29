@@ -69,6 +69,7 @@ Menu `Evaluasi` dan `Iklan` sudah punya tempat di urutan menu tetapi belum ada h
 | URL | Halaman |
 |---|---|
 | `/login`, `/register` | Masuk dan daftar (area akun.md) |
+| `/surat-jalan/{id}` | Surat jalan satu DO untuk customer, tanpa login (area transaksi.md) |
 | `/tagihan/{id}` | Tagihan satu Sales Order untuk customer, tanpa login (area transaksi.md) |
 | `/toko/{id}` | Toko online partai satu supplier, tanpa login (area transaksi.md) |
 | `/toko/keranjang`, `/toko/masuk`, `/toko/daftar` | Keranjang, masuk, dan daftar pembeli |

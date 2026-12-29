@@ -1,6 +1,6 @@
 {
  "source": {
-  "repo": "luma-backend-projek@d8815dd813da",
+  "repo": "luma-backend-projek@9c3b931f9242",
   "file": "routes declared in code (luma-routes)",
   "ref": "dev",
   "commit": ""
@@ -507,6 +507,26 @@
      "scopes": [
       "login"
      ]
+    }
+   ]
+  },
+  {
+   "group": "luma-backend-projek:delivery-notes",
+   "upstreams": [
+    "luma-backend-projek"
+   ],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/api/delivery-notes/{id}",
+     "target": "/api/delivery-notes/{id}",
+     "scopes": []
+    },
+    {
+     "method": "POST",
+     "path": "/api/delivery-notes/{id}/receipt",
+     "target": "/api/delivery-notes/{id}/receipt",
+     "scopes": []
     }
    ]
   },
@@ -1872,8 +1892,40 @@
     },
     {
      "method": "POST",
+     "path": "/api/sales-orders/{id}/deliveries/{deliveryId}/note/send",
+     "target": "/api/sales-orders/{id}/deliveries/{deliveryId}/note/send",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/sales-orders/{id}/deliveries/{deliveryId}/original",
+     "target": "/api/sales-orders/{id}/deliveries/{deliveryId}/original",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
      "path": "/api/sales-orders/{id}/deliveries/{deliveryId}/receipt",
      "target": "/api/sales-orders/{id}/deliveries/{deliveryId}/receipt",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/sales-orders/{id}/deliveries/{deliveryId}/receipt/accept",
+     "target": "/api/sales-orders/{id}/deliveries/{deliveryId}/receipt/accept",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/sales-orders/{id}/deliveries/{deliveryId}/receipt/reject",
+     "target": "/api/sales-orders/{id}/deliveries/{deliveryId}/receipt/reject",
      "scopes": [
       "login"
      ]

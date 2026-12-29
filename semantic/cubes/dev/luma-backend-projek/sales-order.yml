@@ -247,7 +247,7 @@ cubes:
     sql_table: public.delivery_orders
     meta:
       service: luma-backend-projek
-      topics: DO, surat jalan, pengiriman pesanan partai, bukti terima, kirim bertahap
+      topics: DO, surat jalan, pengiriman pesanan partai, bukti terima, kirim bertahap, jasa angkut, Grab, Lalamove, ongkir, driver
 
     joins:
       - name: sales_orders
@@ -275,6 +275,8 @@ cubes:
           when:
             - sql: "{CUBE}.status = 'shipping'"
               label: Dalam Pengiriman
+            - sql: "{CUBE}.status = 'checking'"
+              label: Menunggu Dicek
             - sql: "{CUBE}.status = 'received'"
               label: Selesai
             - sql: "{CUBE}.status = 'cancelled'"
@@ -287,7 +289,45 @@ cubes:
         type: string
       - name: sender_name
         title: Pengirim
+        description: Nama driver kalau lewat jasa angkut
         sql: "{CUBE}.sender_name"
+        type: string
+      - name: jasa_angkut
+        title: Jasa angkut
+        description: Tim Sendiri kalau tidak memakai jasa angkut
+        sql: "COALESCE({CUBE}.courier, 'Tim Sendiri')"
+        type: string
+      - name: penanggung_ongkir
+        title: Ongkir ditanggung
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.shipping_paid_by = 'company'"
+              label: Penjual
+            - sql: "{CUBE}.shipping_paid_by = 'customer'"
+              label: Customer
+          else:
+            label: Tanpa jasa angkut
+      - name: dokumen_asli_kembali
+        title: Dokumen asli sudah kembali
+        description: Hanya berarti untuk DO jasa angkut yang selesai
+        sql: "{CUBE}.original_returned_at IS NOT NULL"
+        type: boolean
+      - name: diterbitkan_oleh
+        title: Diterbitkan oleh
+        sql: "{CUBE}.issued_by"
+        type: string
+      - name: diselesaikan_oleh
+        title: Diselesaikan oleh
+        sql: "{CUBE}.received_by"
+        type: string
+      - name: dibatalkan_oleh
+        title: Dibatalkan oleh
+        sql: "{CUBE}.cancelled_by"
+        type: string
+      - name: alasan_batal
+        title: Alasan batal
+        sql: "{CUBE}.cancel_reason"
         type: string
       - name: address
         title: Alamat kirim
@@ -316,6 +356,19 @@ cubes:
         type: count
         filters:
           - sql: "{CUBE}.status = 'shipping'"
+      - name: jumlah_menunggu_dicek
+        title: Jumlah menunggu dicek
+        description: Foto surat jalan dari customer belum dicocokkan
+        type: count
+        filters:
+          - sql: "{CUBE}.status = 'checking'"
+      - name: ongkir_penjual
+        title: Ongkir ditanggung penjual
+        description: Tanpa DO yang dibatalkan. Yang DO-nya selesai sudah ikut di Pengeluaran, jadi jangan dijumlahkan lagi dengannya
+        sql: "{CUBE}.shipping_cost"
+        type: sum
+        filters:
+          - sql: "{CUBE}.status <> 'cancelled'"
 
   - name: delivery_order_items
     title: Produk di Delivery Order
