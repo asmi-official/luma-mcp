@@ -47,7 +47,7 @@ Semuanya butuh menu `Supplier`.
 | `phone` | Ya | nomor HP Indonesia; disimpan sebagai `08...` |
 | `email` | Tidak | alamat email apa saja, maks. 255 karakter |
 | `address` | Ya | maks. 500 karakter |
-| `bank_name`, `bank_account_no`, `bank_account_name` | Ya | nomor rekening 5 sampai 30 digit |
+| `bank_name`, `bank_account_no`, `bank_account_name` | Ya | nama bank disimpan huruf kapital (`Bca` menjadi `BCA`); nomor rekening 5 sampai 30 digit |
 | `active` | Tidak | `true` (bawaan) atau `false` |
 
 Ubah: isian yang tidak dikirim tetap; yang wajib tidak bisa dikosongkan. Daftar menerima `company_id`, `search` (nama, penanggung jawab, nomor WhatsApp,
