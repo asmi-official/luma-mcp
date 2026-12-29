@@ -1,4 +1,4 @@
-# Data Master: Kategori, Role Pengguna, Metode Pembayaran, Event Promo — Luma CRM
+# Data Master: Kategori, Supplier, Role Pengguna, Metode Pembayaran, Event Promo — Luma CRM
 
 ## Kategori (`/data-master/kategori`)
 
@@ -19,6 +19,24 @@ sudah ada, klik **Salin Kategori**. Form langsung tertutup; persennya terlihat d
 | Hapus | `DELETE /api/flex-params/{id}` |
 
 Detail: `luma-backend-projek/usecase/master-flex-params`, `luma-backend-projek/usecase/kategori-salin-cabang`.
+
+## Supplier (`/data-master/supplier`)
+
+"Simpan kontak dan rekening tempat kamu membeli bahan." Milik satu cabang. Kolom **Nama Supplier**, **Nomor WhatsApp**, **Rekening**,
+**Alamat**; pencarian "Cari nama, nomor WA, atau alamat...". Klik nama supplier untuk mengubahnya.
+
+**Cara menambah**: klik **Tambah Supplier**, isi **Nama Supplier** (wajib), **Nomor WhatsApp**, **Alamat**, lalu **Rekening Bank**
+(**Nama Bank**, **Nomor Rekening**, **Atas Nama**; ketiganya atau kosong semua), klik **Simpan**.
+
+| Tombol | API |
+|---|---|
+| Daftar dan pencarian | `GET /api/suppliers` |
+| **Tambah Supplier** | `POST /api/suppliers` |
+| **Ubah** | `PUT /api/suppliers/{id}` |
+| **Hapus** | `DELETE /api/suppliers/{id}` |
+| **Chat WhatsApp** | membuka WhatsApp, tanpa API |
+
+Detail: `luma-backend-projek/usecase/supplier-kelola`.
 
 ## Role Pengguna (`/data-master/role-pengguna`)
 
@@ -97,6 +115,7 @@ Detail: `luma-backend-projek/usecase/promo-kelola`.
 ```relasi
 Kategori — tombol Tambah Kategori | memanggil | POST /api/flex-params
 Kategori — tombol Salin Kategori | memanggil | POST /api/flex-params/categories/copy
+Supplier — tombol Tambah Supplier | memanggil | POST /api/suppliers
 Role Pengguna — tombol Tambah Role | memanggil | POST /api/role-menu-permissions
 Metode Pembayaran — tombol Tambah Metode | memanggil | POST /api/payment-methods
 Metode Pembayaran — tombol Hubungkan Sekarang | memanggil | POST /api/payment-gateway

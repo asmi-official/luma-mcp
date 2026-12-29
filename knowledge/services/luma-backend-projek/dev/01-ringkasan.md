@@ -56,6 +56,7 @@ yang sama. Semua API di bawah `/api` (port bawaan 4000), file upload di `/files/
 | `usecase/whatsapp-invoice` | `/api/whatsapp` | Menghubungkan WhatsApp Owner dan mengirim struk PDF otomatis |
 | `usecase/promo-kelola` | `/api/promos` + worker `promo-status` | Promo dan status otomatis |
 | `usecase/inventori-stok-masuk` | `/api/inventories/batches` | Stok masuk barang dan takaran produk |
+| `usecase/supplier-kelola` | `/api/suppliers` | Supplier: kontak dan rekening pemasok per cabang |
 | `usecase/pengeluaran-pembelian` | `/api/purchases` | Pengeluaran/pembelian dan bukti |
 | `usecase/transaksi-kasir` | `/api/transactions` + worker pengecek pembayaran | Kasir, QRIS, Riwayat Transaksi |
 | `usecase/metode-pembayaran` | `/api/payment-methods` | Tunai, QRIS, VA, E-Wallet |
@@ -104,6 +105,7 @@ luma-backend-projek | berisi | luma-backend-projek/usecase/promo-kelola
 luma-backend-projek | berisi | luma-backend-projek/usecase/transaksi-kasir
 luma-backend-projek | berisi | luma-backend-projek/usecase/toko-online
 luma-backend-projek | berisi | luma-backend-projek/usecase/sales-order
+luma-backend-projek | berisi | luma-backend-projek/usecase/supplier-kelola
 luma-backend-projek | berisi | luma-backend-projek/usecase/notifikasi
 luma-backend-projek | berisi | luma-backend-projek/usecase/pemasaran-konten-ai
 luma-backend-projek | berisi | luma-backend-projek/usecase/pemasaran-audiens
