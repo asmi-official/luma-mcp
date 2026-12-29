@@ -214,6 +214,17 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Surat jalan tidak ditemukan` | 404 | `delivery-order` | Link surat jalan salah | Minta link baru ke penjual |
 | `WhatsApp usaha belum terhubung. Owner bisa menghubungkannya di Metode Pembayaran` | 409 | `delivery-order` | Kirim ulang surat jalan tanpa WhatsApp usaha | Salin link-nya dan kirim sendiri |
 | `DO tidak ditemukan` | 404 | `delivery-order` | DO bukan milik SO itu | Muat ulang |
+| `Return hanya untuk DO yang sudah selesai` | 409 | `return-penjualan` | DO belum diterima customer | Selesaikan DO-nya dulu |
+| `{produk} dari DO ini tinggal {jumlah} {satuan} yang bisa dikembalikan` | 409 | `return-penjualan` | Melebihi yang diterima, atau sebagian sudah di-return | Kurangi jumlahnya |
+| `Sales Order ini sudah dibatalkan dan uangnya sudah dikembalikan` | 409 | `return-penjualan` | Transaksi SO-nya sudah dibatalkan | Tidak perlu return lagi |
+| `Pilih barang pengganti atau uang kembali` | 400 | `return-penjualan` | Penyelesaian belum dipilih | Pilih salah satu sesuai kesepakatan |
+| `Maksimal {rupiah}, sesuai harga barangnya` | 400 | `return-penjualan` | Uang kembali melebihi harga barang yang rusak | Kurangi jumlah uangnya |
+| `Barang penggantinya sudah dikirim dengan {no. DO}` | 409 | `return-penjualan` | DO penggantinya sudah ada | Muat ulang |
+| `Batalkan DO penggantinya dulu: {no. DO}` | 409 | `return-penjualan` | Return dibatalkan padahal DO pengganti masih ada | Batalkan DO itu dulu |
+| `Return ini sudah selesai` (atau `sudah dibatalkan`) | 409 | `return-penjualan` | Sudah dikerjakan orang lain | Muat ulang |
+| `Return tidak ditemukan` | 404 | `return-penjualan` | Return usaha atau cabang lain | Masuk dengan akun yang benar |
+| `{no. return} belum selesai. Selesaikan atau batalkan dulu di menu Return` | 409 | `return-penjualan` | Batalkan Transaksi untuk SO yang return-nya masih berjalan | Selesaikan atau batalkan return-nya |
+| `Uang Sales Order ini sudah pernah dikembalikan lewat {no. return}. Untuk barang lainnya, buat return lagi di menu Return` | 409 | `return-penjualan` | Batalkan Transaksi untuk SO yang uangnya sudah kembali lewat return | Buat return lagi untuk barang lainnya |
 | `Nomor rekening harus 5 sampai 30 digit angka` | 400 | `cabang-kelola` | Nomor rekening salah ketik | Isi angkanya saja |
 | `QRIS maksimal Rp10.000.000. Pilih bank atau metode lain` | 400 | `transaksi-kasir`, `menu-pelanggan`, `sales-order` | Total di atas batas metode Midtrans itu | Pilih metode lain |
 | `Rentang tanggal terlalu panjang` | 400 | `transaksi-kasir`, `bantuan-masukan` | Periode lebih dari 90 hari | Pilih periode lebih pendek |

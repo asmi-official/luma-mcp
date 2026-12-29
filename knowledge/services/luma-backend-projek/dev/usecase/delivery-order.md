@@ -40,7 +40,7 @@ menjadi **Sudah Dikirim** sendiri setelah semua barangnya diterima.
 - DO yang sudah selesai tidak bisa dibatalkan, dan fotonya tidak bisa diganti.
 - Customer melihat nomor DO, produk, jumlah, dan statusnya di link invoice dan di toko online. Nama, alamat, dan fotonya tidak ditampilkan di sana.
 - Stok produk tidak berubah karena DO.
-- Belum ada: retur barang.
+- Barang rusak setelah DO selesai: buat return di menu **Return** (`return-penjualan`). DO penggantinya bertanda **Barang pengganti return, tanpa tagihan** dan tidak dihitung di jumlah terkirim SO.
 
 ## Pemicu
 
@@ -57,7 +57,7 @@ menjadi **Sudah Dikirim** sendiri setelah semua barangnya diterima.
 | Customer membuka link | `GET /api/delivery-notes/{id}` (tanpa login) | `delivery-orders/public-note.ts` |
 | Customer **Unggah Foto Surat Jalan** | `POST /api/delivery-notes/{id}/receipt` (tanpa login) | `delivery-orders/public-note.ts` |
 
-Selain yang tanpa login, semuanya butuh menu `Sales Order`. Daftar DO ikut di detail SO (`deliveries`).
+Selain yang tanpa login, semuanya butuh menu `Sales Order`. Untuk DO yang sudah ada, menu `Return` juga cukup. Daftar DO ikut di detail SO (`deliveries`).
 
 ## Input
 

@@ -24,7 +24,7 @@ yang sama. Semua API di bawah `/api` (port bawaan 4000), file upload di `/files/
 - **Company pusat dan cabang**: satu tabel `companies`; pusat dibuat saat registrasi, cabang `company_cabang = true`
   menunjuk pusat lewat `header_id`. `company_code` 4 karakter acak dipakai di nomor dokumen.
 - **Nomor dokumen**: naming series per usaha + tahun + kode company: produk `PROD/2026/K7QD/0000001`, karyawan
-  `EMP/...`, pembelian `PBL/...`, laporan masukan `FB/...`. Sales Order `SO/...`, Delivery Order `DO/...`. Transaksi memakai `TRX-...`.
+  `EMP/...`, pembelian `PBL/...`, laporan masukan `FB/...`. Sales Order `SO/...`, Delivery Order `DO/...`, return `RT/...`. Transaksi memakai `TRX-...`.
 - **Master data serbaguna** `flex_params`: kategori produk, role, menu aplikasi, metode bayar, satuan, asal
   transaksi, bank VA, e-wallet, platform sosial media, kategori konten.
 - **Format respons**: sukses `{status:"success", message, data[, meta]}`; gagal `{status:"fail"|"error", message[, errors:[{field, message}]]}`.
@@ -54,6 +54,7 @@ yang sama. Semua API di bawah `/api` (port bawaan 4000), file upload di `/files/
 | `usecase/toko-online` | `/api/shops`, `/api/buyer-orders` | Toko online partai, akun pembeli, dan pesanannya |
 | `usecase/sales-order` | `/api/sales-orders`, `/api/sales-invoices` | Pesanan partai: terima, buat sendiri, tagihan, dan bukti transfer |
 | `usecase/delivery-order` | `/api/sales-orders/{id}/deliveries` | Kirim pesanan partai: surat jalan bertahap dan foto tanda tangan |
+| `usecase/return-penjualan` | `/api/return-orders` | Barang rusak dari DO: barang pengganti atau uang kembali |
 | `usecase/whatsapp-invoice` | `/api/whatsapp` | Menghubungkan WhatsApp Owner dan mengirim struk PDF otomatis |
 | `usecase/promo-kelola` | `/api/promos` + worker `promo-status` | Promo dan status otomatis |
 | `usecase/inventori-stok-masuk` | `/api/inventories/batches` | Stok masuk barang dan takaran produk |
@@ -108,6 +109,7 @@ luma-backend-projek | berisi | luma-backend-projek/usecase/toko-online
 luma-backend-projek | berisi | luma-backend-projek/usecase/sales-order
 luma-backend-projek | berisi | luma-backend-projek/usecase/supplier-kelola
 luma-backend-projek | berisi | luma-backend-projek/usecase/delivery-order
+luma-backend-projek | berisi | luma-backend-projek/usecase/return-penjualan
 luma-backend-projek | berisi | luma-backend-projek/usecase/notifikasi
 luma-backend-projek | berisi | luma-backend-projek/usecase/pemasaran-konten-ai
 luma-backend-projek | berisi | luma-backend-projek/usecase/pemasaran-audiens

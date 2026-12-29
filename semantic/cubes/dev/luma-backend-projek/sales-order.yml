@@ -283,6 +283,11 @@ cubes:
               label: Dibatalkan
           else:
             label: Lainnya
+      - name: barang_pengganti
+        title: Barang pengganti return
+        description: DO tanpa tagihan untuk barang rusak, di luar jumlah yang dipesan
+        sql: "{CUBE}.return_order_id IS NOT NULL"
+        type: boolean
       - name: recipient_name
         title: Penerima
         sql: "{CUBE}.recipient_name"
@@ -413,7 +418,7 @@ cubes:
     measures:
       - name: jumlah_dikirim
         title: Jumlah dikirim
-        description: Dalam pengiriman dan yang sudah diterima
+        description: Dalam pengiriman dan yang sudah diterima. Termasuk barang pengganti return; saring dengan delivery_orders.barang_pengganti
         sql: "{CUBE}.quantity"
         type: sum
         filters:

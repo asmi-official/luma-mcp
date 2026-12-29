@@ -157,7 +157,7 @@ cubes:
           - sql: "{CUBE}.status = 'paid'"
       - name: omzet
         title: Omzet (termasuk pajak)
-        description: Uang yang diterima, sama dengan total penjualan di Riwayat Transaksi. Hanya yang Lunas
+        description: Uang yang diterima, hanya yang Lunas. Belum dikurangi uang return; penjualan di Dashboard = ini dikurangi return_orders.uang_kembali
         sql: "{CUBE}.total"
         type: sum
         filters:
@@ -182,7 +182,7 @@ cubes:
           - sql: "{CUBE}.status = 'refunded'"
       - name: total_refund
         title: Total uang yang dikembalikan
-        description: Nilai transaksi Refund; tidak termasuk di omzet
+        description: Nilai transaksi Refund; tidak termasuk di omzet. Uang return barang rusak ada di return_orders
         sql: "{CUBE}.total"
         type: sum
         filters:
@@ -312,7 +312,7 @@ cubes:
       - name: laba_kotor
         title: Laba kotor (Estimasi Laba di Dashboard)
         description: >
-          Penjualan dikurangi modal. Belum dikurangi biaya operasional (gaji, sewa, listrik), jadi bukan laba bersih.
+          Penjualan dikurangi modal. Belum dikurangi uang return (return_order_items.uang_kembali; Dashboard sudah) dan biaya operasional (gaji, sewa, listrik), jadi bukan laba bersih.
           Pembelian bahan di purchases sudah tercermin di modal, jangan dikurangkan lagi
         sql: "({CUBE}.price - {CUBE}.cost_price) * {CUBE}.quantity"
         type: sum
