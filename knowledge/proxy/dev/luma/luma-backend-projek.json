@@ -1,6 +1,6 @@
 {
  "source": {
-  "repo": "luma-backend-projek@261e4f27845a",
+  "repo": "luma-backend-projek@5b838eab6011",
   "file": "routes declared in code (luma-routes)",
   "ref": "dev",
   "commit": ""
@@ -744,6 +744,14 @@
      "method": "GET",
      "path": "/api/inventories/batches",
      "target": "/api/inventories/batches",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/inventories/batches/similar-orders",
+     "target": "/api/inventories/batches/similar-orders",
      "scopes": [
       "login"
      ]
@@ -1958,6 +1966,14 @@
     },
     {
      "method": "GET",
+     "path": "/api/purchases/similar-orders",
+     "target": "/api/purchases/similar-orders",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
      "path": "/api/purchases/{id}",
      "target": "/api/purchases/{id}",
      "scopes": [
@@ -2264,6 +2280,14 @@
      "method": "POST",
      "path": "/api/sales-orders/{id}/transfer/accept",
      "target": "/api/sales-orders/{id}/transfer/accept",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/sales-orders/{id}/transfer/refund",
+     "target": "/api/sales-orders/{id}/transfer/refund",
      "scopes": [
       "login"
      ]

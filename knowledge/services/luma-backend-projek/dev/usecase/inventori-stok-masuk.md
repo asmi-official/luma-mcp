@@ -21,7 +21,8 @@ barang...". Status barang: **Baru** (belum dipakai), **Dipakai**, **Habis**.
 Menu aksi: **Lihat Detail** (semua produk pemakai, **Jumlah Masuk**, **Urutan Pakai**: "Dipakai lebih dulu", "Antrean ke-2",
 "Sudah habis"), **Belanja Lagi** (mengisi form dari barang yang sama), **Ubah**, **Hapus**.
 
-- Barang dari **Purchase Order** masuk sendiri ke sini saat **Terima Barang** disimpan; jangan dicatat lagi.
+- Barang dari **Purchase Order** masuk sendiri ke sini saat **Terima Barang** disimpan; jangan dicatat lagi. Nama dan jumlahnya terkunci dan tidak bisa dihapus; catatan dan produk pemakainya bisa diubah. Barang rusak dikembalikan lewat **Return**.
+- Kotak **Mungkin sudah tercatat di Purchase Order** muncul saat nama barangnya mirip isi PO. Lanjutkan hanya kalau itu belanja yang lain.
 - Sisa barang berkurang saat **Produksi** dimulai (`produksi`), atau saat produk **Dibuat saat dipesan** terjual di Kasir dan menu QR atau dikirim lewat DO. Untuk produk **Diproduksi dulu** yang berkurang saat terjual adalah stok **Produk**.
 - Stok masuk yang dipakai produksi berjalan tidak bisa dihapus.
 - "Satuan harus sejenis dengan ...": barang dalam kg hanya bisa ditakar dengan satuan berat (gram, ons, kg).
@@ -38,6 +39,7 @@ Menu aksi: **Lihat Detail** (semua produk pemakai, **Jumlah Masuk**, **Urutan Pa
 | Detail | `GET /api/inventories/batches/{id}` | `inventory/service.ts` |
 | Ubah | `PUT /api/inventories/batches/{id}` | idem |
 | Hapus (soft delete) | `DELETE /api/inventories/batches/{id}` | idem |
+| (otomatis) PO yang mirip | `GET /api/inventories/batches/similar-orders` | `purchase-orders` |
 
 Butuh menu **Inventory** di role. Karyawan hanya melihat cabang yang diberikan kepadanya.
 
@@ -78,6 +80,7 @@ Butuh menu **Inventory** di role. Karyawan hanya melihat cabang yang diberikan k
 | 10 | Jumlah baru di bawah yang terpakai | `Validasi gagal` + `Jumlah tidak boleh kurang dari yang sudah terpakai (<jumlah>)` | 400 | idem |
 | 11 | Cabang tidak ada / di luar akses | `Cabang tidak ditemukan` | 404 | idem |
 | 12 | Barang tidak ada / di luar akses | `Stok masuk tidak ditemukan` | 404 | idem |
+| 13 | Mengubah nama atau jumlah, atau menghapus, barang dari PO | `Stok masuk ini berasal dari {nomor PO}, jadi ...` | 409 | idem |
 
 ## Contoh request
 

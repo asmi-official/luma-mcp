@@ -24,6 +24,8 @@ Menu **Produk** (`/product`, "Kelola produk yang tersedia di bisnis Anda."): daf
   - **Supply Chain**: **Harga & Minimal Order**, berisi **Harga Beli (Modal)**, **Harga Partai** (harga per satuan untuk pesanan
     usaha lain), **Minimal Order**, **Satuan**, dan **Lama Pengerjaan** (hari, dari pesanan masuk sampai siap dikirim). Semuanya wajib.
   - **Keduanya**: **Harga & Stok** ditambah **Pesanan Supply Chain** (Harga Partai, Minimal Order, Lama Pengerjaan), yang boleh kosong.
+  - Cara menyiapkan baru bisa diganti ke Dibuat saat dipesan setelah stoknya habis dan tidak ada produksi berjalan.
+- Mengubah **Stok** produk yang punya bahan butuh **Alasan Koreksi Stok**, karena hasil produksi dicatat di menu **Produksi** supaya bahannya ikut terpotong. Yang mengubah dan alasannya tersimpan.
 - **Foto Produk** dan **Status Produk** (Aktif / Nonaktif).
 
 - Setiap produk milik satu cabang. Pilih cabangnya di sidebar dulu; saat **Semua Cabang** dipilih, halaman meminta **Pilih
@@ -94,6 +96,10 @@ Membaca: semua akun usaha (dipakai Kasir dan form lain). Mengubah dan membuka an
 | 7 | Harga partai 0, negatif, atau bukan angka | `Validasi gagal` + `Harga partai harus lebih dari 0` | 400 | `products/supply.ts` |
 | 8 | Minimal order bukan bilangan bulat ≥ 1 | `Validasi gagal` + `Minimal order harus bilangan bulat, paling sedikit 1` | 400 | `products/supply.ts` |
 | 9 | Lama pengerjaan bukan bilangan bulat ≥ 1 | `Validasi gagal` + `Lama pengerjaan harus bilangan bulat, paling sedikit 1 hari` | 400 | `products/supply.ts` |
+| 11 | Diganti ke Dibuat saat dipesan selagi stoknya ada | `Produk ini masih punya stok {jumlah} {satuan}. Cara menyiapkan bisa diganti sesudah stoknya habis.` | 409 | `products/guards.ts` |
+| 12 | Stok produk yang punya bahan diubah tanpa alasan | `Validasi gagal` + `Alasan koreksi stok wajib diisi` | 400 | `products/guards.ts` |
+| 13 | Hapus produk yang ada di Sales Order berjalan | `Produk ini masih ada di {nomor SO} yang belum selesai. Nonaktifkan saja produknya.` | 409 | `products/guards.ts` |
+| 14 | Hapus produk yang sedang diproduksi | `Produk ini masih diproduksi. Selesaikan atau batalkan produksinya dulu.` | 409 | `products/guards.ts` |
 | 10 | Diganti ke Dibuat saat dipesan selagi produksinya berjalan | `Produk ini masih diproduksi. Selesaikan atau batalkan produksinya dulu.` | 409 | `products/service.ts` |
 
 ## Aturan bisnis

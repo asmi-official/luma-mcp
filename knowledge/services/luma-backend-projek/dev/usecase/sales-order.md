@@ -23,8 +23,11 @@ setelah pesanannya diterima, lalu barangnya dikerjakan dan dikirim. SO terpisah 
 
 **Mengecek bukti transfer**
 1. Buka pesanan berstatus **Menunggu Dicek** dan lihat buktinya.
-2. Cocokkan dengan uang yang masuk ke rekening.
-3. **Bukti Sesuai**: pesanan lunas. **Tidak Sesuai** dengan alasan: customer dikabari dan bisa mengirim bukti baru.
+2. Isi **Uang yang masuk di rekening** (terisi sebesar tagihannya). Cocokkan dengan rekening, bukan hanya dengan fotonya.
+3. Pas: **Sudah Lunas**.
+4. Kurang: **Tagih Sisanya**. Uangnya tercatat dan customer dikabari sisanya lewat WhatsApp, tetapi pesanan belum lunas dan DO belum bisa dibuat. Sisanya dibayar dengan transfer lagi, bukan Midtrans.
+5. Lebih: **Sudah Lunas**. Kelebihannya bukan penjualan; kembalikan sendiri, lalu unggah buktinya di **Kelebihan transfer** dan tekan **Simpan, Sudah Dikembalikan**. Pengiriman tidak perlu menunggunya.
+6. Uangnya tidak ada: **Bukti Tidak Sah** dengan alasan. Customer dikabari dan bisa mengirim bukti baru.
 
 Tidak ada tombol untuk menandai lunas tanpa bukti.
 
@@ -34,7 +37,7 @@ Tidak ada tombol untuk menandai lunas tanpa bukti.
 
 **Hal lain**
 - **Harus siap** = tanggal lunas ditambah lama pengerjaan produk yang paling lama. Kosong kalau ada produk tanpa lama pengerjaan.
-- **Batalkan Pesanan** hanya untuk yang belum dibayar. Yang sudah lunas dibatalkan dari **Riwayat Transaksi**; uangnya dikembalikan sendiri.
+- **Batalkan Pesanan** hanya untuk yang belum lunas. Kalau sebagian sudah ditransfer, bukti uang kembali wajib diunggah; bukti transfer yang menunggu dicek dijawab dulu. Yang sudah lunas dibatalkan dari **Riwayat Transaksi**; uangnya dikembalikan sendiri.
 - Uang SO tercatat di **Riwayat Transaksi** dengan asal **Sales Order**. Totalnya belum termasuk pajak.
 - Rekening diisi di **Cabang** (`cabang-kelola`), khusus cabang **Supply Chain** atau **Keduanya**.
 - Invoice baru terkirim kalau WhatsApp usaha terhubung (`whatsapp-invoice`). Kalau belum, salin link bayarnya dari detail pesanan.
@@ -42,7 +45,8 @@ Tidak ada tombol untuk menandai lunas tanpa bukti.
 - SO boleh dipesan dan dibayar walau stoknya belum ada. Stok baru diperiksa dan berkurang saat **Buat DO** (`delivery-order`).
 - SO yang lunas tidak menahan stok, jadi Kasir tetap bisa menjualnya. Tanda **Stok Kurang** muncul di daftar SO kalau stoknya tidak cukup untuk semua SO lunas yang belum dikirim. Detailnya menulis kurang berapa, berapa yang sedang diproduksi, dan tombol **Buat Produksi** (`produksi`).
 - Produk **Nonaktif** tidak bisa dipilih di **Buat SO** dan tidak tampil di toko online. SO yang sudah masuk sebelumnya tetap bisa diproduksi dan dikirim.
-- Belum ada: DP dan tempo.
+- SO yang dibayar lewat Midtrans Sandbox adalah tes: DO-nya tidak mengurangi stok dan ongkirnya tidak masuk **Pengeluaran**.
+- Belum ada: DP dan tempo. Barang hanya dikirim kalau uangnya sudah pas.
 
 ## Pemicu
 
@@ -52,8 +56,9 @@ Tidak ada tombol untuk menandai lunas tanpa bukti.
 | **Buat SO** | `POST /api/sales-orders` | `sales-orders/create.ts` |
 | **Terima Pesanan** | `POST /api/sales-orders/{id}/confirm` | `sales-orders/service.ts` |
 | **Tolak** | `POST /api/sales-orders/{id}/reject` | `sales-orders/service.ts` |
-| **Bukti Sesuai** | `POST /api/sales-orders/{id}/transfer/accept` | `sales-orders/transfer.ts` |
-| **Tidak Sesuai** | `POST /api/sales-orders/{id}/transfer/reject` | `sales-orders/transfer.ts` |
+| **Sudah Lunas**, **Tagih Sisanya** | `POST /api/sales-orders/{id}/transfer/accept` | `sales-orders/transfer.ts` |
+| **Bukti Tidak Sah** | `POST /api/sales-orders/{id}/transfer/reject` | `sales-orders/transfer.ts` |
+| **Simpan, Sudah Dikembalikan** | `POST /api/sales-orders/{id}/transfer/refund` | `sales-orders/refund.ts` |
 | **Batalkan Pesanan** | `POST /api/sales-orders/{id}/cancel` | `sales-orders/service.ts` |
 | **Buat DO** dan bukti terima | `/api/sales-orders/{id}/deliveries` | `delivery-order` |
 | **Kirim Ulang** invoice | `POST /api/sales-orders/{id}/invoice` | `sales-orders/service.ts` |
@@ -72,7 +77,8 @@ Tidak ada tombol untuk menandai lunas tanpa bukti.
 | `company_id`, `search` | Tidak | cabang; nomor SO, nama pembeli, atau nomor PO |
 | `reason` | Ya, untuk `reject`, `cancel`, dan `transfer/reject` | maks. 200 karakter |
 | `customer_name`, `customer_phone`, `company_id`, `items` | Ya, untuk Buat SO | jumlah minimal sesuai **Minimal order** produknya |
-| `proof` | Ya, untuk bukti transfer | JPG, PNG, WEBP, atau PDF; maks. 5 MB |
+| `amount` | Tidak, untuk `transfer/accept` | uang yang masuk, rupiah bulat; bawaannya sisa tagihan |
+| `proof` | Ya, untuk bukti transfer, uang kembali, dan membatalkan SO yang sudah ditransfer sebagian | JPG, PNG, WEBP, atau PDF; maks. 5 MB |
 
 ## Validasi
 
@@ -80,7 +86,7 @@ Tidak ada tombol untuk menandai lunas tanpa bukti.
 |---|---|---|---|
 | 1 | SO tidak ada, atau milik usaha atau cabang lain | `Pesanan tidak ditemukan` | 404 |
 | 2 | Langkahnya sudah lewat | `Pesanan ini sudah lunas`, `Pesanan ini sudah dikirim`, `Pesanan ini sudah ditolak`, `Pesanan ini sudah dibatalkan`, atau `Pesanan ini sudah diterima dan menunggu pembayaran` | 409 |
-| 3 | Bukti Sesuai atau Tidak Sesuai tanpa bukti yang menunggu | `Tidak ada bukti transfer yang perlu dicek` | 409 |
+| 3 | Menjawab bukti transfer tanpa bukti yang menunggu | `Tidak ada bukti transfer yang perlu dicek` | 409 |
 | 4 | Buat SO untuk cabang Layanan & Penjualan | `Cabang ini belum menerima Sales Order. Ubah Jenis Usaha-nya di menu Cabang.` | 409 |
 | 5 | Jumlah di bawah minimal order | `Jumlahnya kurang dari minimal order: {produk} minimal {jumlah} {satuan}` | 409 |
 | 6 | Link tagihan salah | `Tagihan tidak ditemukan` | 404 |
@@ -90,13 +96,17 @@ Tidak ada tombol untuk menandai lunas tanpa bukti.
 | 10 | Cabang tanpa rekening | `Penjual ini tidak menerima transfer bank. Pilih cara bayar lain.` | 409 |
 | 11 | Lebih dari 5 percobaan bayar per menit | `Terlalu sering mencoba. Coba lagi dalam {n} detik.` | 429 |
 | 12 | Kirim Ulang saat WhatsApp usaha belum terhubung | `WhatsApp usaha belum terhubung. Owner bisa menghubungkannya di Metode Pembayaran` | 409 |
+| 13 | Uang yang masuk kosong atau bukan rupiah bulat | `Uang yang masuk wajib diisi dalam rupiah` | 400 |
+| 14 | Membayar lewat Midtrans padahal sudah transfer sebagian | `Pesanan ini sudah dibayar sebagian dengan transfer. Kirim sisanya dengan transfer juga.` | 409 |
+| 15 | Membatalkan selagi ada bukti yang belum dijawab | `Ada bukti transfer yang belum dicek. Cek dulu uangnya, lalu batalkan` | 409 |
+| 16 | Mengembalikan kelebihan yang tidak ada, atau dua kali | `Tidak ada kelebihan transfer yang perlu dikembalikan`, `Kelebihan transfernya sudah dikembalikan` | 409 |
 
 ## Status
 
 | Nilai | Di layar | Berikutnya |
 |---|---|---|
 | `waiting` | Menunggu | `confirmed` atau `rejected` |
-| `confirmed` | Belum Dibayar, atau Menunggu Dicek kalau bukti transfernya belum dijawab | `paid` atau `cancelled` |
+| `confirmed` | Belum Dibayar, **Kurang Rp...** kalau baru ditransfer sebagian, atau Menunggu Dicek kalau bukti transfernya belum dijawab | `paid` atau `cancelled` |
 | `paid` | Lunas, Dikerjakan | `sent` sendiri setelah semua barangnya ada di DO yang selesai, atau `cancelled` lewat Batalkan Transaksi |
 | `sent` | Sudah Dikirim | `cancelled` lewat Batalkan Transaksi |
 | `rejected` | Ditolak | — |
@@ -110,6 +120,7 @@ Tidak ada tombol untuk menandai lunas tanpa bukti.
 - **Customer mengganti cara bayar**: pembayaran Midtrans sebelumnya ditutup. Kalau ternyata sudah dibayar, pesanannya tetap lunas.
 - **Notifikasi Pembayaran ganda**: customer membayar SO yang sudah lunas. Kembalikan uangnya lewat **Riwayat Transaksi**.
 - **Tidak ada tombol Sudah Dikirim**: SO selesai lewat DO, setelah foto surat jalan yang ditandatangani diunggah.
+- **Pesanan berstatus Kurang Rp...**: tunggu customer mentransfer sisanya, atau batalkan dan kembalikan uangnya.
 - **Telanjur menolak**: buat SO baru untuk customer itu, atau minta ia memesan lagi.
 
 ```relasi
