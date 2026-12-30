@@ -1,7 +1,8 @@
 # Supply Chain: Produksi, Purchase Order, Hutang Piutang, dan Supplier — Luma CRM
 
-Grup **Supply Chain** di sidebar berisi **Sales Order**, **Produksi**, **Purchase Order**, **Return**, **Hutang Piutang**, dan **Supplier**. Tampil untuk cabang berjenis usaha
-**Supply Chain** atau **Keduanya**; saat **Semua Cabang** dipilih, cukup satu cabang yang berjenis itu. Jenis usaha diatur di menu **Cabang**.
+Grup **Supply Chain** di sidebar berisi **Sales Order**, **Produksi**, **Purchase Order**, **Return**, **Hutang Piutang**, dan **Supplier**. **Sales Order** dan **Produksi** hanya
+tampil untuk cabang berjenis usaha **Supply Chain** atau **Keduanya**; saat **Semua Cabang** dipilih, cukup satu cabang yang berjenis itu. Menu lainnya tampil
+untuk semua jenis usaha. Jenis usaha diatur di menu **Cabang**.
 Halaman **Sales Order** dan **Return** dijelaskan di area transaksi.md.
 
 ## Produksi (`/produksi`)
@@ -65,6 +66,8 @@ disetujui, supplier mengunduh dokumen resminya di halaman yang sama.
 Detail aturan: `luma-backend-projek/usecase/purchase-order`.
 
 ## Hutang Piutang (`/hutang-piutang`)
+
+Di cabang **Layanan & Penjualan** halaman langsung membuka **Hutang**. Tab **Piutang** tidak bisa ditekan dan tombol **Batas Hutang** tidak ada, karena piutang berasal dari Sales Order.
 
 "Tagihan customer dan supplier yang belum lunas." Tab **Piutang** dan **Hutang**, masing-masing dengan total dan yang **Sudah telat**; pencarian nama atau nomor
 pesanan. Kolom: Customer atau Supplier, nomor pesanan, Cabang, Sisa, Jatuh Tempo, Status (**Belum Dihitung**, **... Hari Lagi**, **Hari Ini**, **Telat ... Hari**,

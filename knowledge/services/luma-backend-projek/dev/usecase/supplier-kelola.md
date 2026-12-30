@@ -2,7 +2,7 @@
 
 ## Ringkas
 
-Menu **Supplier** (di grup **Supply Chain**, tampil untuk cabang berjenis usaha **Supply Chain** atau **Keduanya**) menyimpan tempat sebuah cabang membeli bahan: nama, penanggung jawab, nomor WhatsApp, email,
+Menu **Supplier** (di grup **Supply Chain**, tampil untuk semua jenis usaha) menyimpan tempat sebuah cabang membeli bahan: nama, penanggung jawab, nomor WhatsApp, email,
 alamat, rekening bank, dan status aktif.
 Supplier disimpan di tabel `companies` bersama cabang, dibedakan oleh `company_type` = `supplier`.
 

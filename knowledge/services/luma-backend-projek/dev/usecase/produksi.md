@@ -8,7 +8,7 @@ dan hasil yang jadi menambah **stok produk** saat selesai. Dipakai untuk produk 
 
 ## Untuk user
 
-Menu **Produksi** ada di grup **Supply Chain**, yang tampil untuk cabang berjenis usaha **Supply Chain** atau **Keduanya**.
+Menu **Produksi** ada di grup **Supply Chain**, dan hanya tampil untuk cabang berjenis usaha **Supply Chain** atau **Keduanya**.
 
 **Membuat produksi**
 1. Pastikan bahan dan **Takaran** produknya sudah ada di menu **Inventory & GR**.
