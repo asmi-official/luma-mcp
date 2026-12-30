@@ -2,7 +2,7 @@
 
 ## Ringkas
 
-Invoice Sales Order, surat jalan, Purchase Order, return, Surat Promo, dan debit note punya bentuk yang sama: status, kedua pihak, dan **QR**. Kedua pihak memegang dokumen yang sama,
+Invoice Sales Order, surat jalan, Purchase Order, return, Surat Promo, surat kesepakatan harga dan biaya, dan debit note punya bentuk yang sama: status, kedua pihak, dan **QR**. Kedua pihak memegang dokumen yang sama,
 dan siapa pun yang memindai QR-nya melihat isi asli yang tersimpan di Luma. PDF yang isinya diubah jadi ketahuan.
 
 ## Untuk user
@@ -36,7 +36,7 @@ dan siapa pun yang memindai QR-nya melihat isi asli yang tersimpan di Luma. PDF 
 | **Unduh Invoice** (customer, tanpa login) | `GET /api/sales-invoices/{id}/pdf` | `sales-orders/public-invoice.ts` |
 | **Unduh Surat Jalan** (customer, tanpa login) | `GET /api/delivery-notes/{id}/pdf` | `delivery-orders/public-note.ts` |
 
-`kind`: `so` (invoice), `do` (surat jalan), `po` (Purchase Order), `bb` (bukti pembayaran PO, sesudah uangnya dipastikan diterima), `rt` (return, hanya yang sudah pernah disetujui), `pr` (Surat Promo), atau `dn` (debit note). `code` hanya untuk mengecek, berbeda dari id di link tagihan, surat jalan, dan halaman persetujuan.
+`kind`: `so` (invoice), `do` (surat jalan), `po` (Purchase Order), `bb` (bukti pembayaran PO, sesudah uangnya dipastikan diterima), `rt` (return, hanya yang sudah pernah disetujui), `pr` (Surat Promo), `ks` (kesepakatan harga atau biaya), atau `dn` (debit note). `code` hanya untuk mengecek, berbeda dari id di link tagihan, surat jalan, dan halaman persetujuan.
 
 ## Validasi
 

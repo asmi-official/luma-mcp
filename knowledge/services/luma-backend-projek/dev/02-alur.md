@@ -27,6 +27,7 @@
 | `purchase_orders` | `status` | `ordered`, `partial`, `received`, `cancelled` | `ordered` → `partial`/`received` (Terima Barang) / `cancelled` (Batalkan PO, sebelum ada yang datang); `partial` → `received` (semua datang, atau Sisanya Tidak Dikirim). Pembayaran terpisah: `paid_amount` bertambah tiap pembayaran, `paid_at` terisi saat lunas, lalu dicek supplier di `purchase_payments`; persetujuan supplier terpisah: `approved_at`, tidak menahan barang datang |
 | `purchase_payments` | dari kolom waktunya | menunggu dicek, diterima (`received_at`), belum diterima (`denied_at`), dibatalkan (`cancelled_at`) | menunggu → diterima (supplier, atau otomatis 3 hari sejak `sent_at` pertama; otomatis = `received_by` kosong) / belum diterima; belum diterima → menunggu (Kirim Bukti Lagi, tanpa penutupan otomatis) / dibatalkan |
 | `trade_promos` | `status` | `draft`, `waiting_owner`, `proposed`, `revising`, `active`, `stopped`, `cancelled` | ditanggung supplier: `proposed` → `active` (Saya Setuju) / `revising` (Minta Diubah) → `proposed` lagi; ditanggung sendiri: langsung `active`, atau `waiting_owner` → `active` (Izinkan) kalau dibuat karyawan; `active` → `stopped` (penjual atau supplier); yang belum resmi → `cancelled`. Selesai karena tanggal tidak mengubah `status` |
+| `supplier_agreements` | `status` | `draft`, `proposed`, `revising`, `active`, `stopped`, `cancelled` | `draft` → `proposed` → `active` (Saya Setuju) / `revising` (Minta Diubah) → `proposed` lagi; `active` → `stopped` (Hentikan Kesepakatan); yang belum resmi → `cancelled`. Selesai karena tanggal tidak mengubah `status` |
 | `debit_notes` | `status` | `proposed`, `revising`, `open`, `paid`, `cancelled` | `proposed` → `open` (supplier setuju, resmi) / `revising` → `proposed` lagi / `cancelled`; `open` → `paid` saat penjual menyetujui penggantian yang menutup sisanya |
 | `debit_note_payments` | `status` | `waiting`, `accepted`, `rejected` | `waiting` → `accepted` (Setuju) / `rejected` (Tidak Sesuai). Paling banyak satu yang `waiting` per debit note |
 | `productions` | `status` | `running`, `done`, `cancelled` | `running` → `done` (Produksi Selesai, hasilnya masuk stok produk) / `cancelled` (Batalkan Produksi, wajib alasan, bahannya kembali) |
@@ -123,6 +124,7 @@ Produk | lalu | Inventory
 Metode Pembayaran | lalu | Kasir
 Kasir | lalu | Riwayat Transaksi
 Sales Order | lalu | Debit & Credit Note
+Purchase Order | lalu | Debit & Credit Note
 Order Customer | lalu | Riwayat Transaksi
 Midtrans | lalu | Metode Pembayaran
 AI Connect | lalu | Akun Sosial Media

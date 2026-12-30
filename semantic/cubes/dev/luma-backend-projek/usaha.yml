@@ -76,7 +76,7 @@ cubes:
         sql: "{CUBE}.type_user = 'owner'"
 
   - name: companies
-    title: Company (pusat dan cabang)
+    title: Pusat dan cabang
     description: >
       Company pusat dan cabang sebuah usaha. Cabang tidak punya tabel sendiri: company dengan company_cabang = true. Supplier ada di cube suppliers.
     sql: SELECT * FROM public.companies WHERE deleted_at IS NULL AND company_type = 'branch'

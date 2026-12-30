@@ -21,7 +21,14 @@ Menu ini ada di grup **Supply Chain** untuk semua jenis usaha. Di cabang **Layan
 3. **Batas Hutang**: pilih customer, lalu isi boleh berhutang atau tidak, batasnya, dan **Jatuh tempo bawaan**. Customer dikenali dari nomor WhatsApp, dan batasnya berlaku di semua cabang.
 
 **Tab Hutang**
-- Berisi semua PO yang belum lunas dan tidak dibatalkan, beserta sisa dan jatuh temponya. Klik supplier atau nomor PO untuk membayarnya di **Purchase Order**.
+- Berisi semua PO yang belum lunas dan tidak dibatalkan, beserta sisa dan jatuh temponya. Klik supplier atau nomor PO untuk membuka **Bayar Hutang**.
+- Kalau ada debit note yang bisa memotongnya, di barisnya ada tanda, misalnya **Potongan Rp 260.000, perlu kamu cek**.
+
+**Bayar Hutang**
+1. **Kenapa sisanya segini?** merinci total PO, return, dan debit note yang sudah memotong, yang sudah dibayar, dan sisanya.
+2. Supplier memilih memotong PO ini: cek suratnya, lalu **Setujui Potongan** atau **Tidak Sesuai**. Sesudah disetujui, sisa hutang langsung berkurang dan debit note-nya **Lunas** kalau sudah tertutup semua.
+3. Supplier belum menjawab debit note-nya: tekan **Ingatkan Supplier**, atau **Tetap Bayar** penuh. Debit note tetap terbuka dan diganti supplier dengan transfer atau potongan di PO lain.
+4. Bayar sisanya. Bukti pembayarannya menulis nilai PO, debit note yang memotong, dan yang dibayar (`purchase-order`).
 
 **Pengingat otomatis** (mulai pukul 09.00 WIB)
 - Customer: 3 hari sebelum jatuh tempo, di harinya, sehari sesudahnya, lalu tiap 7 hari. Berhenti selama ada bukti transfer yang belum dicek penjual.
@@ -33,6 +40,8 @@ Menu ini ada di grup **Supply Chain** untuk semua jenis usaha. Di cabang **Layan
 |---|---|---|
 | Tab **Piutang** | `GET /api/debts/receivables` | `debts/service.ts` |
 | Tab **Hutang** | `GET /api/debts/payables` | `debts/service.ts` |
+| **Bayar Hutang**: rincian dan debit note-nya | `GET /api/debts/payables/{id}` | `debts/service.ts`, `debts/open-notes.ts` |
+| **Setujui Potongan**, **Tidak Sesuai** | `POST /api/debit-notes/{id}/payments/{paymentId}/accept`, `POST /api/debit-notes/{id}/payments/{paymentId}/reject` | `debit-notes/payments.ts` |
 | **Batas Hutang**, daftar customer | `GET /api/debts/customers` | `debts/service.ts` |
 | Detail customer | `GET /api/debts/customers/{phone}` | `debts/service.ts` |
 | Sisa batas di form Sales Order | `GET /api/debts/customers/{phone}/credit` | `customer-credits/service.ts` |
@@ -42,7 +51,7 @@ Menu ini ada di grup **Supply Chain** untuk semua jenis usaha. Di cabang **Layan
 | **Tidak Bisa Ditagih** (hanya Owner) | `POST /api/sales-orders/{id}/write-off` | `sales-orders/owner-actions.ts` |
 | Pengingat otomatis | berjalan sendiri | `payment-terms/reminders.ts` |
 
-Butuh menu `Hutang Piutang`. Sisa batas juga bisa dibaca dengan menu `Sales Order`.
+Butuh menu `Hutang Piutang`. Membayar butuh menu `Purchase Order`, dan menyetujui potongan butuh menu `Debit & Credit Note`. Rincian hutang juga bisa dibaca dengan menu `Purchase Order`. Sisa batas juga bisa dibaca dengan menu `Sales Order`.
 
 ## Input
 
@@ -71,7 +80,8 @@ Butuh menu `Hutang Piutang`. Sisa batas juga bisa dibaca dengan menu `Sales Orde
 - Menurunkan batas atau mengubahnya menjadi 0 tidak mengubah tagihan yang sudah berjalan.
 - Selama satu tagihan customer lewat jatuh tempo, DO pesanannya yang lain ditahan.
 - Return memotong sisa tagihan lebih dulu (`return-penjualan`, `return-pembelian`).
-- Debit note yang diganti dengan **Potong Tagihan** mengurangi hutang PO-nya setelah penjual menyetujui buktinya (`debit-note`).
+- Debit note yang diganti dengan **Potong Tagihan** mengurangi hutang PO-nya setelah penjual menyetujui buktinya (`debit-note`). Membayar hutang tidak pernah melunasi debit note.
+- Debit note salah harga dan biaya hanya ditandai di PO-nya selama PO itu belum lunas; klaim promo ditandai di semua hutang ke supplier itu.
 - Pembayaran tes (Midtrans Sandbox) tidak masuk piutang.
 
 ## Kasus
@@ -79,12 +89,14 @@ Butuh menu `Hutang Piutang`. Sisa batas juga bisa dibaca dengan menu `Sales Orde
 - **Customer sudah transfer tetapi masih tertulis Bukti Perlu Dicek**: buka SO-nya, cocokkan uangnya, lalu jawab buktinya.
 - **Total piutang berbeda dengan "Barang keluar, belum dibayar" di Dashboard**: piutang juga menghitung pesanan yang masih dikerjakan, sedangkan Dashboard hanya barang yang sudah keluar.
 - **Pengingat tidak sampai**: WhatsApp usaha belum terhubung (`whatsapp-invoice`).
-- **Menu tidak terlihat**: jenis usaha cabangnya masih **Layanan & Penjualan**, atau role karyawan belum dicentang.
+- **Menu tidak terlihat**: role karyawan belum dicentang.
 
 ```relasi
 Hutang Piutang | diatur di | Role Pengguna
 Hutang Piutang | membutuhkan | Sales Order
 Hutang Piutang | membutuhkan | Purchase Order
+Hutang Piutang | membutuhkan | Debit & Credit Note
+Hutang Piutang | memanggil | GET /api/debts/payables/{id}
 Batas hutang customer | diatur di | Hutang Piutang
 Hutang Piutang | memanggil | GET /api/debts/receivables
 Hutang Piutang | memanggil | GET /api/debts/payables

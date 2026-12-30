@@ -128,7 +128,7 @@ cubes:
           - sql: "{CUBE}.status = 'done'"
 
   - name: material_uses
-    title: Bahan yang terpakai
+    title: Bahan terpakai
     description: >
       Satu baris = pemakaian dari satu stok masuk (inventories) untuk satu produksi, satu transaksi, atau satu Delivery Order.
       Measure tidak menghitung bahan yang sudah kembali karena dibatalkan. Satuannya sama dengan stok masuknya, jadi

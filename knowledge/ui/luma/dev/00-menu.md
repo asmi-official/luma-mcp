@@ -12,7 +12,7 @@ yang butuh login dijaga `ProtectedRoute`; yang sudah login tidak bisa membuka lo
 Susunannya dari master `flex_params` `MENU_APP_LUMA` yang aktif; bila kosong, memakai susunan bawaan di bawah.
 
 **Grup Supply Chain** tampil untuk semua jenis usaha, karena semua cabang bisa belanja ke supplier. Di cabang **Layanan & Penjualan** isinya **Purchase Order**,
-**Return**, **Hutang Piutang**, dan **Supplier**. **Sales Order** dan **Produksi** hanya tampil untuk cabang **Supply Chain** atau **Keduanya** (diatur di menu
+**Return**, **Hutang Piutang**, **Debit & Credit Note**, dan **Supplier**. **Sales Order** dan **Produksi** hanya tampil untuk cabang **Supply Chain** atau **Keduanya** (diatur di menu
 **Cabang**); saat **Semua Cabang** dipilih, cukup satu cabang yang berjenis itu.
 
 **Pilihan cabang:** kotak **Bisnis** di sidebar memilih cabang yang sedang dibuka ("Cari cabang...") atau **Semua Cabang**. Produk,
@@ -42,7 +42,7 @@ digulir.
 | `Purchase Order` | `Supply Chain` | `/purchase-order` | supply-chain.md | menu di role | Pesan bahan ke supplier, terima barang, dan bayar |
 | `Return` | `Supply Chain` | `/return` | transaksi.md | menu di role | Barang rusak, atau pesanan lunas yang tidak bisa dipenuhi, dengan persetujuan customer atau supplier |
 | `Hutang Piutang` | `Supply Chain` | `/hutang-piutang` | supply-chain.md | menu di role | Tagihan customer dan hutang ke supplier yang belum lunas, dan batas hutang |
-| `Debit & Credit Note` | `Supply Chain` | `/debit-credit-note` | supply-chain.md | menu di role | Menagih promo ke supplier sampai lunas |
+| `Debit & Credit Note` | `Supply Chain` | `/debit-credit-note` | supply-chain.md | menu di role | Promo, harga, dan biaya yang disepakati dengan supplier, dan tagihannya sampai lunas |
 | `Supplier` | `Supply Chain` | `/data-master/supplier` | supply-chain.md | menu di role | Kontak dan rekening pemasok per cabang |
 | `Bisnis` | - | - | - | - | Grup |
 | `Produk` | `Bisnis` | `/product` | bisnis.md | menu di role | Katalog produk, SKU, harga, stok |
@@ -53,7 +53,6 @@ digulir.
 | `Role Pengguna` | `Data Master` | `/data-master/role-pengguna` | data-master.md | lihat: menu di role; ubah: Owner | Role dan akses menu |
 | `Metode Pembayaran` | `Data Master` | `/data-master/metode-pembayaran` | data-master.md | menu di role; Midtrans hanya Owner | Tunai/QRIS/VA/E-Wallet dan koneksi Midtrans |
 | `Event Promo` | `Data Master` | `/data-master/event-promo` | data-master.md | menu di role | Promo dan diskon produk |
-| `Promo & Kesepakatan` | `Data Master` | `/data-master/promo-kesepakatan` | data-master.md | menu di role | Promo dan bonus Sales Order yang disetujui supplier |
 | `Pemasaran` | `Bisnis` | - | pemasaran.md | - | Submenu pemasaran |
 | `Brief & Aset` | `Pemasaran` | `/pemasaran/brief` | pemasaran.md | menu di role | Data brand untuk AI |
 | `Pustaka Aset` | `Pemasaran` | `/pemasaran/pustaka-aset` | pemasaran.md | menu di role | Folder gambar/video referensi |
@@ -82,8 +81,9 @@ Menu `Evaluasi` dan `Iklan` sudah punya tempat di urutan menu tetapi belum ada h
 | `/login`, `/register` | Masuk dan daftar (area akun.md) |
 | `/surat-jalan/{id}` | Surat jalan satu DO untuk customer, tanpa login (area transaksi.md) |
 | `/bukti-bayar/{id}` | Supplier mengecek uang pembayaran PO, tanpa login (area supply-chain.md) |
-| `/promo-supplier/{id}` | Supplier menyetujui promo dan melihat pemakaiannya, tanpa login (area data-master.md) |
-| `/klaim-supplier/{id}` | Supplier menyetujui klaim dan mengirim penggantinya, tanpa login (area supply-chain.md) |
+| `/promo-supplier/{id}` | Supplier menyetujui promo dan melihat pemakaiannya, tanpa login (area supply-chain.md) |
+| `/kesepakatan-supplier/{id}` | Supplier menyetujui kesepakatan harga atau biaya, tanpa login (area supply-chain.md) |
+| `/klaim-supplier/{id}` | Supplier menyetujui debit note dan mengirim penggantinya, tanpa login (area supply-chain.md) |
 | `/cek/{jenis}/{kode}` | Cek keaslian dokumen dari QR, tanpa login (area transaksi.md) |
 | `/tagihan/{id}` | Tagihan satu Sales Order untuk customer, tanpa login (area transaksi.md) |
 | `/toko/{id}` | Toko online partai satu supplier, tanpa login (area transaksi.md) |
@@ -105,7 +105,6 @@ Luma AI | berisi | Chat AI
 Luma AI | berisi | Luma MCP
 Menu aplikasi | diatur di | Role Pengguna
 Data Master | berisi | Event Promo
-Data Master | berisi | Promo & Kesepakatan
 Supply Chain | berisi | Supplier
 Supply Chain | berisi | Purchase Order
 Supply Chain | berisi | Hutang Piutang

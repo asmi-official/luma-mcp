@@ -394,7 +394,7 @@ cubes:
         sql: "{CUBE}.remaining_stock <= 0"
 
   - name: inventory_items
-    title: Takaran bahan per produk
+    title: Takaran produk
     description: >
       Bahan dari stok masuk yang terpakai untuk membuat 1 produk. Bahannya berkurang saat produksi dimulai, atau saat terjual kalau produknya dibuat saat dipesan.
     sql: SELECT * FROM public.inventory_items WHERE deleted_at IS NULL

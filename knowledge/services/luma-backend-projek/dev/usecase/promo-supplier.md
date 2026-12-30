@@ -1,14 +1,14 @@
-# Promo & Kesepakatan: promo dan bonus Sales Order yang disetujui supplier — luma-backend-projek
+# Promo dan bonus Sales Order yang disetujui supplier — luma-backend-projek
 
 ## Ringkas
 
-Menu **Promo & Kesepakatan** berisi promo untuk pesanan partai (`sales-order`): potongan uang atau barang gratis. Promo yang ditanggung supplier harus disetujui
+Promo di tab **Kesepakatan** menu **Debit & Credit Note** adalah promo untuk pesanan partai (`sales-order`): potongan uang atau barang gratis. Promo yang ditanggung supplier harus disetujui
 supplier dulu, lalu pemakaiannya dilaporkan ke supplier dan ditagih lewat `debit-note`. Promo jualan eceran di Kasir tetap di **Event & Promo** (`promo-kelola`).
 
 ## Untuk user
 
 **Menerbitkan promo**
-1. **Buat Promo**, isi **Nama promo**, lalu **Siapa yang menanggung?**: **Supplier** atau **Kita sendiri**.
+1. Buka **Debit & Credit Note**, tekan **Buat**, pilih **Promo atau Bonus** (hanya untuk cabang yang memakai Sales Order), isi **Nama promo**, lalu **Siapa yang menanggung?**: **Supplier** atau **Kita sendiri**.
 2. Pilih **Bentuk promo**:
    - **Potongan Uang**: barang yang ikut, **Persen** atau **Rupiah per barang**, dan minimal pembelian per SO.
    - **Barang Gratis**: setiap beli sekian gratis sekian, barang gratisnya, dan nilai penggantinya per barang kalau supplier mengganti dengan uang.
@@ -51,7 +51,7 @@ Promo yang ditanggung sendiri tidak dikirim ke supplier: buatan Owner langsung *
 | **Minta Diubah**, tanpa login | `POST /api/supplier-promos/{id}/change-request` | `trade-promos/public.ts` |
 | **Hentikan Promo** oleh supplier, tanpa login | `POST /api/supplier-promos/{id}/stop` | `trade-promos/public.ts` |
 
-Butuh menu `Promo & Kesepakatan`. Daftar dan detailnya juga bisa dibaca dengan menu `Debit & Credit Note`.
+Butuh menu `Debit & Credit Note`. Daftarnya di layar memakai `GET /api/agreements` (`kesepakatan-supplier`), bersama kesepakatan harga dan biaya.
 
 ## Input
 
@@ -95,7 +95,7 @@ Butuh menu `Promo & Kesepakatan`. Daftar dan detailnya juga bisa dibaca dengan m
 | `active` | Resmi (supplier) atau Aktif (ditanggung sendiri); **Masa promo selesai** sesudah tanggalnya lewat | `stopped` |
 | `stopped`, `cancelled` | Dihentikan, Dibatalkan | — |
 
-Tab **Berlaku** berisi yang resmi dan belum selesai, **Belum Resmi** yang masih draf atau menunggu, **History** sisanya.
+Di tab **Kesepakatan**, tipe **Promo** untuk potongan uang dan **Bonus** untuk barang gratis. Saringan statusnya **Belum Resmi**, **Berlaku**, dan **Selesai**.
 
 ## Kasus
 
@@ -104,12 +104,11 @@ Tab **Berlaku** berisi yang resmi dan belum selesai, **Belum Resmi** yang masih 
 - **Untungnya turun**: yang ditanggung sendiri dan selisih yang ditanggung Owner tidak bisa diklaim ke supplier.
 
 ```relasi
-Data Master | berisi | Promo & Kesepakatan
-Promo & Kesepakatan | diatur di | Role Pengguna
-Promo & Kesepakatan | membutuhkan | Supplier
-Promo & Kesepakatan | membutuhkan | Produk
-Promo & Kesepakatan | lalu | Sales Order
-Promo & Kesepakatan | lalu | Debit & Credit Note
+Debit & Credit Note | berisi | Promo supplier
+Promo supplier | membutuhkan | Supplier
+Promo supplier | membutuhkan | Produk
+Promo supplier | lalu | Sales Order
+Promo supplier | lalu | Debit note
 Promo supplier | membutuhkan | Persetujuan supplier
-Promo & Kesepakatan | memanggil | GET /api/trade-promos
+Promo supplier | memanggil | GET /api/trade-promos
 ```

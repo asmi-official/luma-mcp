@@ -334,7 +334,7 @@ cubes:
           - sql: "{is_paid}"
 
   - name: product_pairs
-    title: Produk yang dibeli bersama
+    title: Produk dibeli bersama
     description: >
       Dua produk yang ada di transaksi Lunas yang sama, seperti Potensi Bundling di Dashboard. Urutkan transaksi_bersama dari
       yang terbanyak untuk ide paket. Persentasenya = transaksi_bersama dibagi transaction_items.jumlah_transaksi produk itu

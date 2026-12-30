@@ -23,6 +23,8 @@ Kalau nilainya melebihi sisa hutang, hanya selebihnya yang dikembalikan supplier
 **Uang kembali**: untuk PO yang sudah lunas. Jumlahnya sudah terkunci sesuai persetujuan. Unggah **Bukti transfer dari supplier**, lalu
 **Simpan, Return Selesai**. Total **Pengeluaran** berkurang sebesar uang itu pada tanggal hari itu.
 
+**Salah harga yang sudah ditagih** lewat debit note (`debit-note`): barangnya kembali dengan harga yang benar, bukan harga di PO, supaya selisihnya tidak diganti dua kali.
+
 Return yang resmi terkunci dan tidak bisa dihapus. **Batalkan Return** wajib alasan dan hanya bisa sebelum penggantinya datang. Kalau sudah resmi, stoknya kembali seperti semula. Supplier ikut dikabari.
 Penjualan dan laba di Dashboard tidak berubah.
 
@@ -57,7 +59,8 @@ Selain link persetujuan, semuanya butuh menu `Return`, dan karyawan hanya meliha
 | 6 | Batal padahal pengganti sudah datang | `Barang penggantinya sudah mulai datang, jadi return ini tidak bisa dibatalkan` | 409 |
 | 7 | Uang atau pengganti dicatat sebelum disetujui | `Return ini belum resmi, masih menunggu persetujuan supplier`, `Return ini belum resmi, supplier minta jumlahnya diubah` | 409 |
 | 8 | Supplier setuju, tetapi stoknya sudah terpakai | `Jumlahnya perlu diperbaiki {nama usaha} dulu. Mereka sudah dikabari` | 409 |
-| 9 | Sudah selesai atau batal | `Return ini sudah selesai`, `Return ini sudah dibatalkan` | 409 |
+| 9 | Selisih harganya masih menunggu jawaban supplier | `Selisih harga {barang} masih ditagih lewat debit note. Tunggu jawaban supplier, atau batalkan dulu debit note-nya` | 409 |
+| 10 | Sudah selesai atau batal | `Return ini sudah selesai`, `Return ini sudah dibatalkan` | 409 |
 
 ## Status
 
