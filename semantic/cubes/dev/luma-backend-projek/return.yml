@@ -166,7 +166,7 @@ cubes:
           - sql: "{CUBE}.status = 'done' AND {CUBE}.counted_at IS NOT NULL AND NOT {CUBE}.is_test"
 
   - name: return_order_items
-    title: Produk yang di-return
+    title: Produk return
     description: Jumlah per produk di setiap return. Measure tidak menghitung return yang dibatalkan.
     sql: SELECT * FROM public.return_order_items WHERE sales_order_item_id IS NOT NULL
     meta:

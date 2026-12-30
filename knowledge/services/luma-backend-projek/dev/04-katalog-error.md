@@ -234,6 +234,19 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Debit note ini sudah resmi, jadi isinya terkunci` | 409 | `debit-note` | Supplier sudah menyetujui klaimnya | Tunggu penggantiannya |
 | `Kiriman sebelumnya masih dicek. Tunggu kabarnya dulu` | 409 | `debit-note` | Supplier mengirim dua kali | Tunggu penjual mengecek yang pertama |
 | `Sisa tagihan {nomor PO} sudah lebih kecil dari potongannya. Pilih Tidak Sesuai supaya supplier memilih PO lain atau transfer` | 409 | `debit-note` | PO-nya keburu dibayar atau di-return | Tekan **Tidak Sesuai** |
+| `Kesepakatan ini sudah resmi, jadi isinya terkunci. Buat yang baru kalau ada yang berubah` | 409 | `kesepakatan-supplier` | Supplier sudah menyetujuinya | Buat kesepakatan baru |
+| `Kesepakatan ini sedang diubah atau sudah dibatalkan. Tunggu kabar berikutnya` | 409 | `kesepakatan-supplier` | Supplier membuka link saat isinya sedang diubah | Tunggu kiriman yang baru |
+| `{barang} sudah ada dengan satuan {satuan}. Pilih dari daftar barang` | 400 | `kesepakatan-supplier` | Barang Baru memakai nama barang yang sudah tersimpan | Pilih barangnya dari daftar |
+| `Kesepakatan ini belum disetujui atau tidak berlaku di tanggal pengeluarannya` | 400 | `debit-note` | Biayanya dibayar di luar masa kesepakatan | Pilih kesepakatan lain, atau tagih dengan bukti |
+| `Harga {barang} yang benar harus lebih murah dari harga di PO` | 400 | `debit-note` | Tidak ada selisih yang bisa ditagih | Cek harganya, atau kosongkan barang itu |
+| `Bukti harga yang benar wajib diisi, karena belum ada di kesepakatan` | 400 | `debit-note` | Harganya diketik sendiri | Unggah daftar harga atau chat |
+| `{barang} dari PO ini belum datang, sudah dikembalikan, atau sudah ditagih` | 409 | `debit-note` | Tidak ada jumlah yang bisa ditagih | Catat **Terima Barang** dulu, atau pilih barang lain |
+| `Pengeluaran ini sudah ditagih di debit note lain` | 409 | `debit-note` | Satu pengeluaran hanya untuk satu debit note | Buka debit note yang lama |
+| `{biaya} untuk {nomor PO} sudah ditagih sampai batasnya` | 409 | `debit-note` | Batas kesepakatan biaya per PO habis | Bicarakan dengan supplier |
+| `Debit note ini tidak bisa diganti dengan barang. Pilih transfer atau potong tagihan` | 409 | `debit-note` | Ganti Barang hanya untuk bonus | Pilih cara lain |
+| `Pengeluaran ini sudah ditagih ke supplier lewat Debit Note, jadi tidak bisa dihapus` | 409 | `pengeluaran-pembelian` | Biayanya sedang atau sudah ditagih | Batalkan dulu debit note-nya kalau belum disetujui |
+| `Selisih harga {barang} masih ditagih lewat debit note. Tunggu jawaban supplier, atau batalkan dulu debit note-nya` | 409 | `return-pembelian` | Harga barang yang di-return belum pasti | Tunggu jawaban supplier |
+| `Supplier ini sudah punya kesepakatan. Nonaktifkan saja supaya tidak bisa dipakai lagi` | 409 | `supplier-kelola` | Supplier dihapus padahal punya kesepakatan | Nonaktifkan |
 | `Uang ini tercatat dari Debit Note, jadi tidak bisa dihapus` | 409 | `pengeluaran-pembelian` | Uang pengganti dari supplier | Biarkan tercatat |
 | `Supplier ini sudah punya promo. Nonaktifkan saja supaya tidak bisa dipakai lagi` | 409 | `supplier-kelola` | Supplier dihapus padahal punya promo | Nonaktifkan |
 | `Tagihannya baru saja berubah. Muat ulang halamannya` | 409 | `purchase-order` | Tagihan PO berubah saat form Bayar terbuka | Muat ulang, lalu bayar jumlah yang baru |

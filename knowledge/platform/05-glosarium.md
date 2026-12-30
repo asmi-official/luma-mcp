@@ -37,8 +37,10 @@ memperlakukan semuanya sebagai satu hal. Kolom "Sama dengan" dipisah koma, hanya
 | Piutang | tagihan customer, bon customer | Uang Sales Order yang belum dibayar customer, di menu Hutang Piutang |
 | Hutang | utang, hutang supplier | Uang Purchase Order yang belum dibayar ke supplier, di menu Hutang Piutang |
 | Batas hutang | limit kredit, plafon, credit limit | Paling banyak seorang customer boleh berhutang, diatur Owner |
-| Surat Promo | promo supplier, promo partai, PRM | Promo atau bonus untuk Sales Order (`PRM/...`) yang disetujui supplier dulu, dibuat di menu Promo & Kesepakatan |
-| Debit note | nota debit, klaim promo, klaim supplier, DN | Tagihan ke supplier (`DN/...`) untuk mengganti promo yang ditanggungnya, di menu Debit & Credit Note |
+| Surat Promo | promo supplier, promo partai, PRM | Promo atau bonus untuk Sales Order (`PRM/...`) yang disetujui supplier dulu, dibuat di menu Debit & Credit Note |
+| Kesepakatan harga | harga sepakat, HRG | Harga beli yang disetujui supplier untuk satu masa (`HRG/...`); terisi sendiri di PO |
+| Kesepakatan biaya | biaya ditanggung supplier, BYA | Biaya yang ditanggung supplier (`BYA/...`), misalnya ongkir ke gudang |
+| Debit note | nota debit, klaim promo, klaim supplier, salah harga, DN | Tagihan ke supplier (`DN/...`) untuk promo, bonus, salah harga, atau biaya yang ditanggungnya, di menu Debit & Credit Note |
 | Metode Pembayaran | metode bayar, payment method | Tunai, QRIS, Virtual Account, E-Wallet yang diaktifkan usaha |
 | Midtrans Sandbox | mode tes, sandbox, pembayaran tes | Mode Midtrans untuk mencoba pembayaran tanpa uang asli; hasilnya tidak dihitung sebagai penjualan |
 | Midtrans | payment gateway | Penyedia pembayaran untuk QRIS dan Virtual Account |

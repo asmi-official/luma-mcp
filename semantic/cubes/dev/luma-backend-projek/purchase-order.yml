@@ -2,7 +2,7 @@
 # Uang yang benar-benar keluar dibaca di purchases (pembelian.yml): pembayaran PO dan uang kembali dari supplier sudah di sana.
 cubes:
   - name: purchase_orders
-    title: Purchase Order ke supplier
+    title: Purchase Order
     description: >
       Satu baris = satu PO. Uang yang sudah keluar ada di purchases.total_selesai, termasuk PO yang dibayar; jangan dijumlahkan.
     sql_table: public.purchase_orders
@@ -216,7 +216,7 @@ cubes:
         type: sum
 
   - name: purchase_order_items
-    title: Barang di Purchase Order
+    title: Barang di PO
     description: >
       Barang di satu PO, yang dipesan dan yang sudah datang, tanpa PO batal. Jangan menjumlahkan satuan yang berbeda.
     sql_table: public.purchase_order_items

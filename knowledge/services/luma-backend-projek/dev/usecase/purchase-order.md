@@ -18,6 +18,7 @@ Menu **Purchase Order** ada di grup **Supply Chain**, untuk semua jenis usaha, t
    - Dibeli per karton: tekan **Satuan Besar** di barangnya (juga ada di **Bahan Baru**), pilih namanya dan isi **Isinya**, contoh 1 karton = 48 pcs.
    - PO berikutnya sudah terisi. **Dibeli per** bisa diganti karton atau pcs, dan **Isi per karton** bisa diganti kalau supplier lain berbeda.
    - **Jumlah** dan **Harga** lalu diisi per karton. **Yang akan datang** menunjukkan jumlahnya dalam pcs, karena stok dan harga modal tetap per pcs.
+   - Kalau supplier sudah menyetujui harganya (`kesepakatan-supplier`), **Harga** terisi sendiri. Harga yang diketik lebih mahal diberi peringatan: **Pakai** harga sepakat, atau **Tetap** dan tagih selisihnya nanti (`debit-note`).
 4. Isi **Jumlah** dan **Harga** tiap barang, pilih **Cara Bayar** (**Lunas**, **DP**, atau **Tempo**), lalu tekan **Terbitkan dan Kirim WA**. Jadwal bayarnya tertulis di PDF dan ikut disetujui supplier.
 
 **Persetujuan supplier**
@@ -42,7 +43,9 @@ Menu **Purchase Order** ada di grup **Supply Chain**, untuk semua jenis usaha, t
    - **Lunas** dan **Tempo**: dibayar penuh sekali. **DP**: **Bayar DP** dulu, lalu **Bayar Sisa**. Belum ada cicilan.
    - Jatuh tempo dihitung dari hari semua barang diterima. Yang belum lunas terlihat di **Hutang Piutang** (`hutang-piutang`), dan Owner diingatkan.
 3. Pengeluaran **Pembelian Bahan** tercatat otomatis sebesar yang dibayar, di tanggal bayarnya, jangan dicatat lagi di menu **Pengeluaran**. Barang yang dibeli per karton tertulis per karton di sana.
+   - Debit note yang bisa memotong PO ini ditampilkan sebelum membayar, sama seperti di **Hutang Piutang**.
 4. Dokumen **Bukti Pembayaran** beserta bukti transfernya langsung terkirim ke WhatsApp supplier. Setelah semuanya dibayar, statusnya **Dibayar, Menunggu Dicek**.
+   - Kalau hutangnya dipotong, dokumen, link supplier, dan halaman cek QR-nya menulis **Nilai PO**, **Dipotong debit note** atau **Dipotong return** beserta nomor dan jumlahnya, lalu **Yang harus dibayar**.
 
 **Supplier mengecek uangnya**
 1. Supplier membuka link di WhatsApp tanpa login, mengecek rekeningnya, lalu menekan **Uang Sudah Diterima** atau **Belum Diterima** (dengan keterangan).
@@ -64,6 +67,7 @@ Menu **Purchase Order** ada di grup **Supply Chain**, untuk semua jenis usaha, t
 | Aksi | API | Sumber |
 |---|---|---|
 | Daftar (**Berjalan**, **History**) | `GET /api/purchase-orders` | `purchase-orders/service.ts` |
+| Harga sepakat dengan supplier | `GET /api/purchase-orders/agreed-prices` | `supplier-agreements` |
 | Pilihan bahan | `GET /api/purchase-orders/materials` | `purchase-orders` |
 | **Terbitkan dan Kirim WA** | `POST /api/purchase-orders` | `purchase-orders` |
 | Detail | `GET /api/purchase-orders/{id}` | `purchase-orders` |

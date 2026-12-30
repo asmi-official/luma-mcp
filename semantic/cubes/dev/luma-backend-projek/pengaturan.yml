@@ -169,7 +169,7 @@ cubes:
         sql: "NOT {CUBE}.is_connected"
 
   - name: mcp_connections
-    title: Sambungan Luma MCP dan API integrasi
+    title: Luma MCP dan API integrasi
     description: >
       Aplikasi AI milik Owner (mis. Claude atau ChatGPT) yang disambungkan lewat menu Luma MCP, dan aplikasi luar yang diberi
       x-api-key di Profil (API integrasi). Bedakan lewat type. Yang diputuskan atau dicabut tidak tampil.

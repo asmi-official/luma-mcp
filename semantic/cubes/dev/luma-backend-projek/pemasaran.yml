@@ -227,7 +227,7 @@ cubes:
         type: count
 
   - name: marketing_assets
-    title: Aset Pustaka Aset
+    title: Isi Pustaka Aset
     description: Gambar dan video referensi gaya di Pustaka Aset.
     sql: SELECT * FROM public.marketing_assets WHERE deleted_at IS NULL
     meta:

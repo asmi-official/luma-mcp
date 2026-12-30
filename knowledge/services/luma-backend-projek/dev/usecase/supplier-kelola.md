@@ -67,6 +67,7 @@ email, alamat), `active` (`true`/`false`), `page`, dan `limit`.
 | 7 | `active` bukan true/false | `Status supplier harus aktif atau nonaktif` | 400 |
 | 8 | Supplier tidak ada, atau milik usaha atau cabang lain | `Supplier tidak ditemukan` | 404 |
 | 9 | Hapus supplier yang sudah punya PO | `Supplier ini sudah punya Purchase Order. Nonaktifkan saja supaya tidak bisa dipesan lagi` | 409 |
+| 10 | Hapus supplier yang sudah punya kesepakatan | `Supplier ini sudah punya kesepakatan. Nonaktifkan saja supaya tidak bisa dipakai lagi` | 409 |
 
 ## Data yang dicek
 

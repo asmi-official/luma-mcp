@@ -283,7 +283,7 @@ cubes:
         type: count_distinct
 
   - name: sales_order_items
-    title: Produk di Sales Order
+    title: Produk di SO
     description: >
       Produk di setiap SO, harga saat dipesan. Produk yang dipesan per karton dan lepas menjadi dua baris; quantity dan price selalu per unit. Measure hanya menghitung SO yang diterima (belum dibayar, dikerjakan, atau dikirim).
     sql_table: public.sales_order_items
@@ -520,7 +520,7 @@ cubes:
           - sql: "{CUBE}.status <> 'cancelled'"
 
   - name: delivery_order_items
-    title: Produk di Delivery Order
+    title: Produk di DO
     description: Jumlah per produk di setiap DO. Measure tidak menghitung DO yang dibatalkan.
     sql_table: public.delivery_order_items
     meta:
