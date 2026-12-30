@@ -230,6 +230,13 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Barang gratis di {promo} sudah dihapus dari Inventory` (atau `dari Produk`) | 409 | `promo-supplier`, `sales-order` | Barang gratisnya dihapus sesudah promonya resmi | Pakai promo lain, atau hentikan promonya lalu terbitkan yang baru |
 | `Bahannya tidak ada di Inventory cabang ini`, `Barang gratisnya tidak ada di cabang ini` | 400 | `promo-supplier` | Barang gratisnya milik cabang lain atau sudah dihapus | Pilih lagi, atau ketik namanya lalu Tambah |
 | `Limit {promo} sudah habis` | 409 | `promo-supplier`, `sales-order` | Limitnya sudah dipakai semua SO lain | Buat SO tanpa promo, atau terbitkan promo baru |
+| `Customer belum menyetujui invoice-nya. Ubah syarat atau isi SO-nya saja` | 409 | `credit-note` | Invoice DP atau Tempo belum disetujui customer | Tunggu customer menekan **Saya Setuju** di invoice, atau ubah SO-nya |
+| `Pesanan ini belum diterima, ditolak, batal, atau pembayaran tes, jadi tidak bisa diberi credit note` | 409 | `credit-note` | SO-nya belum berjalan | Pilih SO lain |
+| `Potongan paling banyak {rupiah}, nilai SO ini dikurangi credit note lainnya` | 400 | `credit-note` | Total credit note melebihi nilai SO | Kecilkan potongannya |
+| `Potongannya lebih besar dari sisa tagihan. Pilih simpan jadi saldo atau transfer ke customer` | 400 | `credit-note` | Tagihan tinggal sedikit atau sudah lunas | Pilih **Simpan jadi Saldo** atau **Transfer ke customer** |
+| `Hanya Owner yang dapat mengizinkan credit note` | 403 | `credit-note` | Karyawan menekan Izinkan | Minta Owner mengizinkan |
+| `Credit note ini sudah disetujui customer, jadi isinya terkunci` | 409 | `credit-note` | Customer sudah setuju | Buat credit note baru kalau ada potongan lain |
+| `Saldo credit note customer ini baru saja berubah. Muat ulang lalu periksa lagi` | 409 | `credit-note`, `sales-order` | Saldonya dipakai pesanan lain bersamaan | Muat ulang halamannya |
 | `Batas klaim promo ini sudah lewat` | 409 | `debit-note` | Klaim dibuat sesudah tanggal yang disepakati | Bicarakan dengan supplier |
 | `{nomor SO} barangnya belum diterima semua` | 409 | `debit-note` | POD-nya belum lengkap | Unggah POD di **DO & POD**, lalu klaim lagi |
 | `{nomor SO} return-nya belum selesai` | 409 | `debit-note` | Jumlahnya masih bisa berubah | Selesaikan return-nya dulu |

@@ -9,7 +9,7 @@ cubes:
     sql_table: public.sales_orders
     meta:
       service: luma-backend-projek
-      topics: partai, grosir, SO, DP, tempo, piutang
+      topics: partai, grosir, DP, tempo, piutang
 
     joins:
       - name: companies
@@ -154,6 +154,16 @@ cubes:
         description: Jatah dari PO yang dibagikan ke SO ini, sudah mengurangi total
         sql: "{CUBE}.discount_amount"
         type: number
+      - name: potongan_saldo
+        title: Dibayar dengan saldo credit note
+        description: Saldo customer yang dipakai, sudah mengurangi total
+        sql: "{CUBE}.balance_amount"
+        type: number
+      - name: potongan_credit_note
+        title: Dipotong credit note
+        description: Bagian credit note yang memotong tagihan SO ini
+        sql: "{CUBE}.note_amount"
+        type: number
 
       - name: cara_bayar
         title: Cara bayar
@@ -185,7 +195,7 @@ cubes:
         type: string
       - name: sisa_tagihan
         title: Sisa tagihan
-        description: Setelah dikurangi uang yang masuk dan potongan dari return. 0 kalau lunas atau ditutup
+        description: Setelah dikurangi uang yang masuk dan potongan dari return dan credit note. 0 kalau lunas atau ditutup
         sql: "CASE WHEN {CUBE}.paid_at IS NOT NULL OR {CUBE}.written_off_at IS NOT NULL OR {CUBE}.status NOT IN ('confirmed', 'paid', 'sent') THEN 0 ELSE GREATEST(0, ROUND({CUBE}.total) - {CUBE}.credit_amount - {sudah_ditransfer}) END"
         type: number
       - name: hari_telat
@@ -386,12 +396,12 @@ cubes:
           - sql: "{is_confirmed}"
 
   - name: delivery_orders
-    title: Delivery Order (surat jalan)
+    title: Delivery Order
     description: Satu baris = satu pengiriman dari satu Sales Order. Satu SO bisa dikirim bertahap dengan beberapa DO.
     sql_table: public.delivery_orders
     meta:
       service: luma-backend-projek
-      topics: DO, POD, jasa angkut, ongkir, driver
+      topics: POD, jasa angkut, ongkir, driver
 
     joins:
       - name: sales_orders

@@ -16,6 +16,7 @@ supplier dulu, lalu pemakaiannya dilaporkan ke supplier dan ditagih lewat `debit
      - **Dari Produk**: stok produknya berkurang saat Delivery Order terbit.
      - **Dari Inventory**, misalnya botol kosong yang tidak dijual sendiri: stok bahannya berkurang saat Delivery Order terbit, dan bertambah saat supplier mengganti dengan barang.
      - Diketik lalu **Tambah “nama”** beserta **Satuannya**, bertanda **Tanpa stok**: tidak perlu ada di Inventory. Tetap tertulis di invoice, surat jalan, laporan supplier, dan debit note, tetapi stoknya tidak dihitung.
+   Kalau barangnya sudah punya harga sepakat dengan supplier yang sama (`kesepakatan-supplier`), muncul peringatan kuning **Harganya sudah dipotong di PO**: potongannya bisa dobel. Hanya peringatan; promonya tetap bisa dibuat.
 3. Isi **Mulai** dan **Sampai**. **Limit uang** atau **Limit barang gratis** boleh kosong. Promo supplier juga punya **Paling lambat diklaim**.
 4. Pilih semua customer atau customer tertentu (dikenali dari nomor WhatsApp).
 5. **Terbitkan ke Supplier**. Surat Promo dikirim ke WhatsApp supplier, statusnya **Menunggu Supplier**. **Simpan Draf** kalau belum siap.

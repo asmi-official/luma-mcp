@@ -62,6 +62,7 @@ Tidak ada tombol untuk menandai lunas tanpa bukti.
    Produk yang dijual per karton punya isian **Karton** dan satuan lepas sendiri, dan menjadi dua baris di SO karena harganya berbeda.
    Promo yang cocok muncul di **Promo yang cocok** (`promo-supplier`). Potongannya tertulis di invoice, dan barang gratis menjadi baris seharga Rp 0 yang ikut dikirim. Barang gratis yang bukan produk bertanda **Tanpa stok**, atau memakai stok Inventory.
    Bonus atau potongan dari supplier yang disimpan untuk nomor WhatsApp itu muncul di **Disimpan untuk customer ini**, sudah tercentang (juga di **Terima Pesanan**). Hilangkan centangnya kalau mau dipakai di SO lain. Dibagikan dari `purchase-order`; potongannya tertulis sebagai **Potongan** di invoice, dan asal PO-nya hanya terlihat penjual.
+   Saldo credit note customer itu di cabang yang sama muncul sebagai **Saldo customer**, juga tercentang, dan dipotong sesudah promo dan diskon (`credit-note`). Kalau saldo menutup semuanya, SO langsung lunas Rp 0.
 2. **Kirim Invoice**. SO langsung masuk **Belum Dibayar**, dan customer tidak perlu punya akun.
 
 **Hal lain**

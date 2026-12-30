@@ -1,6 +1,6 @@
 {
  "source": {
-  "repo": "luma-backend-projek@9c13eb04b818",
+  "repo": "luma-backend-projek@29d6a6be6064",
   "file": "routes declared in code (luma-routes)",
   "ref": "dev",
   "commit": ""
@@ -441,6 +441,134 @@
      "scopes": [
       "login"
      ]
+    }
+   ]
+  },
+  {
+   "group": "luma-backend-projek:credit-notes",
+   "upstreams": [
+    "luma-backend-projek"
+   ],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/api/credit-notes",
+     "target": "/api/credit-notes",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/credit-notes",
+     "target": "/api/credit-notes",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/credit-notes/balances",
+     "target": "/api/credit-notes/balances",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/credit-notes/order-choices",
+     "target": "/api/credit-notes/order-choices",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/credit-notes/{id}",
+     "target": "/api/credit-notes/{id}",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "PUT",
+     "path": "/api/credit-notes/{id}",
+     "target": "/api/credit-notes/{id}",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/credit-notes/{id}/allow",
+     "target": "/api/credit-notes/{id}/allow",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/credit-notes/{id}/cancel",
+     "target": "/api/credit-notes/{id}/cancel",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/credit-notes/{id}/pdf",
+     "target": "/api/credit-notes/{id}/pdf",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/credit-notes/{id}/send",
+     "target": "/api/credit-notes/{id}/send",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/credit-notes/{id}/transfer",
+     "target": "/api/credit-notes/{id}/transfer",
+     "scopes": [
+      "login"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "luma-backend-projek:customer-credit-notes",
+   "upstreams": [
+    "luma-backend-projek"
+   ],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/api/customer-credit-notes/{id}",
+     "target": "/api/customer-credit-notes/{id}",
+     "scopes": []
+    },
+    {
+     "method": "POST",
+     "path": "/api/customer-credit-notes/{id}/approve",
+     "target": "/api/customer-credit-notes/{id}/approve",
+     "scopes": []
+    },
+    {
+     "method": "POST",
+     "path": "/api/customer-credit-notes/{id}/change-request",
+     "target": "/api/customer-credit-notes/{id}/change-request",
+     "scopes": []
+    },
+    {
+     "method": "GET",
+     "path": "/api/customer-credit-notes/{id}/pdf",
+     "target": "/api/customer-credit-notes/{id}/pdf",
+     "scopes": []
     }
    ]
   },
@@ -2832,6 +2960,14 @@
      "method": "GET",
      "path": "/api/supplier-agreements/materials",
      "target": "/api/supplier-agreements/materials",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/supplier-agreements/price-overlap",
+     "target": "/api/supplier-agreements/price-overlap",
      "scopes": [
       "login"
      ]

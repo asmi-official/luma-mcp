@@ -12,7 +12,7 @@ cubes:
     sql: SELECT * FROM public.transactions WHERE NOT is_test AND status <> 'partial'
     meta:
       service: luma-backend-projek
-      topics: omzet, pendapatan, pemasukan, jam ramai, metode bayar, kanal, cabang terlaris, pesanan QR, lama melayani
+      topics: omzet, pemasukan, jam ramai, metode bayar, kanal, cabang terlaris, pesanan QR, lama melayani
 
     joins:
       - name: companies
@@ -235,7 +235,7 @@ cubes:
     sql_table: public.transaction_items
     meta:
       service: luma-backend-projek
-      topics: laba, untung, margin, HPP, produk terlaris, hasil promo
+      topics: laba, margin, HPP, produk terlaris, hasil promo
 
     joins:
       - name: transactions
@@ -349,7 +349,7 @@ cubes:
       JOIN public.products pb ON pb.id = b.product_id AND pb.active AND pb.deleted_at IS NULL
     meta:
       service: luma-backend-projek
-      topics: bundling, combo
+      topics: bundling
 
     joins:
       - name: companies

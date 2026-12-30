@@ -10,7 +10,7 @@ cubes:
     sql: SELECT * FROM public.products WHERE deleted_at IS NULL
     meta:
       service: luma-backend-projek
-      topics: stok habis, menumpuk, harga, modal, margin, minimal order
+      topics: stok habis, menumpuk, modal, margin, minimal order
 
     joins:
       - name: promos

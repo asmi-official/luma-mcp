@@ -42,7 +42,7 @@ digulir.
 | `Purchase Order` | `Supply Chain` | `/purchase-order` | supply-chain.md | menu di role | Pesan bahan ke supplier, terima barang, dan bayar |
 | `Return` | `Supply Chain` | `/return` | transaksi.md | menu di role | Barang rusak, atau pesanan lunas yang tidak bisa dipenuhi, dengan persetujuan customer atau supplier |
 | `Hutang Piutang` | `Supply Chain` | `/hutang-piutang` | supply-chain.md | menu di role | Tagihan customer dan hutang ke supplier yang belum lunas, dan batas hutang |
-| `Debit & Credit Note` | `Supply Chain` | `/debit-credit-note` | supply-chain.md | menu di role | Promo, harga, dan biaya yang disepakati dengan supplier, dan tagihannya sampai lunas |
+| `Debit & Credit Note` | `Supply Chain` | `/debit-credit-note` | supply-chain.md | menu di role | Credit note untuk customer; promo, harga, dan biaya yang disepakati dengan supplier, dan tagihannya sampai lunas |
 | `Supplier` | `Supply Chain` | `/data-master/supplier` | supply-chain.md | menu di role | Kontak dan rekening pemasok per cabang |
 | `Bisnis` | - | - | - | - | Grup |
 | `Produk` | `Bisnis` | `/product` | bisnis.md | menu di role | Katalog produk, SKU, harga, stok |
@@ -82,6 +82,7 @@ Menu `Evaluasi` dan `Iklan` sudah punya tempat di urutan menu tetapi belum ada h
 | `/surat-jalan/{id}` | Surat jalan satu DO untuk customer, tanpa login (area transaksi.md) |
 | `/bukti-bayar/{id}` | Supplier mengecek uang pembayaran PO, tanpa login (area supply-chain.md) |
 | `/promo-supplier/{id}` | Supplier menyetujui promo dan melihat pemakaiannya, tanpa login (area supply-chain.md) |
+| `/credit-note/{id}` | Customer menyetujui credit note, tanpa login (area supply-chain.md) |
 | `/kesepakatan-supplier/{id}` | Supplier menyetujui kesepakatan harga atau biaya, tanpa login (area supply-chain.md) |
 | `/klaim-supplier/{id}` | Supplier menyetujui debit note dan mengirim penggantinya, tanpa login (area supply-chain.md) |
 | `/cek/{jenis}/{kode}` | Cek keaslian dokumen dari QR, tanpa login (area transaksi.md) |

@@ -8,7 +8,7 @@ cubes:
     sql_table: public.purchase_orders
     meta:
       service: luma-backend-projek
-      topics: PO, pesan bahan, hutang supplier
+      topics: pesan bahan, hutang supplier
 
     joins:
       - name: companies
@@ -500,7 +500,7 @@ cubes:
           - sql: "{CUBE}.status = 'done'"
 
   - name: purchase_return_items
-    title: Barang return ke supplier
+    title: Barang return beli
     description: Jumlah rusak per barang, tanpa return yang dibatalkan.
     sql: SELECT * FROM public.return_order_items WHERE purchase_order_item_id IS NOT NULL
     meta:
