@@ -76,13 +76,13 @@ cubes:
         sql: "{CUBE}.type_user = 'owner'"
 
   - name: companies
-    title: Company (pusat dan cabang)
+    title: Cabang
     description: >
-      Company pusat dan cabang sebuah usaha. Cabang tidak punya tabel sendiri: company dengan company_cabang = true.
-    sql: SELECT * FROM public.companies WHERE deleted_at IS NULL
+      Company pusat dan cabang sebuah usaha. Cabang tidak punya tabel sendiri: company dengan company_cabang = true. Supplier ada di cube suppliers.
+    sql: SELECT * FROM public.companies WHERE deleted_at IS NULL AND company_type = 'branch'
     meta:
       service: luma-backend-projek
-      topics: cabang, pusat, ekspansi
+      topics: ekspansi
 
     dimensions:
       - name: id
@@ -121,6 +121,11 @@ cubes:
         title: Alamat
         sql: "{CUBE}.address"
         type: string
+      - name: bank_name
+        title: Bank untuk transfer Sales Order
+        description: Kosong berarti cabang tidak menerima transfer bank
+        sql: "{CUBE}.bank_name"
+        type: string
       - name: phone
         title: Telepon
         sql: "{CUBE}.phone"
@@ -138,6 +143,11 @@ cubes:
         description: Diatur Owner per cabang; 0 = tanpa pajak
         sql: "{CUBE}.tax_rate"
         type: number
+      - name: jenis_usaha
+        title: Jenis usaha
+        description: Dipilih Owner per cabang; Layanan & Penjualan (bawaan), Supply Chain, atau Keduanya
+        sql: "(SELECT f.value_param FROM public.flex_params f WHERE f.id = {CUBE}.business_type_id)"
+        type: string
       - name: created_at
         title: Dibuat
         sql: "{CUBE}.created_at"
@@ -156,6 +166,71 @@ cubes:
         title: Pusat
         sql: "NOT {CUBE}.company_cabang"
 
+  - name: suppliers
+    title: Supplier
+    description: >
+      Pemasok bahan yang disimpan di menu Supplier, per cabang. companies = cabang yang membeli darinya. Pesanannya
+      ada di purchase_orders. Di pengeluaran yang dicatat sendiri, purchases.supplier_name diketik dan bisa berbeda.
+    sql: SELECT * FROM public.companies WHERE deleted_at IS NULL AND company_type = 'supplier'
+    meta:
+      service: luma-backend-projek
+      topics: pemasok, vendor
+
+    joins:
+      - name: companies
+        relationship: many_to_one
+        sql: "{CUBE}.header_id = {companies}.id"
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        sql: "{CUBE}.owner_id"
+        type: string
+      - name: name
+        title: Nama supplier
+        sql: "{CUBE}.company_name"
+        type: string
+      - name: contact_name
+        title: Penanggung jawab
+        sql: "{CUBE}.contact_name"
+        type: string
+      - name: phone
+        title: Nomor WhatsApp
+        sql: "{CUBE}.phone"
+        type: string
+      - name: email
+        title: Email
+        sql: "{CUBE}.email"
+        type: string
+      - name: active
+        title: Aktif
+        description: false = tidak dipakai lagi
+        sql: "{CUBE}.active"
+        type: boolean
+      - name: address
+        title: Alamat
+        sql: "{CUBE}.address"
+        type: string
+      - name: bank_name
+        title: Bank
+        description: Nomor rekeningnya dilihat di menu Supplier
+        sql: "{CUBE}.bank_name"
+        type: string
+      - name: created_at
+        title: Ditambahkan
+        sql: "{CUBE}.created_at"
+        type: time
+
+    measures:
+      - name: count
+        title: Jumlah supplier
+        type: count
+
   - name: karyawans
     title: Karyawan
     description: >
@@ -163,7 +238,7 @@ cubes:
     sql: SELECT * FROM public.karyawans WHERE deleted_at IS NULL
     meta:
       service: luma-backend-projek
-      topics: karyawan, tim, jumlah pegawai
+      topics: pegawai
 
     joins:
       - name: companies
@@ -240,7 +315,7 @@ cubes:
         sql: "{CUBE}.active"
 
   - name: flex_params
-    title: Master serbaguna
+    title: Master
     description: >
       Master milik usaha: kategori produk (CATEGORY_OWNER), role (ROLE_OWNER), dan lainnya. Baris bawaan (tanpa usaha:
       menu aplikasi, metode pembayaran, platform sosial media) hanya terlihat oleh developer; namanya sudah ada sebagai
@@ -305,13 +380,13 @@ cubes:
         type: count
 
   - name: role_menus
-    title: Akses menu per role
+    title: Akses menu
     description: >
       Satu baris = satu menu yang boleh dibuka sebuah role. Owner tidak ada di sini karena boleh membuka semua menu.
     sql: SELECT * FROM public.role_menu_permissions WHERE deleted_at IS NULL
     meta:
       service: luma-backend-projek
-      topics: role, hak akses, menu yang boleh dibuka karyawan
+      topics: hak akses
 
     dimensions:
       - name: id

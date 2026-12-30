@@ -1,0 +1,211 @@
+# Produksi (menu Produksi) dan bahan yang terpakai, Luma CRM. Tabel di sini tidak memakai soft delete.
+cubes:
+  - name: productions
+    title: Produksi
+    description: >
+      Satu baris = satu kali membuat satu produk dari bahan di inventories. Bahannya berkurang saat dimulai, dan jumlah_jadi
+      menambah products.stock saat selesai. Produk yang dibuat saat dipesan tidak lewat sini.
+    sql_table: public.productions
+    meta:
+      service: luma-backend-projek
+      topics: gagal produksi
+
+    joins:
+      - name: companies
+        relationship: many_to_one
+        sql: "{CUBE}.company_id = {companies}.id"
+      - name: products
+        relationship: many_to_one
+        sql: "{CUBE}.product_id = {products}.id"
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        sql: "{CUBE}.owner_id"
+        type: string
+      - name: production_no
+        title: No. Produksi
+        sql: "{CUBE}.production_no"
+        type: string
+      - name: status
+        title: Status
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.status = 'running'"
+              label: Dikerjakan
+            - sql: "{CUBE}.status = 'done'"
+              label: Selesai
+            - sql: "{CUBE}.status = 'cancelled'"
+              label: Dibatalkan
+          else:
+            label: Lainnya
+      - name: product_name
+        title: Produk
+        description: Nama saat produksi dimulai
+        sql: "{CUBE}.product_name"
+        type: string
+      - name: unit
+        title: Satuan
+        sql: "{CUBE}.unit"
+        type: string
+      - name: quantity
+        title: Rencana
+        sql: "{CUBE}.quantity"
+        type: number
+      - name: result_quantity
+        title: Hasil jadi
+        description: Kosong selama belum selesai
+        sql: "{CUBE}.result_quantity"
+        type: number
+      - name: modal_per_hasil
+        title: Modal per hasil jadi
+        description: Biaya semua bahan dibagi hasil yang jadi, ditambah biaya lain. Kosong kalau ada bahan tanpa harga
+        sql: "{CUBE}.unit_cost"
+        type: number
+      - name: failure_note
+        title: Catatan yang gagal
+        sql: "{CUBE}.failure_note"
+        type: string
+      - name: worker_name
+        title: Dikerjakan oleh
+        sql: "{CUBE}.worker_name"
+        type: string
+      - name: started_by
+        title: Dimulai oleh
+        sql: "{CUBE}.started_by"
+        type: string
+      - name: finished_by
+        title: Diselesaikan oleh
+        sql: "{CUBE}.finished_by"
+        type: string
+      - name: cancelled_by
+        title: Dibatalkan oleh
+        sql: "{CUBE}.cancelled_by"
+        type: string
+      - name: cancel_reason
+        title: Alasan batal
+        sql: "{CUBE}.cancel_reason"
+        type: string
+      - name: dimulai
+        title: Waktu dimulai
+        sql: "{CUBE}.created_at"
+        type: time
+      - name: selesai
+        title: Waktu selesai
+        sql: "{CUBE}.finished_at"
+        type: time
+
+    measures:
+      - name: count
+        title: Jumlah produksi
+        type: count
+      - name: sedang_dikerjakan
+        title: Jumlah produk yang sedang dikerjakan
+        description: Belum masuk products.stock
+        sql: "{CUBE}.quantity"
+        type: sum
+        filters:
+          - sql: "{CUBE}.status = 'running'"
+      - name: jumlah_jadi
+        title: Jumlah jadi
+        description: Hasil produksi selesai yang masuk stok; pakai time dimension selesai
+        sql: "{CUBE}.result_quantity"
+        type: sum
+        filters:
+          - sql: "{CUBE}.status = 'done'"
+      - name: jumlah_gagal
+        title: Jumlah gagal
+        description: Rencana dikurangi hasil jadi, dari produksi yang selesai
+        sql: "{CUBE}.quantity - {CUBE}.result_quantity"
+        type: sum
+        filters:
+          - sql: "{CUBE}.status = 'done'"
+
+  - name: material_uses
+    title: Bahan terpakai
+    description: >
+      Satu baris = pemakaian dari satu stok masuk (inventories) untuk satu produksi, satu transaksi, atau satu Delivery Order.
+      Measure tidak menghitung bahan yang sudah kembali karena dibatalkan. Satuannya sama dengan stok masuknya, jadi
+      kelompokkan per bahan dan satuan.
+    sql_table: public.material_uses
+    meta:
+      service: luma-backend-projek
+
+    joins:
+      - name: inventories
+        relationship: many_to_one
+        sql: "{CUBE}.inventory_id = {inventories}.id"
+      - name: productions
+        relationship: many_to_one
+        sql: "{CUBE}.production_id = {productions}.id"
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        sql: "{CUBE}.owner_id"
+        type: string
+      - name: bahan
+        title: Bahan
+        description: Nama saat dipakai
+        sql: "{CUBE}.name"
+        type: string
+      - name: unit
+        title: Satuan
+        sql: "{CUBE}.unit"
+        type: string
+      - name: quantity
+        title: Jumlah
+        sql: "{CUBE}.quantity"
+        type: number
+      - name: harga_satuan
+        title: Harga beli per satuan
+        description: Harga stok masuknya saat dipakai; kosong = belum diisi
+        sql: "{CUBE}.unit_cost"
+        type: number
+      - name: dipakai_untuk
+        title: Dipakai untuk
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.production_id IS NOT NULL"
+              label: Produksi
+            - sql: "{CUBE}.transaction_id IS NOT NULL"
+              label: Penjualan
+            - sql: "{CUBE}.sales_order_item_id IS NOT NULL"
+              label: Bonus customer
+          else:
+            label: Delivery Order
+      - name: sudah_kembali
+        title: Sudah kembali ke stok
+        sql: "{CUBE}.returned_at IS NOT NULL"
+        type: boolean
+      - name: waktu
+        title: Waktu dipakai
+        sql: "{CUBE}.created_at"
+        type: time
+
+    measures:
+      - name: jumlah_terpakai
+        title: Jumlah terpakai
+        sql: "{CUBE}.quantity"
+        type: sum
+        filters:
+          - sql: "{CUBE}.returned_at IS NULL"
+      - name: biaya_bahan
+        title: Biaya bahan
+        description: Jumlah x harga satuan. Bahan tanpa harga tidak terhitung
+        sql: "{CUBE}.quantity * {CUBE}.unit_cost"
+        type: sum
+        filters:
+          - sql: "{CUBE}.returned_at IS NULL"

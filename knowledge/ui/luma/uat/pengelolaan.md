@@ -34,14 +34,16 @@ cabang...".
 
 **Cara menambah cabang dengan pengelola**
 1. **Tambah Cabang** → `/cabang/create`.
-2. **Informasi Cabang**: Nama Cabang, Alamat, Nomor Telepon / WhatsApp, Jam Operasional (Buka/Tutup). Kode Cabang dibuat
-   otomatis.
+2. **Informasi Cabang**: Nama Cabang, Alamat, Nomor Telepon / WhatsApp, Jam Operasional (Buka/Tutup), **Jenis Usaha**
+   (Layanan & Penjualan, Supply Chain, atau Keduanya; bawaannya Layanan & Penjualan), Pajak Penjualan. Kode Cabang dibuat otomatis.
+   Untuk Supply Chain dan Keduanya ada **Rekening Pembayaran** (bank, nomor, nama pemilik) untuk customer yang membayar Sales Order lewat transfer.
 3. **Akses Cabang**: nyalakan **Aktifkan akun pengelola**, isi Username, Nama Pengguna, Email, Nomor HP Pengelola,
    Password, Role. Simpan.
 4. **Lihat Detail** (`/cabang/detail/{id}`): angka hari ini (penjualan, transaksi, pengeluaran, stok menipis), arus kas bulan
    berjalan, lima transaksi dan pengeluaran terbaru, produk yang stoknya menipis, aktivitas terbaru, dan karyawan cabang.
    **Lihat Semua** membuka halamannya dan memindahkan pilihan cabang di sidebar ke cabang itu.
-5. **Ubah Cabang** (`/cabang/update/{id}`): kosongkan Password untuk mempertahankan password pengelola.
+5. **Ubah Cabang** (`/cabang/update/{id}`): kosongkan Password untuk mempertahankan password pengelola. **Jenis Usaha**
+   juga diubah di sini, termasuk untuk Pusat; hasilnya terlihat di daftar dan detail cabang.
 6. **QR Code Menu** (menu titik tiga di daftar): gambar berisi nama cabang dan QR code untuk pelanggan. **Unduh Gambar** untuk
    dicetak, **Salin** untuk link-nya (`/menu/{id cabang}`, terbuka tanpa login). Kodenya tetap sama walaupun nama cabang diubah.
    Pelanggan melihat produk aktif cabang itu dengan harga promonya, memilih porsi, lalu memesan

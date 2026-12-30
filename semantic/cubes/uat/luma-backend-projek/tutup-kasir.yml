@@ -19,7 +19,7 @@ cubes:
       ) m ON true
     meta:
       service: luma-backend-projek
-      topics: tutup kasir, buka kasir, shift, selisih uang, uang laci, modal awal, audit kasir
+      topics: shift, selisih uang
 
     joins:
       - name: companies

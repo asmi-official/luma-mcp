@@ -1,0 +1,235 @@
+# Return dari customer (menu Return, Penjualan): barang rusak, atau pesanan lunas yang tidak bisa dipenuhi, Luma CRM. Return ke supplier ada di purchase-order.yml. Tabel di sini tidak memakai soft delete.
+# Omzet di transactions tidak berkurang oleh return: penjualan di Dashboard = omzet dikurangi uang_kembali di sini.
+cubes:
+  - name: return_orders
+    title: Return penjualan
+    description: >
+      Satu baris = satu return: barang rusak dari Delivery Order, atau barang Sales Order lunas yang tidak bisa dipenuhi.
+      Resmi setelah customer setuju. Penjualan bersih = transactions.omzet dikurangi uang_kembali pada rentang waktu yang sama
+      (time dimension diselesaikan); angka Dashboard sudah bersih.
+    sql: SELECT * FROM public.return_orders WHERE type = 'sales'
+    meta:
+      service: luma-backend-projek
+      topics: komplain, penjualan bersih
+
+    joins:
+      - name: companies
+        relationship: many_to_one
+        sql: "{CUBE}.company_id = {companies}.id"
+      - name: sales_orders
+        relationship: many_to_one
+        sql: "{CUBE}.sales_order_id = {sales_orders}.id"
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        sql: "{CUBE}.owner_id"
+        type: string
+      - name: return_no
+        title: No. Return
+        sql: "{CUBE}.return_no"
+        type: string
+      - name: do_no
+        title: No. DO yang barangnya rusak
+        sql: "(SELECT d.do_no FROM public.delivery_orders d WHERE d.id = {CUBE}.delivery_order_id)"
+        type: string
+      - name: jenis
+        title: Jenis
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.kind = 'damaged'"
+              label: Barang Rusak
+            - sql: "{CUBE}.kind = 'unfulfilled'"
+              label: Tidak Bisa Dipenuhi
+          else:
+            label: Lainnya
+      - name: status
+        title: Status
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.status = 'proposed'"
+              label: Menunggu Persetujuan
+            - sql: "{CUBE}.status = 'revising'"
+              label: Customer Minta Diubah
+            - sql: "{CUBE}.status = 'open' AND {CUBE}.resolution = 'refund'"
+              label: Resmi, Belum Dibayar
+            - sql: "{CUBE}.status = 'open' AND EXISTS (SELECT 1 FROM public.delivery_orders d WHERE d.return_order_id = {CUBE}.id AND d.status <> 'cancelled')"
+              label: Pengganti Dikirim
+            - sql: "{CUBE}.status = 'open'"
+              label: Resmi, Belum Diganti
+            - sql: "{CUBE}.status = 'done'"
+              label: Selesai
+            - sql: "{CUBE}.status = 'cancelled'"
+              label: Dibatalkan
+          else:
+            label: Lainnya
+      - name: penyelesaian
+        title: Penyelesaian
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.resolution = 'replacement'"
+              label: Barang Pengganti
+            - sql: "{CUBE}.resolution = 'refund'"
+              label: Uang Kembali
+          else:
+            label: Lainnya
+      - name: reason
+        title: Alasan
+        sql: "{CUBE}.reason"
+        type: string
+      - name: approved_by
+        title: Disetujui customer
+        sql: "{CUBE}.approved_by"
+        type: string
+      - name: refund_amount
+        title: Uang yang disepakati
+        description: Kosong untuk barang pengganti. Termasuk yang memotong tagihan
+        sql: "{CUBE}.refund_amount"
+        type: number
+      - name: potong_tagihan
+        title: Memotong tagihan
+        description: Bagian yang memotong tagihan SO yang belum lunas, jadi tidak ditransfer
+        sql: "{CUBE}.offset_amount"
+        type: number
+      - name: dihitung
+        title: Waktu mengurangi penjualan
+        description: Saat uangnya dikembalikan, atau saat SO-nya lunas kalau return-nya lebih dulu. Kosong = belum mengurangi penjualan
+        sql: "{CUBE}.counted_at"
+        type: time
+      - name: diterbitkan
+        title: Waktu dibuat
+        sql: "{CUBE}.created_at"
+        type: time
+      - name: disetujui
+        title: Waktu resmi
+        description: Customer setuju lewat link, atau persetujuannya dicatat beserta buktinya
+        sql: "{CUBE}.approved_at"
+        type: time
+      - name: diselesaikan
+        title: Waktu selesai
+        description: Uangnya dikembalikan, atau DO penggantinya diterima customer
+        sql: "{CUBE}.finished_at"
+        type: time
+      - name: dibatalkan
+        title: Waktu dibatalkan
+        sql: "{CUBE}.cancelled_at"
+        type: time
+      - name: diterbitkan_oleh
+        title: Dibuat oleh
+        sql: "{CUBE}.issued_by"
+        type: string
+      - name: diselesaikan_oleh
+        title: Diselesaikan oleh
+        sql: "{CUBE}.finished_by"
+        type: string
+      - name: dibatalkan_oleh
+        title: Dibatalkan oleh
+        sql: "{CUBE}.cancelled_by"
+        type: string
+      - name: alasan_batal
+        title: Alasan batal
+        sql: "{CUBE}.cancel_reason"
+        type: string
+
+    segments:
+      - name: belum_selesai
+        title: Belum selesai
+        description: Menunggu persetujuan, barang pengganti, atau uangnya
+        sql: "{CUBE}.status IN ('proposed', 'revising', 'open')"
+
+    measures:
+      - name: jumlah
+        title: Jumlah return
+        description: Tanpa yang dibatalkan
+        type: count
+        filters:
+          - sql: "{CUBE}.status <> 'cancelled'"
+      - name: jumlah_belum_selesai
+        title: Jumlah return belum selesai
+        type: count
+        filters:
+          - sql: "{CUBE}.status IN ('proposed', 'revising', 'open')"
+      - name: uang_kembali
+        title: Uang yang dikembalikan lewat return
+        description: Mengurangi penjualan di tanggal dihitung, termasuk yang memotong tagihan. Tanpa pesanan tes (Midtrans Sandbox)
+        sql: "{CUBE}.refund_amount"
+        type: sum
+        filters:
+          - sql: "{CUBE}.status = 'done' AND {CUBE}.counted_at IS NOT NULL AND NOT {CUBE}.is_test"
+
+  - name: return_order_items
+    title: Produk return
+    description: Jumlah per produk di setiap return. Measure tidak menghitung return yang dibatalkan.
+    sql: SELECT * FROM public.return_order_items WHERE sales_order_item_id IS NOT NULL
+    meta:
+      service: luma-backend-projek
+      topics: produk sering rusak
+
+    joins:
+      - name: return_orders
+        relationship: many_to_one
+        sql: "{CUBE}.return_order_id = {return_orders}.id"
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        sql: "{CUBE}.owner_id"
+        type: string
+      - name: product_name
+        title: Produk
+        sql: "(SELECT i.product_name FROM public.sales_order_items i WHERE i.id = {CUBE}.sales_order_item_id)"
+        type: string
+      - name: unit
+        title: Satuan
+        sql: "(SELECT i.unit FROM public.sales_order_items i WHERE i.id = {CUBE}.sales_order_item_id)"
+        type: string
+      - name: quantity
+        title: Jumlah
+        sql: "{CUBE}.quantity"
+        type: number
+      - name: is_counted
+        sql: "(SELECT r.status <> 'cancelled' FROM public.return_orders r WHERE r.id = {CUBE}.return_order_id)"
+        type: boolean
+        public: false
+      - name: is_damaged
+        sql: "(SELECT r.kind = 'damaged' FROM public.return_orders r WHERE r.id = {CUBE}.return_order_id)"
+        type: boolean
+        public: false
+      - name: is_refunded
+        sql: "(SELECT r.status = 'done' AND r.counted_at IS NOT NULL AND NOT r.is_test FROM public.return_orders r WHERE r.id = {CUBE}.return_order_id)"
+        type: boolean
+        public: false
+
+    measures:
+      - name: jumlah_rusak
+        title: Jumlah rusak
+        sql: "{CUBE}.quantity"
+        type: sum
+        filters:
+          - sql: "{is_counted} AND {is_damaged}"
+      - name: jumlah_tidak_dipenuhi
+        title: Jumlah tidak bisa dipenuhi
+        sql: "{CUBE}.quantity"
+        type: sum
+        filters:
+          - sql: "{is_counted} AND NOT {is_damaged}"
+      - name: uang_kembali
+        title: Uang yang dikembalikan
+        description: Bagian produk ini dari uang yang dikembalikan
+        sql: "{CUBE}.refund_amount"
+        type: sum
+        filters:
+          - sql: "{is_refunded}"
