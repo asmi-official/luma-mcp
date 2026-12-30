@@ -147,6 +147,8 @@ Detail aturan: `luma-backend-projek/usecase/toko-online`.
 
 ## Return (`/return`)
 
+Di cabang **Layanan & Penjualan** isinya langsung return ke supplier, tanpa pilihan **Penjualan (SO)** dan **Pembelian (PO)**.
+
 "Barang rusak atau tidak bisa dikirim, disetujui kedua pihak." Pilihan **Penjualan (SO)** dan **Pembelian (PO)**. Penjualan: pencarian "Cari nomor
 return, DO, SO, atau customer..."; saring status dan cabang. Kolom: No. Return, Customer dan nomor DO atau SO, Barang, Penyelesaian, Tanggal dan cabang,
 Status (**Menunggu Persetujuan**, **Customer Minta Diubah**, **Resmi, Belum Diganti**, **Pengganti Dikirim**, **Resmi, Belum Dibayar**, **Selesai**,

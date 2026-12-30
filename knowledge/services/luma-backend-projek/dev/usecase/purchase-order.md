@@ -9,7 +9,7 @@ PO boleh tidak dipakai: belanja tanpa PO tetap bisa dicatat di **Inventory** dan
 
 ## Untuk user
 
-Menu **Purchase Order** ada di grup **Supply Chain**, yang tampil untuk cabang berjenis usaha **Supply Chain** atau **Keduanya**.
+Menu **Purchase Order** ada di grup **Supply Chain**, untuk semua jenis usaha, termasuk **Layanan & Penjualan**.
 
 **Membuat PO**
 1. Pastikan supplier-nya sudah ada di menu **Supplier** dan alamat cabang sudah diisi di menu **Cabang**.

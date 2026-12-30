@@ -11,8 +11,9 @@ yang butuh login dijaga `ProtectedRoute`; yang sudah login tidak bisa membuka lo
 **Dashboard**, **Panduan**, dan **Bantuan & Feedback** selalu tampil. Membuka halaman lain menampilkan "Anda tidak punya akses ke menu ini".
 Susunannya dari master `flex_params` `MENU_APP_LUMA` yang aktif; bila kosong, memakai susunan bawaan di bawah.
 
-**Grup Supply Chain** hanya tampil untuk cabang berjenis usaha **Supply Chain** atau **Keduanya** (diatur di menu **Cabang**); saat **Semua Cabang**
-dipilih, cukup satu cabang yang berjenis itu.
+**Grup Supply Chain** tampil untuk semua jenis usaha, karena semua cabang bisa belanja ke supplier. Di cabang **Layanan & Penjualan** isinya **Purchase Order**,
+**Return**, **Hutang Piutang**, dan **Supplier**. **Sales Order** dan **Produksi** hanya tampil untuk cabang **Supply Chain** atau **Keduanya** (diatur di menu
+**Cabang**); saat **Semua Cabang** dipilih, cukup satu cabang yang berjenis itu.
 
 **Pilihan cabang:** kotak **Bisnis** di sidebar memilih cabang yang sedang dibuka ("Cari cabang...") atau **Semua Cabang**. Produk,
 Kategori, Supplier, Event Promo, Kasir, dan halaman Pemasaran memakai satu cabang, jadi meminta **Pilih Cabang** saat **Semua Cabang**
@@ -35,7 +36,7 @@ digulir.
 | `Kasir` | `Transaksi` | `/kasir` | transaksi.md | menu Kasir di role | Menjual produk, bayar Tunai atau QRIS |
 | `Order Customer` | `Transaksi` | `/order-customer` | transaksi.md | menu di role | Pesanan menu QR yang belum dikirim dan history-nya |
 | `Riwayat Transaksi` | `Transaksi` | `/riwayat-transaksi` | transaksi.md | menu Kasir atau Riwayat Transaksi di role | Daftar transaksi, status bayar, cetak struk, export |
-| `Supply Chain` | - | - | supply-chain.md | - | Grup, hanya untuk cabang berjenis usaha Supply Chain atau Keduanya |
+| `Supply Chain` | - | - | supply-chain.md | - | Grup; Sales Order dan Produksi hanya untuk cabang Supply Chain atau Keduanya |
 | `Sales Order` | `Supply Chain` | `/sales-order` | transaksi.md | menu di role | Pesanan partai: terima, buat sendiri, cek bukti transfer, kirim dengan surat jalan (DO), dan daftar DO & POD |
 | `Produksi` | `Supply Chain` | `/produksi` | supply-chain.md | menu di role | Olah bahan Inventory menjadi stok produk |
 | `Purchase Order` | `Supply Chain` | `/purchase-order` | supply-chain.md | menu di role | Pesan bahan ke supplier, terima barang, dan bayar |
