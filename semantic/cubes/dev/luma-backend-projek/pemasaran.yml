@@ -197,7 +197,7 @@ cubes:
         type: count
 
   - name: marketing_asset_folders
-    title: Folder Pustaka Aset
+    title: Folder aset
     sql: SELECT * FROM public.marketing_asset_folders WHERE deleted_at IS NULL
     meta:
       service: luma-backend-projek
@@ -227,7 +227,7 @@ cubes:
         type: count
 
   - name: marketing_assets
-    title: Isi Pustaka Aset
+    title: Pustaka Aset
     description: Gambar dan video referensi gaya di Pustaka Aset.
     sql: SELECT * FROM public.marketing_assets WHERE deleted_at IS NULL
     meta:
@@ -765,7 +765,7 @@ cubes:
         sql: "{CUBE}.status = 'failed'"
 
   - name: marketing_audience
-    title: Audiens akun sosial media
+    title: Audiens
     description: >
       Pengikut, jangkauan, tayangan, dan interaksi (28 hari terakhir) satu akun, satu baris per akun per hari. Untuk
       keadaan sekarang pakai segment terbaru; untuk perkembangan pakai snapshot_date. Angkanya sudah total 28 hari, jadi
@@ -845,7 +845,7 @@ cubes:
         sql: "{CUBE}.is_latest"
 
   - name: marketing_audience_demographics
-    title: Umur, gender, dan daerah audiens
+    title: Demografi audiens
     description: >
       Umur, gender, kota, dan negara audiens tiap akun sosial media menurut data terbaru. Selalu filter dimension
       (Umur, Gender, Kota, atau Negara) dan audience, karena orang yang sama dihitung di setiap dimensi. Umur dan gender
@@ -863,7 +863,7 @@ cubes:
       CROSS JOIN LATERAL jsonb_each_text(d.value) v
     meta:
       service: luma-backend-projek
-      topics: kota, target iklan
+      topics: umur, kota, target iklan
 
     joins:
       - name: marketing_social_accounts

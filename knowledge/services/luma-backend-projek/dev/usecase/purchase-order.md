@@ -5,7 +5,7 @@
 **Purchase Order** (PO) adalah pesanan bahan sebuah cabang ke satu supplier (`supplier-kelola`). PDF-nya dikirim ke WhatsApp supplier saat
 terbit, barang yang datang langsung menambah stok **Inventory**, dan pembayarannya tercatat sendiri di **Pengeluaran**.
 Supplier menyetujui PO dari link di WhatsApp, lalu kedua pihak memegang dokumen **RESMI** yang sama (`cek-dokumen`).
-PO boleh tidak dipakai: belanja tanpa PO tetap bisa dicatat di **Inventory** dan **Pengeluaran**, dan form-nya memberi tahu kalau barangnya mirip isi PO. PO tidak terhubung dengan Sales Order.
+PO boleh tidak dipakai: belanja tanpa PO tetap bisa dicatat di **Inventory** dan **Pengeluaran**, dan form-nya memberi tahu kalau barangnya mirip isi PO. PO tidak terhubung dengan Sales Order; hanya bonus dan potongannya yang bisa dibagikan ke SO mana pun.
 
 ## Untuk user
 
@@ -20,6 +20,8 @@ Menu **Purchase Order** ada di grup **Supply Chain**, untuk semua jenis usaha, t
    - **Jumlah** dan **Harga** lalu diisi per karton. **Yang akan datang** menunjukkan jumlahnya dalam pcs, karena stok dan harga modal tetap per pcs.
    - Kalau supplier sudah menyetujui harganya (`kesepakatan-supplier`), **Harga** terisi sendiri. Harga yang diketik lebih mahal diberi peringatan: **Pakai** harga sepakat, atau **Tetap** dan tagih selisihnya nanti (`debit-note`).
 4. Isi **Jumlah** dan **Harga** tiap barang, pilih **Cara Bayar** (**Lunas**, **DP**, atau **Tempo**), lalu tekan **Terbitkan dan Kirim WA**. Jadwal bayarnya tertulis di PDF dan ikut disetujui supplier.
+
+   - Ada barang gratis atau potongan dari supplier: tekan **Ada Bonus atau Potongan?**, lalu pilih **Barang gratis** dan jumlahnya, atau isi **Potongan harga**. **Total PO** langsung berkurang, dan keduanya tertulis di PDF.
 
 **Persetujuan supplier**
 1. Pesan WhatsApp ke supplier berisi PDF dan link. Supplier mengecek barang, jumlah, harga, dan rekeningnya, tanpa perlu akun Luma.
@@ -36,6 +38,17 @@ Menu **Purchase Order** ada di grup **Supply Chain**, untuk semua jenis usaha, t
 3. Barang boleh datang beberapa kali. PO menjadi **Datang Sebagian** sampai semuanya datang.
 4. PO yang barangnya sudah lengkap terkunci dan tidak bisa diterima lagi. Belanja lagi, juga dengan barang yang sama, harus lewat PO baru dengan nomor beda.
 5. Kalau supplier tidak bisa mengirim sisanya, tekan **Sisanya Tidak Dikirim** dan tulis alasannya.
+
+**Bonus dan potongan dari supplier**
+1. Bonus masuk stok sendiri saat **Terima Barang**, dan harga modalnya ikut terbagi. Sesudah itu bagian **Bonus dari supplier** di detail PO menulis berapa yang **Sudah dibagikan** dan **Belum dibagikan**.
+2. Tekan **Bagikan ke Customer** (atau **Bagikan Lagi**), lalu pilih **Berikan ke**:
+   - **Sales Order**: SO yang menunggu pembayaran atau sedang dikerjakan. Barangnya jadi baris gratis di SO, potongannya mengurangi total. Kirim ulang invoice-nya kalau totalnya berubah.
+   - **Customer**: belum ada SO. Jatahnya disimpan menurut nomor WhatsApp, lalu muncul sendiri di **Buat SO** dan **Terima Pesanan** customer itu (`sales-order`).
+3. Salah pilih: **Tarik**. Jatahnya kembali ke **Belum dibagikan**.
+4. Tidak dibagikan juga boleh: barangnya tetap stok sendiri dan potongannya keuntungan sendiri.
+5. Customer hanya melihat bonusnya, tanpa nama supplier dan nomor PO. Supplier melihat **Bonus Anda sudah dibagikan** di link PO: nomor SO, nama customer, tanggal, dan jumlahnya, tanpa harga jual dan nomor WhatsApp. PDF-nya dikirim setiap Senin pukul 09.00 WIB kalau ada pembagian baru, dan bisa diunduh lewat **Unduh Laporan Bonus**.
+
+Tombol bagikan hanya untuk cabang **Supply Chain** atau **Keduanya**, dan karyawan butuh menu **Purchase Order** dan **Sales Order**.
 
 **Membayar**
 1. Transfer sendiri ke rekening supplier yang tertulis di **Bayar**. Luma tidak mengirim uang.
@@ -86,6 +99,10 @@ Menu **Purchase Order** ada di grup **Supply Chain**, untuk semua jenis usaha, t
 | Supplier mengunduh dokumennya (tanpa login) | `GET /api/supplier-payments/{id}/pdf` | `purchase-payments/answer.ts` |
 | **Uang Sudah Diterima** (tanpa login) | `POST /api/supplier-payments/{id}/received` | `purchase-payments/answer.ts` |
 | **Belum Diterima** (tanpa login) | `POST /api/supplier-payments/{id}/not-received` | `purchase-payments/answer.ts` |
+| **Bagikan** | `POST /api/purchase-orders/{id}/shares` | `bonus-shares/service.ts` |
+| **Tarik** | `POST /api/purchase-orders/{id}/shares/{shareId}/cancel` | `bonus-shares/service.ts` |
+| **Unduh Laporan Bonus** | `GET /api/purchase-orders/{id}/bonus-report` | `bonus-shares/report.ts` |
+| Supplier mengunduh laporan bonus (tanpa login) | `GET /api/supplier-orders/{id}/bonus-report` | `purchase-orders/approval.ts` |
 | Penutupan otomatis sesudah 3 hari | berjalan sendiri tiap 15 menit | `purchase-payments/auto-confirm.ts` |
 | **Sisanya Tidak Dikirim** | `POST /api/purchase-orders/{id}/close` | `purchase-orders` |
 | **Batalkan PO** | `POST /api/purchase-orders/{id}/cancel` | `purchase-orders` |
@@ -102,7 +119,11 @@ Selain yang tanpa login, semuanya butuh menu `Purchase Order`, dan karyawan hany
 | `items[]` | Ya | `name`, `quantity` (maks. 2 angka di belakang koma), `price` (rupiah per satuan); barang yang sama sekali saja |
 | `items[].pack_unit`, `items[].pack_size` | Tidak | dibeli per satuan besar: `quantity` (bilangan bulat) dan `price` per satuan besar; `pack_size` lebih dari 1. Tersimpan per satuan kecil |
 | `items[].unit_id`, `items[].products` | Untuk bahan baru | satuan, dan produk pemakai beserta takarannya |
+| `items[].is_bonus` | Tidak | barang gratis dari supplier, tanpa `price`; minimal satu barang yang dibeli |
+| `discount_amount` | Tidak | potongan dari supplier dalam rupiah, lebih kecil dari harga barangnya |
 | `note` | Tidak | |
+| `sales_order_id`, atau `customer_name` dan `customer_phone` | Ya, saat membagikan | penerima bonusnya |
+| `items[].item_id`, `items[].quantity`, `amount` | Salah satu, saat membagikan | jumlah barang (bilangan bulat) dan potongan (rupiah), tidak lebih dari yang belum dibagikan |
 | `items[].quantity`, `rejected`, `reject_reason`, `extra` | Saat barang datang | jumlah yang datang termasuk yang ditolak; alasan wajib kalau ada yang ditolak; `extra` `bonus` atau `return` wajib kalau lebih dari sisa pesanan |
 | `reject_photo` | Kalau ada yang ditolak | foto barangnya, maks. 10 MB |
 | `received_by`, `photo` | Ya, saat barang datang | nama penerima; foto surat jalan JPG, PNG, WEBP, atau PDF maks. 10 MB |
@@ -140,6 +161,14 @@ Selain yang tanpa login, semuanya butuh menu `Purchase Order`, dan karyawan hany
 | 21 | Supplier menjawab pembayaran yang sudah selesai | `Uangnya sudah dipastikan diterima`, `Pembayaran ini sudah dibatalkan pembeli` | 409 |
 | 22 | Membayar padahal tagihannya baru berubah, misalnya karena return | `Tagihannya baru saja berubah. Muat ulang halamannya` | 409 |
 | 23 | DP kosong, atau sama dengan totalnya | `Nominal DP wajib diisi dalam rupiah`, `DP harus lebih kecil dari totalnya. Kalau dibayar semua di muka, pilih Lunas` | 400 |
+| 25 | Potongan PO terlalu besar | `Potongan harus lebih kecil dari harga barangnya` | 400 |
+| 26 | Membagikan tanpa isi | `Isi jumlah barang atau potongan yang dibagikan` | 400 |
+| 27 | Membagikan lebih dari sisanya | `Bonus {barang} yang belum dibagikan tinggal {jumlah} {satuan}`, `Potongan yang belum dibagikan tinggal Rp{jumlah}` | 409 |
+| 28 | Potongan untuk SO yang sudah lunas | `{nomor SO} sudah lunas atau ditutup. Berikan potongannya ke customer, supaya dipakai di SO berikutnya` | 409 |
+| 29 | Potongan sebesar atau lebih dari tagihan SO | `Potongannya harus lebih kecil dari sisa tagihan {nomor SO}, Rp{jumlah}` | 409 |
+| 30 | Bukti transfer SO belum dicek | `Ada bukti transfer {nomor SO} yang belum dicek. Cek dulu, lalu ubah potongannya` | 409 |
+| 31 | Menarik yang sudah dikirim atau dibayar | `Bonus ini sudah masuk surat jalan atau return {nomor SO}, jadi tidak bisa ditarik`, `{nomor SO} sudah lunas, jadi bonusnya tidak bisa ditarik` | 409 |
+| 32 | Cabang bukan Supply Chain | `Cabang ini belum menerima Sales Order, jadi bonusnya tetap milik sendiri` | 409 |
 
 ## Status
 
@@ -157,6 +186,10 @@ PO pindah ke **History** kalau barangnya lengkap dan sudah lunas, atau dibatalka
 ## Kasus
 
 - **Harga supplier naik**: batalkan PO lalu buat yang baru, supaya dokumen yang dipegang supplier sama dengan catatan.
+- **Tombol Bagikan ke Customer tidak ada**: barangnya belum datang, bonusnya sudah habis dibagikan, cabangnya **Layanan & Penjualan**, atau karyawan belum punya menu **Sales Order**.
+- **Bonus datang kurang**: hanya yang datang yang bisa dibagikan. PO tetap **Datang Sebagian** sampai sisanya datang atau ditutup dengan **Sisanya Tidak Dikirim**. Kekurangannya belum bisa ditagih ke supplier.
+- **SO yang mendapat bonus batal**: jatahnya kembali ke **Belum dibagikan** di PO.
+- **SO sudah lunas**: barang bonus masih bisa ditambahkan selama SO belum selesai dikirim; potongan disimpan untuk SO berikutnya lewat **Customer**.
 - **Supplier belum menekan Saya Setuju**: tekan **Kirim Ulang** atau kirim link-nya. Barang yang sudah datang tetap bisa diterima.
 - **Sisa ditutup sebelum dibayar**: yang ditagih hanya barang yang sudah datang.
 - **PDF tidak sampai ke supplier**: PO tetap terbit. Tekan **Kirim Ulang**, atau **Unduh PDF** lalu kirim sendiri.
@@ -170,6 +203,10 @@ Purchase Order | membutuhkan | Supplier
 Purchase Order | menghasilkan | Stok masuk
 Purchase Order | menghasilkan | Pengeluaran
 Purchase Order | lalu | Hutang Piutang
+Purchase Order | menghasilkan | Bonus dari supplier
+Bonus dari supplier | lalu | Sales Order
+Bonus dari supplier | lalu | Laporan bonus ke supplier
+Bagikan bonus | memanggil | POST /api/purchase-orders/{id}/shares
 Pembayaran Purchase Order | lalu | Supplier mengecek uang
 Purchase Order | lalu | Cek keaslian dokumen
 Purchase Order | lalu | Return ke supplier

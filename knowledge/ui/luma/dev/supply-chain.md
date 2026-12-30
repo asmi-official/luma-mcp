@@ -35,8 +35,11 @@ status dan cabang. Kolom: No. PO, Supplier, Barang, Total, Dibutuhkan, Status Ba
 lebih, **Foto surat jalan supplier**, dan **Diterima oleh**. PO yang sudah lengkap tidak punya tombol ini lagi.
 
 **Buat PO**: **Supplier**, **Dikirim ke**, **Tanggal Dibutuhkan**, **Barang** (pilih yang pernah dibeli, atau **Bahan Baru**), jumlah, harga,
-**Satuan Besar** kalau dibeli per karton (**Dibeli per**, **Isi per karton**, **Harga per karton**, **Yang akan datang**),
+**Ada Bonus atau Potongan?** (**Barang gratis**, **Bonus Barang Baru**, **Potongan harga**), **Satuan Besar** kalau dibeli per karton (**Dibeli per**, **Isi per karton**, **Harga per karton**, **Yang akan datang**),
 **Cara Bayar** (**Lunas**, **DP**, **Tempo**) dengan **Jadwal bayar**-nya, dan **Catatan** (boleh kosong), lalu **Terbitkan dan Kirim WA**.
+
+**Bonus dari supplier** di detail PO: jumlah **Bonus yang datang** atau **Potongan dari supplier**, **Sudah dibagikan**, **Belum dibagikan**, daftar **Sudah dibagikan ke** per customer, dan tombol
+**Bagikan ke Customer** / **Bagikan Lagi** (form **Bagikan Bonus**: **Berikan ke** **Sales Order** atau **Customer**), **Tarik**, dan **Unduh Laporan Bonus**.
 
 | Tombol | API |
 |---|---|
@@ -46,6 +49,9 @@ lebih, **Foto surat jalan supplier**, dan **Diterima oleh**. PO yang sudah lengk
 | **Unduh PDF** | `GET /api/purchase-orders/{id}/note` |
 | **Kirim Ulang** | `POST /api/purchase-orders/{id}/note/send` |
 | Ikon salin link PO untuk supplier | tanpa API |
+| **Bagikan** | `POST /api/purchase-orders/{id}/shares` |
+| **Tarik** | `POST /api/purchase-orders/{id}/shares/{shareId}/cancel` |
+| **Unduh Laporan Bonus** | `GET /api/purchase-orders/{id}/bonus-report` |
 | **Terima Barang** | `POST /api/purchase-orders/{id}/receipts` |
 | **Bayar**, **Bayar DP**, atau **Bayar Sisa**, lalu simpan | `POST /api/purchase-orders/{id}/payment` |
 | **Unduh Dokumen** bukti pembayaran | `GET /api/purchase-orders/{id}/payments/{paymentId}/document` |
@@ -58,7 +64,7 @@ lebih, **Foto surat jalan supplier**, dan **Diterima oleh**. PO yang sudah lengk
 Kartu **Dokumen resmi** di detail PO menunjukkan pembeli dan supplier sudah memegang dokumennya atau belum.
 
 **Halaman supplier** (`/pesanan-supplier/{id}`, tanpa login, dari link WhatsApp): isi PO, lalu **Saya Setuju** atau **Minta Diubah**. Sesudah
-disetujui, supplier mengunduh dokumen resminya di halaman yang sama.
+disetujui, supplier mengunduh dokumen resminya di halaman yang sama. Bonus yang sudah masuk SO tampil di **Bonus Anda sudah dibagikan** dengan **Unduh Laporan**.
 
 **Halaman bukti bayar** (`/bukti-bayar/{id}`, tanpa login, dari link WhatsApp): nominal, return dan debit note yang memotongnya, rekening tujuan, bukti transfer, dan peringatan batas 3 hari, lalu
 **Uang Sudah Diterima** atau **Belum Diterima**.
@@ -161,6 +167,7 @@ Purchase Order | memanggil | GET /api/purchase-orders
 Purchase Order — tombol Terbitkan dan Kirim WA | memanggil | POST /api/purchase-orders
 Halaman supplier — tombol Saya Setuju | memanggil | POST /api/supplier-orders/{id}/approve
 Purchase Order — tombol Terima Barang | memanggil | POST /api/purchase-orders/{id}/receipts
+Purchase Order — tombol Bagikan | memanggil | POST /api/purchase-orders/{id}/shares
 Purchase Order — tombol Bayar | memanggil | POST /api/purchase-orders/{id}/payment
 Hutang Piutang | membuka | /hutang-piutang
 Hutang Piutang | memanggil | GET /api/debts/receivables

@@ -135,7 +135,7 @@ cubes:
         type: count
 
   - name: feedback_status_histories
-    title: Riwayat status laporan
+    title: Riwayat laporan
     description: >
       Setiap perubahan status laporan Bantuan & Feedback, beserta catatan tim Luma.
     sql: SELECT * FROM public.feedback_status_histories WHERE deleted_at IS NULL
