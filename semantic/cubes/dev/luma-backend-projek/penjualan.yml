@@ -235,7 +235,7 @@ cubes:
     sql_table: public.transaction_items
     meta:
       service: luma-backend-projek
-      topics: laba, untung, margin, HPP, produk terlaris atau kurang laku, hasil promo
+      topics: laba, untung, margin, HPP, produk terlaris, hasil promo
 
     joins:
       - name: transactions

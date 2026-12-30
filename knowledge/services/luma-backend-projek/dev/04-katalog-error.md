@@ -320,6 +320,12 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Supplier belum menjawab. Pembayaran bisa dibatalkan kalau supplier bilang uangnya belum diterima` | 409 | `purchase-order` | Pembayaran masih menunggu dicek | Tunggu atau hubungi supplier |
 | `Masih ada return uang kembali untuk PO ini. Batalkan return-nya dulu` | 409 | `purchase-order` | Ada return ke supplier yang belum selesai | Batalkan return-nya, lalu ulangi |
 | `Uangnya sudah dipastikan diterima` | 409 | `purchase-order` | Supplier menjawab dua kali, atau sudah dikonfirmasi otomatis | Tidak perlu apa-apa; kalau uangnya belum masuk, hubungi pembeli |
+| `Bonus {barang} yang belum dibagikan tinggal {jumlah} {satuan}` | 409 | `purchase-order` | Bonusnya sudah dibagikan ke customer lain, atau belum datang semua | Kurangi jumlahnya, atau tarik dari customer lain |
+| `Potongan yang belum dibagikan tinggal Rp{jumlah}` | 409 | `purchase-order` | Potongan PO sudah dibagikan sebagian | Kurangi nominalnya |
+| `{nomor SO} sudah lunas atau ditutup. Berikan potongannya ke customer, supaya dipakai di SO berikutnya` | 409 | `purchase-order` | Tagihannya sudah tidak ada | Pilih **Customer** saat membagikan |
+| `Bonus ini sudah masuk surat jalan atau return {nomor SO}, jadi tidak bisa ditarik` | 409 | `purchase-order` | Barangnya sudah dikirim | Batalkan DO-nya dulu kalau belum sampai |
+| `Bonus untuk customer ini baru saja berubah. Muat ulang lalu periksa lagi` | 409 | `sales-order` | Jatahnya baru dipakai atau ditarik orang lain | Muat ulang |
+| `Potongannya lebih besar dari harga pesanannya. Simpan untuk SO berikutnya` | 409 | `sales-order` | Potongan yang disimpan melebihi total SO | Hilangkan centang potongannya |
 | `PO ini sudah disetujui` | 409 | `purchase-order` | Supplier menekan Saya Setuju dua kali | Tidak perlu apa-apa, dokumen resminya bisa diunduh |
 | `PO ini sudah dibayar` | 409 | `purchase-order` | Sudah dibayar orang lain | Muat ulang |
 | `Supplier ini sudah punya Purchase Order. Nonaktifkan saja supaya tidak bisa dipesan lagi` | 409 | `supplier-kelola` | Supplier dihapus padahal punya PO | Nonaktifkan |

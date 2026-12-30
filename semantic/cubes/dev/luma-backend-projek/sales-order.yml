@@ -2,14 +2,14 @@
 # Uangnya tercatat di transactions (asal Sales Order), jadi omzet tetap hanya dari transactions.
 cubes:
   - name: sales_orders
-    title: Sales Order (pesanan partai)
+    title: Sales Order
     description: >
       Satu baris = satu Sales Order untuk satu cabang supplier. Yang lunas sudah ikut di transactions
       (asal Sales Order): jangan dijumlahkan dengan omzet.
     sql_table: public.sales_orders
     meta:
       service: luma-backend-projek
-      topics: grosir, SO, pelanggan, DP, tempo, piutang
+      topics: partai, grosir, SO, DP, tempo, piutang
 
     joins:
       - name: companies
@@ -146,8 +146,13 @@ cubes:
         type: time
       - name: total
         title: Total
-        description: Harga partai x jumlah, belum termasuk pajak
+        description: Harga partai x jumlah sesudah potongan, belum termasuk pajak
         sql: "{CUBE}.total"
+        type: number
+      - name: potongan_bonus
+        title: Potongan dari bonus supplier
+        description: Jatah dari PO yang dibagikan ke SO ini, sudah mengurangi total
+        sql: "{CUBE}.discount_amount"
         type: number
 
       - name: cara_bayar
