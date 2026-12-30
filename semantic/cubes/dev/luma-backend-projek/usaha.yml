@@ -315,7 +315,7 @@ cubes:
         sql: "{CUBE}.active"
 
   - name: flex_params
-    title: Master serbaguna
+    title: Master
     description: >
       Master milik usaha: kategori produk (CATEGORY_OWNER), role (ROLE_OWNER), dan lainnya. Baris bawaan (tanpa usaha:
       menu aplikasi, metode pembayaran, platform sosial media) hanya terlihat oleh developer; namanya sudah ada sebagai

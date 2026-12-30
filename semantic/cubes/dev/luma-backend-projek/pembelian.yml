@@ -1,7 +1,7 @@
 # Pembelian (pengeluaran) dan rinciannya, Luma CRM.
 cubes:
   - name: purchases
-    title: Pengeluaran (pembelian)
+    title: Pengeluaran
     description: >
       Satu baris = satu pengeluaran di menu Pengeluaran, per cabang. Nomor PBL/...; status Draft, Selesai, atau Void.
       Untuk uang yang keluar pakai total_selesai. Isinya campuran: bahan, barang, juga sewa, listrik, atau gaji bila
@@ -129,7 +129,7 @@ cubes:
     sql: SELECT * FROM public.purchase_items WHERE deleted_at IS NULL
     meta:
       service: luma-backend-projek
-      topics: bahan termahal, perubahan harga bahan
+      topics: bahan termahal, harga bahan naik
 
     joins:
       - name: purchases

@@ -31,7 +31,7 @@ digulir.
 
 | Menu (label persis) | Induk | URL di browser | Area (file) | Permission | Ringkas |
 |---|---|---|---|---|---|
-| `Dashboard` | - | `/dashboard` | bisnis.md | login | Halaman awal: ringkasan usaha dan insight AI |
+| `Dashboard` | - | `/dashboard` | bisnis.md | login | Halaman awal: tab Penjualan (ringkasan usaha dan insight AI) dan tab Supply Chain (piutang, hutang, PO, yang perlu ditindak) |
 | `Transaksi` | - | - | - | - | Grup |
 | `Kasir` | `Transaksi` | `/kasir` | transaksi.md | menu Kasir di role | Menjual produk, bayar Tunai atau QRIS |
 | `Order Customer` | `Transaksi` | `/order-customer` | transaksi.md | menu di role | Pesanan menu QR yang belum dikirim dan history-nya |

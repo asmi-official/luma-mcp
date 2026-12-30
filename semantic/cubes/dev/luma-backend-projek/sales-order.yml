@@ -2,14 +2,14 @@
 # Uangnya tercatat di transactions (asal Sales Order), jadi omzet tetap hanya dari transactions.
 cubes:
   - name: sales_orders
-    title: Sales Order (pesanan partai)
+    title: Sales Order
     description: >
       Satu baris = satu Sales Order untuk satu cabang supplier. Yang lunas sudah ikut di transactions
       (asal Sales Order): jangan dijumlahkan dengan omzet.
     sql_table: public.sales_orders
     meta:
       service: luma-backend-projek
-      topics: grosir, SO, pelanggan, DP, tempo, piutang
+      topics: partai, grosir, SO, DP, tempo, piutang
 
     joins:
       - name: companies
@@ -146,8 +146,13 @@ cubes:
         type: time
       - name: total
         title: Total
-        description: Harga partai x jumlah, belum termasuk pajak
+        description: Harga partai x jumlah sesudah potongan, belum termasuk pajak
         sql: "{CUBE}.total"
+        type: number
+      - name: potongan_bonus
+        title: Potongan dari bonus supplier
+        description: Jatah dari PO yang dibagikan ke SO ini, sudah mengurangi total
+        sql: "{CUBE}.discount_amount"
         type: number
 
       - name: cara_bayar
@@ -173,6 +178,11 @@ cubes:
         description: Dihitung sejak semua barang diterima; kosong = belum diterima semua, atau tidak memakai tempo
         sql: "{CUBE}.due_date::timestamp"
         type: time
+      - name: kelompok_jatuh_tempo
+        title: Kelompok jatuh tempo
+        description: Sama dengan kartu Uang Masuk dan Keluar di tab Supply Chain Dashboard; pakai bersama measure piutang
+        sql: "CASE WHEN {CUBE}.due_date IS NULL THEN '5. Belum ada tanggal' WHEN {CUBE}.due_date < (NOW() AT TIME ZONE 'Asia/Jakarta')::date THEN '1. Sudah telat' WHEN {CUBE}.due_date <= (NOW() AT TIME ZONE 'Asia/Jakarta')::date + 7 THEN '2. 7 hari ke depan' WHEN {CUBE}.due_date <= (NOW() AT TIME ZONE 'Asia/Jakarta')::date + 14 THEN '3. 8 sampai 14 hari lagi' ELSE '4. Lebih dari 14 hari' END"
+        type: string
       - name: sisa_tagihan
         title: Sisa tagihan
         description: Setelah dikurangi uang yang masuk dan potongan dari return. 0 kalau lunas atau ditutup

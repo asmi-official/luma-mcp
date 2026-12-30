@@ -102,7 +102,12 @@ cubes:
         type: string
       - name: total
         title: Nilai PO
+        description: Sudah dikurangi potongan
         sql: "{CUBE}.total"
+        type: number
+      - name: potongan
+        title: Potongan dari supplier
+        sql: "{CUBE}.discount_amount"
         type: number
       - name: dibutuhkan
         title: Tanggal dibutuhkan
@@ -167,6 +172,11 @@ cubes:
         description: Dihitung sejak semua barang diterima; kosong = belum diterima semua, atau tidak memakai tempo
         sql: "{CUBE}.due_date::timestamp"
         type: time
+      - name: kelompok_jatuh_tempo
+        title: Kelompok jatuh tempo
+        description: Sama dengan kartu Uang Masuk dan Keluar di tab Supply Chain Dashboard; pakai bersama measure belum_dibayar
+        sql: "CASE WHEN {CUBE}.due_date IS NULL THEN '5. Belum ada tanggal' WHEN {CUBE}.due_date < (NOW() AT TIME ZONE 'Asia/Jakarta')::date THEN '1. Sudah telat' WHEN {CUBE}.due_date <= (NOW() AT TIME ZONE 'Asia/Jakarta')::date + 7 THEN '2. 7 hari ke depan' WHEN {CUBE}.due_date <= (NOW() AT TIME ZONE 'Asia/Jakarta')::date + 14 THEN '3. 8 sampai 14 hari lagi' ELSE '4. Lebih dari 14 hari' END"
+        type: string
       - name: sudah_dibayar
         title: Sudah dibayar
         description: Semua pembayaran ke supplier untuk PO ini
@@ -175,7 +185,7 @@ cubes:
       - name: sisa_hutang
         title: Sisa hutang
         description: Setelah dikurangi yang sudah dibayar dan potongan dari return. PO yang sisanya ditutup hanya dihitung barang yang datang
-        sql: "CASE WHEN {CUBE}.paid_at IS NOT NULL OR {CUBE}.status = 'cancelled' THEN 0 ELSE GREATEST(0, CASE WHEN {CUBE}.closed_at IS NULL THEN {CUBE}.total ELSE {nilai_datang} END - {CUBE}.credit_amount - COALESCE({CUBE}.paid_amount, 0)) END"
+        sql: "CASE WHEN {CUBE}.paid_at IS NOT NULL OR {CUBE}.status = 'cancelled' THEN 0 ELSE GREATEST(0, CASE WHEN {CUBE}.closed_at IS NULL THEN {CUBE}.total ELSE GREATEST(0, {nilai_datang} - {CUBE}.discount_amount) END - {CUBE}.credit_amount - COALESCE({CUBE}.paid_amount, 0)) END"
         type: number
 
     segments:
@@ -279,10 +289,15 @@ cubes:
         sql: "(SELECT STRING_AGG(DISTINCT ri.reject_reason, ', ') FROM public.purchase_receipt_items ri WHERE ri.purchase_order_item_id = {CUBE}.id)"
         type: string
       - name: bonus
-        title: Bonus dari supplier
-        description: Masuk stok tanpa tagihan
+        title: Kelebihan yang jadi bonus
+        description: Datang lebih dari pesanan, masuk stok tanpa tagihan. Bonus yang dijanjikan di PO = barang_bonus
         sql: "(SELECT COALESCE(SUM(ri.bonus_quantity), 0) FROM public.purchase_receipt_items ri WHERE ri.purchase_order_item_id = {CUBE}.id)"
         type: number
+      - name: barang_bonus
+        title: Barang bonus
+        description: Gratis dari supplier, harganya 0
+        sql: "{CUBE}.is_bonus"
+        type: boolean
       - name: is_counted
         sql: "(SELECT o.status <> 'cancelled' FROM public.purchase_orders o WHERE o.id = {CUBE}.purchase_order_id)"
         type: boolean
@@ -307,6 +322,71 @@ cubes:
         type: sum
         filters:
           - sql: "{is_counted}"
+
+  - name: bonus_shares
+    title: Bonus PO dibagikan
+    description: >
+      Satu baris = satu barang bonus atau potongan PO untuk satu customer, tanpa yang ditarik atau SO-nya batal. Sisanya tetap milik usaha.
+    sql: >
+      SELECT s.*, i.name AS item_name, i.unit FROM public.bonus_shares s
+      LEFT JOIN public.purchase_order_items i ON i.id = s.purchase_order_item_id
+      LEFT JOIN public.sales_orders so ON so.id = s.sales_order_id
+      WHERE s.cancelled_at IS NULL AND COALESCE(so.status, '') NOT IN ('cancelled', 'rejected')
+    meta:
+      service: luma-backend-projek
+
+    joins:
+      - name: purchase_orders
+        relationship: many_to_one
+        sql: "{CUBE}.purchase_order_id = {purchase_orders}.id"
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        sql: "{CUBE}.owner_id"
+        type: string
+      - name: customer
+        title: Customer
+        sql: "{CUBE}.customer_name"
+        type: string
+      - name: so_no
+        title: No. SO
+        description: Kosong = disimpan untuk SO berikutnya
+        sql: "(SELECT o.so_no FROM public.sales_orders o WHERE o.id = {CUBE}.sales_order_id)"
+        type: string
+      - name: barang
+        title: Barang bonus
+        description: Kosong = potongan harga
+        sql: "{CUBE}.item_name"
+        type: string
+      - name: unit
+        title: Satuan
+        sql: "{CUBE}.unit"
+        type: string
+      - name: dibagikan
+        title: Waktu dibagikan
+        sql: "{CUBE}.created_at"
+        type: time
+      - name: dibagikan_oleh
+        title: Dibagikan oleh
+        sql: "{CUBE}.shared_by"
+        type: string
+
+    measures:
+      - name: jumlah_barang
+        title: Jumlah barang dibagikan
+        description: Kelompokkan per barang
+        sql: "{CUBE}.quantity"
+        type: sum
+      - name: potongan
+        title: Potongan dibagikan
+        sql: "{CUBE}.amount"
+        type: sum
 
   - name: purchase_returns
     title: Return ke supplier
