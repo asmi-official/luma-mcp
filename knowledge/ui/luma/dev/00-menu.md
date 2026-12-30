@@ -36,7 +36,7 @@ digulir.
 | `Order Customer` | `Transaksi` | `/order-customer` | transaksi.md | menu di role | Pesanan menu QR yang belum dikirim dan history-nya |
 | `Riwayat Transaksi` | `Transaksi` | `/riwayat-transaksi` | transaksi.md | menu Kasir atau Riwayat Transaksi di role | Daftar transaksi, status bayar, cetak struk, export |
 | `Supply Chain` | - | - | supply-chain.md | - | Grup, hanya untuk cabang berjenis usaha Supply Chain atau Keduanya |
-| `Sales Order` | `Supply Chain` | `/sales-order` | transaksi.md | menu di role | Pesanan partai: terima, buat sendiri, cek bukti transfer, kirim dengan surat jalan (DO) |
+| `Sales Order` | `Supply Chain` | `/sales-order` | transaksi.md | menu di role | Pesanan partai: terima, buat sendiri, cek bukti transfer, kirim dengan surat jalan (DO), dan daftar DO & POD |
 | `Produksi` | `Supply Chain` | `/produksi` | supply-chain.md | menu di role | Olah bahan Inventory menjadi stok produk |
 | `Purchase Order` | `Supply Chain` | `/purchase-order` | supply-chain.md | menu di role | Pesan bahan ke supplier, terima barang, dan bayar |
 | `Return` | `Supply Chain` | `/return` | transaksi.md | menu di role | Barang rusak, atau pesanan lunas yang tidak bisa dipenuhi, dengan persetujuan customer atau supplier |

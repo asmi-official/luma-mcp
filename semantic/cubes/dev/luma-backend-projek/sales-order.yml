@@ -358,7 +358,7 @@ cubes:
     sql_table: public.delivery_orders
     meta:
       service: luma-backend-projek
-      topics: DO, kirim bertahap, jasa angkut, Grab, ongkir, driver
+      topics: DO, POD, kirim bertahap, jasa angkut, Grab, ongkir, driver
 
     joins:
       - name: sales_orders
@@ -387,7 +387,7 @@ cubes:
             - sql: "{CUBE}.status = 'shipping'"
               label: Dalam Pengiriman
             - sql: "{CUBE}.status = 'checking'"
-              label: Menunggu Dicek
+              label: Cek POD
             - sql: "{CUBE}.status = 'received'"
               label: Selesai
             - sql: "{CUBE}.status = 'cancelled'"

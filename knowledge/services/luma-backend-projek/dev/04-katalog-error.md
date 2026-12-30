@@ -233,7 +233,7 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Pilih siapa yang menanggung ongkir` | 400 | `delivery-order` | Penanggung ongkir belum dipilih | Pilih Penjual atau Customer |
 | `Ongkir wajib diisi dalam rupiah` | 400 | `delivery-order` | Ditanggung penjual, jumlahnya kosong | Isi ongkirnya |
 | `Nama driver wajib diisi`, `HP driver wajib diisi, mis. 081234567890`, `Plat nomor wajib diisi` | 400 | `delivery-order` | Data jasa angkut belum lengkap | Lengkapi sebelum DO terbit |
-| `Foto surat jalannya masih menunggu dicek` | 409 | `delivery-order` | Foto dari customer belum dijawab | Tekan Foto Sesuai atau Tidak Sesuai |
+| `Foto surat jalannya masih menunggu dicek` | 409 | `delivery-order` | Foto dari customer belum dijawab | Buka DO-nya di tab DO & POD, tekan Cek Penerimaan, lalu DO Selesai atau minta foto baru |
 | `Belum ada foto surat jalan yang perlu dicek` | 409 | `delivery-order` | Customer belum mengunggah, atau sudah dijawab orang lain | Muat ulang |
 | `Foto surat jalan untuk DO ini diunggah oleh penjual` | 409 | `delivery-order` | DO dibawa tim penjual | Serahkan ke tim penjual |
 | `Dokumen ini tidak tercatat di Luma` | 404 | `cek-dokumen` | QR dokumen tidak dikenal | Tanyakan ke pihak yang memberikan dokumennya |

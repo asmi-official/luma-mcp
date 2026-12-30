@@ -51,8 +51,8 @@ Detail aturan: `luma-backend-projek/usecase/order-customer`.
 
 "Pesanan partai, dari masuk sampai dikirim." Pencarian "Cari nomor, pembeli, atau nomor PO..." dan pilihan cabang.
 
-- Tab **Baru**, **Belum Dibayar**, **Dikerjakan**, dan **History**. Angka merah adalah yang perlu dikerjakan; di Belum Dibayar hanya bukti transfer yang perlu dicek.
-- Kolom: No. Sales Order, Pembeli, Produk, Cabang, Dipesan, Harus siap, Total, Status (**Menunggu**, **Belum Dibayar**, **Menunggu Dicek**, **Menunggu Disetujui**, **Customer Minta Diubah**, **Menunggu DP**, **Kurang Rp...**, **Lunas, Dikerjakan**, **DP Dibayar, Dikerjakan**, **Dikerjakan**, **Barang Diterima**, **Selesai**, **Ditolak**, **Dibatalkan**). Tanda tambahan: **Sisa Rp...**, **Telat Rp...**, **DO Ditahan**, **Lunas**, **Tidak Tertagih**. Tanda **Stok Kurang** = stok tidak cukup untuk semua pesanan lunas.
+- Tab **Baru**, **Belum Dibayar**, **Dikerjakan**, **DO & POD**, dan **History**. Angka merah adalah yang perlu dikerjakan; di Belum Dibayar hanya bukti transfer yang perlu dicek, di DO & POD hanya foto dari customer yang perlu dicek.
+- Kolom: No. Sales Order, Pembeli, Produk, Cabang, Dipesan, Harus siap, Total, Status (**Menunggu**, **Belum Dibayar**, **Menunggu Dicek**, **Menunggu Disetujui**, **Customer Minta Diubah**, **Menunggu DP**, **Kurang Rp...**, **Lunas, Dikerjakan**, **DP Dibayar, Dikerjakan**, **Dikerjakan**, **Dikirim Sebagian**, **Dalam Pengiriman**, **Menunggu Return**, **Barang Diterima**, **Selesai**, **Ditolak**, **Dibatalkan**). Tanda tambahan: **Sisa Rp...**, **Telat Rp...**, **DO Ditahan**, **Cek POD**, **Lunas**, **Tidak Tertagih**. Di bawahnya jumlah yang sudah dikirim, misalnya "Dikirim 300 dari 500 pcs". Tanda **Stok Kurang** = stok tidak cukup untuk semua pesanan lunas.
 - Detail: **Jadwal bayar** untuk DP dan Tempo, bukti transfer kalau perlu dicek, **Invoice dan link bayar**, yang menjadi **Dokumen resmi** setelah lunas (siapa yang sudah memegang, **Unduh Invoice**, **Kirim Ulang**, **Salin**), produk, total, data pembeli, dan **Chat WhatsApp Pembeli**.
 - **Cek transfer**: foto bukti, tagihan, dan **Uang yang masuk di rekening**. Tombolnya **Sudah Lunas** (untuk DP: **DP Sesuai**), atau **Tagih Sisanya** kalau kurang. Kalau lebih, muncul kartu **Kelebihan transfer** untuk mengunggah bukti pengembaliannya, dan tanda **Lebih Rp...** sampai diunggah.
 - **Tolak**, **Bukti Tidak Sah**, dan **Batalkan Pesanan** meminta alasan, yang dibaca customer.
@@ -62,7 +62,8 @@ Detail aturan: `luma-backend-projek/usecase/order-customer`.
 
 | Tombol | API |
 |---|---|
-| Keempat tab | `GET /api/sales-orders` |
+| Tab pesanan | `GET /api/sales-orders` |
+| Tab **DO & POD** | `GET /api/delivery-orders` |
 | **Kirim Invoice** (Buat SO) | `POST /api/sales-orders` |
 | **Terima Pesanan** | `POST /api/sales-orders/{id}/confirm` |
 | **Ubah Cara Bayar**, lalu **Simpan dan Kirim Invoice** | `PUT /api/sales-orders/{id}/payment-terms` |
@@ -74,18 +75,20 @@ Detail aturan: `luma-backend-projek/usecase/order-customer`.
 | **Batalkan Pesanan** | `POST /api/sales-orders/{id}/cancel` |
 | **Buat dan Unduh PDF** (Buat DO) | `POST /api/sales-orders/{id}/deliveries` |
 | **Unduh Surat Jalan** | `GET /api/sales-orders/{id}/deliveries/{deliveryId}/note` |
-| **Unggah Foto Tanda Tangan** | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/receipt` |
+| **Barang Sampai, Unggah POD**, atau **Unggah POD dari Customer** | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/receipt` |
 | **Batalkan DO** (wajib alasan) | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/cancel` |
 | **Kirim Ulang ke WhatsApp**, atau **Kirim Ulang ke Customer** di DO yang selesai | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/note/send` |
 | **DO Selesai** (foto dari customer) | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/receipt/accept` |
-| **Tidak Sesuai** | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/receipt/reject` |
+| **Foto tidak jelas, minta foto baru** | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/receipt/reject` |
 | **Tandai Sudah Kembali** (dokumen asli) | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/original` |
 | **Unduh Invoice** | `GET /api/sales-orders/{id}/invoice` |
 | **Kirim Ulang** | `POST /api/sales-orders/{id}/invoice` |
 
-Bagian **Pengiriman** di detail SO yang lunas menunjukkan jumlah terkirim per produk, stoknya (**Siap Kirim** atau **Kurang** berapa), dan tombol **Buat Produksi**, lalu kartu setiap DO (**Dalam Pengiriman**,
-**Menunggu Dicek**, **Selesai**, **Diterima Kurang**, **Dibatalkan**) beserta siapa yang menerbitkan, menyelesaikan, atau membatalkannya. **Cek Penerimaan** menanyakan **Semua barang diterima?**, dan **Batalkan DO** menanyakan **Barangnya kembali ke gudang?** Form **Buat DO**:
-jumlah per produk, **Alamat Kirim**, **Nama Penerima**, dan **Dikirim oleh** (**Tim Sendiri**: **Nama Pengirim**; **Jasa Angkut**: Grab,
+Bagian **Pengiriman** di detail SO yang lunas menunjukkan jumlah terkirim per produk, stoknya (**Siap Kirim** atau **Kurang** berapa), dan tombol **Buat Produksi**, lalu ringkasan setiap DO dengan tombol **Buka di DO & POD**.
+
+Tab **DO & POD** berisi semua DO, dibagi **Menunggu POD**, **Sudah POD**, dan **Dibatalkan**, dengan pencarian "Cari nomor DO, nomor SO, atau customer...". Kolom: No. DO, Customer, Barang, Dibawa, Dikirim, POD (bukti terima), Status (**Dalam Pengiriman**, **Cek POD**, **Selesai**, **Diterima Kurang**, **Dibatalkan**; tanda **Sudah N Hari** mulai 3 hari dan **Pengganti Return**).
+Membuka DO menampilkan siapa yang menerbitkan, menyelesaikan, atau membatalkannya, **Unduh Surat Jalan**, **Barang Sampai, Unggah POD**, **Batalkan DO**, dan **Buka Sales Order**. **Cek Penerimaan** menanyakan **Semua barang diterima?**, dan **Batalkan DO** menanyakan **Barangnya kembali ke gudang?** Form **Buat DO**
+(hanya dari detail SO; setelah terbit, DO-nya terbuka di DO & POD): jumlah per produk, **Alamat Kirim**, **Nama Penerima**, dan **Dikirim oleh** (**Tim Sendiri**: **Nama Pengirim**; **Jasa Angkut**: Grab,
 Lalamove, atau Lainnya, **Nama Driver**, **HP Driver**, **Plat Nomor**, **Ongkir ditanggung**, **Ongkir**, semuanya wajib).
 
 Bagian **Return** menampilkan return pesanan itu, dan **Tidak Bisa Dipenuhi, Kembalikan Uang** membuat return untuk barang lunas yang belum dikirim (`return-penjualan`).
@@ -233,7 +236,8 @@ Persetujuan return — tombol Minta Diubah | memanggil | POST /api/return-docume
 Return — tombol Buat DO Pengganti | memanggil | POST /api/return-orders/{id}/replacement
 Return — tombol Simpan, Return Selesai | memanggil | POST /api/return-orders/{id}/refund
 Sales Order — tombol Buat DO | memanggil | POST /api/sales-orders/{id}/deliveries
-Sales Order — tombol Unggah Foto Tanda Tangan | memanggil | POST /api/sales-orders/{id}/deliveries/{deliveryId}/receipt
+Sales Order — tab DO & POD | memanggil | GET /api/delivery-orders
+Sales Order — tombol Barang Sampai, Unggah POD | memanggil | POST /api/sales-orders/{id}/deliveries/{deliveryId}/receipt
 Cek keaslian dokumen | memanggil | GET /api/document-checks/{kind}/{code}
 Tagihan Sales Order — tombol Kirim Bukti | memanggil | POST /api/sales-invoices/{id}/transfer-proof
 Toko online — tombol Kirim Pesanan | memanggil | POST /api/buyer-orders

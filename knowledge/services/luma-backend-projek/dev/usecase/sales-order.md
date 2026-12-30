@@ -12,7 +12,16 @@ Menu **Sales Order** berisi pesanan partai dari toko online (`toko-online`) dan 
 | **Baru** | Pesanan toko online yang belum dijawab | **Terima Pesanan** atau **Tolak** dengan alasan |
 | **Belum Dibayar** | Sudah diterima, menunggu persetujuan customer, DP, atau pembayaran penuh | Menunggu, atau mengecek bukti transfer. Angka merah = bukti yang perlu dicek |
 | **Dikerjakan** | Sudah lunas, DP-nya sudah masuk, atau Tempo-nya disetujui; yang harus siap duluan di atas | **Buat DO** untuk mengirim barangnya (`delivery-order`) |
+| **DO & POD** | Semua DO dari semua pesanan | Konfirmasi barang sampai dengan mengunggah atau mengecek POD (`delivery-order`). Angka merah = foto yang perlu dicek |
 | **History** | Semua barangnya sudah diterima, ditolak, atau dibatalkan | |
+
+**Status mengikuti barangnya** (di tab **Dikerjakan**, dan sama di halaman **Pesanan** customer)
+- Belum ada yang dikirim: **Lunas, Dikerjakan**, **DP Dibayar, Dikerjakan**, atau **Dikerjakan**.
+- Sebagian sudah dibuatkan DO: **Dikirim Sebagian**, dengan jumlahnya, misalnya "Dikirim 300 dari 500 pcs".
+- Semua sudah dibuatkan DO tetapi POD-nya belum lengkap: **Dalam Pengiriman**. Tanda **Cek POD** = foto dari customer perlu dicek.
+- Semua sudah diterima: **Selesai**, atau **Barang Diterima** kalau belum lunas.
+- Diterima kurang: kembali ke **Dikirim Sebagian** sampai sisanya dikirim. Kalau sisanya sedang di-return: **Menunggu Return**.
+- DO yang batal dan DO pengganti return tidak dihitung. Status ini dihitung dari DO-nya, tidak diisi sendiri.
 
 **Cara bayar**
 
@@ -143,7 +152,7 @@ Tidak ada tombol untuk menandai lunas tanpa bukti.
 |---|---|---|
 | `waiting` | Menunggu | `confirmed` atau `rejected` |
 | `confirmed` | Belum Dibayar, **Menunggu Disetujui**, **Customer Minta Diubah**, **Menunggu DP**, **Kurang Rp...** kalau uangnya kurang, atau Menunggu Dicek kalau bukti transfernya belum dijawab | `paid` atau `cancelled` |
-| `paid` | Lunas, Dikerjakan; **DP Dibayar, Dikerjakan** atau **Dikerjakan** (Tempo) kalau belum lunas. Tanda **DO Ditahan** kalau ada tagihan telat | `sent` sendiri setelah semua barangnya ada di DO yang selesai (yang dikembalikan lewat Return tidak dihitung), atau `cancelled` setelah semuanya dikembalikan lewat Return (`return-penjualan`). Di antaranya tampil **Menunggu Uang Kembali** |
+| `paid` | Lunas, Dikerjakan; **DP Dibayar, Dikerjakan** atau **Dikerjakan** (Tempo) kalau belum lunas. Setelah ada DO: **Dikirim Sebagian**, **Dalam Pengiriman**, atau **Menunggu Return** (dihitung dari DO, tidak disimpan). Tanda **DO Ditahan** kalau ada tagihan telat | `sent` sendiri setelah semua barangnya ada di DO yang selesai (yang dikembalikan lewat Return tidak dihitung), atau `cancelled` setelah semuanya dikembalikan lewat Return (`return-penjualan`). Di antaranya tampil **Menunggu Uang Kembali** |
 | `sent` | **Selesai**; **Barang Diterima** beserta **Sisa Rp...** atau **Telat Rp...** kalau belum lunas; **Tidak Tertagih** kalau ditutup Owner | — (barang rusak lewat Return) |
 | `rejected` | Ditolak | — |
 | `cancelled` | Dibatalkan | — |
@@ -156,7 +165,7 @@ Tidak ada tombol untuk menandai lunas tanpa bukti.
 - **Transfer Bank tidak muncul di tagihan**: rekening cabangnya belum diisi di menu **Cabang**.
 - **Customer mengganti cara bayar**: pembayaran Midtrans sebelumnya ditutup. Kalau ternyata sudah dibayar, pesanannya tetap lunas.
 - **Notifikasi Pembayaran ganda**: customer membayar SO yang sudah lunas. Kembalikan uangnya lewat **Riwayat Transaksi**.
-- **Tidak ada tombol untuk menyelesaikan SO**: SO selesai lewat DO, setelah foto surat jalan yang ditandatangani diunggah.
+- **Tidak ada tombol untuk menyelesaikan SO**: SO selesai lewat DO, setelah POD semua barangnya diunggah di tab **DO & POD**.
 - **Pesanan berstatus Kurang Rp...**: tunggu customer mentransfer sisanya, atau batalkan dan kembalikan uangnya.
 - **DO tidak bisa dibuat untuk pesanan DP**: DP-nya belum pas, atau sisanya disepakati dibayar sebelum dikirim. Lihat **Jadwal bayar** di detailnya.
 - **DP hangus**: uangnya tetap milik penjual tetapi bukan penjualan. Dashboard menuliskannya terpisah.
