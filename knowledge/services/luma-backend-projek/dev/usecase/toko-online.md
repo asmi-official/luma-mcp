@@ -19,6 +19,7 @@ Siapa pun yang punya link-nya bisa melihat produk dan harganya. Untuk memesan, p
    Produk yang dijual per karton punya isian sendiri untuk karton dan satuan lepas, masing-masing dengan harganya. Kalau satuan lepasnya sudah cukup
    untuk satu karton dan lebih murah begitu, muncul saran **Jadikan karton**.
    Produk yang sedang promo punya label di fotonya, dan tombol **Promo** menyaring produk itu saja. Syarat promonya ada di detail produk.
+   Kalau promonya berlimit, sisanya tertulis, misalnya "Tinggal 20 botol gratis". Siapa yang memesan duluan dan memenuhi syarat, dia yang dapat.
 2. **Lihat Keranjang**: promo yang cocok terpasang sendiri, atau tertulis berapa lagi yang perlu ditambah supaya dapat promo. Lalu **Lanjut Pesan**. Yang belum punya akun mengisi nama, nomor WhatsApp, email, dan password. Akun Luma
    yang sudah ada juga bisa dipakai. Isi keranjang tetap tersimpan.
 3. Isi **Nama Usaha**, **Nama Penerima**, **Nomor WhatsApp**, **Alamat Pengiriman**, dan bila perlu **Nomor PO** dan **Catatan**, lalu **Kirim
@@ -66,7 +67,7 @@ Siapa pun yang punya link-nya bisa melihat produk dan harganya. Untuk memesan, p
 1. Isian diperiksa, lalu harga partai, minimal order, dan produknya dibaca ulang dari server.
 2. Keranjang dipecah per cabang. Setiap SO mendapat nomor `SO/<tahun>/<kode usaha>/<urut>` dan status **Menunggu**.
 3. Karton dan satuan lepas dari produk yang sama menjadi dua baris di SO. Nama produk, satuan, isi karton, harga, dan lama pengerjaan disalin ke SO, jadi tidak berubah saat produknya diedit.
-4. Setiap SO memakai satu promo yang paling hemat, dihitung ulang di server. Limitnya langsung terpakai, dan kembali kalau pesanannya ditolak.
+4. Setiap SO memakai satu promo yang paling hemat, dihitung ulang di server. Limitnya langsung terpakai, dan kembali kalau pesanannya ditolak atau dibatalkan. Pesanan yang belum dibayar tetap memegang jatahnya sampai dibatalkan.
 5. Supplier mendapat notifikasi **Pesanan partai baru** untuk setiap SO.
 
 ## Validasi
