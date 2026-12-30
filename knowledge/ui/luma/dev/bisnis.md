@@ -1,4 +1,4 @@
-# Bisnis: Dashboard, Produk, Inventory, Pengeluaran — Luma CRM
+# Bisnis: Dashboard, Produk, Inventory & GR, Pengeluaran — Luma CRM
 
 ## Dashboard (`/dashboard`)
 
@@ -41,7 +41,7 @@ aktif/nonaktif, menu aksi **Ubah Produk**, **Lihat Detail**, **Analitik Penjuala
 2. **Informasi Dasar**: Nama Produk, kategori (dari menu **Kategori**), Satuan, Deskripsi Produk. SKU dibuat otomatis.
    Isian harga mengikuti **Jenis Usaha** cabang: di **Supply Chain** bagiannya **Harga & Minimal Order** (Harga Beli, Harga Partai, Minimal Order,
    Satuan, Lama Pengerjaan), dan di **Keduanya** ada tambahan **Pesanan Supply Chain** yang boleh kosong.
-3. **Harga & Stok**: Harga Beli (Modal), Harga Jual, dan **Cara Menyiapkan**: **Diproduksi dulu** (isi Stok Awal) atau **Dibuat saat dipesan** (tanpa stok; bahannya dari menu **Inventory**). Mengubah stok produk yang punya bahan meminta **Alasan Koreksi Stok**.
+3. **Harga & Stok**: Harga Beli (Modal), Harga Jual, dan **Cara Menyiapkan**: **Diproduksi dulu** (isi Stok Awal) atau **Dibuat saat dipesan** (tanpa stok; bahannya dari menu **Inventory & GR**). Mengubah stok produk yang punya bahan meminta **Alasan Koreksi Stok**.
 4. **Foto Produk** (opsional) dan **Status Produk** (Aktif/Nonaktif). Simpan.
 
 **Cara menyalin produk ke cabang lain** (tombol ini muncul kalau cabangnya lebih dari satu)
@@ -68,7 +68,7 @@ sebelumnya, rata-rata terjual per hari (Senin sampai Minggu), dan peringkat di k
 
 Detail aturan: `luma-backend-projek/usecase/produk-kelola` dan `luma-backend-projek/usecase/produk-salin-cabang`.
 
-## Inventory (`/inventory`)
+## Inventory & GR (`/inventory`)
 
 "Catat belanjaan dan produk yang memakainya di setiap cabang." Pencarian "Cari nama barang...". Status **Baru**, **Dipakai**,
 **Habis**.

@@ -44,7 +44,7 @@ digulir.
 | `Supplier` | `Supply Chain` | `/data-master/supplier` | supply-chain.md | menu di role | Kontak dan rekening pemasok per cabang |
 | `Bisnis` | - | - | - | - | Grup |
 | `Produk` | `Bisnis` | `/product` | bisnis.md | menu di role | Katalog produk, SKU, harga, stok |
-| `Inventory` | `Bisnis` | `/inventory` | bisnis.md | menu di role | Stok masuk barang dan takaran produk per cabang |
+| `Inventory & GR` | `Bisnis` | `/inventory` | bisnis.md | menu di role | Stok masuk barang dan takaran produk per cabang. GR (Goods Receipt) = barang diterima. Di database dan role tersimpan sebagai `Inventory` |
 | `Pengeluaran` | `Bisnis` | `/pengeluaran` | bisnis.md | menu di role | Belanja barang & biaya operasional |
 | `Data Master` | `Bisnis` | - | data-master.md | membuka semua submenu | Submenu master |
 | `Kategori` | `Data Master` | `/data-master/kategori` | data-master.md | menu di role | Kategori produk |

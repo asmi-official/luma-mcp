@@ -8,7 +8,7 @@ lama. Barang yang masuk lebih dulu dipakai lebih dulu.
 
 ## Untuk user
 
-Menu **Inventory** (`/inventory`, "Catat belanjaan dan produk yang memakainya di setiap cabang."). Pencarian "Cari nama
+Menu **Inventory & GR** (`/inventory`, "Catat belanjaan dan produk yang memakainya di setiap cabang."). Pencarian "Cari nama
 barang...". Status barang: **Baru** (belum dipakai), **Dipakai**, **Habis**.
 
 **Mencatat belanja**
@@ -41,7 +41,7 @@ Menu aksi: **Lihat Detail** (semua produk pemakai, **Jumlah Masuk**, **Urutan Pa
 | Hapus (soft delete) | `DELETE /api/inventories/batches/{id}` | idem |
 | (otomatis) PO yang mirip | `GET /api/inventories/batches/similar-orders` | `purchase-orders` |
 
-Butuh menu **Inventory** di role. Karyawan hanya melihat cabang yang diberikan kepadanya.
+Butuh menu **Inventory & GR** di role. Karyawan hanya melihat cabang yang diberikan kepadanya.
 
 ## Input
 
