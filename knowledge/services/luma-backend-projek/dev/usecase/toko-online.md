@@ -67,7 +67,7 @@ Siapa pun yang punya link-nya bisa melihat produk dan harganya. Untuk memesan, p
 1. Isian diperiksa, lalu harga partai, minimal order, dan produknya dibaca ulang dari server.
 2. Keranjang dipecah per cabang. Setiap SO mendapat nomor `SO/<tahun>/<kode usaha>/<urut>` dan status **Menunggu**.
 3. Karton dan satuan lepas dari produk yang sama menjadi dua baris di SO. Nama produk, satuan, isi karton, harga, dan lama pengerjaan disalin ke SO, jadi tidak berubah saat produknya diedit.
-4. Setiap SO memakai satu promo yang paling hemat, dihitung ulang di server. Limitnya langsung terpakai, dan kembali kalau pesanannya ditolak atau dibatalkan. Pesanan yang belum dibayar tetap memegang jatahnya sampai dibatalkan.
+4. Setiap SO memakai satu promo yang paling hemat, dihitung ulang di server. Limitnya langsung terpakai, dan kembali kalau pesanannya ditolak atau dibatalkan. Sesudah diterima, pesanan yang harus lunas dulu memegang jatahnya 24 jam (`promo-supplier`).
 5. Supplier mendapat notifikasi **Pesanan partai baru** untuk setiap SO.
 
 ## Validasi
@@ -90,7 +90,7 @@ Siapa pun yang punya link-nya bisa melihat produk dan harganya. Untuk memesan, p
 
 - Akun pembeli ada di tabel `users` dengan `type_user` `pembeli`, tanpa usaha dan tanpa menu. Membuka Dashboard mengarahkannya ke **Beranda** toko.
 - Satu akun bisa memesan ke banyak supplier. Owner usaha lain memesan dengan akun Luma-nya sendiri.
-- Kalau limit promonya tinggal sedikit, potongannya sebatas sisanya. Promo yang sudah terpasang tetap berlaku walau masa promonya habis
+- Kalau limit promonya atau jatah pembelinya tinggal sedikit, potongannya sebatas sisanya. Kalau jatahnya habis, keranjang menulis **Jatah ... Anda sudah terpakai** dan memakai harga normal. Promo yang sudah terpasang tetap berlaku walau masa promonya habis
   saat pesanan menunggu diterima.
 - Harga modal, jumlah stok, nama supplier yang menanggung promo, dan data pemilik tidak pernah dikirim ke toko.
 - Stok tidak dipotong saat memesan, dan pesanan tetap bisa masuk walau stoknya belum ada. Produk nonaktif tidak tampil.

@@ -12,7 +12,8 @@ supplier dulu, lalu pemakaiannya dilaporkan ke supplier dan ditagih lewat `debit
 2. Pilih **Bentuk promo**:
    - **Potongan Uang**: barang yang ikut, **Persen** atau **Rupiah per barang**, dan minimal pembelian per SO.
    - **Barang Gratis**: setiap beli sekian gratis sekian, barang gratisnya, dan nilai penggantinya per barang kalau supplier mengganti dengan uang.
-3. Isi **Mulai** dan **Sampai**. **Limit uang** atau **Limit barang gratis** boleh kosong. Promo supplier juga punya **Paling lambat diklaim**.
+3. Isi **Mulai** dan **Sampai**. **Limit uang** atau **Limit barang gratis** boleh kosong. **Maksimal per customer** juga boleh kosong; isi supaya satu customer tidak memborong semua jatahnya.
+   Promo supplier juga punya **Paling lambat diklaim**.
 4. Pilih semua customer atau customer tertentu (dikenali dari nomor WhatsApp).
 5. **Terbitkan ke Supplier**. Surat Promo dikirim ke WhatsApp supplier, statusnya **Menunggu Supplier**. **Simpan Draf** kalau belum siap.
 6. Supplier membuka link-nya, isi nama, lalu **Saya Setuju** atau **Minta Diubah**. Setelah disetujui, statusnya **Resmi** dan bisa dipakai sesuai tanggalnya.
@@ -22,6 +23,12 @@ Promo yang ditanggung sendiri tidak dikirim ke supplier: buatan Owner langsung *
 **Memakai promo**
 - Di **Buat SO**, promo yang cocok dengan barang, jumlah, dan customer-nya muncul di **Promo yang cocok**. Satu SO memakai satu promo.
 - Potongan uang tampil di invoice customer sebagai **Potongan promo**. Barang gratis menjadi baris seharga Rp 0, ikut dikirim lewat DO, dan memotong stok.
+- **Maksimal per customer** dihitung dari semua pesanan customer itu yang tidak batal, dari toko online maupun **Buat SO**. Customer dikenali
+  dari akunnya atau nomor WhatsApp-nya.
+- SO **Lunas** yang sudah diterima punya waktu 24 jam untuk dibayar. Lewat dari itu jatah promonya lepas dan boleh dipakai pembeli lain. DP,
+  Tempo, dan bukti transfer yang belum dicek tidak dibatasi waktu. Kalau bukti ditolak, waktunya diulang 24 jam.
+- Jatah yang sudah lepas diambil lagi saat customer membayar, selama masih tersisa. Kalau sudah dipakai pembeli lain, pembayaran online ditolak.
+  Bukti transfer tetap diterima, dan potongan yang melebihi sisa limit ditanggung usaha sendiri.
 - Limit berkurang saat SO dibuat dan kembali kalau SO-nya batal. Kalau limitnya tinggal sedikit, customer mendapat sebatas sisanya, atau Owner memilih menanggung selisihnya.
 - Pesanan dari toko online memakai promo ini otomatis: satu promo per pesanan per cabang, yang paling hemat (`toko-online`). Promo untuk
   customer tertentu tidak tampil di toko; pakai lewat **Buat SO**.
@@ -66,6 +73,7 @@ Butuh menu `Debit & Credit Note`. Daftarnya di layar memakai `GET /api/agreement
 | `min_quantity` | Tidak | jumlah minimal per SO, bawaannya 1 |
 | `buy_quantity`, `free_quantity`, `free_product_id` | Ya, untuk `goods` | setiap beli sekian, gratis sekian |
 | `budget` | Tidak | rupiah, atau jumlah barang gratis; kosong = tidak dibatasi |
+| `max_per_customer` | Tidak | satuannya sama dengan limit, tidak boleh lebih besar dari limitnya |
 | `starts_on`, `ends_on`, `claim_until` | Ya; `claim_until` hanya untuk `supplier` | tanggal; batas klaim tidak sebelum promo selesai |
 | `customers` | Tidak | paling banyak 100; kosong = semua customer |
 | `trade_promo_id`, `over_limit` | Tidak, di Buat SO | `over_limit`: `limit` (sebatas sisa) atau `self` (selisih ditanggung sendiri, hanya Owner) |
