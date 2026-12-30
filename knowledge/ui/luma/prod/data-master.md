@@ -1,4 +1,4 @@
-# Data Master: Kategori, Role Pengguna, Metode Pembayaran, Event Promo — Luma CRM
+# Data Master: Kategori, Role Pengguna, Metode Pembayaran, dan Event Promo — Luma CRM
 
 ## Kategori (`/data-master/kategori`)
 

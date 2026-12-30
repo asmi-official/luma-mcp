@@ -7,7 +7,9 @@ dihitung langsung dari transaksi; tidak ada tabel khusus Dashboard. **Insight da
 
 ## Untuk user
 
-Buka **Dashboard** (`/dashboard`). Pilih cabang di kotak **Bisnis** dan periode di kanan atas.
+Buka **Dashboard** (`/dashboard`). Pilih cabang di kotak **Bisnis** dan periode di kanan atas. Ada dua tab: **Penjualan** (angka
+penjualan satu periode) dan **Supply Chain** (piutang, hutang, PO, dan yang perlu ditindak per hari ini). Cabang Supply Chain langsung
+membuka tab **Supply Chain**.
 
 - Angka tampil untuk Owner dan karyawan yang punya menu **Cabang**, hanya untuk cabang yang boleh dibukanya.
 - **Estimasi Laba** = harga jual dikurangi harga modal, sebelum pajak dan belum dikurangi gaji, sewa, atau pengeluaran lain.
@@ -23,6 +25,7 @@ Buka **Dashboard** (`/dashboard`). Pilih cabang di kotak **Bisnis** dan periode 
 | Semua produk terlaris | `GET /api/dashboard/products` | `getProductRankingService` |
 | Detail satu produk | `GET /api/dashboard/products/{id}` | `getDashboardProductService` |
 | Semua aktivitas | `GET /api/dashboard/activities` | `getDashboardActivitiesService` |
+| Tab Supply Chain | `GET /api/dashboard/supply` | `dashboard/supply.ts` `getSupplyDashboardService` |
 
 ## Input
 
@@ -63,9 +66,12 @@ bila AI-nya yang bermasalah (`ai_limit`, `ai_timeout`, `ai_unavailable`, `ai_tri
 
 ## Aturan bisnis
 
+- Uang yang dikembalikan lewat **Return** mengurangi penjualan dan laba pada tanggal uangnya kembali; jumlah transaksi dan jumlah terjual tetap. Transaksi yang batal otomatis lewat Return juga dihitung begitu.
+- Credit note yang disetujui customer (`credit-note`) juga mengurangi penjualan: bagian yang memotong tagihan dan yang ditransfer, pada tanggal disetujui atau tanggal SO-nya lunas kalau lebih akhir. Bagian yang jadi saldo baru mengurangi penjualan saat dipakai pesanan berikutnya.
+- **Barang keluar, belum dibayar**: nilai barang Sales Order yang sudah dikirim tetapi belum dibayar, keadaan sekarang. Baru masuk Penjualan setelah lunas. DP yang hangus ditulis terpisah dan bukan penjualan.
 - Hanya transaksi Lunas menurut waktu lunasnya. **Penjualan** termasuk pajak; laba dan angka produk sebelum pajak.
 - `growth_percent` kosong bila tidak ada pembanding.
-- Stok menipis = produk aktif dengan stok 10 atau kurang.
+- Stok menipis = produk aktif yang punya harga jual, dengan stok 10 atau kurang, tanpa produk **Dibuat saat dipesan**.
 - Angka periode lebih dari 31 hari disimpan di memori server 5 menit, jadi transaksi terbaru bisa telat terlihat di sana. Periode
   yang lebih pendek, stok menipis, dan aktivitas selalu dihitung baru.
 - Insight disimpan di memori server: satu tulisan per cabang dan periode setiap hari, untuk periode Hari Ini tiap 3 jam. Server yang
@@ -73,6 +79,28 @@ bila AI-nya yang bermasalah (`ai_limit`, `ai_timeout`, `ai_unavailable`, `ai_tri
 - Peluang Bisnis: temuan dan angkanya dihitung dari transaksi, sarannya ditulis AI bersama insight (satu kali panggilan AI). Bila AI
   belum selesai, gagal, atau produk dan jamnya sudah berganti sejak ditulis, tampil saran bawaan.
 - Saran di detail produk adalah saran bawaan, bukan ditulis AI.
+
+## Tab Supply Chain
+
+Keadaan per hari ini, dihitung dari data yang sama dengan menu **Hutang Piutang**, **Sales Order**, dan **Purchase Order**, jadi
+angkanya sama dengan menu itu. Hanya **Penjualan Sales Order** yang mengikuti periode.
+
+- **Piutang** dan **Hutang**: sama dengan total di menu Hutang Piutang, dengan yang sudah lewat jatuh tempo (**telat**).
+- **Pesanan Berjalan**: SO yang belum selesai (Baru, Belum Dibayar, Dikerjakan), dengan nilainya.
+- **PO Belum Lengkap**: PO yang barangnya belum datang semua; **lewat tanggal** = lewat tanggal dibutuhkan.
+- **Perlu Ditindak**, yang paling mendesak di atas: tagihan customer telat, hutang ke supplier telat, PO lewat tanggal, stok kurang
+  untuk SO lunas (sesudah dihitung yang sedang diproduksi; produk Dibuat saat dipesan tidak ikut), hutang jatuh tempo 7 hari ke depan,
+  bukti transfer menunggu dicek, foto surat jalan dari customer menunggu dicek, pesanan baru, DO yang di jalan sejak sebelum hari ini,
+  dan penggantian debit note menunggu dicek. Karyawan hanya melihat yang menunya ia miliki. Tombolnya membuka menu (dan tabnya) yang
+  mengurusnya.
+- **Sedang Berjalan**: jumlah SO per tahap (Baru, Belum Dibayar, Dikerjakan, Dalam Pengiriman, Barang Diterima belum lunas), produksi
+  yang berjalan, PO Belum Datang dan Datang Sebagian, debit note yang belum diganti.
+- **Uang Masuk dan Keluar**: piutang dan hutang yang belum lunas menurut jatuh tempo: Sudah telat, 7 hari ke depan (hari ini sampai 7
+  hari lagi), 8 sampai 14 hari lagi, Lebih dari 14 hari, dan Belum ada tanggal (barangnya belum diterima semua). **Kurang** = di kelompok
+  itu yang harus dibayar lebih besar dari yang akan masuk.
+- **Penjualan Sales Order**: pembayaran SO yang lunas di periode itu, dikurangi uang return, dengan laba dan customer terbesar (dari
+  nomor WhatsApp). Angkanya sudah termasuk di tab Penjualan, jadi jangan dijumlahkan lagi.
+- Cabang **Layanan & Penjualan** (tanpa Sales Order) hanya melihat bagian belanja dan hutang: `sales` kosong.
 
 ## Perubahan status dan efek samping
 
@@ -97,12 +125,13 @@ curl 'http://localhost:4000/api/dashboard?period=30d' -H 'Authorization: Bearer 
 
 ## Respons
 
-Pesan: `Dashboard berhasil diambil`, `Insight berhasil diambil`, `Produk terlaris berhasil diambil` (berpaginasi, dengan daftar
+Pesan: `Dashboard berhasil diambil`, `Dashboard Supply Chain berhasil diambil`, `Insight berhasil diambil`, `Produk terlaris berhasil diambil` (berpaginasi, dengan daftar
 kategori), `Penjualan produk berhasil diambil`, `Aktivitas berhasil diambil` (berpaginasi).
 
 ## Data yang dicek
 
-`transactions`, `transaction_items`, `products`, `companies`, `purchases`, dan stok masuk.
+`transactions`, `transaction_items`, `products`, `companies`, `purchases`, dan stok masuk. Tab Supply Chain: `sales_orders`,
+`sales_order_transfers`, `delivery_orders`, `purchase_orders`, `debit_notes`, `debit_note_payments`, `productions`, dan `return_orders`.
 
 ```relasi
 Dashboard | membuka | /dashboard
@@ -113,4 +142,7 @@ Insight dari Luma | bagian dari | Dashboard
 Insight dari Luma — tombol Coba Lagi | memanggil | GET /api/dashboard/insight
 Analisis Lengkap | bagian dari | Insight dari Luma
 Dashboard | membutuhkan | Menu Cabang
+Dashboard — tab Supply Chain | memanggil | GET /api/dashboard/supply
+Dashboard — tab Supply Chain | bagian dari | Dashboard
+Perlu Ditindak | bagian dari | Dashboard — tab Supply Chain
 ```

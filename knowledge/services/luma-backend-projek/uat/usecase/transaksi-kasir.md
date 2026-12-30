@@ -20,7 +20,7 @@ di **Metode Pembayaran** yang bisa dipilih. Harga promo dipakai otomatis selama 
 **Riwayat Transaksi** (`/riwayat-transaksi`) juga memuat pesanan pelanggan dari menu QR (`menu-pelanggan`). Cari nomor transaksi, produk, kasir, atau pelanggan; saring periode, status, metode,
 dan cabang; buka detail untuk mencetak struk atau mengirimnya ke WhatsApp pembeli (lihat `whatsapp-invoice`), **Cek Pembayaran**, atau **Batalkan Transaksi**.
 
-**Batalkan Transaksi** (hanya yang Lunas): isi alasannya. Stok produk kembali, penjualannya tidak dihitung lagi, dan yang
+**Batalkan Transaksi** (hanya yang Lunas): isi alasannya. Kalau ada produk **Dibuat saat dipesan**, pilih juga **Belum dibuat** (bahannya kembali) atau **Sudah dibuat** (bahannya tetap terpakai). Untuk produk lain dari Kasir dan menu QR, pilih **Masih bisa dijual** (stoknya kembali) atau **Tidak bisa dijual lagi** (rusak atau sudah dipakai, tidak masuk stok). Penjualannya tidak dihitung lagi, dan yang
 membatalkan tercatat. Uang dikembalikan sendiri ke pelanggan, juga untuk QRIS: Luma tidak menarik uang dari Midtrans.
 Butuh menu **Riwayat Transaksi**, tidak cukup menu Kasir.
 
@@ -29,14 +29,19 @@ Butuh menu **Riwayat Transaksi**, tidak cukup menu Kasir.
 | Lunas | Uang sudah diterima, stok sudah berkurang |
 | Menunggu | QRIS sudah dibuat, belum dibayar |
 | Dibatalkan | Tidak jadi dibayar, atau lewat batas waktunya |
-| Refund | Sudah Lunas lalu dibatalkan; stok kembali dan uangnya dikembalikan ke pelanggan |
+| Refund | Sudah Lunas lalu dibatalkan; stok kembali kalau barangnya masih bisa dijual, dan uangnya dikembalikan ke pelanggan |
 
 - "Harga, promo, atau pajak baru saja berubah. Periksa totalnya lalu coba lagi.": harga di layar sudah lama; ulangi.
 - "Pembayaran dibatalkan: Stok ... tersisa ...": kurangi jumlahnya, atau tambah stok produknya.
+- "Cabang ini tidak berjualan di Kasir": **Jenis Usaha** cabangnya **Supply Chain**. Owner bisa mengubahnya menjadi **Keduanya** di menu
+  **Cabang**. Kasir yang masih terbuka tetap bisa ditutup.
 - Tanda **Tes**: dibayar lewat Midtrans Sandbox (`midtrans-hubungkan`). Tidak memotong stok dan tidak dihitung di ringkasan,
   Dashboard, Detail Cabang, analitik produk, maupun jawaban Chat AI.
 - Karyawan butuh menu **Kasir** di role-nya, dan hanya melihat cabang yang diberikan kepadanya.
-- Stok bahan di **Inventory** belum berkurang otomatis dari penjualan.
+- Produk yang habis tetap tampil di Kasir tetapi tidak bisa ditambah, dengan alasannya: **Stok habis** atau **Bahan baku habis: <nama bahan>**. Yang punya menu Produk atau Inventory
+  melihat tombol **Isi Stok**; yang lain diminta memberi tahu yang mengurus stok. Produk **Nonaktif** tidak tampil.
+- Produk **Dibuat saat dipesan** (`produk-kelola`) mengurangi bahannya di **Inventory** saat terjual, yang lama dibeli lebih dulu. **Bahan yang terpakai** terlihat di detail
+  transaksinya, hanya untuk Owner dan karyawan dengan menu **Inventory & GR**.
 
 ## Pemicu
 
@@ -65,14 +70,14 @@ Bayar butuh menu **Kasir**; membatalkan yang Lunas butuh **Riwayat Transaksi**; 
 | `bank` | Khusus VA | `bca`, `bni`, `bri`, `mandiri`, `permata`, `cimb` |
 | `ewallet`, `phone` | Khusus E-WALLET | `gopay`, `shopeepay`, `ovo`; `phone` wajib untuk OVO |
 
-Refund: `reason` wajib, maksimal 200 karakter.
+Refund: `reason` wajib, maksimal 200 karakter; `is_made` wajib kalau ada produk Dibuat saat dipesan (`false` = bahannya kembali); `is_sellable` boleh `false` supaya stoknya tidak kembali (bawaan `true`).
 
 Daftar: `search`, `payment_method`, `source`, `start_date` dan `end_date` (maks. 90 hari), `filter`, `sort`, paginasi.
 
 ## Alur
 
 1. Usaha dan cabang diturunkan dari akun; metode bayar harus aktif.
-2. Harga, promo, dan stok dibaca dari server. Nama, harga normal, harga bayar, dan harga modal disalin ke transaksi.
+2. Harga, promo, dan stok dibaca dari server. Nama, harga normal, harga bayar, dan harga modal disalin ke transaksi. Produk Dibuat saat dipesan yang modalnya otomatis memakai harga bahan yang benar-benar terambil.
 3. `subtotal` = harga setelah promo x jumlah; `tax` = subtotal x `tax_rate` cabang / 100, dibulatkan ke rupiah;
    `total` = subtotal + tax. `tax_rate` disalin ke transaksi.
 4. Tunai: disimpan Lunas dan stok langsung berkurang. Lainnya: QR, nomor VA, atau tagihan dibuat di Midtrans, lalu
@@ -80,7 +85,8 @@ Daftar: `search`, `payment_method`, `source`, `start_date` dan `end_date` (maks.
 5. Dibuat lewat Midtrans Sandbox: `is_test = true`; saat Lunas stok tidak berubah dan tidak ada notifikasi. Tunai selalu asli.
 6. Status Lunas selalu dibaca dari Midtrans, dengan credential mode asalnya. Bila stok ternyata kurang saat uangnya masuk, transaksi tetap Lunas dan
    kekurangannya ditulis di keterangan.
-7. Refund: status menjadi `refunded`, alasan di `status_note`, `refunded_by` dan `refunded_at` terisi, stok kembali, notifikasi
+7. Transaksi Sales Order tidak bisa di-refund di sini kecuali pembayaran ganda; uangnya kembali lewat Return (`return-penjualan`). Kalau seluruh pesanannya dikembalikan, transaksinya otomatis menjadi `refunded`.
+8. Refund: status menjadi `refunded`, alasan di `status_note`, `refunded_by` dan `refunded_at` terisi, stok kembali, notifikasi
    "Transaksi dibatalkan" dikirim. Transaksi tes tidak mengubah stok dan tidak dikabarkan.
 
 ## Validasi
@@ -92,7 +98,7 @@ Daftar: `search`, `payment_method`, `source`, `start_date` dan `end_date` (maks.
 | 3 | Jumlah bukan bilangan bulat positif | `Jumlah harus bilangan bulat lebih dari 0` | 400 | idem |
 | 4 | Metode tidak dikenal | `Metode pembayaran harus TUNAI, QRIS, VA, atau E-WALLET` | 400 | idem |
 | 5 | Produk tidak ada di cabang | `Ada produk yang tidak ditemukan di cabang ini` | 404 | `transactions/service.ts` |
-| 6 | Produk nonaktif atau stok kurang | `Pembayaran dibatalkan: ...` | 409 | idem |
+| 6 | Produk nonaktif, stok kurang, bahan habis (`Bahan <produk> habis`, `Bahan <produk> hanya cukup untuk <jumlah>`, `Bahan <produk> belum diisi`), atau belum punya harga jual | `Pembayaran dibatalkan: ...` | 409 | idem |
 | 7 | Total berbeda dari hitungan server | `Harga, promo, atau pajak baru saja berubah. Periksa totalnya lalu coba lagi.` | 409 | idem |
 | 8 | Transaksi usaha atau cabang lain | `Transaksi tidak ditemukan` | 404 | idem |
 | 9 | Lebih dari 200 produk | `Maksimal 200 produk per transaksi` | 400 | `transactions/validation.ts` |
@@ -108,6 +114,8 @@ Daftar: `search`, `payment_method`, `source`, `start_date` dan `end_date` (maks.
 | 19 | Refund tanpa alasan / terlalu panjang | `Alasan pembatalan wajib diisi` / `Alasan maksimal 200 karakter` | 400 | `transactions/validation.ts` |
 | 20 | Refund yang belum atau tidak lunas | `Hanya transaksi lunas yang bisa dibatalkan` | 409 | `transactions/service.ts` |
 | 21 | Shift bukan milik kasir ini / sudah ditutup | `Kasir yang dibuka tidak ditemukan` (404) / `Kasir sudah ditutup. Buka kasir lagi sebelum menjual` (409) | 404 / 409 | `cashier-shifts/service.ts` |
+| 23 | `is_sellable` bukan benar atau salah | `Pilih barangnya masih bisa dijual atau tidak` | 400 | `transactions/validation.ts` |
+| 22 | Refund tanpa menjawab sudah dibuat atau belum | `Pilih dulu pesanannya sudah dibuat atau belum` | 400 | `material-uses/service.ts` |
 
 ## Respons
 
@@ -116,7 +124,7 @@ Daftar: `search`, `payment_method`, `source`, `start_date` dan `end_date` (maks.
 
 ## Data yang dicek
 
-`transactions`, `transaction_items`, `products` (`stock`), `promos`, `payment_methods`, `payment_gateways`, `companies` (`tax_rate`), `cashier_shifts`.
+`transactions`, `transaction_items`, `products` (`stock`), `inventories` (`remaining_stock`), `material_uses`, `promos`, `payment_methods`, `payment_gateways`, `companies` (`tax_rate`), `cashier_shifts`.
 
 ```relasi
 Kasir | membuka | /kasir

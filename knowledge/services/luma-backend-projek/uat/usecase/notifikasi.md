@@ -3,7 +3,7 @@
 ## Ringkas
 
 Kabar penting usaha di tombol lonceng, kanan atas setiap halaman. Semua jenis ada di satu tabel `notifications`, dibedakan lewat
-`type`. Notifikasi hanya tampil di dalam aplikasi Luma, belum dikirim ke HP, WhatsApp, atau email.
+`type`. Notifikasi hanya tampil di dalam aplikasi Luma, belum dikirim ke HP atau email. Yang juga lewat WhatsApp hanya **Hutang jatuh tempo** dan **Batas klaim promo mendekat**, untuk Owner.
 
 ## Untuk user
 
@@ -17,6 +17,15 @@ hanya untuk dibaca; yang bisa diklik adalah tombolnya:
 | Notifikasi | Kapan muncul | Yang dibuka Lihat Detail |
 |---|---|---|
 | Pembayaran berhasil | Pembayaran lewat Midtrans (sekarang QRIS di Kasir) lunas | Transaksinya |
+| Pesanan partai baru | Pembeli mengirim pesanan di toko online | Sales Order-nya |
+| Sales Order lunas | Pembayaran Midtrans untuk SO diterima | Sales Order-nya |
+| DP sudah masuk | DP Sales Order sudah pas, lewat transfer atau Midtrans | Sales Order-nya |
+| Syarat bayar disetujui customer | Customer menekan **Saya Setuju** untuk DP atau Tempo | Sales Order-nya |
+| Customer minta syarat diubah | Customer menekan **Minta Diubah**, beserta permintaannya | Sales Order-nya |
+| Hutang jatuh tempo | 3 hari sebelum dan di hari jatuh tempo hutang ke supplier. Owner juga dikabari lewat WhatsApp | Hutang Piutang |
+| Cek bukti transfer | Customer mengirim bukti transfer | Sales Order-nya |
+| Cek foto surat jalan | Customer mengunggah foto surat jalan DO jasa angkut | Sales Order-nya |
+| Pembayaran ganda | Customer membayar SO yang sudah lunas | Transaksinya |
 | Pembayaran masuk, stok kurang | Pembayaran lunas, tetapi stoknya keburu terjual | Transaksinya |
 | Transaksi dibatalkan | Transaksi Lunas dibatalkan, beserta siapa dan alasannya | Transaksinya |
 | Uang kasir kurang / Uang kasir lebih | Uang di laci tidak cocok saat Tutup Kasir | Laporan kasirnya di Riwayat Transaksi > Tutup Kasir |
@@ -30,6 +39,14 @@ hanya untuk dibaca; yang bisa diklik adalah tombolnya:
 | Konten sudah tayang | Posting otomatis berhasil | Tayangnya di Jadwal Tayang |
 | Konten tidak jadi tayang | Posting otomatis gagal atau dilewati, beserta alasannya | Tayangnya di Jadwal Tayang |
 | Laporan Anda sedang ditinjau / sedang diproses / sudah selesai / tidak dilanjutkan | Tim Luma mengubah status laporan | Laporannya di Bantuan & Feedback |
+| Uang diterima supplier | Supplier menekan **Uang Sudah Diterima**, atau 3 hari tidak menjawab (dikonfirmasi otomatis) | Purchase Order |
+| Uang belum diterima supplier | Supplier menekan **Belum Diterima** di halaman bukti bayar | Purchase Order |
+| Promo menunggu izinmu | Karyawan membuat promo yang ditanggung usaha sendiri | Debit & Credit Note |
+| Promo disetujui supplier / Supplier minta promo diubah / Promo dihentikan supplier | Supplier menjawab lewat link promonya | Debit & Credit Note |
+| Batas klaim promo mendekat | 14, 7, dan 1 hari sebelum batas klaim, selama ada yang belum diklaim. Owner juga dikabari lewat WhatsApp | Debit & Credit Note |
+| Kesepakatan Harga atau Biaya disetujui supplier / Supplier minta kesepakatan diubah | Supplier menjawab lewat link kesepakatannya | Debit & Credit Note |
+| Debit note disetujui supplier / Supplier minta debit note diubah | Supplier menjawab debit note | Debit & Credit Note |
+| Cek penggantian debit note / Penggantian klaim belum dicek | Supplier mengirim bukti atau barang; diulang tiap hari sampai dicek | Debit & Credit Note |
 
 - Penjualan Tunai tidak dikabarkan, karena kasir sudah melihatnya sendiri.
 - Stok menipis hanya dikabarkan sekali saat melewati 10, bukan di setiap penjualan. Mengubah stok di menu Produk tidak mengirim kabar.

@@ -16,14 +16,20 @@ dengan link bukti. **Tunai tidak ada di sini**: pelanggan menunjukkan daftar pes
 
 **Yang dilihat pelanggan**
 - Nama cabang, alamat, jam operasional, dan semua produk **Aktif** per kategori, dengan foto, deskripsi, dan harga promo yang berjalan.
-  Produk yang stoknya 0 bertanda **Habis**. Menekan foto membuka **Detail Menu**.
+  Produk yang stoknya 0, atau yang bahannya habis, bertanda **Habis**. Produk nonaktif tidak tampil. Menekan foto membuka **Detail Menu**.
+- Produk yang sedang promo punya label di fotonya: **Diskon 20%**, **Diskon Rp 5.000**, atau **Harga Spesial**. Tombol **Promo** menyaring
+  produk itu saja, dan **Detail Menu** menulis nama serta masa berlaku promonya. Promonya diatur di **Event & Promo** (`promo-kelola`).
 - **Tambah** memasukkan produk ke pesanan (paling banyak 99 porsi per produk). **Lihat Pesanan** membuka **Pesanan Saya**: subtotal,
   hemat dari promo, pajak, dan total.
 - **Lanjut Pesan**: isi **Nama**, **Nomor WhatsApp**, dan **Metode Pembayaran**, lalu **Pesan dan Bayar**.
 - Halaman pesanan (`/pesanan/{id}`) menampilkan **No. Pesanan** (4 huruf atau angka terakhir No. Invoice), QR, nomor VA, atau tombol
   **Buka Aplikasi untuk Bayar**, lalu berubah sendiri menjadi **Pembayaran berhasil**. Link-nya menjadi bukti pesanan.
 
+- Cabang berjenis **Keduanya** menampilkan pilihan **Eceran** dan **Partai**; Partai membuka toko online (`toko-online`). QR code cabang
+  **Supply Chain** langsung membuka toko itu, karena cabangnya tidak menjual eceran.
+
 **Yang dilihat usaha**
+- Pesanan yang sudah lunas masuk antrean **Order Customer** (`order-customer`) sampai ditandai **Sudah Dikirim**.
 - Pesanan ada di **Riwayat Transaksi** dengan asal **Pesanan QR Menu**, nama, dan nomor WhatsApp pelanggan. Bisa dicari dengan
   ketiganya: nama, nomor WhatsApp, atau nomor pesanan.
 - Notifikasi **Pembayaran berhasil** muncul saat pesanannya lunas.
@@ -56,7 +62,7 @@ Semuanya tanpa login: siapa pun yang punya link-nya bisa membuka.
 
 1. Isian diperiksa, lalu harga, promo, pajak, dan stok dihitung ulang dari server dengan aturan Kasir.
 2. Pembayaran diminta ke Midtrans, dan transaksinya disimpan **Menunggu** dengan asal `QR MENU`.
-3. Midtrans memberi tahu saat dibayar: statusnya **Lunas**, stok produk berkurang, dan notifikasi dikirim. Sesudah itu invoice
+3. Midtrans memberi tahu saat dibayar: statusnya **Lunas**, stok produk (atau bahannya, untuk produk Dibuat saat dipesan) berkurang, dan notifikasi dikirim. Sesudah itu invoice
    dikirim ke WhatsApp pelanggan kalau WhatsApp usaha terhubung.
 4. Kalau lewat batas waktu, statusnya **Dibatalkan** dan pelanggan memesan ulang dari menu.
 
@@ -83,7 +89,7 @@ Harga berubah, stok kurang, metode nonaktif, dan penolakan Midtrans memakai pesa
 ## Kasus
 
 - **QR code tidak dikenal**: layar menulis "Menu tidak ditemukan". Cetak ulang QR code dari menu **Cabang**.
-- **Belum ada produk aktif**: layar menulis "Menu belum diisi".
+- **Belum ada produk aktif**, atau **Jenis Usaha** cabangnya **Supply Chain**: layar menulis "Menu belum diisi".
 - **Internet pelanggan putus**: tombol **Coba Lagi**.
 - **Pelanggan komplain sudah bayar**: minta link atau No. Pesanan-nya, cari di **Riwayat Transaksi**, lalu lihat status dan bukti Midtrans.
 - **Stok habis saat pelanggan sedang membayar**: tetap Lunas, dan notifikasinya menyebut stok yang kurang.

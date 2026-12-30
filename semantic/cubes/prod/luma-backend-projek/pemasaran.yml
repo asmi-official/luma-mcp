@@ -149,7 +149,7 @@ cubes:
         type: count
 
   - name: marketing_brief_assets
-    title: Aset brief (logo, foto produk)
+    title: Aset brief
     description: Logo dan foto produk sebuah brief, dikirim apa adanya ke AI gambar.
     sql: SELECT * FROM public.marketing_brief_assets WHERE deleted_at IS NULL
     meta:
@@ -197,7 +197,7 @@ cubes:
         type: count
 
   - name: marketing_asset_folders
-    title: Folder Pustaka Aset
+    title: Folder aset
     sql: SELECT * FROM public.marketing_asset_folders WHERE deleted_at IS NULL
     meta:
       service: luma-backend-projek
@@ -227,7 +227,7 @@ cubes:
         type: count
 
   - name: marketing_assets
-    title: Aset Pustaka Aset
+    title: Pustaka Aset
     description: Gambar dan video referensi gaya di Pustaka Aset.
     sql: SELECT * FROM public.marketing_assets WHERE deleted_at IS NULL
     meta:
@@ -279,7 +279,7 @@ cubes:
     sql: SELECT * FROM public.marketing_contents WHERE deleted_at IS NULL
     meta:
       service: luma-backend-projek
-      topics: konten, caption, pemasaran
+      topics: caption
 
     joins:
       - name: marketing_briefs
@@ -501,7 +501,6 @@ cubes:
     sql: SELECT * FROM public.marketing_schedules WHERE deleted_at IS NULL
     meta:
       service: luma-backend-projek
-      topics: jadwal posting
 
     joins:
       - name: marketing_briefs
@@ -652,7 +651,7 @@ cubes:
     sql: SELECT * FROM public.marketing_publications WHERE deleted_at IS NULL
     meta:
       service: luma-backend-projek
-      topics: konten yang tayang atau gagal, konten paling laku, engagement
+      topics: konten terlaku, engagement
 
     joins:
       - name: marketing_contents
@@ -766,7 +765,7 @@ cubes:
         sql: "{CUBE}.status = 'failed'"
 
   - name: marketing_audience
-    title: Audiens akun sosial media
+    title: Audiens
     description: >
       Pengikut, jangkauan, tayangan, dan interaksi (28 hari terakhir) satu akun, satu baris per akun per hari. Untuk
       keadaan sekarang pakai segment terbaru; untuk perkembangan pakai snapshot_date. Angkanya sudah total 28 hari, jadi
@@ -777,7 +776,7 @@ cubes:
       JOIN public.marketing_social_accounts a ON a.id = s.social_account_id AND a.deleted_at IS NULL
     meta:
       service: luma-backend-projek
-      topics: pengikut, followers, jangkauan, siapa yang melihat konten
+      topics: pengikut
 
     joins:
       - name: marketing_social_accounts
@@ -846,7 +845,7 @@ cubes:
         sql: "{CUBE}.is_latest"
 
   - name: marketing_audience_demographics
-    title: Umur, gender, dan daerah audiens
+    title: Demografi audiens
     description: >
       Umur, gender, kota, dan negara audiens tiap akun sosial media menurut data terbaru. Selalu filter dimension
       (Umur, Gender, Kota, atau Negara) dan audience, karena orang yang sama dihitung di setiap dimensi. Umur dan gender
@@ -864,7 +863,7 @@ cubes:
       CROSS JOIN LATERAL jsonb_each_text(d.value) v
     meta:
       service: luma-backend-projek
-      topics: umur, gender, kota, daerah, target iklan, target promo
+      topics: umur, kota
 
     joins:
       - name: marketing_social_accounts

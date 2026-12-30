@@ -31,7 +31,7 @@ syarat dan ketentuan, lalu klik **Daftar Sekarang**. Setelah berhasil, aplikasi 
 | `email` | string | Ya | format email, unik | |
 | `phone` | string | Ya | angka saja, 10–15 digit, unik | |
 | `password` | string | Ya | minimal 8 karakter | Disimpan sebagai hash bcrypt |
-| `role` | string | Ya | — | Layar Register selalu mengirim `Owner` |
+| `role` | string | Ya | — | Layar Register selalu mengirim `Owner`; daftar di toko online (`/toko/daftar`) mengirim `Pembeli` |
 | `company_name` | string | Ya bila role `Owner` | — | Label layar: **Nama Toko** |
 | `address` | string | Tidak | — | Alamat company pusat |
 | `agree` | boolean | Ya | harus `true` | Persetujuan syarat dan ketentuan |
@@ -41,7 +41,7 @@ syarat dan ketentuan, lalu klik **Daftar Sekarang**. Setelah berhasil, aplikasi 
 1. Cek email belum dipakai, lalu nomor telepon belum dipakai.
 2. Bila role `Owner` tanpa `company_name`, tolak.
 3. Cek `agree === true`, lalu username belum dipakai.
-4. Hash password, simpan user dengan `type_user = owner` (role `Owner`) atau `karyawan` (role lain).
+4. Hash password, simpan user dengan `type_user = owner` (role `Owner`), `pembeli` (role `Pembeli`, dari toko online; username dibuat otomatis), atau `karyawan` (role lain).
 5. Bila role `Owner`: buat baris `companies` sebagai **pusat** (`company_cabang = false`), `company_code` acak
    4 karakter dari `ABCDEFGHJKLMNPQRSTUVWXYZ23456789` (tanpa I, O, 0, 1), diulang sampai unik (maks. 10 kali),
    `owner_id = user_id` pendaftar.

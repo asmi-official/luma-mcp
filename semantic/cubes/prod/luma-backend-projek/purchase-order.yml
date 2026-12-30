@@ -1,0 +1,547 @@
+# Purchase Order ke supplier (menu Purchase Order) dan return ke supplier (menu Return), Luma CRM. Tabel di sini tidak memakai soft delete.
+# Uang yang benar-benar keluar dibaca di purchases (pembelian.yml): pembayaran PO dan uang kembali dari supplier sudah di sana.
+cubes:
+  - name: purchase_orders
+    title: Purchase Order
+    description: >
+      Satu baris = satu PO. Uang yang sudah keluar ada di purchases.total_selesai, termasuk PO yang dibayar; jangan dijumlahkan.
+    sql_table: public.purchase_orders
+    meta:
+      service: luma-backend-projek
+      topics: pesan bahan, hutang supplier
+
+    joins:
+      - name: companies
+        relationship: many_to_one
+        sql: "{CUBE}.company_id = {companies}.id"
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        sql: "{CUBE}.owner_id"
+        type: string
+      - name: po_no
+        title: No. PO
+        sql: "{CUBE}.po_no"
+        type: string
+      - name: status
+        title: Status barang
+        description: Barang Lengkap juga berarti sisanya ditutup karena tidak dikirim supplier; lihat alasan_tutup
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.status = 'ordered'"
+              label: Dipesan
+            - sql: "{CUBE}.status = 'partial'"
+              label: Datang Sebagian
+            - sql: "{CUBE}.status = 'received'"
+              label: Barang Lengkap
+            - sql: "{CUBE}.status = 'cancelled'"
+              label: Dibatalkan
+          else:
+            label: Lainnya
+      - name: persetujuan
+        title: Persetujuan supplier
+        description: Tidak menahan barang datang atau pembayaran
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.approved_at IS NOT NULL"
+              label: Resmi
+            - sql: "{CUBE}.change_requested_at IS NOT NULL"
+              label: Supplier Minta Diubah
+            - sql: "{CUBE}.approved_at IS NULL"
+              label: Menunggu Supplier
+          else:
+            label: Lainnya
+      - name: disetujui
+        title: Waktu disetujui supplier
+        sql: "{CUBE}.approved_at"
+        type: time
+      - name: disetujui_oleh
+        title: Disetujui oleh (supplier)
+        sql: "{CUBE}.approved_by"
+        type: string
+      - name: permintaan_ubah
+        title: Yang diminta supplier untuk diubah
+        sql: "{CUBE}.change_request"
+        type: string
+      - name: pembayaran
+        title: Pembayaran
+        description: Lunas = uangnya dipastikan supplier, dikonfirmasi otomatis sesudah 3 hari, atau buktinya tidak pernah terkirim
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.status = 'cancelled'"
+              label: Dibatalkan
+            - sql: "EXISTS (SELECT 1 FROM public.purchase_payments p WHERE p.purchase_order_id = {CUBE}.id AND p.cancelled_at IS NULL AND p.received_at IS NULL AND p.denied_at IS NOT NULL)"
+              label: Uang Belum Diterima
+            - sql: "EXISTS (SELECT 1 FROM public.purchase_payments p WHERE p.purchase_order_id = {CUBE}.id AND p.cancelled_at IS NULL AND p.received_at IS NULL AND (p.sent_at IS NOT NULL OR p.denied_at IS NOT NULL))"
+              label: Dibayar, Menunggu Dicek
+            - sql: "{CUBE}.paid_at IS NOT NULL"
+              label: Lunas
+            - sql: "{CUBE}.paid_amount > 0"
+              label: Dibayar Sebagian
+            - sql: "{CUBE}.paid_at IS NULL"
+              label: Belum Dibayar
+          else:
+            label: Lainnya
+      - name: supplier_name
+        title: Supplier
+        description: Nama saat PO terbit
+        sql: "{CUBE}.supplier_name"
+        type: string
+      - name: supplier_contact
+        title: Penanggung jawab supplier
+        sql: "{CUBE}.supplier_contact"
+        type: string
+      - name: total
+        title: Nilai PO
+        description: Sudah dikurangi potongan
+        sql: "{CUBE}.total"
+        type: number
+      - name: potongan
+        title: Potongan dari supplier
+        sql: "{CUBE}.discount_amount"
+        type: number
+      - name: dibutuhkan
+        title: Tanggal dibutuhkan
+        sql: "{CUBE}.needed_date::timestamp"
+        type: time
+      - name: diterbitkan
+        title: Waktu terbit
+        sql: "{CUBE}.created_at"
+        type: time
+      - name: dibayar
+        title: Waktu dibayar penuh
+        sql: "{CUBE}.paid_at"
+        type: time
+      - name: barang_lengkap
+        title: Waktu barang lengkap
+        sql: "{CUBE}.received_at"
+        type: time
+      - name: diterbitkan_oleh
+        title: Diterbitkan oleh
+        sql: "{CUBE}.issued_by"
+        type: string
+      - name: note
+        title: Catatan
+        sql: "{CUBE}.note"
+        type: string
+      - name: alasan_tutup
+        title: Alasan sisanya tidak dikirim
+        sql: "{CUBE}.close_reason"
+        type: string
+      - name: alasan_batal
+        title: Alasan batal
+        sql: "{CUBE}.cancel_reason"
+        type: string
+      - name: dibatalkan
+        title: Waktu dibatalkan
+        sql: "{CUBE}.cancelled_at"
+        type: time
+      - name: nilai_datang
+        sql: "(SELECT COALESCE(SUM(ROUND(ri.quantity * i.price)), 0) FROM public.purchase_receipt_items ri JOIN public.purchase_receipts r ON r.id = ri.purchase_receipt_id AND r.return_order_id IS NULL JOIN public.purchase_order_items i ON i.id = ri.purchase_order_item_id WHERE r.purchase_order_id = {CUBE}.id)"
+        type: number
+        public: false
+      - name: cara_bayar
+        title: Cara bayar
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.payment_term = 'full'"
+              label: Lunas
+            - sql: "{CUBE}.payment_term = 'deposit'"
+              label: DP
+            - sql: "{CUBE}.payment_term = 'tempo'"
+              label: Tempo
+          else:
+            label: Lainnya
+      - name: nominal_dp
+        title: Nominal DP
+        description: DP yang disepakati; kosong kalau bukan DP
+        sql: "{CUBE}.deposit_amount"
+        type: number
+      - name: jatuh_tempo
+        title: Jatuh tempo
+        description: Dihitung sejak semua barang diterima; kosong = belum diterima semua, atau tidak memakai tempo
+        sql: "{CUBE}.due_date::timestamp"
+        type: time
+      - name: kelompok_jatuh_tempo
+        title: Kelompok jatuh tempo
+        description: Sama dengan kartu Uang Masuk dan Keluar di tab Supply Chain Dashboard; pakai bersama measure belum_dibayar
+        sql: "CASE WHEN {CUBE}.due_date IS NULL THEN '5. Belum ada tanggal' WHEN {CUBE}.due_date < (NOW() AT TIME ZONE 'Asia/Jakarta')::date THEN '1. Sudah telat' WHEN {CUBE}.due_date <= (NOW() AT TIME ZONE 'Asia/Jakarta')::date + 7 THEN '2. 7 hari ke depan' WHEN {CUBE}.due_date <= (NOW() AT TIME ZONE 'Asia/Jakarta')::date + 14 THEN '3. 8 sampai 14 hari lagi' ELSE '4. Lebih dari 14 hari' END"
+        type: string
+      - name: sudah_dibayar
+        title: Sudah dibayar
+        description: Semua pembayaran ke supplier untuk PO ini
+        sql: "COALESCE({CUBE}.paid_amount, 0)"
+        type: number
+      - name: sisa_hutang
+        title: Sisa hutang
+        description: Setelah dikurangi yang sudah dibayar dan potongan dari return. PO yang sisanya ditutup hanya dihitung barang yang datang
+        sql: "CASE WHEN {CUBE}.paid_at IS NOT NULL OR {CUBE}.status = 'cancelled' THEN 0 ELSE GREATEST(0, CASE WHEN {CUBE}.closed_at IS NULL THEN {CUBE}.total ELSE GREATEST(0, {nilai_datang} - {CUBE}.discount_amount) END - {CUBE}.credit_amount - COALESCE({CUBE}.paid_amount, 0)) END"
+        type: number
+
+    segments:
+      - name: berjalan
+        title: Berjalan
+        description: Barangnya belum lengkap atau belum lunas
+        sql: "{CUBE}.status IN ('ordered', 'partial') OR ({CUBE}.status = 'received' AND ({CUBE}.paid_at IS NULL OR EXISTS (SELECT 1 FROM public.purchase_payments p WHERE p.purchase_order_id = {CUBE}.id AND p.cancelled_at IS NULL AND p.received_at IS NULL AND (p.sent_at IS NOT NULL OR p.denied_at IS NOT NULL))))"
+      - name: telat_bayar
+        title: Lewat jatuh tempo
+        description: Hutang yang belum lunas; pakai bersama measure belum_dibayar
+        sql: "{CUBE}.paid_at IS NULL AND {CUBE}.status <> 'cancelled' AND {CUBE}.due_date < (NOW() AT TIME ZONE 'Asia/Jakarta')::date"
+      - name: menunggu_barang
+        title: Menunggu barang
+        sql: "{CUBE}.status IN ('ordered', 'partial')"
+      - name: terlambat
+        title: Terlambat datang
+        description: Lewat tanggal dibutuhkan dan barangnya belum lengkap
+        sql: "{CUBE}.status IN ('ordered', 'partial') AND {CUBE}.needed_date < (NOW() AT TIME ZONE 'Asia/Jakarta')::date"
+
+    measures:
+      - name: jumlah
+        title: Jumlah PO
+        description: Tanpa yang dibatalkan
+        type: count
+        filters:
+          - sql: "{CUBE}.status <> 'cancelled'"
+      - name: nilai
+        title: Nilai PO
+        description: Nilai pesanan saat terbit tanpa yang dibatalkan, bukan uang yang sudah keluar
+        sql: "{CUBE}.total"
+        type: sum
+        filters:
+          - sql: "{CUBE}.status <> 'cancelled'"
+      - name: belum_dibayar
+        title: Belum dibayar ke supplier
+        description: Hutang, sama dengan tab Hutang di menu Hutang Piutang
+        sql: "{sisa_hutang}"
+        type: sum
+
+  - name: purchase_order_items
+    title: Barang di PO
+    description: >
+      Barang di satu PO, yang dipesan dan yang sudah datang, tanpa PO batal. Jangan menjumlahkan satuan yang berbeda.
+    sql_table: public.purchase_order_items
+    meta:
+      service: luma-backend-projek
+      topics: harga bahan per supplier
+
+    joins:
+      - name: purchase_orders
+        relationship: many_to_one
+        sql: "{CUBE}.purchase_order_id = {purchase_orders}.id"
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        sql: "{CUBE}.owner_id"
+        type: string
+      - name: name
+        title: Barang
+        sql: "{CUBE}.name"
+        type: string
+      - name: unit
+        title: Satuan
+        sql: "{CUBE}.unit"
+        type: string
+      - name: quantity
+        title: Jumlah dipesan
+        sql: "{CUBE}.quantity"
+        type: number
+      - name: price
+        title: Harga per satuan
+        sql: "{CUBE}.price"
+        type: number
+      - name: satuan_besar
+        title: Satuan besar
+        description: Mis. karton; kosong = dibeli per satuan. quantity dan price tetap per unit
+        sql: "{CUBE}.pack_unit"
+        type: string
+      - name: isi_satuan_besar
+        title: Isi satuan besar
+        sql: "{CUBE}.pack_size"
+        type: number
+      - name: datang
+        title: Jumlah datang
+        description: Yang diterima baik, tanpa bonus dan barang pengganti dari return
+        sql: "(SELECT COALESCE(SUM(ri.quantity), 0) FROM public.purchase_receipt_items ri JOIN public.purchase_receipts r ON r.id = ri.purchase_receipt_id AND r.return_order_id IS NULL WHERE ri.purchase_order_item_id = {CUBE}.id)"
+        type: number
+      - name: ditolak
+        title: Jumlah ditolak
+        description: Dibawa pulang supplier, tidak masuk stok
+        sql: "(SELECT COALESCE(SUM(ri.rejected_quantity), 0) FROM public.purchase_receipt_items ri WHERE ri.purchase_order_item_id = {CUBE}.id)"
+        type: number
+      - name: alasan_ditolak
+        title: Alasan ditolak
+        sql: "(SELECT STRING_AGG(DISTINCT ri.reject_reason, ', ') FROM public.purchase_receipt_items ri WHERE ri.purchase_order_item_id = {CUBE}.id)"
+        type: string
+      - name: bonus
+        title: Kelebihan yang jadi bonus
+        description: Datang lebih dari pesanan, masuk stok tanpa tagihan. Bonus yang dijanjikan di PO = barang_bonus
+        sql: "(SELECT COALESCE(SUM(ri.bonus_quantity), 0) FROM public.purchase_receipt_items ri WHERE ri.purchase_order_item_id = {CUBE}.id)"
+        type: number
+      - name: barang_bonus
+        title: Barang bonus
+        description: Gratis dari supplier, harganya 0
+        sql: "{CUBE}.is_bonus"
+        type: boolean
+      - name: is_counted
+        sql: "(SELECT o.status <> 'cancelled' FROM public.purchase_orders o WHERE o.id = {CUBE}.purchase_order_id)"
+        type: boolean
+        public: false
+
+    measures:
+      - name: jumlah_dipesan
+        title: Jumlah dipesan
+        sql: "{CUBE}.quantity"
+        type: sum
+        filters:
+          - sql: "{is_counted}"
+      - name: jumlah_datang
+        title: Jumlah datang
+        sql: "{datang}"
+        type: sum
+        filters:
+          - sql: "{is_counted}"
+      - name: jumlah_ditolak
+        title: Jumlah ditolak
+        sql: "{ditolak}"
+        type: sum
+        filters:
+          - sql: "{is_counted}"
+
+  - name: bonus_shares
+    title: Bonus PO dibagikan
+    description: >
+      Satu baris = satu barang bonus atau potongan PO untuk satu customer, tanpa yang ditarik atau SO-nya batal. Sisanya tetap milik usaha.
+    sql: >
+      SELECT s.*, i.name AS item_name, i.unit FROM public.bonus_shares s
+      LEFT JOIN public.purchase_order_items i ON i.id = s.purchase_order_item_id
+      LEFT JOIN public.sales_orders so ON so.id = s.sales_order_id
+      WHERE s.cancelled_at IS NULL AND COALESCE(so.status, '') NOT IN ('cancelled', 'rejected')
+    meta:
+      service: luma-backend-projek
+
+    joins:
+      - name: purchase_orders
+        relationship: many_to_one
+        sql: "{CUBE}.purchase_order_id = {purchase_orders}.id"
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        sql: "{CUBE}.owner_id"
+        type: string
+      - name: customer
+        title: Customer
+        sql: "{CUBE}.customer_name"
+        type: string
+      - name: so_no
+        title: No. SO
+        description: Kosong = disimpan untuk SO berikutnya
+        sql: "(SELECT o.so_no FROM public.sales_orders o WHERE o.id = {CUBE}.sales_order_id)"
+        type: string
+      - name: barang
+        title: Barang bonus
+        description: Kosong = potongan harga
+        sql: "{CUBE}.item_name"
+        type: string
+      - name: unit
+        title: Satuan
+        sql: "{CUBE}.unit"
+        type: string
+      - name: dibagikan
+        title: Waktu dibagikan
+        sql: "{CUBE}.created_at"
+        type: time
+      - name: dibagikan_oleh
+        title: Dibagikan oleh
+        sql: "{CUBE}.shared_by"
+        type: string
+
+    measures:
+      - name: jumlah_barang
+        title: Jumlah barang dibagikan
+        description: Kelompokkan per barang
+        sql: "{CUBE}.quantity"
+        type: sum
+      - name: potongan
+        title: Potongan dibagikan
+        sql: "{CUBE}.amount"
+        type: sum
+
+  - name: purchase_returns
+    title: Return ke supplier
+    description: >
+      Satu baris = satu return ke supplier. Uang kembalinya sudah mengurangi purchases.total_selesai. Dari customer: return_orders.
+    sql: SELECT * FROM public.return_orders WHERE type = 'purchase'
+    meta:
+      service: luma-backend-projek
+
+    joins:
+      - name: companies
+        relationship: many_to_one
+        sql: "{CUBE}.company_id = {companies}.id"
+      - name: purchase_orders
+        relationship: many_to_one
+        sql: "{CUBE}.purchase_order_id = {purchase_orders}.id"
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        sql: "{CUBE}.owner_id"
+        type: string
+      - name: return_no
+        title: No. Return
+        sql: "{CUBE}.return_no"
+        type: string
+      - name: status
+        title: Status
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.status = 'proposed'"
+              label: Menunggu Persetujuan
+            - sql: "{CUBE}.status = 'revising'"
+              label: Supplier Minta Diubah
+            - sql: "{CUBE}.status = 'open' AND {CUBE}.resolution = 'refund'"
+              label: Resmi, Menunggu Uang
+            - sql: "{CUBE}.status = 'open'"
+              label: Resmi, Menunggu Pengganti
+            - sql: "{CUBE}.status = 'done'"
+              label: Selesai
+            - sql: "{CUBE}.status = 'cancelled'"
+              label: Dibatalkan
+          else:
+            label: Lainnya
+      - name: penyelesaian
+        title: Penyelesaian
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.resolution = 'replacement'"
+              label: Barang Pengganti
+            - sql: "{CUBE}.resolution = 'refund'"
+              label: Uang Kembali
+          else:
+            label: Lainnya
+      - name: reason
+        title: Alasan
+        sql: "{CUBE}.reason"
+        type: string
+      - name: potong_hutang
+        title: Memotong hutang
+        description: Bagian nilai return yang memotong tagihan PO, jadi tidak ditransfer supplier
+        sql: "{CUBE}.offset_amount"
+        type: number
+      - name: approved_by
+        title: Disetujui supplier
+        sql: "{CUBE}.approved_by"
+        type: string
+      - name: diterbitkan
+        title: Waktu dibuat
+        sql: "{CUBE}.created_at"
+        type: time
+      - name: diselesaikan
+        title: Waktu selesai
+        sql: "{CUBE}.finished_at"
+        type: time
+      - name: diterbitkan_oleh
+        title: Dibuat oleh
+        sql: "{CUBE}.issued_by"
+        type: string
+      - name: alasan_batal
+        title: Alasan batal
+        sql: "{CUBE}.cancel_reason"
+        type: string
+
+    segments:
+      - name: belum_selesai
+        title: Belum selesai
+        description: Menunggu persetujuan, barang pengganti, atau uang dari supplier
+        sql: "{CUBE}.status IN ('proposed', 'revising', 'open')"
+
+    measures:
+      - name: jumlah
+        title: Jumlah return ke supplier
+        description: Tanpa yang dibatalkan
+        type: count
+        filters:
+          - sql: "{CUBE}.status <> 'cancelled'"
+      - name: uang_kembali
+        title: Uang kembali dari supplier
+        description: Tanpa bagian yang memotong hutang (lihat potong_hutang)
+        sql: "{CUBE}.refund_amount - {CUBE}.offset_amount"
+        type: sum
+        filters:
+          - sql: "{CUBE}.status = 'done'"
+
+  - name: purchase_return_items
+    title: Barang return beli
+    description: Jumlah rusak per barang, tanpa return yang dibatalkan.
+    sql: SELECT * FROM public.return_order_items WHERE purchase_order_item_id IS NOT NULL
+    meta:
+      service: luma-backend-projek
+
+    joins:
+      - name: purchase_returns
+        relationship: many_to_one
+        sql: "{CUBE}.return_order_id = {purchase_returns}.id"
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        sql: "{CUBE}.owner_id"
+        type: string
+      - name: name
+        title: Barang
+        sql: "(SELECT i.name FROM public.purchase_order_items i WHERE i.id = {CUBE}.purchase_order_item_id)"
+        type: string
+      - name: unit
+        title: Satuan
+        sql: "(SELECT i.unit FROM public.purchase_order_items i WHERE i.id = {CUBE}.purchase_order_item_id)"
+        type: string
+      - name: quantity
+        title: Jumlah
+        sql: "{CUBE}.quantity"
+        type: number
+      - name: is_counted
+        sql: "(SELECT r.status <> 'cancelled' FROM public.return_orders r WHERE r.id = {CUBE}.return_order_id)"
+        type: boolean
+        public: false
+
+    measures:
+      - name: jumlah_rusak
+        title: Jumlah rusak
+        sql: "{CUBE}.quantity"
+        type: sum
+        filters:
+          - sql: "{is_counted}"

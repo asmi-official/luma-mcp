@@ -8,7 +8,7 @@ cubes:
     sql: SELECT * FROM public.notifications WHERE user_id IS NULL OR user_id = owner_id
     meta:
       service: luma-backend-projek
-      topics: notifikasi, kabar terbaru, lonceng, peringatan, belum dibaca
+      topics: lonceng
 
     dimensions:
       - name: id
@@ -29,6 +29,14 @@ cubes:
               label: Pembayaran berhasil
             - sql: "{CUBE}.type = 'PAYMENT_STOCK_SHORT'"
               label: "Pembayaran masuk, stok kurang"
+            - sql: "{CUBE}.type = 'SALES_ORDER_NEW'"
+              label: Pesanan partai baru
+            - sql: "{CUBE}.type = 'SALES_ORDER_PAID'"
+              label: Sales Order lunas
+            - sql: "{CUBE}.type = 'SALES_ORDER_TRANSFER'"
+              label: Cek bukti transfer
+            - sql: "{CUBE}.type = 'SALES_ORDER_DOUBLE_PAID'"
+              label: Pembayaran ganda
             - sql: "{CUBE}.type = 'TRANSACTION_REFUNDED'"
               label: Transaksi dibatalkan
             - sql: "{CUBE}.type = 'SHIFT_DIFFERENCE'"
@@ -53,6 +61,22 @@ cubes:
               label: Kategori gagal disalin
             - sql: "{CUBE}.type = 'PROMO_ENDING'"
               label: Promo berakhir besok
+            - sql: "{CUBE}.type = 'TRADE_PROMO_WAITING'"
+              label: Promo menunggu izinmu
+            - sql: "{CUBE}.type = 'TRADE_PROMO_APPROVED'"
+              label: Promo disetujui supplier
+            - sql: "{CUBE}.type = 'TRADE_PROMO_CHANGE'"
+              label: Supplier minta promo diubah
+            - sql: "{CUBE}.type = 'TRADE_PROMO_STOPPED'"
+              label: Promo dihentikan supplier
+            - sql: "{CUBE}.type = 'TRADE_PROMO_CLAIM_DUE'"
+              label: Batas klaim promo mendekat
+            - sql: "{CUBE}.type = 'DEBIT_NOTE_APPROVED'"
+              label: Klaim disetujui supplier
+            - sql: "{CUBE}.type = 'DEBIT_NOTE_CHANGE'"
+              label: Supplier minta klaim diubah
+            - sql: "{CUBE}.type = 'DEBIT_NOTE_PAYMENT'"
+              label: Cek penggantian klaim
             - sql: "{CUBE}.type = 'CONTENT_PUBLISHED'"
               label: Konten sudah tayang
             - sql: "{CUBE}.type = 'CONTENT_FAILED'"

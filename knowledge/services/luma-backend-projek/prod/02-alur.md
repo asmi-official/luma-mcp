@@ -19,8 +19,19 @@
 |---|---|---|---|
 | `promos` | `status` | `Aktif`, `Terjadwal`, `Nonaktif`, `Selesai` | awal dari periode; worker: `Terjadwal`→`Aktif`, `Aktif`↔`Terjadwal` (jam), `Aktif`→`Selesai`; toggle ↔ `Nonaktif`; `Selesai` tidak bisa diubah |
 | `inventories` | (dihitung) | Baru, Dipakai, Habis | dari `stock` dan `remaining_stock`; urutan pakai dari yang masuk lebih dulu |
-| `transactions` | `status` | `pending`, `paid`, `cancelled`, `refunded` | Tunai langsung `paid`; QRIS/VA/E-Wallet `pending` → `paid` / `cancelled` menurut Midtrans; `paid` → `refunded` lewat Batalkan Transaksi |
+| `transactions` | `status` | `pending`, `paid`, `partial`, `cancelled`, `refunded` | Tunai langsung `paid`; QRIS/VA/E-Wallet `pending` → `paid` / `cancelled` menurut Midtrans; `partial` = DP atau pelunasan SO lewat Midtrans, bukan penjualan dan tidak tampil di Riwayat; `paid` → `refunded` lewat Batalkan Transaksi, atau otomatis saat seluruh Sales Order dikembalikan lewat Return (`return_order_id`) |
 | `cashier_shifts` | `closed_at` | kosong = buka, terisi = ditutup | Buka Kasir → Tutup Kasir (`tutup-kasir`) |
+| `sales_orders` | `status` | `waiting`, `confirmed`, `paid`, `sent`, `rejected`, `cancelled` | `waiting` → `confirmed` (Terima, atau langsung saat dibuat admin) / `rejected`; `confirmed` → `paid` = boleh dikerjakan (lunas, DP sudah cukup, atau Tempo disetujui customer) / `cancelled`; lunas = `paid_at` terisi, bisa sebelum atau sesudah `sent`; `paid` → `sent` (semua barangnya di DO yang `received`); selama `paid`, layar menampilkan **Dikirim Sebagian**, **Dalam Pengiriman**, atau **Menunggu Return** menurut DO-nya, tanpa nilai baru di kolom ini; semua barangnya dikembalikan lewat Return dan uangnya sudah ditransfer → `cancelled` |
+| `delivery_orders` | `status` | `shipping`, `checking`, `received`, `cancelled` | `shipping` → `checking` (foto dari customer, hanya jasa angkut) / `received` (foto dari penjual) / `cancelled` (Batalkan DO, wajib alasan); `checking` → `received` / `shipping` (fotonya ditolak). Diterima kurang tetap `received`; sisanya dikirim dengan DO baru |
+| `return_orders` | `status` | `proposed`, `revising`, `open`, `done`, `cancelled` | `proposed` → `open` (disetujui customer atau supplier, resmi) / `revising` (Minta Diubah) → `proposed` lagi (Ubah Jumlah); `open` → `done` (semua barang penggantinya diterima customer, atau uang kembali beserta bukti transfernya disimpan; ke supplier: semua pengganti datang) / `cancelled` (Batalkan Return, wajib alasan) |
+| `purchase_orders` | `status` | `ordered`, `partial`, `received`, `cancelled` | `ordered` → `partial`/`received` (Terima Barang) / `cancelled` (Batalkan PO, sebelum ada yang datang); `partial` → `received` (semua datang, atau Sisanya Tidak Dikirim). Pembayaran terpisah: `paid_amount` bertambah tiap pembayaran, `paid_at` terisi saat lunas, lalu dicek supplier di `purchase_payments`; persetujuan supplier terpisah: `approved_at`, tidak menahan barang datang |
+| `purchase_payments` | dari kolom waktunya | menunggu dicek, diterima (`received_at`), belum diterima (`denied_at`), dibatalkan (`cancelled_at`) | menunggu → diterima (supplier, atau otomatis 3 hari sejak `sent_at` pertama; otomatis = `received_by` kosong) / belum diterima; belum diterima → menunggu (Kirim Bukti Lagi, tanpa penutupan otomatis) / dibatalkan |
+| `trade_promos` | `status` | `draft`, `waiting_owner`, `proposed`, `revising`, `active`, `stopped`, `cancelled` | ditanggung supplier: `proposed` → `active` (Saya Setuju) / `revising` (Minta Diubah) → `proposed` lagi; ditanggung sendiri: langsung `active`, atau `waiting_owner` → `active` (Izinkan) kalau dibuat karyawan; `active` → `stopped` (penjual atau supplier); yang belum resmi → `cancelled`. Selesai karena tanggal tidak mengubah `status` |
+| `supplier_agreements` | `status` | `draft`, `proposed`, `revising`, `active`, `stopped`, `cancelled` | `draft` → `proposed` → `active` (Saya Setuju) / `revising` (Minta Diubah) → `proposed` lagi; `active` → `stopped` (Hentikan Kesepakatan); yang belum resmi → `cancelled`. Selesai karena tanggal tidak mengubah `status` |
+| `debit_notes` | `status` | `proposed`, `revising`, `open`, `paid`, `cancelled` | `proposed` → `open` (supplier setuju, resmi) / `revising` → `proposed` lagi / `cancelled`; `open` → `paid` saat penjual menyetujui penggantian yang menutup sisanya |
+| `credit_notes` | `status` | `review`, `proposed`, `revising`, `transfer`, `balance`, `done`, `cancelled` | dibuat karyawan `review` → `proposed` (Izinkan & Kirim); dibuat Owner langsung `proposed`; `proposed` → `revising` (Minta Diubah) → `proposed`/`review` lagi; Saya Setuju → `transfer` (ada yang ditransfer) / `balance` (ada saldo) / `done`; `transfer` → `done` (Catat Transfer); batal hanya sebelum disetujui |
+| `debit_note_payments` | `status` | `waiting`, `accepted`, `rejected` | `waiting` → `accepted` (Setuju) / `rejected` (Tidak Sesuai). Paling banyak satu yang `waiting` per debit note |
+| `productions` | `status` | `running`, `done`, `cancelled` | `running` → `done` (Produksi Selesai, hasilnya masuk stok produk) / `cancelled` (Batalkan Produksi, wajib alasan, bahannya kembali) |
 | `feedbacks` | `status` | `submitted`, `reviewing`, `in_progress`, `resolved`, `rejected` | diubah tim Luma langsung |
 | `purchases` | `status` | `Draft`, `Selesai`, `Void` | `Draft`→`Selesai`/`Void`; hanya `Draft` yang bisa diubah |
 | `karyawans` | `active` | true/false | akses login; dicek saat login |
@@ -33,6 +44,25 @@
 | `marketing_content_scenes` | `status` | `pending`, `generating`, `done`, `failed` | adegan video; yang gagal dibuat lagi lewat Lanjutkan |
 | `marketing_publications` | `status` | `pending`, `publishing`, `published`, `failed`, `skipped`, `cancelled`, `manual` | lihat `pemasaran-jadwal-dan-tayang` |
 | `marketing_schedules` | `is_active` | true/false | aktif harus punya jam tayang yang akan datang |
+
+## Alur stok
+
+| Kejadian | Stok produk (Diproduksi dulu) | Bahan di Inventory |
+|---|---|---|
+| Transaksi Kasir atau menu QR lunas | berkurang | berkurang untuk produk **Dibuat saat dipesan** |
+| Transaksi itu dibatalkan | kembali kalau masih bisa dijual | kembali kalau pesanannya **Belum dibuat** |
+| Sales Order dipesan atau lunas | tidak berubah | tidak berubah |
+| Delivery Order terbit, juga barang pengganti return | berkurang | berkurang untuk produk **Dibuat saat dipesan** |
+| Delivery Order diterima kurang | yang kembali dan masih bagus kembali | tidak berubah |
+| Delivery Order dibatalkan | kembali sebanyak yang kembali ke gudang | kembali kalau barangnya **Belum dibuat** |
+| Produksi dimulai / dibatalkan / selesai | tetap / tetap / bertambah sebanyak hasil yang jadi | berkurang / kembali / tetap terpakai |
+| Barang dari Purchase Order diterima | tidak berubah | bertambah, tanpa yang ditolak |
+| Return barang rusak dari customer | tidak berubah, barang rusak tidak masuk stok | tidak berubah |
+| Return **Tidak Bisa Dipenuhi** | tidak berubah, barangnya belum pernah keluar | tidak berubah |
+| Return ke supplier disetujui / dibatalkan sesudahnya | tidak berubah | berkurang / kembali |
+| Barang pengganti dari debit note disetujui | bertambah sebanyak yang datang baik | bertambah untuk produk **Dibuat saat dipesan** dengan satu macam bahan |
+
+Produk **Dibuat saat dipesan** tidak punya stok sendiri; yang bisa dijual dihitung dari bahannya. Sales Order yang lunas tidak menahan stok.
 
 ## Alur pemasaran AI
 
@@ -62,6 +92,7 @@ Jadwal tayang ─perencana (2 jam / 24 jam sebelum)─▶ Tayang (pending) ─pe
 | pengecek pembayaran transaksi | 1 menit | baca status Midtrans untuk transaksi `pending` |
 | `copy-jobs` | 5 menit | Menandai gagal salin produk atau kategori yang terputus karena server dimulai ulang |
 | `notifications` | 5 menit | Mengabarkan promo yang berakhir besok dan perubahan status laporan; menghapus notifikasi lebih dari 90 hari |
+| `trade-promo` | 15 menit, mulai pukul 09.00 WIB | Mengingatkan batas klaim promo dan penggantian debit note, dan mengirim laporan promo ke supplier tiap Senin |
 
 ## Integrasi
 
@@ -93,6 +124,9 @@ Produk | lalu | Kasir
 Produk | lalu | Inventory
 Metode Pembayaran | lalu | Kasir
 Kasir | lalu | Riwayat Transaksi
+Sales Order | lalu | Debit & Credit Note
+Purchase Order | lalu | Debit & Credit Note
+Order Customer | lalu | Riwayat Transaksi
 Midtrans | lalu | Metode Pembayaran
 AI Connect | lalu | Akun Sosial Media
 Akun Sosial Media | lalu | Brief & Aset

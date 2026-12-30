@@ -5,11 +5,12 @@ cubes:
     description: >
       Produk milik satu cabang (branch_name); nama unik per cabang, jadi produk yang sama di dua cabang adalah dua baris.
       Untuk menggabungkan atau membandingkan produk yang sama di beberapa cabang, pakai shared_product_id (hasil Salin ke Cabang), bukan nama.
-      stock berkurang saat transaksi Kasir lunas; stok masuk (inventories) tidak mengubahnya.
+      stock berkurang saat transaksi Kasir atau menu QR lunas dan saat Delivery Order terbit, dan bertambah saat produksi selesai; stok masuk (inventories) tidak mengubahnya.
+      Produk yang dibuat saat dipesan tidak punya stock (kosong): yang berkurang bahannya di inventories.
     sql: SELECT * FROM public.products WHERE deleted_at IS NULL
     meta:
       service: luma-backend-projek
-      topics: stok habis atau menumpuk, harga jual, harga modal, margin, nilai stok
+      topics: stok habis, menumpuk, modal, margin, minimal order
 
     joins:
       - name: promos
@@ -58,15 +59,73 @@ cubes:
         type: string
       - name: cost_price
         title: Harga modal
+        description: HPP per satuan, sudah termasuk biaya_lain kalau otomatis
         sql: "{CUBE}.cost_price"
+        type: number
+      - name: cara_hitung_modal
+        title: Cara hitung modal
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.auto_cost"
+              label: Otomatis dari bahan
+          else:
+            label: Diketik
+      - name: biaya_lain
+        title: Biaya lain per satuan
+        description: Di luar bahan, mis. gas dan ongkos kerja; dipakai kalau modalnya otomatis
+        sql: "{CUBE}.extra_cost"
+        type: number
+      - name: untung
+        title: Untung per satuan
+        description: Harga jual (atau harga partai kalau tidak dijual eceran) dikurangi harga modal, per satuan juga kalau hanya dijual per karton; minus = rugi. Kosong kalau modal atau harganya belum diisi
+        sql: "(CASE WHEN {CUBE}.cost_price > 0 THEN COALESCE(NULLIF({CUBE}.sell_price, 0), {CUBE}.bulk_price, {CUBE}.pack_price / {CUBE}.pack_size) - {CUBE}.cost_price END)"
         type: number
       - name: sell_price
         title: Harga jual
+        description: 0 = hanya dijual partai ke usaha lain, tidak ada di Kasir
         sql: "{CUBE}.sell_price"
         type: number
+      - name: bulk_price
+        title: Harga partai
+        description: Harga per satuan untuk pesanan usaha lain (supply chain); kosong = belum diisi, atau hanya dijual per satuan besar
+        sql: "{CUBE}.bulk_price"
+        type: number
+      - name: satuan_besar
+        title: Satuan besar
+        description: Mis. karton, untuk pesanan usaha lain; kosong = tidak dipakai. Stok tetap per unit
+        sql: "{CUBE}.pack_unit"
+        type: string
+      - name: isi_satuan_besar
+        title: Isi satuan besar
+        sql: "{CUBE}.pack_size"
+        type: number
+      - name: harga_satuan_besar
+        title: Harga partai per satuan besar
+        sql: "{CUBE}.pack_price"
+        type: number
+      - name: min_order
+        title: Minimal order
+        description: Jumlah paling sedikit untuk pesanan usaha lain, dalam satuan produk
+        sql: "{CUBE}.min_order"
+        type: number
+      - name: lead_time_days
+        title: Lama pengerjaan (hari)
+        sql: "{CUBE}.lead_time_days"
+        type: number
+      - name: cara_menyiapkan
+        title: Cara menyiapkan
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.made_to_order"
+              label: Dibuat saat dipesan
+          else:
+            label: Diproduksi dulu
       - name: stock
         title: Stok
-        sql: "{CUBE}.stock"
+        description: Kosong untuk produk yang dibuat saat dipesan; lihat sisa bahannya lewat inventory_items dan inventories
+        sql: "CASE WHEN NOT {CUBE}.made_to_order THEN {CUBE}.stock END"
         type: number
       - name: promo_discount
         title: Potongan promo
@@ -100,11 +159,11 @@ cubes:
         type: count
       - name: total_stock
         title: Total stok
-        sql: "{CUBE}.stock"
+        sql: "CASE WHEN NOT {CUBE}.made_to_order THEN {CUBE}.stock END"
         type: sum
       - name: stock_value
         title: Nilai stok (harga modal × stok)
-        sql: "{CUBE}.cost_price * {CUBE}.stock"
+        sql: "CASE WHEN NOT {CUBE}.made_to_order THEN {CUBE}.cost_price * {CUBE}.stock END"
         type: sum
       - name: avg_sell_price
         title: Rata-rata harga jual
@@ -117,11 +176,15 @@ cubes:
         sql: "{CUBE}.active"
       - name: stok_habis
         title: Stok habis
-        sql: "COALESCE({CUBE}.stock, 0) <= 0"
+        description: Tanpa produk yang dibuat saat dipesan
+        sql: "NOT {CUBE}.made_to_order AND COALESCE({CUBE}.stock, 0) <= 0"
       - name: stok_menipis
         title: Stok menipis
-        description: Produk aktif dengan stok 10 atau kurang, termasuk yang habis; sama dengan Perlu Perhatian di Dashboard
-        sql: "{CUBE}.active AND COALESCE({CUBE}.stock, 0) <= 10"
+        description: Produk aktif yang punya harga jual, dengan stok 10 atau kurang, termasuk yang habis; sama dengan Perlu Perhatian di Dashboard
+        sql: "{CUBE}.active AND NOT {CUBE}.made_to_order AND {CUBE}.sell_price > 0 AND COALESCE({CUBE}.stock, 0) <= 10"
+      - name: rugi
+        title: Dijual di bawah modal
+        sql: "{CUBE}.active AND COALESCE(NULLIF({CUBE}.sell_price, 0), {CUBE}.bulk_price, {CUBE}.pack_price / {CUBE}.pack_size) < {CUBE}.cost_price"
       - name: sedang_promo
         title: Sedang ikut promo
         sql: "{CUBE}.promo_id IS NOT NULL"
@@ -134,7 +197,7 @@ cubes:
     sql: SELECT * FROM public.promos WHERE deleted_at IS NULL
     meta:
       service: luma-backend-projek
-      topics: diskon, promo aktif, event
+      topics: diskon, event
 
     dimensions:
       - name: id
@@ -210,11 +273,11 @@ cubes:
     title: Stok masuk
     description: >
       Barang yang dibeli (bahan atau barang jadi) per cabang; satu baris = satu kali stok masuk. Stok lama dipakai
-      sampai habis, lalu yang baru. Berbeda dari products.stock.
+      sampai habis, lalu yang baru, oleh produksi atau produk yang dibuat saat dipesan; pemakaiannya di material_uses. Berbeda dari products.stock.
     sql: SELECT * FROM public.inventories WHERE deleted_at IS NULL
     meta:
       service: luma-backend-projek
-      topics: bahan baku, stok masuk, sisa bahan
+      topics: bahan baku
 
     joins:
       - name: companies
@@ -247,6 +310,20 @@ cubes:
       - name: remaining_stock
         title: Sisa
         sql: "{CUBE}.remaining_stock"
+        type: number
+      - name: harga_satuan
+        title: Harga beli per satuan
+        description: Per 1 unit_name; kosong = belum diisi
+        sql: "{CUBE}.unit_cost"
+        type: number
+      - name: satuan_besar
+        title: Satuan besar
+        description: Mis. karton, cara barangnya dibeli; stock dan remaining_stock tetap per unit_name
+        sql: "{CUBE}.pack_unit"
+        type: string
+      - name: isi_satuan_besar
+        title: Isi satuan besar
+        sql: "{CUBE}.pack_size"
         type: number
       - name: status
         title: Status
@@ -294,6 +371,11 @@ cubes:
         description: Kelompokkan per name dan unit_name
         sql: "{CUBE}.remaining_stock"
         type: sum
+      - name: nilai_sisa
+        title: Nilai sisa bahan
+        description: Harga satuan x sisa. Yang belum punya harga tidak terhitung
+        sql: "{CUBE}.unit_cost * {CUBE}.remaining_stock"
+        type: sum
       - name: persen_sisa
         title: Sisa (%)
         description: Total sisa dibagi total masuk. Paling kecil = paling menipis. Kelompokkan per name dan unit_name
@@ -304,18 +386,21 @@ cubes:
       - name: masih_ada
         title: Masih ada sisanya
         sql: "{CUBE}.remaining_stock > 0"
+      - name: belum_ada_harga
+        title: Harga belinya belum diisi
+        sql: "{CUBE}.unit_cost IS NULL"
       - name: habis
         title: Habis
         sql: "{CUBE}.remaining_stock <= 0"
 
   - name: inventory_items
-    title: Takaran bahan per produk
+    title: Takaran produk
     description: >
-      Bahan dari stok masuk yang terpakai untuk membuat 1 produk. Stok bahan belum berkurang otomatis saat produk terjual.
+      Bahan dari stok masuk yang terpakai untuk membuat 1 produk. Bahannya berkurang saat produksi dimulai, atau saat terjual kalau produknya dibuat saat dipesan.
     sql: SELECT * FROM public.inventory_items WHERE deleted_at IS NULL
     meta:
       service: luma-backend-projek
-      topics: takaran, resep, bahan per produk, komposisi
+      topics: resep
 
     joins:
       - name: inventories

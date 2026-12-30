@@ -23,7 +23,7 @@ Tombolnya hanya muncul kalau cabang yang bisa dibuka lebih dari satu.
 - **Produk yang sudah ada di sana**: **Perbarui** menyamakan nama, foto, kategori, satuan, dan deskripsi dengan cabang asal.
   **Lewati** hanya memasukkan produk baru.
 - **Harga produk yang sudah ada** (muncul bila **Perbarui**): **Harga cabang tetap** untuk harga yang beda tiap wilayah, atau
-  **Samakan harga** (harga jual dan modal ikut cabang asal).
+  **Samakan harga** (harga jual, modal, dan partai ikut cabang asal; harga yang kosong di asal tidak mengosongkan harga di cabang tujuan; modal yang otomatis di cabang tujuan tidak diganti).
 - Produk yang baru di cabang tujuan tersalin lengkap dengan harga dan stoknya. Stok produk yang sudah ada tidak pernah berubah.
 - Yang tidak ikut: promo, bahan di **Inventory**, pengeluaran, dan riwayat penjualan, karena tiap cabang punya sendiri. Role
   berlaku untuk seluruh usaha, jadi tidak perlu disalin. SKU cabang tujuan dibuat baru.
