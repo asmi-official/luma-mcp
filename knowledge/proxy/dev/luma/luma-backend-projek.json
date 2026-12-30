@@ -1,6 +1,6 @@
 {
  "source": {
-  "repo": "luma-backend-projek@db71cb9383b1",
+  "repo": "luma-backend-projek@327c247906fd",
   "file": "routes declared in code (luma-routes)",
   "ref": "dev",
   "commit": ""
@@ -520,6 +520,14 @@
      "method": "GET",
      "path": "/api/dashboard/products/{id}",
      "target": "/api/dashboard/products/{id}",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/dashboard/supply",
+     "target": "/api/dashboard/supply",
      "scopes": [
       "login"
      ]

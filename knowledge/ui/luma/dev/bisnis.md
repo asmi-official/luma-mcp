@@ -22,6 +22,19 @@ Rentang Tanggal. Angka tampil untuk Owner dan karyawan yang punya menu **Cabang*
 - **Perlu Perhatian**: stok 10 atau kurang, dan produk yang penjualannya turun.
 - **Aktivitas Terbaru**: transaksi Lunas, pengeluaran, dan stok masuk.
 
+Semua di atas ada di tab **Penjualan**. Tab **Supply Chain** (tombol di kanan atas, di samping periode) berisi keadaan per hari ini;
+cabang Supply Chain langsung membuka tab ini:
+
+- Kartu **Piutang**, **Pesanan Berjalan**, **Hutang**, **PO Belum Lengkap**. Cabang Layanan & Penjualan hanya melihat Hutang dan PO.
+- **Perlu Ditindak**: yang paling mendesak di atas, lima pertama dan **Tampilkan ... lainnya**. Tombolnya (**Tagih**, **Bayar**,
+  **Lihat PO**, **Produksi**, **Cek Bukti**, **Cek Foto**, **Jawab**, **Lihat DO**, **Cek**) membuka menu yang mengurusnya. Kosong:
+  "Aman, tidak ada yang perlu ditindak sekarang".
+- **Sedang Berjalan**: SO per tahap, produksi berjalan, PO Belum Datang dan Datang Sebagian, debit note belum diganti.
+- **Uang Masuk dan Keluar** (cabang tanpa Sales Order: **Yang Harus Dibayar**): tagihan belum lunas menurut jatuh tempo, dengan
+  **Kurang** bila yang harus dibayar lebih besar dari yang akan masuk.
+- **Penjualan Sales Order**: SO lunas di periode yang dipilih di kartu itu, estimasi laba, dan **Customer terbesar**. Sudah termasuk di
+  tab Penjualan.
+
 | Bagian | API |
 |---|---|
 | Angka, grafik, produk, stok, aktivitas terbaru | `GET /api/dashboard` |
@@ -29,6 +42,7 @@ Rentang Tanggal. Angka tampil untuk Owner dan karyawan yang punya menu **Cabang*
 | Semua produk terlaris | `GET /api/dashboard/products` |
 | Detail produk | `GET /api/dashboard/products/{id}` |
 | Semua Aktivitas | `GET /api/dashboard/activities` |
+| Tab Supply Chain | `GET /api/dashboard/supply` |
 
 ## Produk (`/product`)
 
@@ -132,5 +146,6 @@ Pengeluaran | memanggil | PUT /api/purchases/{id}
 Produk | membuka | /product/create
 Dashboard | memanggil | GET /api/dashboard
 Dashboard | memanggil | GET /api/dashboard/insight
+Dashboard — tab Supply Chain | memanggil | GET /api/dashboard/supply
 Dashboard | berarti | Ringkasan penjualan, laba, dan produk usaha dalam satu periode
 ```
