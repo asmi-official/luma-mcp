@@ -56,7 +56,7 @@ Detail aturan: `luma-backend-projek/usecase/order-customer`.
 - Detail: **Jadwal bayar** untuk DP dan Tempo, bukti transfer kalau perlu dicek, **Invoice dan link bayar**, yang menjadi **Dokumen resmi** setelah lunas (siapa yang sudah memegang, **Unduh Invoice**, **Kirim Ulang**, **Salin**), produk, total, data pembeli, dan **Chat WhatsApp Pembeli**.
 - **Cek transfer**: foto bukti, tagihan, dan **Uang yang masuk di rekening**. Tombolnya **Sudah Lunas** (untuk DP: **DP Sesuai**), atau **Tagih Sisanya** kalau kurang. Kalau lebih, muncul kartu **Kelebihan transfer** untuk mengunggah bukti pengembaliannya, dan tanda **Lebih Rp...** sampai diunggah.
 - **Tolak**, **Bukti Tidak Sah**, dan **Batalkan Pesanan** meminta alasan, yang dibaca customer.
-- **Buat SO**: Nama Customer, Nomor WhatsApp, cabang, produk dan jumlah (minimal sesuai **Minimal order**; karton dan satuan lepas diisi sendiri-sendiri, dengan saran **Jadikan karton** kalau lebih murah), **Cara Bayar**, Alamat Kirim, nomor PO, catatan. Tombolnya **Kirim Invoice**.
+- **Buat SO**: Nama Customer, Nomor WhatsApp, cabang, produk dan jumlah (minimal sesuai **Minimal order**; karton dan satuan lepas diisi sendiri-sendiri, dengan saran **Jadikan karton** kalau lebih murah), **Promo yang cocok** kalau ada, **Cara Bayar**, Alamat Kirim, nomor PO, catatan. Tombolnya **Kirim Invoice**.
 - **Cara Bayar**: **Lunas**, **DP** (persen atau nominal, **Sisanya dibayar**, **Kalau customer batal**), atau **Tempo** (**Jatuh tempo** dalam hari). Kalau barang dikirim sebelum lunas, tampil batas hutang customer dan sisanya.
 - **Link Toko**: alamat toko online usaha ini dengan tombol **Salin**. Kalau belum ada cabang Supply Chain atau Keduanya, isinya cara membuka toko.
 

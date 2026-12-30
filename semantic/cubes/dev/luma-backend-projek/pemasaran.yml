@@ -149,7 +149,7 @@ cubes:
         type: count
 
   - name: marketing_brief_assets
-    title: Aset brief (logo, foto produk)
+    title: Aset brief
     description: Logo dan foto produk sebuah brief, dikirim apa adanya ke AI gambar.
     sql: SELECT * FROM public.marketing_brief_assets WHERE deleted_at IS NULL
     meta:
@@ -501,7 +501,6 @@ cubes:
     sql: SELECT * FROM public.marketing_schedules WHERE deleted_at IS NULL
     meta:
       service: luma-backend-projek
-      topics: jadwal posting
 
     joins:
       - name: marketing_briefs
@@ -652,7 +651,7 @@ cubes:
     sql: SELECT * FROM public.marketing_publications WHERE deleted_at IS NULL
     meta:
       service: luma-backend-projek
-      topics: tayang atau gagal, konten paling laku, engagement
+      topics: konten paling laku, engagement
 
     joins:
       - name: marketing_contents
@@ -777,7 +776,7 @@ cubes:
       JOIN public.marketing_social_accounts a ON a.id = s.social_account_id AND a.deleted_at IS NULL
     meta:
       service: luma-backend-projek
-      topics: pengikut, siapa yang melihat konten
+      topics: pengikut
 
     joins:
       - name: marketing_social_accounts
@@ -864,7 +863,7 @@ cubes:
       CROSS JOIN LATERAL jsonb_each_text(d.value) v
     meta:
       service: luma-backend-projek
-      topics: kota, target iklan, target promo
+      topics: kota, target iklan
 
     joins:
       - name: marketing_social_accounts

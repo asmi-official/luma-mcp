@@ -223,6 +223,19 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Batas hutang wajib diisi dalam rupiah` | 400 | `hutang-piutang` | Batas kosong | Isi angkanya, atau pilih Tidak |
 | `Customer tidak ditemukan` | 404 | `hutang-piutang` | Nomornya belum pernah memesan dan belum punya batas | Cek nomornya |
 | `Hanya Owner yang dapat mengatur batas hutang` | 403 | `hutang-piutang` | Karyawan mengubah batas; pesan serupa untuk mengubah jatuh tempo, menghapus tagihan, dan mengizinkan kirim | Minta Owner |
+| `Promo ini sudah resmi, jadi isinya terkunci. Hentikan lalu buat yang baru kalau ada yang berubah` | 409 | `promo-supplier` | Isinya sudah disetujui supplier | Hentikan promonya, lalu buat yang baru |
+| `Promo ini sudah tidak berlaku. Pilih promo lain, atau buat pesanannya tanpa promo` | 409 | `promo-supplier`, `sales-order` | Promonya selesai atau dihentikan saat SO dibuat | Pilih promo lain |
+| `{promo} tidak berlaku untuk customer ini` | 409 | `promo-supplier`, `sales-order` | Promonya hanya untuk customer tertentu | Cek nomor WhatsApp customer, atau pilih promo lain |
+| `Syarat {promo} belum terpenuhi: {syarat}` | 409 | `promo-supplier`, `sales-order` | Jumlah barangnya kurang | Tambah jumlahnya, atau lepas promonya |
+| `Limit {promo} sudah habis` | 409 | `promo-supplier`, `sales-order` | Limitnya sudah dipakai semua SO lain | Buat SO tanpa promo, atau terbitkan promo baru |
+| `Batas klaim promo ini sudah lewat` | 409 | `debit-note` | Klaim dibuat sesudah tanggal yang disepakati | Bicarakan dengan supplier |
+| `{nomor SO} barangnya belum diterima semua` | 409 | `debit-note` | POD-nya belum lengkap | Unggah POD di **DO & POD**, lalu klaim lagi |
+| `{nomor SO} return-nya belum selesai` | 409 | `debit-note` | Jumlahnya masih bisa berubah | Selesaikan return-nya dulu |
+| `Debit note ini sudah resmi, jadi isinya terkunci` | 409 | `debit-note` | Supplier sudah menyetujui klaimnya | Tunggu penggantiannya |
+| `Kiriman sebelumnya masih dicek. Tunggu kabarnya dulu` | 409 | `debit-note` | Supplier mengirim dua kali | Tunggu penjual mengecek yang pertama |
+| `Sisa tagihan {nomor PO} sudah lebih kecil dari potongannya. Pilih Tidak Sesuai supaya supplier memilih PO lain atau transfer` | 409 | `debit-note` | PO-nya keburu dibayar atau di-return | Tekan **Tidak Sesuai** |
+| `Uang ini tercatat dari Debit Note, jadi tidak bisa dihapus` | 409 | `pengeluaran-pembelian` | Uang pengganti dari supplier | Biarkan tercatat |
+| `Supplier ini sudah punya promo. Nonaktifkan saja supaya tidak bisa dipakai lagi` | 409 | `supplier-kelola` | Supplier dihapus padahal punya promo | Nonaktifkan |
 | `Tagihannya baru saja berubah. Muat ulang halamannya` | 409 | `purchase-order` | Tagihan PO berubah saat form Bayar terbuka | Muat ulang, lalu bayar jumlah yang baru |
 | `Return ini sudah memotong tagihan customer, jadi tidak bisa dibatalkan` | 409 | `return-penjualan` | Return sudah resmi dan memotong tagihan | Tagih sisanya yang baru |
 | `Return ini sudah memotong hutang ke supplier, jadi tidak bisa dibatalkan` | 409 | `return-pembelian` | Return sudah resmi dan memotong hutang | Bayar sisa hutang yang baru |

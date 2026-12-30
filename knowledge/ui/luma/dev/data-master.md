@@ -1,4 +1,4 @@
-# Data Master: Kategori, Role Pengguna, Metode Pembayaran, Event Promo — Luma CRM
+# Data Master: Kategori, Role Pengguna, Metode Pembayaran, Event Promo, Promo & Kesepakatan — Luma CRM
 
 ## Kategori (`/data-master/kategori`)
 
@@ -94,6 +94,29 @@ ringkasan per status.
 
 Detail: `luma-backend-projek/usecase/promo-kelola`.
 
+## Promo & Kesepakatan (`/data-master/promo-kesepakatan`)
+
+"Promo dan bonus untuk Sales Order, dasar untuk debit note." Tab **Berlaku**, **Belum Resmi**, **History**; pencarian "Cari nama, nomor, atau supplier...".
+Isi daftar: nama dan nomor promo, **Ditanggung**, **Untuk customer**, **Berlaku**, **Sisa limit**, dan status (**Draf**, **Menunggu Owner**, **Menunggu Supplier**,
+**Minta Diubah**, **Resmi** atau **Aktif**, **Dihentikan**, **Dibatalkan**).
+
+Detailnya menampilkan limit yang terpakai, SO yang memakainya beserta bisa diklaim atau belum, dan **Persetujuan** kedua pihak.
+
+| Tombol | API |
+|---|---|
+| Daftar, detail | `GET /api/trade-promos`, `GET /api/trade-promos/{id}` |
+| **Buat Promo**, lalu **Terbitkan ke Supplier** | `POST /api/trade-promos` |
+| **Ubah** | `PUT /api/trade-promos/{id}` |
+| **Izinkan** (hanya Owner) | `POST /api/trade-promos/{id}/allow` |
+| **Hentikan Promo** atau **Batalkan Promo** (wajib alasan) | `POST /api/trade-promos/{id}/stop` |
+| **Kirim Ulang** | `POST /api/trade-promos/{id}/send` |
+| **Unduh Surat Promo**, **Laporan** | `GET /api/trade-promos/{id}/letter`, `GET /api/trade-promos/{id}/report` |
+| **Buat Klaim** | `POST /api/debit-notes` |
+
+**Halaman supplier** (`/promo-supplier/{id}`, tanpa login, dari link WhatsApp): isi promo, **Saya Setuju** atau **Minta Diubah**, lalu daftar pemakaiannya dan **Hentikan Promo**.
+
+Detail: `luma-backend-projek/usecase/promo-supplier`.
+
 ```relasi
 Kategori — tombol Tambah Kategori | memanggil | POST /api/flex-params
 Kategori — tombol Salin Kategori | memanggil | POST /api/flex-params/categories/copy
@@ -103,4 +126,7 @@ Metode Pembayaran — tombol Hubungkan Sekarang | memanggil | POST /api/payment-
 Event Promo — tombol Tambah Promo | memanggil | POST /api/promos
 Event Promo | memanggil | PUT /api/promos/{id}
 Event Promo | membuka | /data-master/event-promo/create
+Promo & Kesepakatan | membuka | /data-master/promo-kesepakatan
+Promo & Kesepakatan — tombol Terbitkan ke Supplier | memanggil | POST /api/trade-promos
+Halaman promo supplier — tombol Saya Setuju | memanggil | POST /api/supplier-promos/{id}/approve
 ```

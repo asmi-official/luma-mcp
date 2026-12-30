@@ -9,7 +9,7 @@ cubes:
     sql_table: public.sales_orders
     meta:
       service: luma-backend-projek
-      topics: grosir, SO, pembeli langganan, nomor PO, DP, tempo, piutang
+      topics: grosir, SO, pelanggan, DP, tempo, piutang
 
     joins:
       - name: companies
@@ -289,7 +289,7 @@ cubes:
     sql_table: public.sales_order_items
     meta:
       service: luma-backend-projek
-      topics: produk partai terlaris, rencana produksi
+      topics: produk partai terlaris
 
     joins:
       - name: sales_orders
@@ -327,6 +327,20 @@ cubes:
         description: Harga satuan saat dipesan
         sql: "{CUBE}.price"
         type: number
+      - name: harga_normal
+        title: Harga sebelum promo
+        description: Kosong = tidak ikut promo
+        sql: "{CUBE}.normal_price"
+        type: number
+      - name: bonus
+        title: Barang gratis dari promo
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.is_bonus"
+              label: Ya
+          else:
+            label: Tidak
       - name: satuan_besar
         title: Satuan besar
         description: Mis. karton; kosong = dipesan per satuan lepas
@@ -367,7 +381,7 @@ cubes:
     sql_table: public.delivery_orders
     meta:
       service: luma-backend-projek
-      topics: DO, POD, kirim bertahap, jasa angkut, Grab, ongkir, driver
+      topics: DO, POD, jasa angkut, ongkir, driver
 
     joins:
       - name: sales_orders
@@ -511,7 +525,7 @@ cubes:
     sql_table: public.delivery_order_items
     meta:
       service: luma-backend-projek
-      topics: barang terkirim, sisa kirim
+      topics: sisa kirim
 
     joins:
       - name: delivery_orders

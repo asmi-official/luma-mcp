@@ -63,6 +63,8 @@ cubes:
           when:
             - sql: "{CUBE}.purchase_order_id IS NOT NULL"
               label: Purchase Order
+            - sql: "{CUBE}.debit_note_id IS NOT NULL"
+              label: Debit Note (uang pengganti dari supplier)
           else:
             label: Dicatat sendiri
       - name: has_attachment
@@ -127,7 +129,7 @@ cubes:
     sql: SELECT * FROM public.purchase_items WHERE deleted_at IS NULL
     meta:
       service: luma-backend-projek
-      topics: barang yang dibeli, bahan termahal, perubahan harga bahan
+      topics: bahan termahal, perubahan harga bahan
 
     joins:
       - name: purchases

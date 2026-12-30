@@ -60,6 +60,7 @@ Tidak ada tombol untuk menandai lunas tanpa bukti.
 **Membuat SO untuk customer**
 1. **Buat SO**, lalu isi nama customer, nomor WhatsApp, cabang, produk, jumlahnya, dan **Cara Bayar**. Alamat, nomor PO, dan catatan boleh kosong.
    Produk yang dijual per karton punya isian **Karton** dan satuan lepas sendiri, dan menjadi dua baris di SO karena harganya berbeda.
+   Promo yang cocok muncul di **Promo yang cocok** (`promo-supplier`). Potongannya tertulis di invoice, dan barang gratis menjadi baris seharga Rp 0 yang ikut dikirim.
 2. **Kirim Invoice**. SO langsung masuk **Belum Dibayar**, dan customer tidak perlu punya akun.
 
 **Hal lain**
@@ -112,6 +113,7 @@ Tidak ada tombol untuk menandai lunas tanpa bukti.
 | `payment_term` | Tidak, untuk Buat SO, `confirm`, dan `payment-terms` | `full` (Lunas, bawaan), `deposit` (DP), `tempo` |
 | `deposit_amount`, `deposit_refundable`, `balance_due` | Ya, untuk `deposit` | rupiah, lebih kecil dari total; DP kembali atau hangus; sisanya `before_shipping` atau `after_delivery` |
 | `tempo_days` | Ya, untuk `tempo` dan `after_delivery` | 1 sampai 365 |
+| `trade_promo_id`, `over_limit` | Tidak, untuk Buat SO | promo yang dipakai; aturannya di `promo-supplier` |
 | `cancelled_by` | Ya, membatalkan DP atau Tempo yang uangnya sudah masuk | `customer` atau `seller` |
 | `name`, `terms_key`, `change` | Ya, jawaban customer | nama; `terms_key` dari halaman tagihan; `change` hanya untuk **Minta Diubah** |
 | `proof` | Ya, untuk bukti transfer, uang kembali, dan membatalkan SO yang sudah ditransfer sebagian | JPG, PNG, WEBP, atau PDF; maks. 5 MB |
@@ -179,6 +181,7 @@ Sales Order | lalu | Riwayat Transaksi
 Sales Order | membutuhkan | Harga partai
 Pesanan ini sudah lunas | muncul saat | Sales Order sudah dibayar
 Sales Order | lalu | Hutang Piutang
+Sales Order | lalu | Debit & Credit Note
 Sales Order DP atau Tempo | membutuhkan | Persetujuan customer
 Sales Order Tempo | membutuhkan | Batas hutang customer
 DO Ditahan | muncul saat | Customer punya tagihan yang lewat jatuh tempo

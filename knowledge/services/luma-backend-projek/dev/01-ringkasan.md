@@ -24,7 +24,7 @@ yang sama. Semua API di bawah `/api` (port bawaan 4000), file upload di `/files/
 - **Company pusat dan cabang**: satu tabel `companies`; pusat dibuat saat registrasi, cabang `company_cabang = true`
   menunjuk pusat lewat `header_id`. `company_code` 4 karakter acak dipakai di nomor dokumen.
 - **Nomor dokumen**: naming series per usaha + tahun + kode company: produk `PROD/2026/K7QD/0000001`, karyawan
-  `EMP/...`, pembelian `PBL/...`, laporan masukan `FB/...`. Sales Order `SO/...`, Delivery Order `DO/...`, return `RT/...`, Purchase Order `PO/...`, produksi `PRD/...`. Transaksi memakai `TRX-...`.
+  `EMP/...`, pembelian `PBL/...`, laporan masukan `FB/...`. Sales Order `SO/...`, Delivery Order `DO/...`, return `RT/...`, Purchase Order `PO/...`, produksi `PRD/...`, Surat Promo `PRM/...`, debit note `DN/...`. Transaksi memakai `TRX-...`.
 - **Master data serbaguna** `flex_params`: kategori produk, role, menu aplikasi, metode bayar, satuan, asal
   transaksi, bank VA, e-wallet, platform sosial media, kategori konten.
 - **Format respons**: sukses `{status:"success", message, data[, meta]}`; gagal `{status:"fail"|"error", message[, errors:[{field, message}]]}`.
@@ -63,6 +63,8 @@ yang sama. Semua API di bawah `/api` (port bawaan 4000), file upload di `/files/
 | `usecase/produksi` | `/api/productions` | Olah bahan Inventory menjadi stok produk |
 | `usecase/purchase-order` | `/api/purchase-orders` | Pesan bahan ke supplier, barang datang, dan pembayarannya |
 | `usecase/hutang-piutang` | `/api/debts` + worker `payment-reminder` | Tagihan customer dan hutang ke supplier yang belum lunas, dan batas hutang |
+| `usecase/promo-supplier` | `/api/trade-promos`, `/api/supplier-promos` | Promo dan bonus Sales Order yang disetujui supplier |
+| `usecase/debit-note` | `/api/debit-notes`, `/api/supplier-debit-notes` + worker `trade-promo` | Menagih promo ke supplier sampai lunas |
 | `usecase/return-pembelian` | `/api/purchase-returns` | Barang rusak dari PO, dengan persetujuan supplier |
 | `usecase/pengeluaran-pembelian` | `/api/purchases` | Pengeluaran/pembelian dan bukti |
 | `usecase/transaksi-kasir` | `/api/transactions` + worker pengecek pembayaran | Kasir, QRIS, Riwayat Transaksi |
@@ -118,6 +120,8 @@ luma-backend-projek | berisi | luma-backend-projek/usecase/cek-dokumen
 luma-backend-projek | berisi | luma-backend-projek/usecase/produksi
 luma-backend-projek | berisi | luma-backend-projek/usecase/purchase-order
 luma-backend-projek | berisi | luma-backend-projek/usecase/hutang-piutang
+luma-backend-projek | berisi | luma-backend-projek/usecase/promo-supplier
+luma-backend-projek | berisi | luma-backend-projek/usecase/debit-note
 luma-backend-projek | berisi | luma-backend-projek/usecase/return-pembelian
 luma-backend-projek | berisi | luma-backend-projek/usecase/return-penjualan
 luma-backend-projek | berisi | luma-backend-projek/usecase/notifikasi

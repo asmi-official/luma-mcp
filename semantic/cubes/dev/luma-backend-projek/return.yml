@@ -10,7 +10,7 @@ cubes:
     sql: SELECT * FROM public.return_orders WHERE type = 'sales'
     meta:
       service: luma-backend-projek
-      topics: retur, komplain, barang pengganti, uang kembali, tidak bisa dipenuhi, penjualan bersih
+      topics: retur, komplain, penjualan bersih
 
     joins:
       - name: companies
@@ -171,7 +171,7 @@ cubes:
     sql: SELECT * FROM public.return_order_items WHERE sales_order_item_id IS NOT NULL
     meta:
       service: luma-backend-projek
-      topics: produk paling sering rusak, kualitas produk
+      topics: produk sering rusak
 
     joins:
       - name: return_orders
