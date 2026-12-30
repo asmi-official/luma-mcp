@@ -17,6 +17,8 @@ dengan link bukti. **Tunai tidak ada di sini**: pelanggan menunjukkan daftar pes
 **Yang dilihat pelanggan**
 - Nama cabang, alamat, jam operasional, dan semua produk **Aktif** per kategori, dengan foto, deskripsi, dan harga promo yang berjalan.
   Produk yang stoknya 0, atau yang bahannya habis, bertanda **Habis**. Produk nonaktif tidak tampil. Menekan foto membuka **Detail Menu**.
+- Produk yang sedang promo punya label di fotonya: **Diskon 20%**, **Diskon Rp 5.000**, atau **Harga Spesial**. Tombol **Promo** menyaring
+  produk itu saja, dan **Detail Menu** menulis nama serta masa berlaku promonya. Promonya diatur di **Event & Promo** (`promo-kelola`).
 - **Tambah** memasukkan produk ke pesanan (paling banyak 99 porsi per produk). **Lihat Pesanan** membuka **Pesanan Saya**: subtotal,
   hemat dari promo, pajak, dan total.
 - **Lanjut Pesan**: isi **Nama**, **Nomor WhatsApp**, dan **Metode Pembayaran**, lalu **Pesan dan Bayar**.
