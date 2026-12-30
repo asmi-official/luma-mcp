@@ -1,6 +1,6 @@
 {
  "source": {
-  "repo": "luma-backend-projek@b07ba0478c86",
+  "repo": "luma-backend-projek@db71cb9383b1",
   "file": "routes declared in code (luma-routes)",
   "ref": "dev",
   "commit": ""
@@ -2085,6 +2085,14 @@
      ]
     },
     {
+     "method": "GET",
+     "path": "/api/purchase-orders/{id}/bonus-report",
+     "target": "/api/purchase-orders/{id}/bonus-report",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
      "method": "POST",
      "path": "/api/purchase-orders/{id}/cancel",
      "target": "/api/purchase-orders/{id}/cancel",
@@ -2152,6 +2160,22 @@
      "method": "POST",
      "path": "/api/purchase-orders/{id}/receipts",
      "target": "/api/purchase-orders/{id}/receipts",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/purchase-orders/{id}/shares",
+     "target": "/api/purchase-orders/{id}/shares",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/purchase-orders/{id}/shares/{shareId}/cancel",
+     "target": "/api/purchase-orders/{id}/shares/{shareId}/cancel",
      "scopes": [
       "login"
      ]
@@ -2577,6 +2601,14 @@
      ]
     },
     {
+     "method": "GET",
+     "path": "/api/sales-orders/bonus-shares",
+     "target": "/api/sales-orders/bonus-shares",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
      "method": "POST",
      "path": "/api/sales-orders/promos",
      "target": "/api/sales-orders/promos",
@@ -2898,6 +2930,12 @@
      "method": "POST",
      "path": "/api/supplier-orders/{id}/approve",
      "target": "/api/supplier-orders/{id}/approve",
+     "scopes": []
+    },
+    {
+     "method": "GET",
+     "path": "/api/supplier-orders/{id}/bonus-report",
+     "target": "/api/supplier-orders/{id}/bonus-report",
      "scopes": []
     },
     {
