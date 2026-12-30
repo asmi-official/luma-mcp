@@ -63,6 +63,11 @@ cubes:
         description: Kosong selama belum selesai
         sql: "{CUBE}.result_quantity"
         type: number
+      - name: modal_per_hasil
+        title: Modal per hasil jadi
+        description: Biaya semua bahan dibagi hasil yang jadi, ditambah biaya lain. Kosong kalau ada bahan tanpa harga
+        sql: "{CUBE}.unit_cost"
+        type: number
       - name: failure_note
         title: Catatan yang gagal
         sql: "{CUBE}.failure_note"
@@ -131,7 +136,7 @@ cubes:
     sql_table: public.material_uses
     meta:
       service: luma-backend-projek
-      topics: pemakaian bahan baku
+      topics: pemakaian bahan
 
     joins:
       - name: inventories
@@ -164,6 +169,11 @@ cubes:
         title: Jumlah
         sql: "{CUBE}.quantity"
         type: number
+      - name: harga_satuan
+        title: Harga beli per satuan
+        description: Harga stok masuknya saat dipakai; kosong = belum diisi
+        sql: "{CUBE}.unit_cost"
+        type: number
       - name: dipakai_untuk
         title: Dipakai untuk
         type: string
@@ -188,6 +198,13 @@ cubes:
       - name: jumlah_terpakai
         title: Jumlah terpakai
         sql: "{CUBE}.quantity"
+        type: sum
+        filters:
+          - sql: "{CUBE}.returned_at IS NULL"
+      - name: biaya_bahan
+        title: Biaya bahan
+        description: Jumlah x harga satuan. Bahan tanpa harga tidak terhitung
+        sql: "{CUBE}.quantity * {CUBE}.unit_cost"
         type: sum
         filters:
           - sql: "{CUBE}.returned_at IS NULL"

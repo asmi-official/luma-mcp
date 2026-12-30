@@ -10,6 +10,7 @@ Halaman **Sales Order** dan **Return** dijelaskan di area transaksi.md.
 Dikerjakan Oleh, Status (**Dikerjakan**, **Selesai**, **Dibatalkan**).
 
 **Buat Produksi**: **Produk**, **Jumlah yang dibuat**, **Dikerjakan oleh**, dan **Bahan yang dipakai** yang dihitung sendiri, lalu **Mulai Produksi**.
+Detailnya menampilkan **Biaya bahan**, **Modal per 1 ...** setelah selesai, dan rata-rata modal stoknya.
 Kalau bahannya kurang, tombolnya menjadi **Buat PO untuk yang kurang**, yang membuka form PO dengan barang dan jumlahnya sudah terisi.
 
 | Tombol | API |

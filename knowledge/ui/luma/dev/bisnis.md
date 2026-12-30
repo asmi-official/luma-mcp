@@ -33,16 +33,21 @@ Rentang Tanggal. Angka tampil untuk Owner dan karyawan yang punya menu **Cabang*
 ## Produk (`/product`)
 
 "Kelola produk yang tersedia di bisnis Anda." Daftar dengan pencarian "Cari nama produk atau SKU....", filter, ringkasan
-aktif/nonaktif, menu aksi **Ubah Produk**, **Lihat Detail**, **Analitik Penjualan**, **Salin ke Cabang Lain**,
+aktif/nonaktif, harga modal (**Otomatis** atau **Diketik**) beserta untung atau ruginya, menu aksi **Ubah Produk**, **Lihat Detail**, **Analitik Penjualan**, **Salin ke Cabang Lain**,
 **Hapus Produk**. Produk milik satu cabang: pilih cabangnya di sidebar dulu.
 
 **Cara menambah produk**
 1. Klik **Tambah Produk** → `/product/create`.
 2. **Informasi Dasar**: Nama Produk, kategori (dari menu **Kategori**), Satuan, Deskripsi Produk. SKU dibuat otomatis.
-   Isian harga mengikuti **Jenis Usaha** cabang: di **Supply Chain** bagiannya **Harga & Minimal Order** (Harga Beli, Harga Partai, Minimal Order,
+   Isian harga mengikuti **Jenis Usaha** cabang: di **Supply Chain** bagiannya **Harga & Minimal Order** (Harga Modal, Harga Partai, Minimal Order,
    Satuan, Lama Pengerjaan), dan di **Keduanya** ada tambahan **Pesanan Supply Chain** yang boleh kosong.
-3. **Harga & Stok**: Harga Beli (Modal), Harga Jual, dan **Cara Menyiapkan**: **Diproduksi dulu** (isi Stok Awal) atau **Dibuat saat dipesan** (tanpa stok; bahannya dari menu **Inventory & GR**). Mengubah stok produk yang punya bahan meminta **Alasan Koreksi Stok**.
+3. **Harga & Stok**: **Harga Modal (HPP)** (**Otomatis dari bahan** atau **Isi sendiri**), Harga Jual, dan **Cara Menyiapkan**: **Diproduksi dulu** (isi Stok Awal) atau **Dibuat saat dipesan** (tanpa stok; bahannya dari menu **Inventory & GR**). Mengubah stok produk yang punya bahan meminta **Alasan Koreksi Stok**.
 4. **Foto Produk** (opsional) dan **Status Produk** (Aktif/Nonaktif). Simpan.
+
+**Cara menghitung modal otomatis**
+1. Isi **Total Belanja** bahannya di **Inventory & GR**. Barang dari **Purchase Order** sudah membawa harganya.
+2. Produk lama: klik **Lihat** di **N produk bisa dihitung otomatis**, periksa modal lama dan barunya, lalu **Pakai untuk N Produk**. Atau buka **Ubah Produk** dan pilih **Otomatis dari bahan**.
+3. **Biaya Lain** per satuan boleh diisi, contoh gas dan ongkos kerja.
 
 **Cara menyalin produk ke cabang lain** (tombol ini muncul kalau cabangnya lebih dari satu)
 1. Buka cabang asalnya, klik **Salin ke Cabang** (di HP: ikon salin di sebelah tombol tambah), atau **Salin ke Cabang Lain** di menu aksi satu produk.
@@ -61,6 +66,8 @@ aktif/nonaktif, menu aksi **Ubah Produk**, **Lihat Detail**, **Analitik Penjuala
 | Ubah (simpan) | `PUT /api/products/{id}` |
 | Detail | `GET /api/products/{id}` |
 | Analitik Penjualan | `GET /api/products/{id}/sales-analytics` |
+| (otomatis) produk yang modalnya bisa dihitung | `GET /api/products/auto-costs` |
+| **Pakai untuk N Produk** | `POST /api/products/auto-costs` |
 | Hapus | `DELETE /api/products/{id}` |
 
 **Analitik Penjualan** satu produk, 30 hari terakhir: jumlah terjual, pendapatan sebelum pajak, perubahan dibanding 30 hari
@@ -75,10 +82,10 @@ Detail aturan: `luma-backend-projek/usecase/produk-kelola` dan `luma-backend-pro
 
 **Cara mencatat belanja**
 1. Klik **Tambah Stok Masuk**, pilih **Cabang**.
-2. Isi **Nama Barang**, **Satuan**, **Jumlah**.
+2. Isi **Nama Barang**, **Satuan**, **Jumlah**, dan **Total Belanja** (boleh kosong; angka di nota, untuk menghitung modal produk).
 3. Pilih produk yang memakainya dan **Takaran** per satu produk; **Tambah Produk** untuk produk lain. Simpan.
 4. Belanja barang yang sama lagi: menu aksi **Belanja Lagi**. Stok yang masuk duluan dipakai duluan, oleh **Produksi** atau produk **Dibuat saat dipesan** yang terjual.
-5. **Lihat Detail** menampilkan semua produk pemakai, jumlah masuk, dan urutan pakai. Barang dari PO menampilkan nomor PO-nya, dan nama serta jumlahnya terkunci.
+5. **Lihat Detail** menampilkan semua produk pemakai, jumlah masuk, harga per satuan, dan urutan pakai. Barang dari PO menampilkan nomor PO-nya, dan nama, jumlah, serta harganya terkunci.
 
 | Tombol | API |
 |---|---|
