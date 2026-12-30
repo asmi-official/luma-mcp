@@ -33,6 +33,12 @@ Menu **Produk** (`/product`, "Kelola produk yang tersedia di bisnis Anda."): daf
     usaha lain), **Minimal Order**, **Satuan**, dan **Lama Pengerjaan** (hari, dari pesanan masuk sampai siap dikirim). Semuanya wajib.
   - **Keduanya**: **Harga & Stok** ditambah **Pesanan Supply Chain** (Harga Partai, Minimal Order, Lama Pengerjaan), yang boleh kosong.
   - Cara menyiapkan baru bisa diganti ke Dibuat saat dipesan setelah stoknya habis dan tidak ada produksi berjalan.
+- **Satuan Besar** (boleh kosong, hanya di cabang **Supply Chain** dan **Keduanya**): untuk barang yang dijual ke usaha lain per karton, dus, atau karung.
+  - Tekan **Satuan Besar** di bawah stok, pilih **Nama** (karton, dus, karung, dan lainnya), lalu isi **Isinya**, contoh 1 karton = 24 botol.
+  - **Usaha lain boleh membeli per**: **Karton saja** atau **Karton atau botol**. Isi **Harga per karton**, dan **Harga per botol** kalau botol lepas juga boleh. Kedua harganya sendiri-sendiri, jadi karton bisa lebih murah.
+  - **Karton saja**: **Minimal Order** diisi dalam karton, dan customer tidak bisa memesan botol lepas.
+  - Stok, takaran, produksi, HPP, Kasir, dan menu QR tetap per botol. Detail produk menulis stoknya juga dalam karton, contoh "246 botol" dan "10 karton + 6 botol".
+  - Isi kartonnya berubah? Ganti saja. Stok tidak berubah, dan pesanan yang sudah terbit tetap memakai isi yang lama.
 - Mengubah **Stok** produk yang punya bahan butuh **Alasan Koreksi Stok**, karena hasil produksi dicatat di menu **Produksi** supaya bahannya ikut terpotong. Yang mengubah dan alasannya tersimpan.
 - **Foto Produk** dan **Status Produk** (Aktif / Nonaktif).
 
@@ -79,7 +85,9 @@ Membaca: semua akun usaha (dipakai Kasir dan form lain). Mengubah dan membuka an
 | `stock` | Tidak | bilangan bulat, default 0 | stok awal; diabaikan untuk produk Dibuat saat dipesan |
 | `made_to_order` | Tidak | default false | `true` = Dibuat saat dipesan |
 | `bulk_price` | Tidak | lebih dari 0 | Harga Partai, DECIMAL(12,2). Ini dan dua isian berikut: dikosongkan = null, tidak dikirim = tidak berubah |
-| `min_order` | Tidak | bilangan bulat, minimal 1 | Minimal Order |
+| `pack_unit`, `pack_size` | Tidak | nama maks. 50 karakter; isi bilangan bulat, minimal 2 | Satuan besar, contoh karton isi 24. Diisi atau dikosongkan berdua |
+| `pack_price` | Tidak | lebih dari 0 | Harga partai per satuan besar. `bulk_price` kosong dengan `pack_price` terisi = dijual per satuan besar saja |
+| `min_order` | Tidak | bilangan bulat, minimal 1 | Minimal Order, selalu dalam satuan kecil |
 | `lead_time_days` | Tidak | bilangan bulat, minimal 1 | Lama Pengerjaan (hari) |
 | `description` | Tidak | | |
 | `active` | Tidak | default true | |
@@ -113,6 +121,9 @@ Membaca: semua akun usaha (dipakai Kasir dan form lain). Mengubah dan membuka an
 | 13 | Hapus produk yang ada di Sales Order berjalan | `Produk ini masih ada di {nomor SO} yang belum selesai. Nonaktifkan saja produknya.` | 409 | `products/guards.ts` |
 | 14 | Hapus produk yang sedang diproduksi | `Produk ini masih diproduksi. Selesaikan atau batalkan produksinya dulu.` | 409 | `products/guards.ts` |
 | 15 | Biaya lain negatif atau berkoma | `Validasi gagal` + `Biaya lain harus dalam rupiah, minimal 0` | 400 | `products/service.ts` |
+| 16 | Satuan besar tidak lengkap | `Validasi gagal` + `Nama satuan besar wajib diisi` / `Isi 1 {satuan besar} wajib diisi` / `Isi satuan besarnya dulu` (harga tanpa satuan besar) | 400 | `products/supply.ts` |
+| 17 | Isi atau harga satuan besar salah | `Validasi gagal` + `Isi satuan besar harus bilangan bulat, paling sedikit 2` / `Harga satuan besar harus lebih dari 0` | 400 | `products/supply.ts` |
+| 18 | Nama satuan besar sama dengan satuannya | `Validasi gagal` + `Satuan besar harus berbeda dari satuannya` | 400 | `products/supply.ts` |
 | 10 | Diganti ke Dibuat saat dipesan selagi produksinya berjalan | `Produk ini masih diproduksi. Selesaikan atau batalkan produksinya dulu.` | 409 | `products/service.ts` |
 
 ## Aturan bisnis
@@ -167,6 +178,8 @@ Kategori produk | diatur di | Kategori
 Harga partai | bagian dari | Produk
 Minimal order | bagian dari | Produk
 Lama pengerjaan | bagian dari | Produk
+Satuan besar | bagian dari | Produk
+Satuan besar | sama dengan | Karton
 Harga modal | bagian dari | Produk
 Harga modal | sama dengan | HPP
 Harga modal | membutuhkan | Harga bahan

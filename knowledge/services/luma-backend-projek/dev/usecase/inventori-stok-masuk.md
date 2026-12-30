@@ -22,6 +22,7 @@ barang...". Status barang: **Baru** (belum dipakai), **Dipakai**, **Habis**.
 Menu aksi: **Lihat Detail** (semua produk pemakai, **Jumlah Masuk**, **Urutan Pakai**: "Dipakai lebih dulu", "Antrean ke-2",
 "Sudah habis"), **Belanja Lagi** (mengisi form dari barang yang sama), **Ubah**, **Hapus**.
 
+- Barang yang dibeli per karton tetap dihitung per satuan kecil. Detailnya menulis **Satuan Besar** (contoh 1 karton = 48 pcs) dan sisanya dalam karton, contoh "9 karton + 43 pcs".
 - Barang dari **Purchase Order** masuk sendiri ke sini saat **Terima Barang** disimpan; jangan dicatat lagi. Nama, jumlah, dan harganya terkunci (harga dari PO, barang bonus ikut membagi) dan tidak bisa dihapus; catatan dan produk pemakainya bisa diubah. Barang rusak dikembalikan lewat **Return**.
 - Kotak **Mungkin sudah tercatat di Purchase Order** muncul saat nama barangnya mirip isi PO. Lanjutkan hanya kalau itu belanja yang lain.
 - Sisa barang berkurang saat **Produksi** dimulai (`produksi`), atau saat produk **Dibuat saat dipesan** terjual di Kasir dan menu QR atau dikirim lewat DO. Untuk produk **Diproduksi dulu** yang berkurang saat terjual adalah stok **Produk**.

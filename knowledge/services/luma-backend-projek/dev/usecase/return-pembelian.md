@@ -9,7 +9,7 @@ Barang rusak dari Purchase Order (`purchase-order`) dikembalikan ke supplier lew
 
 **Membuat return**
 1. Buka PO-nya dan tekan **Buat Return**. Bisa juga dari **Return → Pembelian (PO) → Buat Return**.
-2. Isi **Jumlah yang rusak**, **Foto barang rusak**, **Alasan**, dan **Penyelesaian**. Semuanya wajib. Untuk **Uang Kembali**, uangnya seharga barangnya dan boleh diisi kurang dari itu.
+2. Isi **Jumlah yang rusak**, **Foto barang rusak**, **Alasan**, dan **Penyelesaian**. Semuanya wajib. Untuk **Uang Kembali**, uangnya seharga barangnya dan boleh diisi kurang dari itu. Barang yang dibeli per karton boleh dikembalikan per satuan kecil.
 3. Tekan **Kirim ke Supplier**. Supplier menerima PDF usulan dan link di WhatsApp, lalu menekan **Saya Setuju** atau **Minta Diubah**. Kalau minta diubah, tekan **Ubah Jumlah** dan kirim lagi.
 4. Supplier setuju lewat chat atau telepon: tekan **Supplier setuju lewat chat? Catat di sini** dan unggah buktinya.
 5. Setelah disetujui, return resmi, PDF Resmi terkirim ke supplier, dan stok Inventory baru berkurang.

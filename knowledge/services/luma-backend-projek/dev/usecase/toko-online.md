@@ -16,6 +16,8 @@ Siapa pun yang punya link-nya bisa melihat produk dan harganya. Untuk memesan, p
 
 **Memesan (pembeli)**
 1. Buka link toko, cari produk, lalu tekan **+**. Jumlahnya langsung sebesar minimal order dan bisa ditambah.
+   Produk yang dijual per karton punya isian sendiri untuk karton dan satuan lepas, masing-masing dengan harganya. Kalau satuan lepasnya sudah cukup
+   untuk satu karton dan lebih murah begitu, muncul saran **Jadikan karton**.
 2. **Lihat Keranjang**, lalu **Lanjut Pesan**. Yang belum punya akun mengisi nama, nomor WhatsApp, email, dan password. Akun Luma
    yang sudah ada juga bisa dipakai. Isi keranjang tetap tersimpan.
 3. Isi **Nama Usaha**, **Nama Penerima**, **Nomor WhatsApp**, **Alamat Pengiriman**, dan bila perlu **Nomor PO** dan **Catatan**, lalu **Kirim
@@ -52,13 +54,13 @@ Siapa pun yang punya link-nya bisa melihat produk dan harganya. Untuk memesan, p
 | `address` | Ya | maks. 500 karakter |
 | `customer_po_no` | Tidak | maks. 100 karakter |
 | `note` | Tidak | maks. 500 karakter |
-| `items[]`, `total` | Ya | produk dan jumlahnya, dan total yang dilihat pembeli |
+| `items[]`, `total` | Ya | produk dengan `quantity` (satuan lepas) dan/atau `packs` (satuan besar, bersama `pack_size` yang dilihat pembeli), dan total yang dilihat pembeli |
 
 ## Alur
 
 1. Isian diperiksa, lalu harga partai, minimal order, dan produknya dibaca ulang dari server.
 2. Keranjang dipecah per cabang. Setiap SO mendapat nomor `SO/<tahun>/<kode usaha>/<urut>` dan status **Menunggu**.
-3. Nama produk, satuan, harga, dan lama pengerjaan disalin ke SO, jadi tidak berubah saat produknya diedit.
+3. Karton dan satuan lepas dari produk yang sama menjadi dua baris di SO. Nama produk, satuan, isi karton, harga, dan lama pengerjaan disalin ke SO, jadi tidak berubah saat produknya diedit.
 4. Supplier mendapat notifikasi **Pesanan partai baru** untuk setiap SO.
 
 ## Validasi
@@ -69,6 +71,8 @@ Siapa pun yang punya link-nya bisa melihat produk dan harganya. Untuk memesan, p
 | 2 | Isian wajib kosong | `Nama usaha wajib diisi`, `Nama penerima wajib diisi`, `Alamat pengiriman wajib diisi` | 400 |
 | 3 | Isian terlalu panjang | `<Isian> maksimal <n> karakter` | 400 |
 | 4 | Jumlah di bawah minimal | `Jumlahnya kurang dari minimal order: <produk> minimal <n> <satuan>` | 409 |
+| 10 | Isi karton baru diganti supplier | `Isi {satuan besar} {produk} baru saja berubah menjadi {isi} {satuan}. Muat ulang toko lalu periksa keranjangnya.` | 409 |
+| 11 | Memesan satuan yang tidak dijual | `{produk} hanya dijual per {satuan besar}. Muat ulang toko lalu periksa keranjangnya.`, `{produk} sekarang hanya dijual per {satuan}. Muat ulang toko lalu periksa keranjangnya.` | 409 |
 | 5 | Produk dihapus, dinonaktifkan, atau harga partainya dikosongkan | `Ada produk yang sudah tidak dijual. Muat ulang toko lalu periksa keranjangnya.` | 409 |
 | 6 | Total berbeda dari server | `Harga baru saja berubah. Muat ulang toko lalu periksa totalnya.` | 409 |
 | 7 | Lebih dari 5 pesanan per menit | `Terlalu banyak pesanan. Coba lagi dalam <n> detik.` | 429 |
@@ -85,7 +89,7 @@ Siapa pun yang punya link-nya bisa melihat produk dan harganya. Untuk memesan, p
 ## Kasus
 
 - **Toko tidak ditemukan**: periksa jenis usaha cabangnya di **Cabang**.
-- **Produk tidak muncul di toko**: isi **Harga partai** dan pastikan statusnya **Aktif**.
+- **Produk tidak muncul di toko**: isi **Harga partai** (atau harga per karton) dan pastikan statusnya **Aktif**.
 - **Pembeli tidak melihat pesanannya**: masuk dengan akun yang dipakai memesan.
 
 ```relasi
