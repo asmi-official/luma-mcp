@@ -18,7 +18,7 @@ barang (nama barang, jumlah, satuan, harga), dan **Invoice** (unggah, **Lihat in
 
 - "Pembelian dengan status Selesai tidak dapat diubah" / "... Void ...": dokumen sudah final atau dibatalkan.
 - "Barang yang dibeli wajib diisi minimal 1": tambahkan minimal satu baris barang.
-- Pengeluaran tidak menambah stok produk maupun barang di **Inventory**; catat barangnya terpisah di menu **Inventory**.
+- Pengeluaran tidak menambah stok produk maupun barang di **Inventory**; catat barangnya terpisah di menu **Inventory & GR**.
 - Tanda **Pembelian Bahan**: tercatat otomatis dari Purchase Order (`purchase-order`), tidak bisa diubah atau dihapus. Nomor PO di detailnya bisa diklik.
 - Ongkir dari Delivery Order juga tercatat otomatis dan tidak bisa dihapus.
 - Kotak **Mungkin sudah tercatat di Purchase Order** muncul saat nama barangnya mirip isi PO. Pembayaran PO masuk ke sini sendiri lewat tombol **Bayar** di PO-nya.

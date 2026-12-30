@@ -41,7 +41,7 @@ Butuh menu **Riwayat Transaksi**, tidak cukup menu Kasir.
 - Produk yang habis tetap tampil di Kasir tetapi tidak bisa ditambah, dengan alasannya: **Stok habis** atau **Bahan baku habis: <nama bahan>**. Yang punya menu Produk atau Inventory
   melihat tombol **Isi Stok**; yang lain diminta memberi tahu yang mengurus stok. Produk **Nonaktif** tidak tampil.
 - Produk **Dibuat saat dipesan** (`produk-kelola`) mengurangi bahannya di **Inventory** saat terjual, yang lama dibeli lebih dulu. **Bahan yang terpakai** terlihat di detail
-  transaksinya, hanya untuk Owner dan karyawan dengan menu **Inventory**.
+  transaksinya, hanya untuk Owner dan karyawan dengan menu **Inventory & GR**.
 
 ## Pemicu
 

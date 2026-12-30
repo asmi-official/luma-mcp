@@ -11,7 +11,7 @@ dan hasil yang jadi menambah **stok produk** saat selesai. Dipakai untuk produk 
 Menu **Produksi** ada di grup **Supply Chain**, yang tampil untuk cabang berjenis usaha **Supply Chain** atau **Keduanya**.
 
 **Membuat produksi**
-1. Pastikan bahan dan **Takaran** produknya sudah ada di menu **Inventory**.
+1. Pastikan bahan dan **Takaran** produknya sudah ada di menu **Inventory & GR**.
 2. Tekan **Buat Produksi**, pilih **Produk**, isi **Jumlah yang dibuat** dan **Dikerjakan oleh**. Bahannya dihitung sendiri dari takaran.
 3. Tekan **Mulai Produksi**. Stok bahan langsung berkurang, yang lama dibeli lebih dulu.
 

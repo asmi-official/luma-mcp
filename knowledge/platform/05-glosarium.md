@@ -17,7 +17,7 @@ memperlakukan semuanya sebagai satu hal. Kolom "Sama dengan" dipisah koma, hanya
 | Kategori produk | kategori | Kategori untuk produk (`CATEGORY_OWNER`), dikelola di menu Kategori |
 | Event Promo | Event & Promo, Promo & Event, promo, diskon | Promo diskon untuk produk dalam periode tertentu |
 | Harga Spesial | special_price, harga khusus | Jenis promo dengan harga tetap |
-| Inventory | inventori | Menu barang per cabang: stok masuk dan takaran produk (versi lama: penyesuaian stok) |
+| Inventory | inventori, Inventory & GR, GR, goods receipt | Menu barang per cabang: stok masuk dan takaran produk (versi lama: penyesuaian stok). Nama barunya di layar **Inventory & GR**; GR (Goods Receipt) = barang diterima |
 | Stok masuk | belanja stok, barang masuk, batch | Satu belanja barang/bahan per cabang beserta produk yang memakainya |
 | Takaran produk | takaran, resep, bahan per produk | Jumlah barang yang terpakai untuk satu produk |
 | Produksi | olah bahan, batch produksi | Pembuatan produk dari bahan Inventory sampai hasilnya masuk stok produk (`PRD/...`) |

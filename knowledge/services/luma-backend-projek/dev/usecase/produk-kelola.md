@@ -18,7 +18,7 @@ Menu **Produk** (`/product`, "Kelola produk yang tersedia di bisnis Anda."): daf
 - **Cara Menyiapkan** menentukan apa yang berkurang saat terjual:
   - **Diproduksi dulu** (bawaan, contoh parfum, roti): punya stok sendiri, diisi langsung atau lewat **Produksi** (`produksi`).
   - **Dibuat saat dipesan** (contoh kopi, mie ayam): tidak punya stok sendiri. Bahannya di **Inventory** yang berkurang, dan daftar produk menampilkan **Bisa dibuat** berapa. Takarannya diisi di
-    menu **Inventory**; bahan habis berarti tidak bisa dijual.
+    menu **Inventory & GR**; bahan habis berarti tidak bisa dijual.
 - Isian harga mengikuti **Jenis Usaha** cabang (diatur Owner di menu **Cabang**):
   - **Layanan & Penjualan**: **Harga & Stok** seperti di atas.
   - **Supply Chain**: **Harga & Minimal Order**, berisi **Harga Beli (Modal)**, **Harga Partai** (harga per satuan untuk pesanan
@@ -36,7 +36,7 @@ Menu **Produk** (`/product`, "Kelola produk yang tersedia di bisnis Anda."): daf
 - Produk yang tidak dijual lagi: **Nonaktifkan**. Tidak tampil di Kasir, menu QR, toko online, dan **Buat SO**, tetapi Sales Order yang sudah masuk tetap bisa diproduksi dan dikirim.
 - "Nama produk sudah digunakan": nama itu sudah dipakai produk lain di cabang yang sama.
 - "Kategori tidak ditemukan": kategori yang dipilih sudah dihapus; pilih kategori lain atau buat di menu **Kategori**.
-- Stok berubah sendiri? Stok produk berkurang saat terjual di **Kasir** dan menu QR dan saat **Delivery Order** terbit, dan bertambah saat **Produksi** selesai atau penjualannya dibatalkan. Mencatat belanja di menu **Inventory** tidak mengubahnya.
+- Stok berubah sendiri? Stok produk berkurang saat terjual di **Kasir** dan menu QR dan saat **Delivery Order** terbit, dan bertambah saat **Produksi** selesai atau penjualannya dibatalkan. Mencatat belanja di menu **Inventory & GR** tidak mengubahnya.
 
 ## Pemicu
 
