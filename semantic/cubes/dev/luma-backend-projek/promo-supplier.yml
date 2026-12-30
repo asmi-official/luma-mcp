@@ -145,7 +145,7 @@ cubes:
   - name: trade_promo_usages
     title: Pemakaian promo SO
     description: >
-      Satu baris = satu SO yang memakai promo. Measure tidak menghitung SO yang batal. Nilai barang gratis memakai rupiah pengganti
+      Satu baris = satu SO yang memakai promo. Measure tidak menghitung SO yang batal, tetapi ikut SO yang menunggu diterima. Nilai barang gratis memakai rupiah pengganti
       per barang di Surat Promo.
     sql_table: public.trade_promo_usages
     meta:

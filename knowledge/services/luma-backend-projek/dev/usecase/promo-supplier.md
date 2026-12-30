@@ -23,7 +23,10 @@ Promo yang ditanggung sendiri tidak dikirim ke supplier: buatan Owner langsung *
 - Di **Buat SO**, promo yang cocok dengan barang, jumlah, dan customer-nya muncul di **Promo yang cocok**. Satu SO memakai satu promo.
 - Potongan uang tampil di invoice customer sebagai **Potongan promo**. Barang gratis menjadi baris seharga Rp 0, ikut dikirim lewat DO, dan memotong stok.
 - Limit berkurang saat SO dibuat dan kembali kalau SO-nya batal. Kalau limitnya tinggal sedikit, customer mendapat sebatas sisanya, atau Owner memilih menanggung selisihnya.
-- Pesanan dari toko online belum bisa memakai promo ini.
+- Pesanan dari toko online memakai promo ini otomatis: satu promo per pesanan per cabang, yang paling hemat (`toko-online`). Promo untuk
+  customer tertentu tidak tampil di toko; pakai lewat **Buat SO**.
+- Pemakaian dari toko online berstatus **Belum diterima penjual** sampai SO-nya diterima, dan baru terlihat supplier sesudah itu.
+  Limitnya sudah terpakai sejak pesanan dikirim, dan kembali kalau pesanannya ditolak.
 
 **Yang dilihat supplier** (link yang sama, tanpa login)
 - Nomor SO, nama customer, tanggal, jumlah yang dibeli, dan yang ditanggung supplier. Harga jual, nomor WhatsApp, dan alamat customer tidak ditampilkan.
