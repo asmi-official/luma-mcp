@@ -67,6 +67,8 @@ Detail aturan: `luma-backend-projek/usecase/purchase-order`.
 
 ## Hutang Piutang (`/hutang-piutang`)
 
+Di cabang **Layanan & Penjualan** halaman langsung membuka **Hutang**. Tab **Piutang** tidak bisa ditekan dan tombol **Batas Hutang** tidak ada, karena piutang berasal dari Sales Order.
+
 "Tagihan customer dan supplier yang belum lunas." Tab **Piutang** dan **Hutang**, masing-masing dengan total dan yang **Sudah telat**; pencarian nama atau nomor
 pesanan. Kolom: Customer atau Supplier, nomor pesanan, Cabang, Sisa, Jatuh Tempo, Status (**Belum Dihitung**, **... Hari Lagi**, **Hari Ini**, **Telat ... Hari**,
 **Bukti Perlu Dicek**, **Belum Dibayar**). Klik customer membuka batas hutang dan semua tagihannya; klik supplier membuka PO-nya.
