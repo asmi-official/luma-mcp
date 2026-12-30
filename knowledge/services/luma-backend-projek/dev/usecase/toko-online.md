@@ -22,7 +22,7 @@ Siapa pun yang punya link-nya bisa melihat produk dan harganya. Untuk memesan, p
    Pesanan**. Pesanan berikutnya sudah terisi dengan data terakhir.
 4. Setelah diterima supplier, invoice berisi link bayar masuk ke WhatsApp. Bayar penuh dari link itu atau dari tombol di detail pesanan.
 5. Pantau di **Pesanan**: **Menunggu**, **Belum Dibayar**, **Menunggu Dicek** (bukti transfer), **Lunas, Dikerjakan** (dengan perkiraan siap),
-   **Sudah Dikirim**, **Ditolak**, atau **Dibatalkan** (dengan alasannya).
+   **Dikirim Sebagian**, **Dalam Pengiriman**, **Barang Diterima** (belum lunas), **Selesai**, **Ditolak**, atau **Dibatalkan** (dengan alasannya).
 
 **Hal lain**
 - Produk dari beberapa cabang menjadi beberapa SO, satu per cabang.

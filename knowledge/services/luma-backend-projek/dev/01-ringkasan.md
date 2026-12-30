@@ -53,7 +53,7 @@ yang sama. Semua API di bawah `/api` (port bawaan 4000), file upload di `/files/
 | `usecase/order-customer` | `/api/transactions/customer-orders`, `/{id}/delivery` | Antrean pesanan menu QR yang belum dikirim, dan history-nya |
 | `usecase/toko-online` | `/api/shops`, `/api/buyer-orders` | Toko online partai, akun pembeli, dan pesanannya |
 | `usecase/sales-order` | `/api/sales-orders`, `/api/sales-invoices` | Pesanan partai: terima, buat sendiri, tagihan, dan bukti transfer |
-| `usecase/delivery-order` | `/api/sales-orders/{id}/deliveries` | Kirim pesanan partai: surat jalan bertahap dan foto tanda tangan |
+| `usecase/delivery-order` | `/api/sales-orders/{id}/deliveries`, `/api/delivery-orders` | Kirim pesanan partai: surat jalan bertahap, daftar DO & POD, dan bukti terima |
 | `usecase/cek-dokumen` | `/api/document-checks` | QR di invoice dan surat jalan, dan siapa yang memegang dokumennya |
 | `usecase/return-penjualan` | `/api/return-orders` | Barang rusak dari DO, atau SO lunas yang tidak bisa dipenuhi, dengan persetujuan customer |
 | `usecase/whatsapp-invoice` | `/api/whatsapp` | Menghubungkan WhatsApp Owner dan mengirim struk PDF otomatis |

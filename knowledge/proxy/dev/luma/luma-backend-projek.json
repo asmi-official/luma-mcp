@@ -1,6 +1,6 @@
 {
  "source": {
-  "repo": "luma-backend-projek@ea6c350bd65e",
+  "repo": "luma-backend-projek@98d4e4e74dc2",
   "file": "routes declared in code (luma-routes)",
   "ref": "dev",
   "commit": ""
@@ -589,6 +589,22 @@
      "path": "/api/delivery-notes/{id}/receipt",
      "target": "/api/delivery-notes/{id}/receipt",
      "scopes": []
+    }
+   ]
+  },
+  {
+   "group": "luma-backend-projek:delivery-orders",
+   "upstreams": [
+    "luma-backend-projek"
+   ],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/api/delivery-orders",
+     "target": "/api/delivery-orders",
+     "scopes": [
+      "login"
+     ]
     }
    ]
   },

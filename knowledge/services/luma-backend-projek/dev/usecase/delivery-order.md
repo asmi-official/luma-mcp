@@ -4,7 +4,8 @@
 
 **Delivery Order (DO)** mencatat satu pengiriman dari satu Sales Order yang sudah lunas, atau yang DP atau Tempo-nya sudah berjalan (`sales-order`). Satu SO boleh punya
 beberapa DO kalau dikirim bertahap, dibawa tim sendiri atau lewat jasa angkut (Grab, Lalamove, dan lainnya; datanya diisi
-sendiri, tanpa integrasi). DO selesai setelah foto surat jalan yang ditandatangani customer diunggah, dan SO-nya
+sendiri, tanpa integrasi). DO dibuat dari SO-nya, lalu muncul di tab **DO & POD** di menu **Sales Order**, dan di sanalah barang sampai dikonfirmasi.
+**POD** (bukti terima) bukan dokumen terpisah, tetapi foto surat jalan DO itu yang sudah ditandatangani. DO selesai setelah foto surat jalan yang ditandatangani customer diunggah, dan SO-nya
 menjadi **Selesai** sendiri (atau **Barang Diterima** kalau belum lunas) setelah semua barangnya diterima.
 
 ## Untuk user
@@ -14,21 +15,22 @@ menjadi **Selesai** sendiri (atau **Barang Diterima** kalau belum lunas) setelah
 2. Tekan **Buat DO** (atau **Buat DO untuk Sisanya** kalau sebagian sudah dikirim).
 3. Jumlahnya terisi sebanyak sisa yang stoknya ada, dan tidak bisa melebihi stok. Kurangi kalau dikirim bertahap; 0 berarti produk itu belum ikut.
 4. Periksa **Alamat Kirim** dan **Nama Penerima** (terisi dari SO, bisa diganti). **Dikirim oleh**: **Tim Sendiri** (**Nama Pengirim** boleh kosong) atau **Jasa Angkut**.
-5. Tekan **Buat dan Unduh PDF**. Cetak surat jalannya dan bawa bersama barangnya. PDF-nya bisa diunduh lagi lewat **Unduh Surat Jalan**.
+5. Tekan **Buat dan Unduh PDF**. Cetak surat jalannya dan bawa bersama barangnya. PDF-nya bisa diunduh lagi lewat **Unduh Surat Jalan**. DO-nya langsung terbuka di tab **DO & POD**.
 
 **Menyelesaikan DO**
 1. Minta penerima menandatangani surat jalan, lalu foto.
-2. Di kartu DO-nya, tekan **Unggah Foto Tanda Tangan**, periksa fotonya.
-3. **Semua barang diterima?** Kalau **Ya, semua**, tekan **DO Selesai**.
-4. Kalau **Ada yang kurang**, isi **Diterima customer** dan **Kembali ke gudang, masih bagus** tiap produk serta alasannya. Yang kembali masuk stok lagi; yang rusak atau hilang tidak. Kekurangannya menjadi sisa kirim: tekan **Buat DO untuk Sisanya**, tanpa tagihan baru.
+2. Buka **Sales Order**, tab **DO & POD**, bagian **Menunggu POD**, lalu buka DO-nya. Dari pesanannya: tekan **Buka di DO & POD**.
+3. Tekan **Barang Sampai, Unggah POD**, pilih fotonya, dan periksa.
+4. **Semua barang diterima?** Kalau **Ya, semua**, tekan **DO Selesai**.
+5. Kalau **Ada yang kurang**, isi **Diterima customer** dan **Kembali ke gudang, masih bagus** tiap produk serta alasannya. Yang kembali masuk stok lagi; yang rusak atau hilang tidak. Kekurangannya menjadi sisa kirim: tekan **Buat DO untuk Sisanya**, tanpa tagihan baru.
 
 **Lewat jasa angkut**
 1. Pesan dulu drivernya di aplikasi jasa angkut, dan sepakati dengan customer siapa yang menanggung ongkir.
 2. Di **Buat DO** pilih **Jasa Angkut**, lalu isi jasa angkut, **Nama Driver**, **HP Driver**, **Plat Nomor**, dan **Ongkir ditanggung** (**Penjual** atau **Customer**). Semuanya wajib. Kalau Penjual, isi juga **Ongkir**.
 3. Cetak surat jalan 2 lembar untuk dibawa driver: 1 untuk customer, 1 milik penjual. PDF dan link-nya dikirim ke WhatsApp customer kalau WhatsApp usaha terhubung; kalau tidak, tekan **Salin** dan kirim sendiri.
-4. Customer menandatangani, lalu mengunggah fotonya lewat link itu. DO menjadi **Menunggu Dicek** dan penjual mendapat notifikasi.
-5. Penjual mengisi jumlah yang diterima seperti di atas lalu menekan **DO Selesai**, atau menolak fotonya dengan alasan (customer diminta mengunggah foto baru).
-6. Kalau customer mengirim fotonya lewat chat, penjual mengunggahnya sendiri lewat **Unggah Foto dari Customer**; DO langsung selesai.
+4. Customer menandatangani, lalu mengunggah fotonya lewat link itu. DO menjadi **Cek POD** dan penjual mendapat notifikasi.
+5. Di tab **DO & POD**, penjual menekan **Cek Penerimaan**, mengisi jumlah yang diterima seperti di atas, lalu menekan **DO Selesai**; atau menolak fotonya lewat **Foto tidak jelas, minta foto baru** dengan alasan (customer diminta mengunggah foto baru).
+6. Kalau customer mengirim fotonya lewat chat, penjual mengunggahnya sendiri lewat **Unggah POD dari Customer**; DO langsung selesai.
 7. Kertas aslinya boleh menyusul. Tekan **Tandai Sudah Kembali** kalau sudah diterima; DO tetap selesai tanpanya.
 
 **Aturan dokumen**
@@ -36,6 +38,12 @@ menjadi **Selesai** sendiri (atau **Barang Diterima** kalau belum lunas) setelah
 - Di kartu DO tertulis siapa yang menerbitkan, menyelesaikan, atau membatalkan, beserta waktunya. Nama penerbit juga tercetak di surat jalan.
 - Begitu DO selesai, customer otomatis mendapat surat jalan berstatus **DITERIMA** di WhatsApp, juga untuk DO tim sendiri. Kartu DO menampilkan **Dokumen resmi**: siapa yang sudah memegangnya. QR-nya untuk cek keaslian (`cek-dokumen`). Kalau diterima kurang, surat jalannya menulis jumlah yang benar-benar diterima, yang dikirim, dan alasannya.
 - Ongkir yang ditanggung penjual masuk **Pengeluaran** satu kali saat DO selesai. Yang ditanggung customer dibayar langsung ke driver dan tidak dicatat sebagai pengeluaran. Pengeluaran ongkir itu tidak bisa dihapus.
+
+**Daftar DO & POD**
+- **Menunggu POD**: masih di jalan (**Dalam Pengiriman**) atau fotonya perlu dicek (**Cek POD**), yang paling lama di atas. Yang sudah 3 hari atau lebih bertanda **Sudah N Hari**. **Sudah POD**: **Selesai** atau **Diterima Kurang**. **Dibatalkan**: DO yang batal.
+- Angka merah di tabnya = foto dari customer yang perlu dicek. Pencarian memakai nomor DO, nomor SO, atau nama customer.
+- DO pengganti return juga ada di sini, bertanda **Pengganti Return**, dan bisa juga diselesaikan dari menu **Return**.
+- Unduh surat jalan, unggah atau cek POD, dan batal DO tidak ada lagi di detail SO; di sana hanya ringkasannya.
 
 **Hal lain**
 - Surat jalan tidak memuat harga. Isinya nomor DO, nomor SO, nomor PO customer, alamat, produk dan jumlah, catatan penerima, dan kolom tanda tangan.
@@ -50,18 +58,19 @@ menjadi **Selesai** sendiri (atau **Barang Diterima** kalau belum lunas) setelah
 
 | Aksi | API | Sumber |
 |---|---|---|
+| Daftar **DO & POD** | `GET /api/delivery-orders` | `delivery-orders/service.ts` `getDeliveryOrdersService` |
 | **Buat dan Unduh PDF** | `POST /api/sales-orders/{id}/deliveries` | `delivery-orders/service.ts` `createDeliveryOrderService` |
 | **Unduh Surat Jalan** | `GET /api/sales-orders/{id}/deliveries/{deliveryId}/note` | `delivery-orders/note.ts` |
-| **Unggah Foto Tanda Tangan** | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/receipt` | `delivery-orders/receipt.ts` `receiveDeliveryOrderService` |
+| **Barang Sampai, Unggah POD** | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/receipt` | `delivery-orders/receipt.ts` `receiveDeliveryOrderService` |
 | **Batalkan DO** | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/cancel` | `delivery-orders/service.ts` `cancelDeliveryOrderService` |
 | **Kirim Ulang ke WhatsApp**, atau **Kirim Ulang ke Customer** kalau sudah selesai | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/note/send` | `delivery-orders/courier.ts` |
 | **DO Selesai** untuk foto dari customer | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/receipt/accept` | `delivery-orders/receipt.ts` `acceptReceiptService` |
-| **Tidak Sesuai** | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/receipt/reject` | `delivery-orders/receipt.ts` `rejectReceiptService` |
+| **Foto tidak jelas, minta foto baru** | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/receipt/reject` | `delivery-orders/receipt.ts` `rejectReceiptService` |
 | **Tandai Sudah Kembali** | `POST /api/sales-orders/{id}/deliveries/{deliveryId}/original` | `delivery-orders/courier.ts` |
 | Customer membuka link | `GET /api/delivery-notes/{id}` (tanpa login) | `delivery-orders/public-note.ts` |
 | Customer **Unggah Foto Surat Jalan** | `POST /api/delivery-notes/{id}/receipt` (tanpa login) | `delivery-orders/public-note.ts` |
 
-Selain yang tanpa login, semuanya butuh menu `Sales Order`. Untuk DO yang sudah ada, menu `Return` juga cukup. Daftar DO ikut di detail SO (`deliveries`).
+Selain yang tanpa login, semuanya butuh menu `Sales Order`. Untuk langkah DO yang sudah ada, menu `Return` juga cukup. DO satu pesanan ikut di detail SO (`deliveries`).
 
 ## Input
 
@@ -76,11 +85,13 @@ Selain yang tanpa login, semuanya butuh menu `Sales Order`. Untuk DO yang sudah 
 | `vehicle_no` | Kalau ada `courier` | maks. 20 karakter |
 | `shipping_paid_by` | Kalau ada `courier` | `company` (penjual) atau `customer` |
 | `shipping_cost` | Kalau ditanggung penjual | rupiah, bilangan bulat lebih dari 0 |
-| `reason` | Ya, untuk Batalkan DO dan Tidak Sesuai | maks. 200 karakter |
+| `reason` | Ya, untuk Batalkan DO dan menolak foto | maks. 200 karakter |
 | `items` saat menyelesaikan | Tidak | `item_id`, `received`, `returned`; kosong = semua diterima. `reason` wajib kalau ada yang kurang |
 | `items` saat membatalkan | Tidak | `item_id`, `returned`; kosong = semua kembali ke gudang |
 | `is_made` | Ya, untuk Batalkan DO yang berisi produk Dibuat saat dipesan | `true` = sudah dibuat, `false` = bahannya kembali |
 | `photo` | Ya, untuk menyelesaikan | JPG, PNG, WEBP, atau PDF; maks. 10 MB |
+
+`GET /api/delivery-orders`: `status` (`running` = menunggu POD, bawaan; `checking`; `received`; `cancelled`), `search`, `company_id`, `page`, `limit`. Karyawan hanya melihat DO cabangnya.
 
 ## Validasi
 
@@ -113,7 +124,7 @@ Selain yang tanpa login, semuanya butuh menu `Sales Order`. Untuk DO yang sudah 
 | Nilai | Di layar | Berikutnya |
 |---|---|---|
 | `shipping` | Dalam Pengiriman | `checking` (foto dari customer), `received` (foto dari penjual), atau `cancelled` |
-| `checking` | Menunggu Dicek | `received` (fotonya cocok) atau `shipping` (fotonya ditolak) |
+| `checking` | Cek POD (customer melihatnya sebagai foto yang sedang dicek) | `received` (fotonya cocok) atau `shipping` (fotonya ditolak) |
 | `received` | Selesai, atau **Diterima Kurang** | — |
 | `cancelled` | Dibatalkan | — |
 
@@ -131,6 +142,8 @@ Sales Order | lalu | Delivery Order
 Delivery Order | membutuhkan | Stok produk
 Delivery Order | membutuhkan | foto surat jalan yang ditandatangani
 Delivery Order | sama dengan | surat jalan
+POD | sama dengan | foto surat jalan yang ditandatangani
+Sales Order | berisi | DO & POD
 Delivery Order | lalu | Pengeluaran
 DO hanya bisa dibuat untuk Sales Order yang sudah lunas, atau yang DP dan Tempo-nya sudah berjalan, dan belum selesai dikirim | muncul saat | Sales Order belum lunas
 ```
