@@ -62,7 +62,7 @@ cubes:
         type: count
 
   - name: payment_methods
-    title: Metode pembayaran
+    title: Metode bayar
     description: Metode bayar yang dipakai sebuah usaha (dari daftar bawaan PAYMENT_METHODS).
     sql: SELECT * FROM public.payment_methods WHERE deleted_at IS NULL
     meta:
@@ -108,7 +108,7 @@ cubes:
         sql: "{CUBE}.active"
 
   - name: ai_connectors
-    title: Koneksi Middleware AI
+    title: Middleware AI
     description: >
       Secret key Middleware AI sebuah usaha (status saja). source own = key milik usaha, automatic = dibuatkan Luma.
     sql: SELECT * FROM public.ai_connector_credentials WHERE deleted_at IS NULL
@@ -169,7 +169,7 @@ cubes:
         sql: "NOT {CUBE}.is_connected"
 
   - name: mcp_connections
-    title: Luma MCP dan API integrasi
+    title: Luma MCP & API
     description: >
       Aplikasi AI milik Owner (mis. Claude atau ChatGPT) yang disambungkan lewat menu Luma MCP, dan aplikasi luar yang diberi
       x-api-key di Profil (API integrasi). Bedakan lewat type. Yang diputuskan atau dicabut tidak tampil.

@@ -17,6 +17,7 @@ Kesepakatan harga dan biaya berlaku setelah supplier setuju lewat link WhatsApp,
 **Harga sepakat di Buat PO**
 - Harga barangnya terisi sendiri, dengan tulisan **Sesuai kesepakatan**.
 - Kalau harga yang diketik lebih mahal, muncul peringatan dan pilihan **Pakai** harga sepakat atau **Tetap** harga yang diketik. Selisihnya bisa ditagih sesudah barangnya datang.
+- Barang yang sudah punya harga sepakat lalu dipromokan atau diklaim lagi ke supplier yang sama memunculkan peringatan kuning **Harganya sudah dipotong di PO** (`promo-supplier`, `debit-note`), supaya potongannya tidak dobel. Tetap bisa dilanjutkan kalau memang disepakati dua-duanya.
 - Harga yang lebih murah dari kesepakatan tidak diperingatkan.
 
 **Daftar Kesepakatan**
@@ -39,6 +40,7 @@ Kesepakatan harga dan biaya berlaku setelah supplier setuju lewat link WhatsApp,
 | **Kirim Ulang** | `POST /api/supplier-agreements/{id}/send` | `supplier-agreements/whatsapp.ts` |
 | **Hentikan Kesepakatan** atau **Batalkan Kesepakatan** (wajib alasan) | `POST /api/supplier-agreements/{id}/stop` | `supplier-agreements/service.ts` |
 | Harga sepakat di form PO | `GET /api/purchase-orders/agreed-prices` | `supplier-agreements/service.ts` |
+| Peringatan kuning **Harganya sudah dipotong di PO** di form promo supplier dan debit note promo | `GET /api/supplier-agreements/price-overlap` | `supplier-agreements/overlap.ts` |
 | Halaman supplier dan PDF-nya, tanpa login | `GET /api/public-supplier-agreements/{id}`, `GET /api/public-supplier-agreements/{id}/pdf` | `supplier-agreements/public.ts` |
 | **Saya Setuju**, tanpa login | `POST /api/public-supplier-agreements/{id}/approve` | `supplier-agreements/public.ts` |
 | **Minta Diubah**, tanpa login | `POST /api/public-supplier-agreements/{id}/change-request` | `supplier-agreements/public.ts` |

@@ -99,21 +99,35 @@ Detail aturan: `luma-backend-projek/usecase/hutang-piutang`.
 
 ## Debit & Credit Note (`/debit-credit-note`)
 
-"Kesepakatan dan tagihan ke supplier, di satu tempat." Dua tab, dengan pencarian "Cari nomor, supplier, atau PO...", saringan tipe (**Promo**, **Bonus**, **Harga**, **Biaya**), dan status:
+Tiga tab, dengan pencarian, saringan tipe, dan status:
 
 - **Debit Note**: No. Debit Note, Tipe, Untuk, Supplier, Jumlah, Status (**Menunggu Supplier**, **Minta Diubah**, **Resmi, Belum Lunas**, **Cek Bukti**, **Menunggu Barang**,
   **Belum Lunas, Sebagian**, **Lunas**, **Dibatalkan**). Saringan status: **Menunggu Supplier**, **Perlu Dicek**, **Belum Lunas**, **Lunas**, **Dibatalkan**.
+- **Credit Note** (potongan untuk customer, pencarian "Cari nomor, customer, atau SO...", tipe **Harga**, **Potongan**, **Biaya**): No. Credit Note, Tipe, Pesanan, Customer, Potongan,
+  Status (**Menunggu Owner**, **Menunggu Customer**, **Customer Minta Diubah**, **Menunggu Transfer**, **Saldo Rp ...**, **Saldo Terpakai**, **Selesai**, **Dibatalkan**).
+  Saringan status: **Menunggu**, **Jadi Saldo**, **Menunggu Transfer**, **Selesai**, **Dibatalkan**.
 - **Kesepakatan**: Kesepakatan, Tipe, Supplier, Sampai, **Bisa Ditagih**, Status, dan **Tagih**. Saringan status: **Belum Resmi**, **Berlaku**, **Selesai**.
 
-**Cara membuat**: tekan **Buat**, lalu pilih:
-1. Kesepakatan baru: **Promo atau Bonus**, **Harga**, atau **Biaya**. Semuanya dikirim ke supplier untuk disetujui.
-2. **Debit Note**, lalu alasannya: **Promo atau Bonus** (pilih promo dan SO), **Salah Harga** (pilih PO dan harga yang benar), atau **Biaya Pengganti** (**Untuk PO** dan **Ambil dari Pengeluaran**).
+**Cara membuat**: tekan **Buat** ("Mau buat apa?"), lalu pilih:
+1. **Potongan untuk customer**: **Credit Note**, lalu alasannya (**Harga di invoice kemahalan**, **Potongan menyusul**, **Biaya yang ditalangi customer**), SO-nya,
+   dan potongannya. Kalau lebih dari sisa tagihan, pilih **Simpan jadi Saldo** atau **Transfer ke customer**. Lalu **Kirim ke Customer** (karyawan: **Minta Izin Owner**).
+2. **Kesepakatan baru, disetujui supplier dulu**: **Promo atau Bonus**, **Harga**, atau **Biaya**. Semuanya dikirim ke supplier untuk disetujui.
+3. **Tagih ke supplier**: **Debit Note**, lalu alasannya: **Promo atau Bonus** (pilih promo dan SO), **Salah Harga** (pilih PO dan harga yang benar), atau **Biaya Pengganti** (**Untuk PO** dan **Ambil dari Pengeluaran**).
 
-Di cabang **Layanan & Penjualan**, **Promo atau Bonus** tidak bisa ditekan karena butuh Sales Order.
+Di cabang **Layanan & Penjualan**, **Credit Note** dan **Promo atau Bonus** tidak bisa ditekan karena butuh Sales Order.
+Promo supplier dan debit note promo memunculkan peringatan kuning **Harganya sudah dipotong di PO** kalau barangnya sudah punya harga sepakat dengan supplier itu.
 
 | Tombol | API |
 |---|---|
 | Tab **Debit Note**, detail | `GET /api/debit-notes`, `GET /api/debit-notes/{id}` |
+| Tab **Credit Note**, detail | `GET /api/credit-notes`, `GET /api/credit-notes/{id}` |
+| Credit note: pilih SO | `GET /api/credit-notes/order-choices` |
+| **Kirim ke Customer**, **Minta Izin Owner** | `POST /api/credit-notes` |
+| Credit note: **Ubah**, **Ubah dan Kirim Lagi** | `PUT /api/credit-notes/{id}` |
+| Credit note: **Izinkan & Kirim** (hanya Owner) | `POST /api/credit-notes/{id}/allow` |
+| Credit note: **Catat Transfer** (wajib bukti) | `POST /api/credit-notes/{id}/transfer` |
+| Credit note: **Kirim Ulang**, **Unduh PDF**, **Batalkan** | `POST /api/credit-notes/{id}/send`, `GET /api/credit-notes/{id}/pdf`, `POST /api/credit-notes/{id}/cancel` |
+| Peringatan **Harganya sudah dipotong di PO** | `GET /api/supplier-agreements/price-overlap` |
 | Tab **Kesepakatan** | `GET /api/agreements` |
 | **Kirim Debit Note** | `POST /api/debit-notes` |
 | **Kirim Lagi** | `PUT /api/debit-notes/{id}` |
@@ -133,10 +147,11 @@ Di cabang **Layanan & Penjualan**, **Promo atau Bonus** tidak bisa ditekan karen
 
 **Halaman supplier**, tanpa login, dari link WhatsApp:
 - `/klaim-supplier/{id}`: isi debit note dan buktinya, **Saya Setuju** atau **Minta Diubah**, lalu **Diganti dengan apa?** (**Ganti Barang**, **Transfer**, **Potong Tagihan**) dan **Kirim Bukti**.
+- `/credit-note/{id}` (untuk customer): isi potongan dan sisa tagihan sesudahnya, **Saya Setuju** (beserta rekening kalau ada yang ditransfer) atau **Minta Diubah**.
 - `/kesepakatan-supplier/{id}`: isi kesepakatan harga atau biaya, **Saya Setuju** atau **Minta Diubah**.
 - `/promo-supplier/{id}`: isi promo, **Saya Setuju** atau **Minta Diubah**, lalu daftar pemakaiannya dan **Hentikan Promo**.
 
-Detail aturan: `luma-backend-projek/usecase/debit-note`, `luma-backend-projek/usecase/kesepakatan-supplier`, `luma-backend-projek/usecase/promo-supplier`.
+Detail aturan: `luma-backend-projek/usecase/credit-note`, `luma-backend-projek/usecase/debit-note`, `luma-backend-projek/usecase/kesepakatan-supplier`, `luma-backend-projek/usecase/promo-supplier`.
 
 ## Supplier (`/data-master/supplier`)
 
@@ -175,6 +190,7 @@ Hutang Piutang — tombol Ubah Batas Hutang | memanggil | PUT /api/debts/custome
 Hutang Piutang — tombol Beri Waktu | memanggil | PUT /api/sales-orders/{id}/due-date
 Debit & Credit Note | membuka | /debit-credit-note
 Debit & Credit Note | memanggil | GET /api/agreements
+Debit & Credit Note | memanggil | GET /api/credit-notes
 Hutang Piutang — tombol Setujui Potongan | memanggil | POST /api/debit-notes/{id}/payments/{paymentId}/accept
 Halaman kesepakatan supplier — tombol Saya Setuju | memanggil | POST /api/public-supplier-agreements/{id}/approve
 Halaman promo supplier — tombol Saya Setuju | memanggil | POST /api/supplier-promos/{id}/approve

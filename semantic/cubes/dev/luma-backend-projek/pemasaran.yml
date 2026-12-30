@@ -651,7 +651,7 @@ cubes:
     sql: SELECT * FROM public.marketing_publications WHERE deleted_at IS NULL
     meta:
       service: luma-backend-projek
-      topics: konten paling laku, engagement
+      topics: konten terlaku, engagement
 
     joins:
       - name: marketing_contents
@@ -863,7 +863,7 @@ cubes:
       CROSS JOIN LATERAL jsonb_each_text(d.value) v
     meta:
       service: luma-backend-projek
-      topics: umur, kota, target iklan
+      topics: umur, kota
 
     joins:
       - name: marketing_social_accounts

@@ -1,4 +1,4 @@
-# Menu Debit & Credit Note, Luma CRM: promo dan bonus Sales Order beserta pemakaiannya, kesepakatan harga dan biaya, dan debit note ke supplier.
+# Menu Debit & Credit Note, Luma CRM: promo dan bonus Sales Order beserta pemakaiannya, kesepakatan harga dan biaya, debit note ke supplier, dan credit note untuk customer.
 # Tabel di sini tidak memakai soft delete. Promo eceran di Kasir ada di promos (produk.yml).
 cubes:
   - name: trade_promos
@@ -231,7 +231,7 @@ cubes:
           - sql: "{is_counted} AND {is_supplier} AND {CUBE}.debit_note_id IS NULL"
 
   - name: supplier_agreements
-    title: Kesepakatan harga dan biaya
+    title: Kesepakatan supplier
     description: >
       Satu baris = satu surat kesepakatan dengan supplier: harga beli barang, atau biaya yang ditanggung supplier. Berlaku setelah supplier
       setuju. Promo dan bonus ada di trade_promos.
@@ -336,7 +336,7 @@ cubes:
         type: count
 
   - name: debit_notes
-    title: Debit note ke supplier
+    title: Debit note
     description: >
       Satu baris = satu tagihan ke supplier: promo, bonus, salah harga di PO, atau biaya yang ditanggung supplier. Lunas setelah penjual menyetujui penggantinya (transfer, potong tagihan, atau barang).
     sql_table: public.debit_notes
@@ -501,3 +501,120 @@ cubes:
         type: sum
         filters:
           - sql: "{CUBE}.status = 'open'"
+
+  - name: credit_notes
+    title: Credit note
+    description: >
+      Satu baris = satu potongan untuk customer sesudah Sales Order disetujui: harga kemahalan, potongan menyusul, atau biaya yang ditalangi.
+      Sesudah customer setuju, memotong tagihan SO-nya; selebihnya jadi saldo untuk pesanan berikutnya atau ditransfer ke customer.
+    sql_table: public.credit_notes
+    meta:
+      service: luma-backend-projek
+      topics: potongan customer, saldo
+
+    joins:
+      - name: companies
+        relationship: many_to_one
+        sql: "{CUBE}.company_id = {companies}.id"
+      - name: sales_orders
+        relationship: many_to_one
+        sql: "{CUBE}.sales_order_id = {sales_orders}.id"
+
+    dimensions:
+      - name: id
+        sql: "{CUBE}.id"
+        type: string
+        primary_key: true
+        public: true
+      - name: owner_id
+        title: Usaha (id Owner)
+        sql: "{CUBE}.owner_id"
+        type: string
+      - name: note_no
+        title: No. credit note
+        sql: "{CUBE}.note_no"
+        type: string
+      - name: tipe
+        title: Tipe
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.type = 'price'"
+              label: Harga kemahalan
+            - sql: "{CUBE}.type = 'discount'"
+              label: Potongan menyusul
+            - sql: "{CUBE}.type = 'cost'"
+              label: Biaya ditalangi customer
+          else:
+            label: Lainnya
+      - name: status
+        title: Status
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.status = 'review'"
+              label: Menunggu Owner
+            - sql: "{CUBE}.status = 'proposed'"
+              label: Menunggu Customer
+            - sql: "{CUBE}.status = 'revising'"
+              label: Customer Minta Diubah
+            - sql: "{CUBE}.status = 'transfer'"
+              label: Menunggu Transfer
+            - sql: "{CUBE}.status = 'balance' AND {sisa_saldo_raw} > 0"
+              label: Saldo
+            - sql: "{CUBE}.status = 'balance'"
+              label: Saldo Terpakai
+            - sql: "{CUBE}.status = 'done'"
+              label: Selesai
+            - sql: "{CUBE}.status = 'cancelled'"
+              label: Dibatalkan
+          else:
+            label: Lainnya
+      - name: customer_name
+        title: Customer
+        sql: "{CUBE}.customer_name"
+        type: string
+      - name: keterangan
+        title: Penjelasan untuk customer
+        sql: "{CUBE}.description"
+        type: string
+      - name: amount
+        title: Potongan
+        sql: "{CUBE}.amount"
+        type: number
+      - name: sisa_saldo_raw
+        sql: "CASE WHEN {CUBE}.status = 'balance' THEN GREATEST(0, {CUBE}.balance_amount - (SELECT COALESCE(SUM(u.amount), 0) FROM public.credit_note_uses u JOIN public.sales_orders o ON o.id = u.sales_order_id WHERE u.credit_note_id = {CUBE}.id AND o.status NOT IN ('cancelled', 'rejected'))) ELSE 0 END"
+        type: number
+        public: false
+      - name: diterbitkan
+        title: Waktu terbit
+        sql: "{CUBE}.created_at"
+        type: time
+      - name: diterbitkan_oleh
+        title: Diterbitkan oleh
+        sql: "{CUBE}.issued_by"
+        type: string
+      - name: disetujui
+        title: Waktu disetujui customer
+        sql: "{CUBE}.approved_at"
+        type: time
+
+    measures:
+      - name: jumlah
+        title: Jumlah credit note
+        description: Tanpa yang dibatalkan
+        type: count
+        filters:
+          - sql: "{CUBE}.status <> 'cancelled'"
+      - name: nilai
+        title: Total potongan disetujui customer
+        description: Memotong tagihan, jadi saldo, dan ditransfer
+        sql: "{CUBE}.amount"
+        type: sum
+        filters:
+          - sql: "{CUBE}.approved_at IS NOT NULL AND {CUBE}.status <> 'cancelled'"
+      - name: sisa_saldo
+        title: Sisa saldo customer
+        description: Saldo yang belum dipakai pesanan berikutnya
+        sql: "{sisa_saldo_raw}"
+        type: sum

@@ -67,6 +67,7 @@ bila AI-nya yang bermasalah (`ai_limit`, `ai_timeout`, `ai_unavailable`, `ai_tri
 ## Aturan bisnis
 
 - Uang yang dikembalikan lewat **Return** mengurangi penjualan dan laba pada tanggal uangnya kembali; jumlah transaksi dan jumlah terjual tetap. Transaksi yang batal otomatis lewat Return juga dihitung begitu.
+- Credit note yang disetujui customer (`credit-note`) juga mengurangi penjualan: bagian yang memotong tagihan dan yang ditransfer, pada tanggal disetujui atau tanggal SO-nya lunas kalau lebih akhir. Bagian yang jadi saldo baru mengurangi penjualan saat dipakai pesanan berikutnya.
 - **Barang keluar, belum dibayar**: nilai barang Sales Order yang sudah dikirim tetapi belum dibayar, keadaan sekarang. Baru masuk Penjualan setelah lunas. DP yang hangus ditulis terpisah dan bukan penjualan.
 - Hanya transaksi Lunas menurut waktu lunasnya. **Penjualan** termasuk pajak; laba dan angka produk sebelum pajak.
 - `growth_percent` kosong bila tidak ada pembanding.

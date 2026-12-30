@@ -3,7 +3,7 @@
 ## Ringkas
 
 Menu **Debit & Credit Note** menagih yang menjadi tanggungan supplier: **Promo**, **Bonus** (`promo-supplier`), salah **Harga** di PO, dan **Biaya** yang dibayar lebih dulu.
-Supplier menyetujui tagihannya dan memilih cara menggantinya, lalu penjual mengecek. Debit note baru **Lunas** setelah penjual setuju. Credit note untuk customer belum ada.
+Supplier menyetujui tagihannya dan memilih cara menggantinya, lalu penjual mengecek. Debit note baru **Lunas** setelah penjual setuju. Potongan untuk customer memakai credit note (`credit-note`).
 
 ## Untuk user
 
@@ -13,6 +13,7 @@ Supplier menyetujui tagihannya dan memilih cara menggantinya, lalu penjual menge
 - Pilih promonya, lalu SO yang ditagih: semua barangnya sudah diterima customer dan return-nya selesai. Satu SO hanya bisa ditagih sekali.
 - Jumlahnya dihitung dari barang yang benar-benar diterima customer, dikurangi return. Batas klaim promo diingatkan 14, 7, dan 1 hari sebelumnya.
 - Supplier melihat Surat Promo, rincian SO, dan bukti barang diterima tanpa harga jual.
+- Barang promo yang sudah punya harga sepakat dengan supplier itu memunculkan peringatan kuning **Harganya sudah dipotong di PO**. Hanya peringatan.
 
 *Salah Harga*
 - Pilih PO-nya. Yang harganya lebih mahal dari kesepakatan tampil di atas; PO lain bisa dicari.

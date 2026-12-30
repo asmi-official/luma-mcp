@@ -80,6 +80,7 @@ Butuh menu `Hutang Piutang`. Membayar butuh menu `Purchase Order`, dan menyetuju
 - Menurunkan batas atau mengubahnya menjadi 0 tidak mengubah tagihan yang sudah berjalan.
 - Selama satu tagihan customer lewat jatuh tempo, DO pesanannya yang lain ditahan.
 - Return memotong sisa tagihan lebih dulu (`return-penjualan`, `return-pembelian`).
+- Credit note yang disetujui customer memotong sisa tagihan SO-nya; di tagihannya tertulis **Sudah dipotong credit note** beserta nomornya (`credit-note`).
 - Debit note yang diganti dengan **Potong Tagihan** mengurangi hutang PO-nya setelah penjual menyetujui buktinya (`debit-note`). Membayar hutang tidak pernah melunasi debit note.
 - Debit note salah harga dan biaya hanya ditandai di PO-nya selama PO itu belum lunas; klaim promo ditandai di semua hutang ke supplier itu.
 - Pembayaran tes (Midtrans Sandbox) tidak masuk piutang.

@@ -65,6 +65,7 @@ yang sama. Semua API di bawah `/api` (port bawaan 4000), file upload di `/files/
 | `usecase/hutang-piutang` | `/api/debts` + worker `payment-reminder` | Tagihan customer dan hutang ke supplier yang belum lunas, dan batas hutang |
 | `usecase/promo-supplier` | `/api/trade-promos`, `/api/supplier-promos` | Promo dan bonus Sales Order yang disetujui supplier |
 | `usecase/debit-note` | `/api/debit-notes`, `/api/supplier-debit-notes` + worker `trade-promo` | Menagih promo, bonus, salah harga, dan biaya ke supplier sampai lunas |
+| `usecase/credit-note` | `/api/credit-notes`, `/api/customer-credit-notes` | Potongan untuk customer sesudah SO disetujui: memotong tagihan, saldo, atau transfer |
 | `usecase/kesepakatan-supplier` | `/api/agreements`, `/api/supplier-agreements`, `/api/public-supplier-agreements` | Harga dan biaya yang disepakati dengan supplier, dan daftar semua kesepakatan |
 | `usecase/return-pembelian` | `/api/purchase-returns` | Barang rusak dari PO, dengan persetujuan supplier |
 | `usecase/pengeluaran-pembelian` | `/api/purchases` | Pengeluaran/pembelian dan bukti |
@@ -123,6 +124,7 @@ luma-backend-projek | berisi | luma-backend-projek/usecase/purchase-order
 luma-backend-projek | berisi | luma-backend-projek/usecase/hutang-piutang
 luma-backend-projek | berisi | luma-backend-projek/usecase/promo-supplier
 luma-backend-projek | berisi | luma-backend-projek/usecase/debit-note
+luma-backend-projek | berisi | luma-backend-projek/usecase/credit-note
 luma-backend-projek | berisi | luma-backend-projek/usecase/kesepakatan-supplier
 luma-backend-projek | berisi | luma-backend-projek/usecase/return-pembelian
 luma-backend-projek | berisi | luma-backend-projek/usecase/return-penjualan

@@ -76,7 +76,7 @@ cubes:
         sql: "{CUBE}.type_user = 'owner'"
 
   - name: companies
-    title: Pusat dan cabang
+    title: Cabang
     description: >
       Company pusat dan cabang sebuah usaha. Cabang tidak punya tabel sendiri: company dengan company_cabang = true. Supplier ada di cube suppliers.
     sql: SELECT * FROM public.companies WHERE deleted_at IS NULL AND company_type = 'branch'
@@ -380,7 +380,7 @@ cubes:
         type: count
 
   - name: role_menus
-    title: Akses menu per role
+    title: Akses menu
     description: >
       Satu baris = satu menu yang boleh dibuka sebuah role. Owner tidak ada di sini karena boleh membuka semua menu.
     sql: SELECT * FROM public.role_menu_permissions WHERE deleted_at IS NULL

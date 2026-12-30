@@ -40,6 +40,7 @@ memperlakukan semuanya sebagai satu hal. Kolom "Sama dengan" dipisah koma, hanya
 | Surat Promo | promo supplier, promo partai, PRM | Promo atau bonus untuk Sales Order (`PRM/...`) yang disetujui supplier dulu, dibuat di menu Debit & Credit Note |
 | Kesepakatan harga | harga sepakat, HRG | Harga beli yang disetujui supplier untuk satu masa (`HRG/...`); terisi sendiri di PO |
 | Kesepakatan biaya | biaya ditanggung supplier, BYA | Biaya yang ditanggung supplier (`BYA/...`), misalnya ongkir ke gudang |
+| Credit note | nota kredit, potongan customer, saldo customer, CN | Potongan untuk customer (`CN/...`) sesudah Sales Order disetujui: memotong tagihan, jadi saldo, atau ditransfer, di menu Debit & Credit Note |
 | Debit note | nota debit, klaim promo, klaim supplier, salah harga, DN | Tagihan ke supplier (`DN/...`) untuk promo, bonus, salah harga, atau biaya yang ditanggungnya, di menu Debit & Credit Note |
 | Metode Pembayaran | metode bayar, payment method | Tunai, QRIS, Virtual Account, E-Wallet yang diaktifkan usaha |
 | Midtrans Sandbox | mode tes, sandbox, pembayaran tes | Mode Midtrans untuk mencoba pembayaran tanpa uang asli; hasilnya tidak dihitung sebagai penjualan |
