@@ -7,7 +7,7 @@ Purchase Order (`purchase-order`). Tidak ada yang dicatat manual di sini; isinya
 
 ## Untuk user
 
-Menu ini ada di grup **Supply Chain** untuk semua jenis usaha. Cabang **Layanan & Penjualan** hanya melihat hutang ke supplier, karena piutang berasal dari Sales Order. Karyawan melihatnya setelah dicentang di **Role Pengguna**, dan hanya tagihan cabangnya.
+Menu ini ada di grup **Supply Chain** untuk semua jenis usaha. Karyawan melihatnya setelah dicentang di **Role Pengguna**, dan hanya tagihan cabangnya.
 
 **Tab Piutang**
 - Berisi SO DP dan Tempo yang sudah dikerjakan atau dikirim dan belum lunas. SO **Lunas** yang belum dibayar tidak ada di sini, karena barangnya belum dikerjakan.

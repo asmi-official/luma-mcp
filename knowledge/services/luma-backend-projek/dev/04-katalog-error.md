@@ -287,7 +287,7 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Stok masuk ini berasal dari {nomor PO}, jadi ...` | 409 | `inventori-stok-masuk` | Barang dari PO terkunci | Barang rusak lewat Return |
 | `Produk ini masih punya stok {jumlah} {satuan}. Cara menyiapkan bisa diganti sesudah stoknya habis.` | 409 | `produk-kelola` | Cara Menyiapkan diganti selagi stoknya ada | Habiskan stoknya dulu |
 | `Produk ini masih ada di {nomor SO} yang belum selesai. Nonaktifkan saja produknya.` | 409 | `produk-kelola` | Produk dihapus selagi dipesan | Nonaktifkan |
-| `Jenis usaha belum bisa diganti karena {nomor} masih berjalan. Selesaikan atau batalkan dulu` | 400 | `cabang-kelola` | Menu Sales Order, Piutang, atau Produksi akan hilang | Selesaikan dokumennya |
+| `Jenis usaha belum bisa diganti karena {nomor} masih berjalan. Selesaikan atau batalkan dulu` | 400 | `cabang-kelola` | Menu Supply Chain akan hilang | Selesaikan dokumennya |
 | `Pengeluaran ini ongkir dari Delivery Order, jadi tidak bisa dihapus` | 409 | `pengeluaran-pembelian` | Ongkir tercatat dari DO | Biarkan tercatat |
 | `Barang PO ini sudah datang, jadi tidak bisa dibatalkan` | 409 | `purchase-order` | Sebagian barang sudah diterima | Pakai Sisanya Tidak Dikirim |
 | `Supplier sudah menerima uangnya, jadi pembayaran ini tidak bisa dibatalkan` | 409 | `purchase-order` | Supplier sudah menekan Uang Sudah Diterima | Hubungi supplier; uang kembali lewat Return atau pembatalan PO |
