@@ -9,7 +9,7 @@ Menu **Sales Order** berisi pesanan partai dari toko online (`toko-online`) dan 
 
 | Tab | Isi | Yang dilakukan |
 |---|---|---|
-| **Baru** | Pesanan toko online yang belum dijawab | **Terima Pesanan** atau **Tolak** dengan alasan |
+| **Baru** | Pesanan toko online yang belum dijawab. Kalau memakai promo, detailnya menampilkan potongan dan siapa yang menanggungnya | **Terima Pesanan** atau **Tolak** dengan alasan |
 | **Belum Dibayar** | Sudah diterima, menunggu persetujuan customer, DP, atau pembayaran penuh | Menunggu, atau mengecek bukti transfer. Angka merah = bukti yang perlu dicek |
 | **Dikerjakan** | Sudah lunas, DP-nya sudah masuk, atau Tempo-nya disetujui; yang harus siap duluan di atas | **Buat DO** untuk mengirim barangnya (`delivery-order`) |
 | **DO & POD** | Semua DO dari semua pesanan | Konfirmasi barang sampai dengan mengunggah atau mengecek POD (`delivery-order`). Angka merah = foto yang perlu dicek |

@@ -133,12 +133,14 @@ Dibuka dari link di invoice, tanpa login. Menampilkan status, **Pilih cara bayar
 ## Toko online untuk pembeli (`/toko/{id}`)
 
 Dibuka dari link supplier atau QR code cabang, bukan dari sidebar. Pencarian, saringan cabang dan kategori, pilihan **Eceran** / **Partai** (cabang
-Keduanya), dan kartu produk berisi harga partai (per karton dan per satuan), **Min.** order, lama pengerjaan, dan cabangnya. Menu bawah: **Beranda**, **Keranjang**, **Pesanan**,
+Keduanya), dan kartu produk berisi harga partai (per karton dan per satuan), **Min.** order, lama pengerjaan, cabangnya, dan label promo kalau sedang promo (tombol **Promo** menyaringnya). **Keranjang** menampilkan promo yang terpasang
+atau berapa lagi yang perlu ditambah. Menu bawah: **Beranda**, **Keranjang**, **Pesanan**,
 **Akun**.
 
 | Tombol | API |
 |---|---|
 | Buka toko | `GET /api/shops/{id}` |
+| (otomatis saat isi keranjang berubah) | `POST /api/shops/{id}/promos` |
 | **Daftar dan Lanjut Pesan** | `POST /api/users/register` |
 | **Kirim Pesanan** | `POST /api/buyer-orders` |
 | **Pesanan** | `GET /api/buyer-orders` |
