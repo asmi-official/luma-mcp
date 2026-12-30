@@ -1,6 +1,6 @@
-# Supply Chain: Produksi, Purchase Order, Hutang Piutang, dan Supplier — Luma CRM
+# Supply Chain: Produksi, Purchase Order, Hutang Piutang, Debit & Credit Note, dan Supplier — Luma CRM
 
-Grup **Supply Chain** di sidebar berisi **Sales Order**, **Produksi**, **Purchase Order**, **Return**, **Hutang Piutang**, dan **Supplier**. **Sales Order** dan **Produksi** hanya
+Grup **Supply Chain** di sidebar berisi **Sales Order**, **Produksi**, **Purchase Order**, **Return**, **Hutang Piutang**, **Debit & Credit Note**, dan **Supplier**. **Sales Order** dan **Produksi** hanya
 tampil untuk cabang berjenis usaha **Supply Chain** atau **Keduanya**; saat **Semua Cabang** dipilih, cukup satu cabang yang berjenis itu. Menu lainnya tampil
 untuk semua jenis usaha. Jenis usaha diatur di menu **Cabang**.
 Halaman **Sales Order** dan **Return** dijelaskan di area transaksi.md.
@@ -86,6 +86,28 @@ pesanan. Kolom: Customer atau Supplier, nomor pesanan, Cabang, Sisa, Jatuh Tempo
 
 Detail aturan: `luma-backend-projek/usecase/hutang-piutang`.
 
+## Debit & Credit Note (`/debit-credit-note`)
+
+"Tagih promo dan bonus yang ditanggung supplier, sampai lunas." Tab **Berjalan**, **Perlu Dicek**, **History**; pencarian "Cari nomor, supplier, atau promo...".
+Isi daftar: nomor, supplier, **Klaim**, **Jumlah**, **Sisa** atau **Tanggal**, dan status (**Menunggu Supplier**, **Minta Diubah**, **Resmi, Belum Lunas**, **Cek Bukti**,
+**Menunggu Barang**, **Belum Lunas, Sebagian**, **Lunas**, **Dibatalkan**).
+
+| Tombol | API |
+|---|---|
+| Daftar, detail | `GET /api/debit-notes`, `GET /api/debit-notes/{id}` |
+| **Buat Debit Note**, pilih promo dan SO, lalu kirim | `POST /api/debit-notes` |
+| **Kirim Lagi**, atau keluarkan SO | `PUT /api/debit-notes/{id}` |
+| **Unduh PDF** | `GET /api/debit-notes/{id}/pdf` |
+| **Kirim Ulang** | `POST /api/debit-notes/{id}/send` |
+| **Setuju, Lunas** atau **Terima ...** | `POST /api/debit-notes/{id}/payments/{paymentId}/accept` |
+| **Tidak Sesuai** (wajib alasan) | `POST /api/debit-notes/{id}/payments/{paymentId}/reject` |
+| **Batalkan Klaim** (wajib alasan) | `POST /api/debit-notes/{id}/cancel` |
+
+**Halaman supplier** (`/klaim-supplier/{id}`, tanpa login, dari link WhatsApp): rincian klaim dan buktinya, **Saya Setuju** atau **Minta Diubah**, lalu **Diganti dengan apa?**
+(**Ganti Barang**, **Transfer**, **Potong Tagihan**) dan **Kirim Bukti**.
+
+Detail aturan: `luma-backend-projek/usecase/debit-note`.
+
 ## Supplier (`/data-master/supplier`)
 
 "Simpan kontak dan rekening tempat kamu membeli bahan." Milik satu cabang. Kolom **Nama Supplier**, **Penanggung Jawab** (nama, nomor WhatsApp, email),
@@ -120,6 +142,9 @@ Hutang Piutang | membuka | /hutang-piutang
 Hutang Piutang | memanggil | GET /api/debts/receivables
 Hutang Piutang — tombol Ubah Batas Hutang | memanggil | PUT /api/debts/customers/{phone}/credit
 Hutang Piutang — tombol Beri Waktu | memanggil | PUT /api/sales-orders/{id}/due-date
+Debit & Credit Note | membuka | /debit-credit-note
+Debit & Credit Note — tombol Setuju | memanggil | POST /api/debit-notes/{id}/payments/{paymentId}/accept
+Halaman klaim supplier — tombol Saya Setuju | memanggil | POST /api/supplier-debit-notes/{id}/approve
 Halaman bukti bayar — tombol Uang Sudah Diterima | memanggil | POST /api/supplier-payments/{id}/received
 Supplier — tombol Tambah Supplier | memanggil | POST /api/suppliers
 ```

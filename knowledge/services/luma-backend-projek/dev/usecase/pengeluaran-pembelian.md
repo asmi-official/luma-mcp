@@ -20,6 +20,7 @@ barang (nama barang, jumlah, satuan, harga), dan **Invoice** (unggah, **Lihat in
 - "Barang yang dibeli wajib diisi minimal 1": tambahkan minimal satu baris barang.
 - Pengeluaran tidak menambah stok produk maupun barang di **Inventory**; catat barangnya terpisah di menu **Inventory & GR**.
 - Tanda **Pembelian Bahan**: tercatat otomatis dari Purchase Order (`purchase-order`), tidak bisa diubah atau dihapus. Nomor PO di detailnya bisa diklik.
+- Uang pengganti promo dari supplier (`debit-note`) tercatat bernilai minus sebagai **Klaim ...**, juga tidak bisa dihapus.
 - Ongkir dari Delivery Order juga tercatat otomatis dan tidak bisa dihapus.
 - Kotak **Mungkin sudah tercatat di Purchase Order** muncul saat nama barangnya mirip isi PO. Pembayaran PO masuk ke sini sendiri lewat tombol **Bayar** di PO-nya.
 - Total bernilai minus: uang yang dikembalikan supplier, mengurangi total belanja.

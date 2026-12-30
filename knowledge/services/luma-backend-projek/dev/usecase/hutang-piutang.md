@@ -71,6 +71,7 @@ Butuh menu `Hutang Piutang`. Sisa batas juga bisa dibaca dengan menu `Sales Orde
 - Menurunkan batas atau mengubahnya menjadi 0 tidak mengubah tagihan yang sudah berjalan.
 - Selama satu tagihan customer lewat jatuh tempo, DO pesanannya yang lain ditahan.
 - Return memotong sisa tagihan lebih dulu (`return-penjualan`, `return-pembelian`).
+- Debit note yang diganti dengan **Potong Tagihan** mengurangi hutang PO-nya setelah penjual menyetujui buktinya (`debit-note`).
 - Pembayaran tes (Midtrans Sandbox) tidak masuk piutang.
 
 ## Kasus

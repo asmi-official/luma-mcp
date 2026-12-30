@@ -174,7 +174,7 @@ cubes:
     sql: SELECT * FROM public.companies WHERE deleted_at IS NULL AND company_type = 'supplier'
     meta:
       service: luma-backend-projek
-      topics: pemasok, vendor, kontak, rekening
+      topics: pemasok, vendor
 
     joins:
       - name: companies
@@ -238,7 +238,7 @@ cubes:
     sql: SELECT * FROM public.karyawans WHERE deleted_at IS NULL
     meta:
       service: luma-backend-projek
-      topics: tim, jumlah pegawai
+      topics: pegawai
 
     joins:
       - name: companies
@@ -386,7 +386,7 @@ cubes:
     sql: SELECT * FROM public.role_menu_permissions WHERE deleted_at IS NULL
     meta:
       service: luma-backend-projek
-      topics: hak akses karyawan
+      topics: hak akses
 
     dimensions:
       - name: id

@@ -315,7 +315,6 @@ cubes:
     sql: SELECT * FROM public.return_orders WHERE type = 'purchase'
     meta:
       service: luma-backend-projek
-      topics: bahan rusak
 
     joins:
       - name: companies

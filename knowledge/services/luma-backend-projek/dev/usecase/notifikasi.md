@@ -3,7 +3,7 @@
 ## Ringkas
 
 Kabar penting usaha di tombol lonceng, kanan atas setiap halaman. Semua jenis ada di satu tabel `notifications`, dibedakan lewat
-`type`. Notifikasi hanya tampil di dalam aplikasi Luma, belum dikirim ke HP atau email. Yang juga lewat WhatsApp hanya **Hutang jatuh tempo**, untuk Owner.
+`type`. Notifikasi hanya tampil di dalam aplikasi Luma, belum dikirim ke HP atau email. Yang juga lewat WhatsApp hanya **Hutang jatuh tempo** dan **Batas klaim promo mendekat**, untuk Owner.
 
 ## Untuk user
 
@@ -41,6 +41,11 @@ hanya untuk dibaca; yang bisa diklik adalah tombolnya:
 | Laporan Anda sedang ditinjau / sedang diproses / sudah selesai / tidak dilanjutkan | Tim Luma mengubah status laporan | Laporannya di Bantuan & Feedback |
 | Uang diterima supplier | Supplier menekan **Uang Sudah Diterima**, atau 3 hari tidak menjawab (dikonfirmasi otomatis) | Purchase Order |
 | Uang belum diterima supplier | Supplier menekan **Belum Diterima** di halaman bukti bayar | Purchase Order |
+| Promo menunggu izinmu | Karyawan membuat promo yang ditanggung usaha sendiri | Promo & Kesepakatan |
+| Promo disetujui supplier / Supplier minta promo diubah / Promo dihentikan supplier | Supplier menjawab lewat link promonya | Promo & Kesepakatan |
+| Batas klaim promo mendekat | 14, 7, dan 1 hari sebelum batas klaim, selama ada yang belum diklaim. Owner juga dikabari lewat WhatsApp | Promo & Kesepakatan |
+| Klaim disetujui supplier / Supplier minta klaim diubah | Supplier menjawab debit note | Debit & Credit Note |
+| Cek penggantian klaim / Penggantian klaim belum dicek | Supplier mengirim bukti atau barang; diulang tiap hari sampai dicek | Debit & Credit Note |
 
 - Penjualan Tunai tidak dikabarkan, karena kasir sudah melihatnya sendiri.
 - Stok menipis hanya dikabarkan sekali saat melewati 10, bukan di setiap penjualan. Mengubah stok di menu Produk tidak mengirim kabar.

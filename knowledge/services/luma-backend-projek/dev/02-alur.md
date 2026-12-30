@@ -26,6 +26,9 @@
 | `return_orders` | `status` | `proposed`, `revising`, `open`, `done`, `cancelled` | `proposed` → `open` (disetujui customer atau supplier, resmi) / `revising` (Minta Diubah) → `proposed` lagi (Ubah Jumlah); `open` → `done` (semua barang penggantinya diterima customer, atau uang kembali beserta bukti transfernya disimpan; ke supplier: semua pengganti datang) / `cancelled` (Batalkan Return, wajib alasan) |
 | `purchase_orders` | `status` | `ordered`, `partial`, `received`, `cancelled` | `ordered` → `partial`/`received` (Terima Barang) / `cancelled` (Batalkan PO, sebelum ada yang datang); `partial` → `received` (semua datang, atau Sisanya Tidak Dikirim). Pembayaran terpisah: `paid_amount` bertambah tiap pembayaran, `paid_at` terisi saat lunas, lalu dicek supplier di `purchase_payments`; persetujuan supplier terpisah: `approved_at`, tidak menahan barang datang |
 | `purchase_payments` | dari kolom waktunya | menunggu dicek, diterima (`received_at`), belum diterima (`denied_at`), dibatalkan (`cancelled_at`) | menunggu → diterima (supplier, atau otomatis 3 hari sejak `sent_at` pertama; otomatis = `received_by` kosong) / belum diterima; belum diterima → menunggu (Kirim Bukti Lagi, tanpa penutupan otomatis) / dibatalkan |
+| `trade_promos` | `status` | `draft`, `waiting_owner`, `proposed`, `revising`, `active`, `stopped`, `cancelled` | ditanggung supplier: `proposed` → `active` (Saya Setuju) / `revising` (Minta Diubah) → `proposed` lagi; ditanggung sendiri: langsung `active`, atau `waiting_owner` → `active` (Izinkan) kalau dibuat karyawan; `active` → `stopped` (penjual atau supplier); yang belum resmi → `cancelled`. Selesai karena tanggal tidak mengubah `status` |
+| `debit_notes` | `status` | `proposed`, `revising`, `open`, `paid`, `cancelled` | `proposed` → `open` (supplier setuju, resmi) / `revising` → `proposed` lagi / `cancelled`; `open` → `paid` saat penjual menyetujui penggantian yang menutup sisanya |
+| `debit_note_payments` | `status` | `waiting`, `accepted`, `rejected` | `waiting` → `accepted` (Setuju) / `rejected` (Tidak Sesuai). Paling banyak satu yang `waiting` per debit note |
 | `productions` | `status` | `running`, `done`, `cancelled` | `running` → `done` (Produksi Selesai, hasilnya masuk stok produk) / `cancelled` (Batalkan Produksi, wajib alasan, bahannya kembali) |
 | `feedbacks` | `status` | `submitted`, `reviewing`, `in_progress`, `resolved`, `rejected` | diubah tim Luma langsung |
 | `purchases` | `status` | `Draft`, `Selesai`, `Void` | `Draft`→`Selesai`/`Void`; hanya `Draft` yang bisa diubah |
@@ -55,6 +58,7 @@
 | Return barang rusak dari customer | tidak berubah, barang rusak tidak masuk stok | tidak berubah |
 | Return **Tidak Bisa Dipenuhi** | tidak berubah, barangnya belum pernah keluar | tidak berubah |
 | Return ke supplier disetujui / dibatalkan sesudahnya | tidak berubah | berkurang / kembali |
+| Barang pengganti dari debit note disetujui | bertambah sebanyak yang datang baik | bertambah untuk produk **Dibuat saat dipesan** dengan satu macam bahan |
 
 Produk **Dibuat saat dipesan** tidak punya stok sendiri; yang bisa dijual dihitung dari bahannya. Sales Order yang lunas tidak menahan stok.
 
@@ -86,6 +90,7 @@ Jadwal tayang ─perencana (2 jam / 24 jam sebelum)─▶ Tayang (pending) ─pe
 | pengecek pembayaran transaksi | 1 menit | baca status Midtrans untuk transaksi `pending` |
 | `copy-jobs` | 5 menit | Menandai gagal salin produk atau kategori yang terputus karena server dimulai ulang |
 | `notifications` | 5 menit | Mengabarkan promo yang berakhir besok dan perubahan status laporan; menghapus notifikasi lebih dari 90 hari |
+| `trade-promo` | 15 menit, mulai pukul 09.00 WIB | Mengingatkan batas klaim promo dan penggantian debit note, dan mengirim laporan promo ke supplier tiap Senin |
 
 ## Integrasi
 
@@ -117,6 +122,7 @@ Produk | lalu | Kasir
 Produk | lalu | Inventory
 Metode Pembayaran | lalu | Kasir
 Kasir | lalu | Riwayat Transaksi
+Sales Order | lalu | Debit & Credit Note
 Order Customer | lalu | Riwayat Transaksi
 Midtrans | lalu | Metode Pembayaran
 AI Connect | lalu | Akun Sosial Media

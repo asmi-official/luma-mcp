@@ -1,6 +1,6 @@
 {
  "source": {
-  "repo": "luma-backend-projek@0a437758976f",
+  "repo": "luma-backend-projek@b9e258e92202",
   "file": "routes declared in code (luma-routes)",
   "ref": "dev",
   "commit": ""
@@ -504,6 +504,94 @@
      "method": "GET",
      "path": "/api/dashboard/products/{id}",
      "target": "/api/dashboard/products/{id}",
+     "scopes": [
+      "login"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "luma-backend-projek:debit-notes",
+   "upstreams": [
+    "luma-backend-projek"
+   ],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/api/debit-notes",
+     "target": "/api/debit-notes",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/debit-notes",
+     "target": "/api/debit-notes",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/debit-notes/{id}",
+     "target": "/api/debit-notes/{id}",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "PUT",
+     "path": "/api/debit-notes/{id}",
+     "target": "/api/debit-notes/{id}",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/debit-notes/{id}/cancel",
+     "target": "/api/debit-notes/{id}/cancel",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/debit-notes/{id}/payments/{paymentId}/accept",
+     "target": "/api/debit-notes/{id}/payments/{paymentId}/accept",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/debit-notes/{id}/payments/{paymentId}/reject",
+     "target": "/api/debit-notes/{id}/payments/{paymentId}/reject",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/debit-notes/{id}/pdf",
+     "target": "/api/debit-notes/{id}/pdf",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/debit-notes/{id}/proofs/{usageId}",
+     "target": "/api/debit-notes/{id}/proofs/{usageId}",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/debit-notes/{id}/send",
+     "target": "/api/debit-notes/{id}/send",
      "scopes": [
       "login"
      ]
@@ -2409,6 +2497,14 @@
      ]
     },
     {
+     "method": "POST",
+     "path": "/api/sales-orders/promos",
+     "target": "/api/sales-orders/promos",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
      "method": "GET",
      "path": "/api/sales-orders/{id}",
      "target": "/api/sales-orders/{id}",
@@ -2593,6 +2689,50 @@
    ]
   },
   {
+   "group": "luma-backend-projek:supplier-debit-notes",
+   "upstreams": [
+    "luma-backend-projek"
+   ],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/api/supplier-debit-notes/{id}",
+     "target": "/api/supplier-debit-notes/{id}",
+     "scopes": []
+    },
+    {
+     "method": "POST",
+     "path": "/api/supplier-debit-notes/{id}/approve",
+     "target": "/api/supplier-debit-notes/{id}/approve",
+     "scopes": []
+    },
+    {
+     "method": "POST",
+     "path": "/api/supplier-debit-notes/{id}/change-request",
+     "target": "/api/supplier-debit-notes/{id}/change-request",
+     "scopes": []
+    },
+    {
+     "method": "POST",
+     "path": "/api/supplier-debit-notes/{id}/payments",
+     "target": "/api/supplier-debit-notes/{id}/payments",
+     "scopes": []
+    },
+    {
+     "method": "GET",
+     "path": "/api/supplier-debit-notes/{id}/pdf",
+     "target": "/api/supplier-debit-notes/{id}/pdf",
+     "scopes": []
+    },
+    {
+     "method": "GET",
+     "path": "/api/supplier-debit-notes/{id}/proofs/{usageId}",
+     "target": "/api/supplier-debit-notes/{id}/proofs/{usageId}",
+     "scopes": []
+    }
+   ]
+  },
+  {
    "group": "luma-backend-projek:supplier-orders",
    "upstreams": [
     "luma-backend-projek"
@@ -2657,6 +2797,50 @@
    ]
   },
   {
+   "group": "luma-backend-projek:supplier-promos",
+   "upstreams": [
+    "luma-backend-projek"
+   ],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/api/supplier-promos/{id}",
+     "target": "/api/supplier-promos/{id}",
+     "scopes": []
+    },
+    {
+     "method": "POST",
+     "path": "/api/supplier-promos/{id}/approve",
+     "target": "/api/supplier-promos/{id}/approve",
+     "scopes": []
+    },
+    {
+     "method": "POST",
+     "path": "/api/supplier-promos/{id}/change-request",
+     "target": "/api/supplier-promos/{id}/change-request",
+     "scopes": []
+    },
+    {
+     "method": "GET",
+     "path": "/api/supplier-promos/{id}/letter",
+     "target": "/api/supplier-promos/{id}/letter",
+     "scopes": []
+    },
+    {
+     "method": "GET",
+     "path": "/api/supplier-promos/{id}/report",
+     "target": "/api/supplier-promos/{id}/report",
+     "scopes": []
+    },
+    {
+     "method": "POST",
+     "path": "/api/supplier-promos/{id}/stop",
+     "target": "/api/supplier-promos/{id}/stop",
+     "scopes": []
+    }
+   ]
+  },
+  {
    "group": "luma-backend-projek:suppliers",
    "upstreams": [
     "luma-backend-projek"
@@ -2698,6 +2882,86 @@
      "method": "DELETE",
      "path": "/api/suppliers/{id}",
      "target": "/api/suppliers/{id}",
+     "scopes": [
+      "login"
+     ]
+    }
+   ]
+  },
+  {
+   "group": "luma-backend-projek:trade-promos",
+   "upstreams": [
+    "luma-backend-projek"
+   ],
+   "endpoints": [
+    {
+     "method": "GET",
+     "path": "/api/trade-promos",
+     "target": "/api/trade-promos",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/trade-promos",
+     "target": "/api/trade-promos",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/trade-promos/{id}",
+     "target": "/api/trade-promos/{id}",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "PUT",
+     "path": "/api/trade-promos/{id}",
+     "target": "/api/trade-promos/{id}",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/trade-promos/{id}/allow",
+     "target": "/api/trade-promos/{id}/allow",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/trade-promos/{id}/letter",
+     "target": "/api/trade-promos/{id}/letter",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/trade-promos/{id}/report",
+     "target": "/api/trade-promos/{id}/report",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/trade-promos/{id}/send",
+     "target": "/api/trade-promos/{id}/send",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/trade-promos/{id}/stop",
+     "target": "/api/trade-promos/{id}/stop",
      "scopes": [
       "login"
      ]

@@ -46,6 +46,7 @@ memegang PDF resmi yang sama. Penyelesaiannya **Barang Pengganti** atau **Uang K
 - Di detailnya tertulis siapa yang membuat, menyetujui (lewat link atau dicatat siapa), menyelesaikan, atau membatalkan, beserta waktunya.
 
 **Pengaruh ke data lain**
+- Barang gratis dari promo (`promo-supplier`) tidak punya nilai uang, jadi return-nya tidak mengembalikan uang. Barang yang di-return tidak ikut diklaim ke supplier (`debit-note`).
 - **Tidak Bisa Dipenuhi, semua barang dan belum ada yang dikirim**: Sales Order berhenti (**Menunggu Uang Kembali**). Setelah bukti transfer disimpan, Sales Order **Dibatalkan** dan transaksinya otomatis **Refund**.
 - **Tidak Bisa Dipenuhi, sebagian**: sisa pesanannya tetap dikirim. Transaksinya tetap **Lunas**, dan detailnya menampilkan uang yang dikembalikan serta **Nilai sekarang**.
 - Uang kembali mengurangi penjualan di **Dashboard**, **Cabang**, dan ringkasan **Riwayat Transaksi** pada tanggal uangnya dikembalikan, bukan tanggal penjualannya. Kalau pesanannya belum lunas saat itu, dikurangi di tanggal lunasnya. Ini juga berlaku untuk transaksi yang batal otomatis.

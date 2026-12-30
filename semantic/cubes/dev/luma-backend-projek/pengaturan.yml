@@ -176,7 +176,7 @@ cubes:
     sql: SELECT * FROM public.mcp_connections WHERE deleted_at IS NULL
     meta:
       service: luma-backend-projek
-      topics: aplikasi AI, x-api-key
+      topics: x-api-key
 
     dimensions:
       - name: id

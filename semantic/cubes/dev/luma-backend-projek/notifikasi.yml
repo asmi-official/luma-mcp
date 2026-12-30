@@ -8,7 +8,7 @@ cubes:
     sql: SELECT * FROM public.notifications WHERE user_id IS NULL OR user_id = owner_id
     meta:
       service: luma-backend-projek
-      topics: lonceng, belum dibaca
+      topics: lonceng
 
     dimensions:
       - name: id
@@ -61,6 +61,22 @@ cubes:
               label: Kategori gagal disalin
             - sql: "{CUBE}.type = 'PROMO_ENDING'"
               label: Promo berakhir besok
+            - sql: "{CUBE}.type = 'TRADE_PROMO_WAITING'"
+              label: Promo menunggu izinmu
+            - sql: "{CUBE}.type = 'TRADE_PROMO_APPROVED'"
+              label: Promo disetujui supplier
+            - sql: "{CUBE}.type = 'TRADE_PROMO_CHANGE'"
+              label: Supplier minta promo diubah
+            - sql: "{CUBE}.type = 'TRADE_PROMO_STOPPED'"
+              label: Promo dihentikan supplier
+            - sql: "{CUBE}.type = 'TRADE_PROMO_CLAIM_DUE'"
+              label: Batas klaim promo mendekat
+            - sql: "{CUBE}.type = 'DEBIT_NOTE_APPROVED'"
+              label: Klaim disetujui supplier
+            - sql: "{CUBE}.type = 'DEBIT_NOTE_CHANGE'"
+              label: Supplier minta klaim diubah
+            - sql: "{CUBE}.type = 'DEBIT_NOTE_PAYMENT'"
+              label: Cek penggantian klaim
             - sql: "{CUBE}.type = 'CONTENT_PUBLISHED'"
               label: Konten sudah tayang
             - sql: "{CUBE}.type = 'CONTENT_FAILED'"
