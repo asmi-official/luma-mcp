@@ -51,6 +51,7 @@ menjadi **Selesai** sendiri (atau **Barang Diterima** kalau belum lunas) setelah
 - DO yang sudah selesai tidak bisa dibatalkan, dan fotonya tidak bisa diganti.
 - Customer melihat nomor DO, produk, jumlah, dan statusnya di link invoice dan di toko online. Nama, alamat, dan fotonya tidak ditampilkan di sana.
 - Stok produk berkurang begitu DO terbit, dan kartunya menampilkan **Stok berkurang** dari berapa menjadi berapa. Produk **Dibuat saat dipesan** mengurangi bahannya di Inventory. DO yang terbit sebelum aturan ini ada tidak pernah mengurangi stok, jadi pembatalannya juga tidak menambah stok.
+- Barang gratis bertanda **Tanpa stok** selalu bisa dikirim. Yang dari Inventory mengurangi stok bahannya, dan kembali kalau DO-nya dibatalkan.
 - Stok kurang: buat dulu lewat **Produksi** (`produksi`), atau kirim bertahap sebanyak yang ada.
 - Barang rusak setelah DO selesai: buat return di menu **Return** (`return-penjualan`). DO penggantinya bertanda **Barang pengganti return, tanpa tagihan** dan tidak dihitung di jumlah terkirim SO.
 

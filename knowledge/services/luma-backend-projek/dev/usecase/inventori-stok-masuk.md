@@ -26,6 +26,7 @@ Menu aksi: **Lihat Detail** (semua produk pemakai, **Jumlah Masuk**, **Urutan Pa
 - Barang dari **Purchase Order** masuk sendiri ke sini saat **Terima Barang** disimpan; jangan dicatat lagi. Nama, jumlah, dan harganya terkunci (harga dari PO, barang bonus ikut membagi) dan tidak bisa dihapus; catatan dan produk pemakainya bisa diubah. Barang rusak dikembalikan lewat **Return**.
 - Kotak **Mungkin sudah tercatat di Purchase Order** muncul saat nama barangnya mirip isi PO. Lanjutkan hanya kalau itu belanja yang lain.
 - Sisa barang berkurang saat **Produksi** dimulai (`produksi`), atau saat produk **Dibuat saat dipesan** terjual di Kasir dan menu QR atau dikirim lewat DO. Untuk produk **Diproduksi dulu** yang berkurang saat terjual adalah stok **Produk**.
+- Barang gratis promo yang dipilih **Dari Inventory** (`promo-supplier`) juga mengurangi sisanya saat DO terbit, dan menambahnya saat supplier mengganti dengan barang.
 - Stok masuk yang dipakai produksi berjalan tidak bisa dihapus.
 - "Satuan harus sejenis dengan ...": barang dalam kg hanya bisa ditakar dengan satuan berat (gram, ons, kg).
 - "Produk sudah ada di daftar": satu produk cukup sekali per belanja; ubah takarannya saja.

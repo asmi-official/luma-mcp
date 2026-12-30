@@ -227,6 +227,8 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Promo ini sudah tidak berlaku. Pilih promo lain, atau buat pesanannya tanpa promo` | 409 | `promo-supplier`, `sales-order` | Promonya selesai atau dihentikan saat SO dibuat | Pilih promo lain |
 | `{promo} tidak berlaku untuk customer ini` | 409 | `promo-supplier`, `sales-order` | Promonya hanya untuk customer tertentu | Cek nomor WhatsApp customer, atau pilih promo lain |
 | `Syarat {promo} belum terpenuhi: {syarat}` | 409 | `promo-supplier`, `sales-order` | Jumlah barangnya kurang | Tambah jumlahnya, atau lepas promonya |
+| `Barang gratis di {promo} sudah dihapus dari Inventory` (atau `dari Produk`) | 409 | `promo-supplier`, `sales-order` | Barang gratisnya dihapus sesudah promonya resmi | Pakai promo lain, atau hentikan promonya lalu terbitkan yang baru |
+| `Bahannya tidak ada di Inventory cabang ini`, `Barang gratisnya tidak ada di cabang ini` | 400 | `promo-supplier` | Barang gratisnya milik cabang lain atau sudah dihapus | Pilih lagi, atau ketik namanya lalu Tambah |
 | `Limit {promo} sudah habis` | 409 | `promo-supplier`, `sales-order` | Limitnya sudah dipakai semua SO lain | Buat SO tanpa promo, atau terbitkan promo baru |
 | `Batas klaim promo ini sudah lewat` | 409 | `debit-note` | Klaim dibuat sesudah tanggal yang disepakati | Bicarakan dengan supplier |
 | `{nomor SO} barangnya belum diterima semua` | 409 | `debit-note` | POD-nya belum lengkap | Unggah POD di **DO & POD**, lalu klaim lagi |
