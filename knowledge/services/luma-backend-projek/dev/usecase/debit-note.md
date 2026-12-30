@@ -32,7 +32,7 @@ Supplier menyetujui tagihannya dan memilih cara menggantinya, lalu penjual menge
 
 | Pilihan | Yang dikirim supplier | Sesudah penjual setuju |
 |---|---|---|
-| **Ganti Barang** (hanya bonus) | Jumlah dan tanggal kirim; surat jalan boleh kosong | Stok bertambah sebanyak yang datang dalam kondisi baik |
+| **Ganti Barang** (hanya bonus) | Jumlah dan tanggal kirim; surat jalan boleh kosong | Stok produk atau bahan Inventory bertambah sebanyak yang datang dalam kondisi baik. Barang gratis **Tanpa stok** tidak mengubah stok |
 | **Transfer** | Jumlah, tanggal, dan bukti | **Pengeluaran** berkurang sebesar uang yang masuk |
 | **Potong Tagihan** | PO yang dipotong dan bukti, misalnya surat potongan hutang | Hutang di PO itu berkurang |
 

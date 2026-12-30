@@ -119,6 +119,7 @@ Di cabang **Layanan & Penjualan**, **Promo atau Bonus** tidak bisa ditekan karen
 | Kesepakatan harga atau biaya: kirim, ubah | `POST /api/supplier-agreements`, `PUT /api/supplier-agreements/{id}` |
 | **Hentikan Kesepakatan** atau **Batalkan Kesepakatan** (wajib alasan) | `POST /api/supplier-agreements/{id}/stop` |
 | Promo: detail, **Terbitkan ke Supplier**, **Ubah** | `GET /api/trade-promos/{id}`, `POST /api/trade-promos`, `PUT /api/trade-promos/{id}` |
+| Promo: cari **Barang gratisnya** di Inventory | `GET /api/trade-promos/materials` |
 | Promo: **Izinkan** (hanya Owner) | `POST /api/trade-promos/{id}/allow` |
 | **Hentikan Promo** atau **Batalkan Promo** (wajib alasan) | `POST /api/trade-promos/{id}/stop` |
 | Promo: **Kirim Ulang** | `POST /api/trade-promos/{id}/send` |

@@ -1,6 +1,6 @@
 {
  "source": {
-  "repo": "luma-backend-projek@90fb11b25d9c",
+  "repo": "luma-backend-projek@54d4c42a725e",
   "file": "routes declared in code (luma-routes)",
   "ref": "dev",
   "commit": ""
@@ -2765,6 +2765,12 @@
      "path": "/api/shops/{id}",
      "target": "/api/shops/{id}",
      "scopes": []
+    },
+    {
+     "method": "POST",
+     "path": "/api/shops/{id}/promos",
+     "target": "/api/shops/{id}/promos",
+     "scopes": []
     }
    ]
   },
@@ -3050,6 +3056,14 @@
      "method": "POST",
      "path": "/api/trade-promos",
      "target": "/api/trade-promos",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/trade-promos/materials",
+     "target": "/api/trade-promos/materials",
      "scopes": [
       "login"
      ]

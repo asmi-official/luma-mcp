@@ -12,6 +12,10 @@ supplier dulu, lalu pemakaiannya dilaporkan ke supplier dan ditagih lewat `debit
 2. Pilih **Bentuk promo**:
    - **Potongan Uang**: barang yang ikut, **Persen** atau **Rupiah per barang**, dan minimal pembelian per SO.
    - **Barang Gratis**: setiap beli sekian gratis sekian, barang gratisnya, dan nilai penggantinya per barang kalau supplier mengganti dengan uang.
+     Barang gratisnya boleh berbeda dari yang dibeli, dan dipilih dengan salah satu cara:
+     - **Dari Produk**: stok produknya berkurang saat Delivery Order terbit.
+     - **Dari Inventory**, misalnya botol kosong yang tidak dijual sendiri: stok bahannya berkurang saat Delivery Order terbit, dan bertambah saat supplier mengganti dengan barang.
+     - Diketik lalu **Tambah “nama”** beserta **Satuannya**, bertanda **Tanpa stok**: tidak perlu ada di Inventory. Tetap tertulis di invoice, surat jalan, laporan supplier, dan debit note, tetapi stoknya tidak dihitung.
 3. Isi **Mulai** dan **Sampai**. **Limit uang** atau **Limit barang gratis** boleh kosong. Promo supplier juga punya **Paling lambat diklaim**.
 4. Pilih semua customer atau customer tertentu (dikenali dari nomor WhatsApp).
 5. **Terbitkan ke Supplier**. Surat Promo dikirim ke WhatsApp supplier, statusnya **Menunggu Supplier**. **Simpan Draf** kalau belum siap.
@@ -21,7 +25,7 @@ Promo yang ditanggung sendiri tidak dikirim ke supplier: buatan Owner langsung *
 
 **Memakai promo**
 - Di **Buat SO**, promo yang cocok dengan barang, jumlah, dan customer-nya muncul di **Promo yang cocok**. Satu SO memakai satu promo.
-- Potongan uang tampil di invoice customer sebagai **Potongan promo**. Barang gratis menjadi baris seharga Rp 0, ikut dikirim lewat DO, dan memotong stok.
+- Potongan uang tampil di invoice customer sebagai **Potongan promo**. Barang gratis menjadi baris seharga Rp 0, ikut dikirim lewat DO, dan memotong stok kecuali yang **Tanpa stok**.
 - Limit berkurang saat SO dibuat dan kembali kalau SO-nya batal. Kalau limitnya tinggal sedikit, customer mendapat sebatas sisanya, atau Owner memilih menanggung selisihnya.
 - Pesanan dari toko online belum bisa memakai promo ini.
 
@@ -45,6 +49,7 @@ Promo yang ditanggung sendiri tidak dikirim ke supplier: buatan Owner langsung *
 | **Hentikan Promo**, **Batalkan Promo** | `POST /api/trade-promos/{id}/stop` | `trade-promos/service.ts` |
 | **Kirim Ulang** | `POST /api/trade-promos/{id}/send` | `trade-promos/whatsapp.ts` |
 | **Unduh Surat Promo**, **Laporan** | `GET /api/trade-promos/{id}/letter`, `GET /api/trade-promos/{id}/report` | `trade-promos/document.ts` |
+| Bahan Inventory untuk barang gratis | `GET /api/trade-promos/materials` | `trade-promos/goods.ts` |
 | Promo yang cocok di form SO | `POST /api/sales-orders/promos` | `trade-promos/use.ts` |
 | Halaman supplier, tanpa login | `GET /api/supplier-promos/{id}` | `trade-promos/public.ts` |
 | **Saya Setuju**, tanpa login | `POST /api/supplier-promos/{id}/approve` | `trade-promos/public.ts` |
@@ -61,7 +66,8 @@ Butuh menu `Debit & Credit Note`. Daftarnya di layar memakai `GET /api/agreement
 | `form`, `value` | Ya | `percent` (0,01 sampai 90), `amount` (rupiah per satuan), `goods` (rupiah pengganti per barang gratis) |
 | `product_ids` | Ya | 1 sampai 50 barang; untuk `goods` hanya 1 |
 | `min_quantity` | Tidak | jumlah minimal per SO, bawaannya 1 |
-| `buy_quantity`, `free_quantity`, `free_product_id` | Ya, untuk `goods` | setiap beli sekian, gratis sekian |
+| `buy_quantity`, `free_quantity` | Ya, untuk `goods` | setiap beli sekian, gratis sekian |
+| `free_product_id` atau `free_goods` | Salah satu, untuk `goods` | produk; atau `free_goods` berisi `source` `material` dan `name` (bahan Inventory), atau `source` `other`, `name`, dan `unit` (tanpa stok) |
 | `budget` | Tidak | rupiah, atau jumlah barang gratis; kosong = tidak dibatasi |
 | `starts_on`, `ends_on`, `claim_until` | Ya; `claim_until` hanya untuk `supplier` | tanggal; batas klaim tidak sebelum promo selesai |
 | `customers` | Tidak | paling banyak 100; kosong = semua customer |
@@ -83,6 +89,8 @@ Butuh menu `Debit & Credit Note`. Daftarnya di layar memakai `GET /api/agreement
 | 10 | Potongannya sebesar harga barang atau lebih | `Potongan {promo} lebih besar dari harga barangnya` | 409 |
 | 11 | Supplier menyetujui isi yang baru diganti | `Isinya baru saja diubah. Muat ulang halaman ini, lalu cek lagi` | 409 |
 | 12 | Kirim Ulang saat WhatsApp belum terhubung | `WhatsApp usaha belum terhubung. Owner bisa menghubungkannya di Metode Pembayaran` | 409 |
+| 13 | Barang gratisnya bukan dari cabang itu | `Barang gratisnya tidak ada di cabang ini`, atau `Bahannya tidak ada di Inventory cabang ini` | 400 |
+| 14 | Barang gratisnya sudah dihapus saat promo dipakai | `Barang gratis di {promo} sudah dihapus dari Inventory`, atau `... dari Produk` | 409 |
 
 ## Status
 

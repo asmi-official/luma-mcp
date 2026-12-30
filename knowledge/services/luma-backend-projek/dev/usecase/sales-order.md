@@ -60,7 +60,7 @@ Tidak ada tombol untuk menandai lunas tanpa bukti.
 **Membuat SO untuk customer**
 1. **Buat SO**, lalu isi nama customer, nomor WhatsApp, cabang, produk, jumlahnya, dan **Cara Bayar**. Alamat, nomor PO, dan catatan boleh kosong.
    Produk yang dijual per karton punya isian **Karton** dan satuan lepas sendiri, dan menjadi dua baris di SO karena harganya berbeda.
-   Promo yang cocok muncul di **Promo yang cocok** (`promo-supplier`). Potongannya tertulis di invoice, dan barang gratis menjadi baris seharga Rp 0 yang ikut dikirim.
+   Promo yang cocok muncul di **Promo yang cocok** (`promo-supplier`). Potongannya tertulis di invoice, dan barang gratis menjadi baris seharga Rp 0 yang ikut dikirim. Barang gratis yang bukan produk bertanda **Tanpa stok**, atau memakai stok Inventory.
 2. **Kirim Invoice**. SO langsung masuk **Belum Dibayar**, dan customer tidak perlu punya akun.
 
 **Hal lain**
