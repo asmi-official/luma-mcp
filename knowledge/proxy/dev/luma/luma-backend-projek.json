@@ -1,6 +1,6 @@
 {
  "source": {
-  "repo": "luma-backend-projek@98d4e4e74dc2",
+  "repo": "luma-backend-projek@4598701a4b4f",
   "file": "routes declared in code (luma-routes)",
   "ref": "dev",
   "commit": ""
@@ -1744,6 +1744,22 @@
      "method": "GET",
      "path": "/api/products",
      "target": "/api/products",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api/products/auto-costs",
+     "target": "/api/products/auto-costs",
+     "scopes": [
+      "login"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/api/products/auto-costs",
+     "target": "/api/products/auto-costs",
      "scopes": [
       "login"
      ]

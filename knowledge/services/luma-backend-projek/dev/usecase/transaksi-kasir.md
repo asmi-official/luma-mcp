@@ -77,7 +77,7 @@ Daftar: `search`, `payment_method`, `source`, `start_date` dan `end_date` (maks.
 ## Alur
 
 1. Usaha dan cabang diturunkan dari akun; metode bayar harus aktif.
-2. Harga, promo, dan stok dibaca dari server. Nama, harga normal, harga bayar, dan harga modal disalin ke transaksi.
+2. Harga, promo, dan stok dibaca dari server. Nama, harga normal, harga bayar, dan harga modal disalin ke transaksi. Produk Dibuat saat dipesan yang modalnya otomatis memakai harga bahan yang benar-benar terambil.
 3. `subtotal` = harga setelah promo x jumlah; `tax` = subtotal x `tax_rate` cabang / 100, dibulatkan ke rupiah;
    `total` = subtotal + tax. `tax_rate` disalin ke transaksi.
 4. Tunai: disimpan Lunas dan stok langsung berkurang. Lainnya: QR, nomor VA, atau tagihan dibuat di Midtrans, lalu

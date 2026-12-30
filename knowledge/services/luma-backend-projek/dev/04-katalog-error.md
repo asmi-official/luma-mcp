@@ -276,6 +276,8 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Kelebihan transfernya sudah dikembalikan` | 409 | `sales-order` | Sudah dicatat orang lain | Muat ulang |
 | `Yang diterima tidak boleh lebih dari yang dikirim` | 400 | `delivery-order` | Jumlah diterima salah | Perbaiki jumlahnya |
 | `Kalau tidak ada barang yang diterima, batalkan DO ini` | 400 | `delivery-order` | Semua produk diterima 0 | Batalkan DO |
+| `Total belanja harus dalam rupiah, minimal 0` | 400 | `inventori-stok-masuk` | Total di nota negatif atau berkoma | Isi angka bulat, atau kosongkan |
+| `Biaya lain harus dalam rupiah, minimal 0` | 400 | `produk-kelola` | Biaya Lain negatif atau berkoma | Isi angka bulat, atau kosongkan |
 | `Stok masuk ini berasal dari {nomor PO}, jadi ...` | 409 | `inventori-stok-masuk` | Barang dari PO terkunci | Barang rusak lewat Return |
 | `Produk ini masih punya stok {jumlah} {satuan}. Cara menyiapkan bisa diganti sesudah stoknya habis.` | 409 | `produk-kelola` | Cara Menyiapkan diganti selagi stoknya ada | Habiskan stoknya dulu |
 | `Produk ini masih ada di {nomor SO} yang belum selesai. Nonaktifkan saja produknya.` | 409 | `produk-kelola` | Produk dihapus selagi dipesan | Nonaktifkan |

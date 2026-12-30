@@ -13,7 +13,8 @@ barang...". Status barang: **Baru** (belum dipakai), **Dipakai**, **Habis**.
 
 **Mencatat belanja**
 1. Klik **Tambah Stok Masuk**.
-2. Pilih **Cabang**, isi **Nama Barang** (contoh "Beras"), **Satuan**, dan **Jumlah** (contoh 100 kg).
+2. Pilih **Cabang**, isi **Nama Barang** (contoh "Beras"), **Satuan**, dan **Jumlah** (contoh 100 kg). **Total Belanja** (boleh kosong) adalah angka di nota,
+   untuk menghitung modal produk; tidak otomatis masuk **Pengeluaran**. Harga per satuannya langsung tampil, dan **Belanja Lagi** membandingkannya dengan belanja sebelumnya.
 3. Pilih produk yang memakainya dan **Takaran** per satu produk (contoh Nasi Goreng 150 gram). **Tambah Produk** untuk
    produk berikutnya. Minimal satu produk.
 4. Simpan.
@@ -21,7 +22,7 @@ barang...". Status barang: **Baru** (belum dipakai), **Dipakai**, **Habis**.
 Menu aksi: **Lihat Detail** (semua produk pemakai, **Jumlah Masuk**, **Urutan Pakai**: "Dipakai lebih dulu", "Antrean ke-2",
 "Sudah habis"), **Belanja Lagi** (mengisi form dari barang yang sama), **Ubah**, **Hapus**.
 
-- Barang dari **Purchase Order** masuk sendiri ke sini saat **Terima Barang** disimpan; jangan dicatat lagi. Nama dan jumlahnya terkunci dan tidak bisa dihapus; catatan dan produk pemakainya bisa diubah. Barang rusak dikembalikan lewat **Return**.
+- Barang dari **Purchase Order** masuk sendiri ke sini saat **Terima Barang** disimpan; jangan dicatat lagi. Nama, jumlah, dan harganya terkunci (harga dari PO, barang bonus ikut membagi) dan tidak bisa dihapus; catatan dan produk pemakainya bisa diubah. Barang rusak dikembalikan lewat **Return**.
 - Kotak **Mungkin sudah tercatat di Purchase Order** muncul saat nama barangnya mirip isi PO. Lanjutkan hanya kalau itu belanja yang lain.
 - Sisa barang berkurang saat **Produksi** dimulai (`produksi`), atau saat produk **Dibuat saat dipesan** terjual di Kasir dan menu QR atau dikirim lewat DO. Untuk produk **Diproduksi dulu** yang berkurang saat terjual adalah stok **Produk**.
 - Stok masuk yang dipakai produksi berjalan tidak bisa dihapus.
@@ -51,6 +52,7 @@ Butuh menu **Inventory & GR** di role. Karyawan hanya melihat cabang yang diberi
 | `name` | Ya | maks. 255 karakter |
 | `unit_id` | Ya | satuan dari master `UNIT`; tidak bisa diubah |
 | `stock` | Ya | angka lebih dari 0, boleh desimal |
+| `total_cost` | Tidak | rupiah, bilangan bulat, minimal 0; kosong = belum tahu. Disimpan sebagai `unit_cost`, harga per 1 satuan stok |
 | `notes` | Tidak | |
 | `items[]` | Ya | minimal 1: `product_id` (cabang yang sama), `quantity` (takaran per 1 produk), `unit_id` (sejenis dengan satuan barang) |
 
@@ -80,7 +82,8 @@ Butuh menu **Inventory & GR** di role. Karyawan hanya melihat cabang yang diberi
 | 10 | Jumlah baru di bawah yang terpakai | `Validasi gagal` + `Jumlah tidak boleh kurang dari yang sudah terpakai (<jumlah>)` | 400 | idem |
 | 11 | Cabang tidak ada / di luar akses | `Cabang tidak ditemukan` | 404 | idem |
 | 12 | Barang tidak ada / di luar akses | `Stok masuk tidak ditemukan` | 404 | idem |
-| 13 | Mengubah nama atau jumlah, atau menghapus, barang dari PO | `Stok masuk ini berasal dari {nomor PO}, jadi ...` | 409 | idem |
+| 14 | Total belanja negatif atau berkoma | `Validasi gagal` + `Total belanja harus dalam rupiah, minimal 0` | 400 | idem |
+| 13 | Mengubah nama, jumlah, atau harga, atau menghapus, barang dari PO | `Stok masuk ini berasal dari {nomor PO}, jadi ...` | 409 | idem |
 
 ## Contoh request
 
@@ -97,7 +100,7 @@ curl -X POST http://localhost:4000/api/inventories/batches -H 'Authorization: Be
 
 ## Data yang dicek
 
-`inventories` (`company_id`, `name`, `unit_id`, `stock`, `remaining_stock`), `inventory_items` (`product_id`, `quantity`,
+`inventories` (`company_id`, `name`, `unit_id`, `stock`, `remaining_stock`, `unit_cost`), `inventory_items` (`product_id`, `quantity`,
 `unit_id`), `flex_params` (`type_param = UNIT`, `conversion`).
 
 ```relasi
@@ -109,6 +112,8 @@ Stok masuk | membutuhkan | Cabang
 Stok masuk | berisi | Takaran produk
 Pilih minimal 1 produk yang memakai barang ini | ditolak bila | Aturan: stok masuk harus dipakai minimal satu produk
 Aturan: stok masuk harus dipakai minimal satu produk | membutuhkan | Produk
+Harga bahan | bagian dari | Stok masuk
+Total Belanja | menghasilkan | Harga bahan
 Stok masuk | lalu | Produksi
 Stok masuk | dibedakan dengan | Stok produk
 ```

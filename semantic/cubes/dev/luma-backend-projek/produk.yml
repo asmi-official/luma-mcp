@@ -10,7 +10,7 @@ cubes:
     sql: SELECT * FROM public.products WHERE deleted_at IS NULL
     meta:
       service: luma-backend-projek
-      topics: stok habis atau menumpuk, harga jual, harga modal, margin, nilai stok, harga partai, minimal order, lama pengerjaan
+      topics: stok habis atau menumpuk, harga, modal, margin, nilai stok, minimal order, lama pengerjaan
 
     joins:
       - name: promos
@@ -59,7 +59,27 @@ cubes:
         type: string
       - name: cost_price
         title: Harga modal
+        description: HPP per satuan, sudah termasuk biaya_lain kalau otomatis
         sql: "{CUBE}.cost_price"
+        type: number
+      - name: cara_hitung_modal
+        title: Cara hitung modal
+        type: string
+        case:
+          when:
+            - sql: "{CUBE}.auto_cost"
+              label: Otomatis dari bahan
+          else:
+            label: Diketik
+      - name: biaya_lain
+        title: Biaya lain per satuan
+        description: Di luar bahan, mis. gas dan ongkos kerja; dipakai kalau modalnya otomatis
+        sql: "{CUBE}.extra_cost"
+        type: number
+      - name: untung
+        title: Untung per satuan
+        description: Harga jual (atau harga partai kalau tidak dijual eceran) dikurangi harga modal; minus = rugi. Kosong kalau modal atau harganya belum diisi
+        sql: "(CASE WHEN {CUBE}.cost_price > 0 THEN COALESCE(NULLIF({CUBE}.sell_price, 0), {CUBE}.bulk_price) - {CUBE}.cost_price END)"
         type: number
       - name: sell_price
         title: Harga jual
@@ -149,6 +169,9 @@ cubes:
         title: Stok menipis
         description: Produk aktif yang punya harga jual, dengan stok 10 atau kurang, termasuk yang habis; sama dengan Perlu Perhatian di Dashboard
         sql: "{CUBE}.active AND NOT {CUBE}.made_to_order AND {CUBE}.sell_price > 0 AND COALESCE({CUBE}.stock, 0) <= 10"
+      - name: rugi
+        title: Dijual di bawah modal
+        sql: "{CUBE}.active AND COALESCE(NULLIF({CUBE}.sell_price, 0), {CUBE}.bulk_price) < {CUBE}.cost_price"
       - name: sedang_promo
         title: Sedang ikut promo
         sql: "{CUBE}.promo_id IS NOT NULL"
@@ -161,7 +184,7 @@ cubes:
     sql: SELECT * FROM public.promos WHERE deleted_at IS NULL
     meta:
       service: luma-backend-projek
-      topics: diskon, promo aktif, event
+      topics: diskon, event
 
     dimensions:
       - name: id
@@ -241,7 +264,7 @@ cubes:
     sql: SELECT * FROM public.inventories WHERE deleted_at IS NULL
     meta:
       service: luma-backend-projek
-      topics: bahan baku, sisa bahan
+      topics: bahan baku
 
     joins:
       - name: companies
@@ -274,6 +297,11 @@ cubes:
       - name: remaining_stock
         title: Sisa
         sql: "{CUBE}.remaining_stock"
+        type: number
+      - name: harga_satuan
+        title: Harga beli per satuan
+        description: Per 1 unit_name; kosong = belum diisi
+        sql: "{CUBE}.unit_cost"
         type: number
       - name: status
         title: Status
@@ -321,6 +349,11 @@ cubes:
         description: Kelompokkan per name dan unit_name
         sql: "{CUBE}.remaining_stock"
         type: sum
+      - name: nilai_sisa
+        title: Nilai sisa bahan
+        description: Harga satuan x sisa. Yang belum punya harga tidak terhitung
+        sql: "{CUBE}.unit_cost * {CUBE}.remaining_stock"
+        type: sum
       - name: persen_sisa
         title: Sisa (%)
         description: Total sisa dibagi total masuk. Paling kecil = paling menipis. Kelompokkan per name dan unit_name
@@ -331,6 +364,9 @@ cubes:
       - name: masih_ada
         title: Masih ada sisanya
         sql: "{CUBE}.remaining_stock > 0"
+      - name: belum_ada_harga
+        title: Harga belinya belum diisi
+        sql: "{CUBE}.unit_cost IS NULL"
       - name: habis
         title: Habis
         sql: "{CUBE}.remaining_stock <= 0"
@@ -342,7 +378,7 @@ cubes:
     sql: SELECT * FROM public.inventory_items WHERE deleted_at IS NULL
     meta:
       service: luma-backend-projek
-      topics: resep, komposisi
+      topics: resep
 
     joins:
       - name: inventories

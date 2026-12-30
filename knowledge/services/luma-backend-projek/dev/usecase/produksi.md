@@ -25,6 +25,11 @@ Dari detail **Sales Order** yang stoknya kurang juga bisa langsung **Buat Produk
 2. Isi **Hasil yang jadi**, hanya yang bagus dan siap dijual. Kalau kurang dari rencana, **Catatan yang gagal** wajib diisi.
 3. Tekan **Simpan, Selesai**. Stok produk bertambah sebanyak hasil yang jadi. Bahan untuk yang gagal tetap terpakai.
 
+**Biaya bahan**
+- Detail produksi menampilkan biaya tiap bahan dan totalnya. Setelah selesai, **Modal per 1 ...** = total biaya bahan dibagi hasil yang **jadi**, ditambah Biaya Lain produknya. Jadi yang gagal ikut ditanggung.
+- Kalau modal produknya **Otomatis dari bahan**, modal stok di **Produk** menjadi rata-rata stok lama dan hasil produksi ini. Modal yang diisi sendiri tidak berubah.
+- **Biaya belum bisa dihitung**: ada bahan yang belum punya harga saat produksi dimulai.
+
 **Aturan dokumen**
 - Produksi yang sudah dimulai tidak bisa diubah atau dihapus. Kalau salah, tekan **Batalkan Produksi** dan tulis alasannya: semua bahannya kembali ke stok, dan catatannya tetap tersimpan.
 - Produksi yang **Selesai** tidak bisa dibatalkan.
@@ -87,6 +92,7 @@ Semuanya butuh menu `Produksi`, dan karyawan hanya melihat produksi cabangnya.
 Produksi | membutuhkan | Stok masuk
 Produksi | membutuhkan | Takaran produk
 Produksi | menghasilkan | Stok produk
+Produksi | menghasilkan | Harga modal
 Sales Order | lalu | Produksi
 Produksi | lalu | Delivery Order
 Produksi | memanggil | POST /api/productions
