@@ -10,7 +10,7 @@ memegang PDF resmi yang sama. Penyelesaiannya **Barang Pengganti** atau **Uang K
 
 **Barang rusak**
 1. Buka **Return**, pilih **Penjualan (SO)**, tekan **Buat Return**, pilih **Barang Rusak**, lalu pilih DO-nya. Hanya DO yang sudah **Selesai** yang muncul.
-2. Isi **Jumlah yang rusak**, **Foto barang rusak**, **Alasan**, dan **Penyelesaian**. Untuk **Uang Kembali**, uangnya seharga barangnya, dan boleh diisi kurang dari itu kalau sepakat.
+2. Isi **Jumlah yang rusak**, **Foto barang rusak**, **Alasan**, dan **Penyelesaian**. Untuk **Uang Kembali**, uangnya seharga barangnya, dan boleh diisi kurang dari itu kalau sepakat. Barang yang dibeli per karton boleh dikembalikan per satuan lepas; harganya harga karton dibagi isinya.
 3. Tekan **Kirim ke Customer**.
 
 **Pesanan yang tidak bisa dipenuhi** (lunas, atau DP dan Tempo yang sudah berjalan)

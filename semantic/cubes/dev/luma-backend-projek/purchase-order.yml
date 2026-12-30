@@ -255,6 +255,15 @@ cubes:
         title: Harga per satuan
         sql: "{CUBE}.price"
         type: number
+      - name: satuan_besar
+        title: Satuan besar
+        description: Mis. karton; kosong = dibeli per satuan. quantity dan price tetap per unit
+        sql: "{CUBE}.pack_unit"
+        type: string
+      - name: isi_satuan_besar
+        title: Isi satuan besar
+        sql: "{CUBE}.pack_size"
+        type: number
       - name: datang
         title: Jumlah datang
         description: Yang diterima baik, tanpa bonus dan barang pengganti dari return

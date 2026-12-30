@@ -59,6 +59,7 @@ Tidak ada tombol untuk menandai lunas tanpa bukti.
 
 **Membuat SO untuk customer**
 1. **Buat SO**, lalu isi nama customer, nomor WhatsApp, cabang, produk, jumlahnya, dan **Cara Bayar**. Alamat, nomor PO, dan catatan boleh kosong.
+   Produk yang dijual per karton punya isian **Karton** dan satuan lepas sendiri, dan menjadi dua baris di SO karena harganya berbeda.
 2. **Kirim Invoice**. SO langsung masuk **Belum Dibayar**, dan customer tidak perlu punya akun.
 
 **Hal lain**

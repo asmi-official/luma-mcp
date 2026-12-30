@@ -13,7 +13,7 @@ menjadi **Selesai** sendiri (atau **Barang Diterima** kalau belum lunas) setelah
 **Membuat DO**
 1. Buka **Sales Order**, tab **Dikerjakan**, lalu buka pesanannya.
 2. Tekan **Buat DO** (atau **Buat DO untuk Sisanya** kalau sebagian sudah dikirim).
-3. Jumlahnya terisi sebanyak sisa yang stoknya ada, dan tidak bisa melebihi stok. Kurangi kalau dikirim bertahap; 0 berarti produk itu belum ikut.
+3. Jumlahnya terisi sebanyak sisa yang stoknya ada, dan tidak bisa melebihi stok. Kurangi kalau dikirim bertahap; 0 berarti produk itu belum ikut. Barang yang dipesan per karton diisi karton dan satuan lepas, jadi karton boleh dikirim tidak penuh. Baris satuan lepasnya bertanda **lepas**, dan keduanya memakai satu stok.
 4. Periksa **Alamat Kirim** dan **Nama Penerima** (terisi dari SO, bisa diganti). **Dikirim oleh**: **Tim Sendiri** (**Nama Pengirim** boleh kosong) atau **Jasa Angkut**.
 5. Tekan **Buat dan Unduh PDF**. Cetak surat jalannya dan bawa bersama barangnya. PDF-nya bisa diunduh lagi lewat **Unduh Surat Jalan**. DO-nya langsung terbuka di tab **DO & POD**.
 
@@ -98,7 +98,7 @@ Selain yang tanpa login, semuanya butuh menu `Sales Order`. Untuk langkah DO yan
 | No | Kondisi | Pesan error persis | HTTP |
 |---|---|---|---|
 | 1 | Semua jumlah 0 | `Isi jumlah yang dikirim minimal untuk 1 produk` | 400 |
-| 2 | Melebihi sisa yang belum dikirim | `{produk} tinggal {jumlah} {satuan} yang belum dikirim` | 409 |
+| 2 | Melebihi sisa yang belum dikirim | `{produk} tinggal {jumlah} {satuan} yang belum dikirim`, untuk barang per karton contohnya `Rose tinggal 9 karton + 6 botol yang belum dikirim` | 409 |
 | 3 | SO belum lunas, sudah selesai dikirim, atau dibatalkan | `DO hanya bisa dibuat untuk Sales Order yang sudah lunas, atau yang DP dan Tempo-nya sudah berjalan, dan belum selesai dikirim` | 409 |
 | 4 | Alamat atau penerima kosong | `Alamat kirim wajib diisi`, `Nama penerima wajib diisi` | 400 |
 | 5 | File foto salah | `Foto surat jalan harus berupa JPG, PNG, WEBP, atau PDF` | 400 |

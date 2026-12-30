@@ -285,7 +285,7 @@ cubes:
   - name: sales_order_items
     title: Produk di Sales Order
     description: >
-      Produk di setiap SO, harga saat dipesan. Measure hanya menghitung SO yang diterima (belum dibayar, dikerjakan, atau dikirim).
+      Produk di setiap SO, harga saat dipesan. Produk yang dipesan per karton dan lepas menjadi dua baris; quantity dan price selalu per unit. Measure hanya menghitung SO yang diterima (belum dibayar, dikerjakan, atau dikirim).
     sql_table: public.sales_order_items
     meta:
       service: luma-backend-projek
@@ -326,6 +326,15 @@ cubes:
         title: Harga partai
         description: Harga satuan saat dipesan
         sql: "{CUBE}.price"
+        type: number
+      - name: satuan_besar
+        title: Satuan besar
+        description: Mis. karton; kosong = dipesan per satuan lepas
+        sql: "{CUBE}.pack_unit"
+        type: string
+      - name: isi_satuan_besar
+        title: Isi satuan besar
+        sql: "{CUBE}.pack_size"
         type: number
       - name: lead_time_days
         title: Lama pengerjaan (hari)

@@ -186,6 +186,8 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Laporan tidak ditemukan` | 404 | `bantuan-masukan` | Laporan usaha lain | Muat ulang |
 | `Toko tidak ditemukan` | 404 | `toko-online` | Link salah, atau usaha itu tidak punya cabang Supply Chain / Keduanya | Minta link baru; supplier memeriksa jenis usaha di Cabang |
 | `Pesanan tidak ditemukan` | 404 | `toko-online`, `sales-order`, `order-customer` | Pesanan akun, usaha, atau cabang lain | Masuk dengan akun yang benar |
+| `Isi {satuan besar} {produk} baru saja berubah menjadi {isi} {satuan}. Muat ulang toko lalu periksa keranjangnya.` | 409 | `toko-online`, `sales-order` | Penjual baru mengganti isi kartonnya | Muat ulang, periksa jumlahnya, lalu pesan lagi |
+| `{produk} hanya dijual per {satuan besar}. Muat ulang toko lalu periksa keranjangnya.`, `{produk} sekarang hanya dijual per {satuan}. Muat ulang toko lalu periksa keranjangnya.` | 409 | `toko-online`, `sales-order` | Satuan itu tidak dijual ke usaha lain | Pesan dengan satuan yang ditampilkan |
 | `Jumlahnya kurang dari minimal order: <produk> minimal <n> <satuan>` | 409 | `toko-online` | Jumlah di bawah minimal | Tambah jumlahnya |
 | `Ada produk yang sudah tidak dijual. Muat ulang toko lalu periksa keranjangnya.` | 409 | `toko-online` | Produk dihapus, nonaktif, atau tanpa harga partai | Muat ulang, keluarkan produknya |
 | `Harga baru saja berubah. Muat ulang toko lalu periksa totalnya.` | 409 | `toko-online` | Supplier baru mengubah harga | Muat ulang, periksa total |
@@ -277,6 +279,10 @@ luar. Untuk pesan yang tidak ada di sini, cari kalimatnya di dokumen usecase (ba
 | `Yang diterima tidak boleh lebih dari yang dikirim` | 400 | `delivery-order` | Jumlah diterima salah | Perbaiki jumlahnya |
 | `Kalau tidak ada barang yang diterima, batalkan DO ini` | 400 | `delivery-order` | Semua produk diterima 0 | Batalkan DO |
 | `Total belanja harus dalam rupiah, minimal 0` | 400 | `inventori-stok-masuk` | Total di nota negatif atau berkoma | Isi angka bulat, atau kosongkan |
+| `Isi satuan besar harus bilangan bulat, paling sedikit 2` | 400 | `produk-kelola` | Isi kartonnya 1, 0, atau berkoma | Isi jumlah satuan di dalam 1 karton |
+| `Satuan besar harus berbeda dari satuannya` | 400 | `produk-kelola`, `purchase-order` | Nama satuan besar sama dengan satuan stoknya | Pilih nama lain, contoh karton |
+| `Isi 1 {satuan besar} harus lebih dari 1` | 400 | `purchase-order` | Isi karton di PO belum benar | Isi jumlah di dalam 1 karton |
+| `Jumlah {satuan besar} harus bilangan bulat` | 400 | `purchase-order` | Jumlah karton berkoma | Isi karton utuh, atau beli per satuan kecil |
 | `Biaya lain harus dalam rupiah, minimal 0` | 400 | `produk-kelola` | Biaya Lain negatif atau berkoma | Isi angka bulat, atau kosongkan |
 | `Stok masuk ini berasal dari {nomor PO}, jadi ...` | 409 | `inventori-stok-masuk` | Barang dari PO terkunci | Barang rusak lewat Return |
 | `Produk ini masih punya stok {jumlah} {satuan}. Cara menyiapkan bisa diganti sesudah stoknya habis.` | 409 | `produk-kelola` | Cara Menyiapkan diganti selagi stoknya ada | Habiskan stoknya dulu |

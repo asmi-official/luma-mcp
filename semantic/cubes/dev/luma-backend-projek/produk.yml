@@ -78,8 +78,8 @@ cubes:
         type: number
       - name: untung
         title: Untung per satuan
-        description: Harga jual (atau harga partai kalau tidak dijual eceran) dikurangi harga modal; minus = rugi. Kosong kalau modal atau harganya belum diisi
-        sql: "(CASE WHEN {CUBE}.cost_price > 0 THEN COALESCE(NULLIF({CUBE}.sell_price, 0), {CUBE}.bulk_price) - {CUBE}.cost_price END)"
+        description: Harga jual (atau harga partai kalau tidak dijual eceran) dikurangi harga modal, per satuan juga kalau hanya dijual per karton; minus = rugi. Kosong kalau modal atau harganya belum diisi
+        sql: "(CASE WHEN {CUBE}.cost_price > 0 THEN COALESCE(NULLIF({CUBE}.sell_price, 0), {CUBE}.bulk_price, {CUBE}.pack_price / {CUBE}.pack_size) - {CUBE}.cost_price END)"
         type: number
       - name: sell_price
         title: Harga jual
@@ -88,8 +88,21 @@ cubes:
         type: number
       - name: bulk_price
         title: Harga partai
-        description: Harga per satuan untuk pesanan usaha lain (supply chain); kosong = belum diisi
+        description: Harga per satuan untuk pesanan usaha lain (supply chain); kosong = belum diisi, atau hanya dijual per satuan besar
         sql: "{CUBE}.bulk_price"
+        type: number
+      - name: satuan_besar
+        title: Satuan besar
+        description: Mis. karton, untuk pesanan usaha lain; kosong = tidak dipakai. Stok tetap per unit
+        sql: "{CUBE}.pack_unit"
+        type: string
+      - name: isi_satuan_besar
+        title: Isi satuan besar
+        sql: "{CUBE}.pack_size"
+        type: number
+      - name: harga_satuan_besar
+        title: Harga partai per satuan besar
+        sql: "{CUBE}.pack_price"
         type: number
       - name: min_order
         title: Minimal order
@@ -171,7 +184,7 @@ cubes:
         sql: "{CUBE}.active AND NOT {CUBE}.made_to_order AND {CUBE}.sell_price > 0 AND COALESCE({CUBE}.stock, 0) <= 10"
       - name: rugi
         title: Dijual di bawah modal
-        sql: "{CUBE}.active AND COALESCE(NULLIF({CUBE}.sell_price, 0), {CUBE}.bulk_price) < {CUBE}.cost_price"
+        sql: "{CUBE}.active AND COALESCE(NULLIF({CUBE}.sell_price, 0), {CUBE}.bulk_price, {CUBE}.pack_price / {CUBE}.pack_size) < {CUBE}.cost_price"
       - name: sedang_promo
         title: Sedang ikut promo
         sql: "{CUBE}.promo_id IS NOT NULL"
@@ -302,6 +315,15 @@ cubes:
         title: Harga beli per satuan
         description: Per 1 unit_name; kosong = belum diisi
         sql: "{CUBE}.unit_cost"
+        type: number
+      - name: satuan_besar
+        title: Satuan besar
+        description: Mis. karton, cara barangnya dibeli; stock dan remaining_stock tetap per unit_name
+        sql: "{CUBE}.pack_unit"
+        type: string
+      - name: isi_satuan_besar
+        title: Isi satuan besar
+        sql: "{CUBE}.pack_size"
         type: number
       - name: status
         title: Status

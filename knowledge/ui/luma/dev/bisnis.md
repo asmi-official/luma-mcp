@@ -42,6 +42,7 @@ aktif/nonaktif, harga modal (**Otomatis** atau **Diketik**) beserta untung atau 
    Isian harga mengikuti **Jenis Usaha** cabang: di **Supply Chain** bagiannya **Harga & Minimal Order** (Harga Modal, Harga Partai, Minimal Order,
    Satuan, Lama Pengerjaan), dan di **Keduanya** ada tambahan **Pesanan Supply Chain** yang boleh kosong.
 3. **Harga & Stok**: **Harga Modal (HPP)** (**Otomatis dari bahan** atau **Isi sendiri**), Harga Jual, dan **Cara Menyiapkan**: **Diproduksi dulu** (isi Stok Awal) atau **Dibuat saat dipesan** (tanpa stok; bahannya dari menu **Inventory & GR**). Mengubah stok produk yang punya bahan meminta **Alasan Koreksi Stok**.
+   Di cabang **Supply Chain** dan **Keduanya** ada tombol **Satuan Besar** (contoh karton isi 24 botol), lalu pilihan **Usaha lain boleh membeli per** **Karton saja** atau **Karton atau botol** dengan **Harga per karton**.
 4. **Foto Produk** (opsional) dan **Status Produk** (Aktif/Nonaktif). Simpan.
 
 **Cara menghitung modal otomatis**

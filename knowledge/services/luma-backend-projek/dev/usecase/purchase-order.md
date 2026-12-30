@@ -15,6 +15,9 @@ Menu **Purchase Order** ada di grup **Supply Chain**, yang tampil untuk cabang b
 1. Pastikan supplier-nya sudah ada di menu **Supplier** dan alamat cabang sudah diisi di menu **Cabang**.
 2. Tekan **Buat PO**, pilih **Supplier** dan **Tanggal Dibutuhkan**.
 3. Pilih **Barang** dari bahan yang pernah dibeli, atau tekan **Bahan Baru** lalu isi nama, satuan, dan produk yang memakainya (cukup sekali).
+   - Dibeli per karton: tekan **Satuan Besar** di barangnya (juga ada di **Bahan Baru**), pilih namanya dan isi **Isinya**, contoh 1 karton = 48 pcs.
+   - PO berikutnya sudah terisi. **Dibeli per** bisa diganti karton atau pcs, dan **Isi per karton** bisa diganti kalau supplier lain berbeda.
+   - **Jumlah** dan **Harga** lalu diisi per karton. **Yang akan datang** menunjukkan jumlahnya dalam pcs, karena stok dan harga modal tetap per pcs.
 4. Isi **Jumlah** dan **Harga** tiap barang, pilih **Cara Bayar** (**Lunas**, **DP**, atau **Tempo**), lalu tekan **Terbitkan dan Kirim WA**. Jadwal bayarnya tertulis di PDF dan ikut disetujui supplier.
 
 **Persetujuan supplier**
@@ -26,6 +29,7 @@ Menu **Purchase Order** ada di grup **Supply Chain**, yang tampil untuk cabang b
 **Barang datang**
 1. Buka PO-nya, tekan **Terima Barang**.
 2. Isi **Jumlah datang** tiap barang, **Foto surat jalan supplier**, dan **Diterima oleh**, lalu **Simpan**. Stok Inventory langsung bertambah.
+   - Barang yang dipesan per karton diisi karton dan satuan kecilnya, jadi karton yang tidak penuh atau 5 pcs yang pecah tetap bisa dicatat.
    - **Ada yang ditolak?** Isi jumlah **Ditolak**, alasannya, dan foto barangnya. Yang ditolak dibawa pulang supplier, tidak masuk stok, dan tetap ditunggu.
    - Datang lebih dari pesanan: pilih **Dikembalikan** atau **Bonus gratis** (masuk stok tanpa tagihan). Mau dibeli: pilih Dikembalikan lalu buat PO baru.
 3. Barang boleh datang beberapa kali. PO menjadi **Datang Sebagian** sampai semuanya datang.
@@ -37,7 +41,7 @@ Menu **Purchase Order** ada di grup **Supply Chain**, yang tampil untuk cabang b
 2. Isi **Tanggal Bayar** dan unggah **Bukti transfer**, lalu **Simpan Pembayaran**. Boleh sebelum atau sesudah barang datang.
    - **Lunas** dan **Tempo**: dibayar penuh sekali. **DP**: **Bayar DP** dulu, lalu **Bayar Sisa**. Belum ada cicilan.
    - Jatuh tempo dihitung dari hari semua barang diterima. Yang belum lunas terlihat di **Hutang Piutang** (`hutang-piutang`), dan Owner diingatkan.
-3. Pengeluaran **Pembelian Bahan** tercatat otomatis sebesar yang dibayar, di tanggal bayarnya, jangan dicatat lagi di menu **Pengeluaran**.
+3. Pengeluaran **Pembelian Bahan** tercatat otomatis sebesar yang dibayar, di tanggal bayarnya, jangan dicatat lagi di menu **Pengeluaran**. Barang yang dibeli per karton tertulis per karton di sana.
 4. Dokumen **Bukti Pembayaran** beserta bukti transfernya langsung terkirim ke WhatsApp supplier. Setelah semuanya dibayar, statusnya **Dibayar, Menunggu Dicek**.
 
 **Supplier mengecek uangnya**
@@ -92,6 +96,7 @@ Selain yang tanpa login, semuanya butuh menu `Purchase Order`, dan karyawan hany
 | `supplier_id` | Ya | supplier aktif milik cabang itu, datanya lengkap |
 | `needed_date` | Ya | tidak boleh sudah lewat |
 | `items[]` | Ya | `name`, `quantity` (maks. 2 angka di belakang koma), `price` (rupiah per satuan); barang yang sama sekali saja |
+| `items[].pack_unit`, `items[].pack_size` | Tidak | dibeli per satuan besar: `quantity` (bilangan bulat) dan `price` per satuan besar; `pack_size` lebih dari 1. Tersimpan per satuan kecil |
 | `items[].unit_id`, `items[].products` | Untuk bahan baru | satuan, dan produk pemakai beserta takarannya |
 | `note` | Tidak | |
 | `items[].quantity`, `rejected`, `reject_reason`, `extra` | Saat barang datang | jumlah yang datang termasuk yang ditolak; alasan wajib kalau ada yang ditolak; `extra` `bonus` atau `return` wajib kalau lebih dari sisa pesanan |
@@ -114,6 +119,7 @@ Selain yang tanpa login, semuanya butuh menu `Purchase Order`, dan karyawan hany
 | 5 | Tanggal lewat | `Tanggal dibutuhkan tidak boleh sudah lewat` | 400 |
 | 6 | Barang kosong atau dobel | `Barang wajib diisi minimal 1`, `Barang yang sama tidak boleh dua kali` | 400 |
 | 7 | Bahan dikenal dengan satuan lain | `{bahan} sudah ada dengan satuan {satuan}. Pilih dari daftar barang` | 400 |
+| 24 | Satuan besar salah | `Isi 1 {satuan besar} harus lebih dari 1`, `Jumlah {satuan besar} harus bilangan bulat`, `Satuan besar harus berbeda dari satuannya`, `Jumlahnya terlalu banyak` | 400 |
 | 8 | Datang melebihi sisa pesanan tanpa memilih kelebihannya | `{barang} tinggal {jumlah} {satuan} yang belum datang. Pilih kelebihannya dikembalikan atau bonus dari supplier` | 409 |
 | 9 | Barang sudah lengkap atau PO batal | `Barang PO ini sudah selesai diterima. Untuk membeli lagi, buat PO baru`, `PO ini sudah dibatalkan` | 409 |
 | 10 | Bayar dua kali | `PO ini sudah dibayar` | 409 |

@@ -30,10 +30,11 @@ Detail aturan: `luma-backend-projek/usecase/produksi`.
 status dan cabang. Kolom: No. PO, Supplier, Barang, Total, Dibutuhkan, Status Barang (**Menunggu Supplier**, **Supplier Minta Diubah**, **Resmi, Menunggu Barang**, **Datang Sebagian**, **Barang Lengkap**,
 **Selesai**, **Dibatalkan**), Pembayaran (**Belum Dibayar**, **DP Belum Dibayar**, **Tempo**, **Sisa Rp...**, **Telat Rp...**, **Dibayar, Menunggu Dicek**, **Uang Belum Diterima**, **Lunas**).
 
-**Terima Barang**: **Jumlah datang** tiap barang, **Ada yang ditolak?** (jumlah, alasan, dan foto), pilihan **Dikembalikan** / **Bonus gratis** kalau datang
+**Terima Barang**: **Jumlah datang** tiap barang (karton dan satuan kecil kalau dipesan per karton), **Ada yang ditolak?** (jumlah, alasan, dan foto), pilihan **Dikembalikan** / **Bonus gratis** kalau datang
 lebih, **Foto surat jalan supplier**, dan **Diterima oleh**. PO yang sudah lengkap tidak punya tombol ini lagi.
 
 **Buat PO**: **Supplier**, **Dikirim ke**, **Tanggal Dibutuhkan**, **Barang** (pilih yang pernah dibeli, atau **Bahan Baru**), jumlah, harga,
+**Satuan Besar** kalau dibeli per karton (**Dibeli per**, **Isi per karton**, **Harga per karton**, **Yang akan datang**),
 **Cara Bayar** (**Lunas**, **DP**, **Tempo**) dengan **Jadwal bayar**-nya, dan **Catatan** (boleh kosong), lalu **Terbitkan dan Kirim WA**.
 
 | Tombol | API |
