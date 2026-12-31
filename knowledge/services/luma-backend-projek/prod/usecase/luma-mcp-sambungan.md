@@ -36,6 +36,13 @@ menyuruhnya, dijelaskan juga di tombol **Buat Konten** pada AI yang tersambung:
 
 AI yang tidak bisa tersambung (misalnya aplikasi Gemini) memakai cara **Manual** di `pemasaran-konten-ai`.
 
+**Mengevaluasi konten dengan AI sendiri.** Semua AI yang tersambung, termasuk yang hanya boleh membaca, bisa diminta mengevaluasi
+hasil postingan (misalnya "evaluasi konten Instagram Luma"). AI itu mendapat bahan yang sama persis dengan **Evaluasi AI** milik Luma
+(`pemasaran-konten-ai`): per cabang, platform, dan postingan atau Story, postingan 90 hari terakhir yang sudah tayang lebih dari 24 jam
+dan punya angka (maksimal 40), diurutkan dari interaksi terbanyak lalu jangkauan, lengkap dengan jangkauan, tayangan, suka, komentar,
+dibagikan, dan disimpan. Ia juga mendapat perintah evaluasi yang dipakai AI Luma dan evaluasi terakhir yang ditulis AI Luma, jadi
+hasilnya bisa dibandingkan. Perlu minimal 5 postingan terukur per kelompok; sebelum itu AI diberi tahu datanya belum cukup.
+
 - Halaman bilang belum disiapkan: server Luma belum lengkap pengaturannya. Hubungi Tim IT.
 - Key hilang atau bocor: **Putuskan** key itu lalu buat yang baru.
 - "Permintaan ini sudah kedaluwarsa. Ulangi dari aplikasi AI-mu.": ulangi dari awal di aplikasi AI.
@@ -59,7 +66,7 @@ AI yang tidak bisa tersambung (misalnya aplikasi Gemini) memakai cara **Manual**
 
 1. Aplikasi AI mengirim pesan ke `/mcp` dengan `X-Api-Key` atau token login.
 2. Backend mencari sambungannya setiap kali dan memastikan akunnya masih Owner.
-3. Tool milik backend (`luma_api_endpoints`, `luma_api_read`, `luma_api_write`, `luma_preview_images`, `luma_post_images`, `luma_content_requests`,
+3. Tool milik backend (`luma_api_endpoints`, `luma_api_read`, `luma_content_evaluation`, `luma_api_write`, `luma_preview_images`, `luma_post_images`, `luma_content_requests`,
    `luma_submit_content`) dan perintah `/agent-luma-konten` dijawab
    backend dengan memanggil API Luma sesuai izinnya; perubahannya tercatat sebagai `AI: <nama sambungan>`. Pesan lain diteruskan ke
    luma-mcp dengan konteks usaha yang ditandatangani backend.
@@ -106,5 +113,6 @@ Luma MCP | membuka | /hubungkan-ai
 Luma MCP belum disiapkan di server ini | ditangani oleh | Tim IT
 Hanya Owner yang dapat menyambungkan AI ke data usaha | ditolak bila | Aturan: hanya Owner yang menyambungkan AI
 Luma MCP | dibedakan dengan | AI Connect
+Luma MCP — evaluasi konten | sama dengan | Evaluasi AI
 Luma MCP | dibedakan dengan | API integrasi
 ```
